@@ -1,7 +1,7 @@
 {
   "settings": {
-    "saveSuccess": "Sus configuraciones se guardaron.",
-    "saveError": "No pudimos guardar sus configuraciones. Sus cambios aún están aquí.",
+    "saveSuccess": "Se guardó tu configuración.",
+    "saveError": "No pudimos guardar tu configuración. Tus cambios siguen aquí.",
     "tabs": {
       "profile": "Perfil",
       "notifications": "Notificaciones",
@@ -10,15 +10,15 @@
     },
     "profile": {
       "title": "Información del perfil",
-      "description": "Administre los detalles y preferencias de su perfil",
+      "description": "Administra tus datos y preferencias",
       "status": "Estado del perfil",
-      "statusComplete": "Su perfil está configurado y completo",
-      "statusIncomplete": "Complete su perfil para guardar sus preferencias de eventos del campus",
+      "statusComplete": "Tu perfil está completo",
+      "statusIncomplete": "Completa tu perfil para guardar tus preferencias de eventos del campus",
       "email": "Correo electrónico",
       "editProfile": "Editar perfil",
       "completeProfile": "Completar perfil",
-      "school": "Escuela",
-      "selectSchool": "Seleccionar una escuela",
+      "school": "Universidad",
+      "selectSchool": "Seleccionar una universidad",
       "faculty": "Facultad",
       "selectFaculty": "Seleccionar una facultad",
       "firstYearStudent": "Estudiante de primer año",
@@ -29,13 +29,13 @@
     },
     "notifications": {
       "title": "Preferencias de notificación",
-      "description": "Elige cómo quieres ser notificado sobre eventos y actualizaciones",
+      "description": "Elige cómo quieres recibir avisos de eventos y novedades",
       "morningEmail": "Correo matutino",
-      "morningEmailDesc": "A las 9 AM, recibe todos los eventos y puestos agregados en tu universidad en las últimas 24 horas.",
+      "morningEmailDesc": "A las 9 a. m., recibe todos los eventos y puestos agregados en tu universidad en las últimas 24 horas.",
       "eventReminder": "Recordatorios de eventos",
-      "eventReminderDesc": "Recibir un correo aproximadamente una hora antes de un evento que hayas seleccionado.",
+      "eventReminderDesc": "Recibe un correo aproximadamente una hora antes de un evento que hayas seleccionado.",
       "eventChange": "Alertas de cambios de eventos",
-      "eventChangeDesc": "Recibir un correo inmediato cuando un evento seleccionado cambie.",
+      "eventChangeDesc": "Recibe un correo de inmediato cuando cambie un evento que seleccionaste.",
       "loadFailed": "No se pudieron cargar tus preferencias de notificación.",
       "retry": "Reintentar"
     },

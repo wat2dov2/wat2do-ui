@@ -158,7 +158,7 @@ export function InviteLandingPage() {
               </div>
 
               {isAuthenticated && userEmail && inviteInfo && userEmail.toLowerCase() !== inviteInfo.email.toLowerCase() && (
-                <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-left flex gap-3 text-warning">
+                <div className="p-3 bg-warning/10 border border-warning/20 rounded-xl text-start flex gap-3 text-warning">
                   <ShieldAlert className="size-5 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <p className="text-xs font-semibold">{t("inviteLanding.mismatchTitle")}</p>
@@ -185,7 +185,7 @@ export function InviteLandingPage() {
                   <div className="space-y-3">
                     <Button disabled={loading} onMouseDown={() => handleAuthRedirect("signup")} className="w-full h-11 text-sm font-medium group">
                       {t("inviteLanding.signUpButton")}
-                      <ArrowRight className="size-4 ml-2 transition-transform group-hover:translate-x-1" />
+                      <ArrowRight className="size-4 ms-2 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
                     </Button>
                     <div className="text-xs text-muted-foreground text-center">
                       {t("inviteLanding.alreadyHaveAccount")}{" "}

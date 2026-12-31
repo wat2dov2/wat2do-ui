@@ -1,12 +1,12 @@
 {
   "clubPanel": {
-    "backToPanel": "Voltar ao painel da organização",
-    "title": "Painel da Organização",
-    "description": "Gerencie os eventos, as vagas e os membros da sua organização",
-    "eventsDesc": "Os eventos da sua organização e os ingressos para eles",
-    "positionsDesc": "As vagas abertas da sua organização",
-    "members": "Equipe de Gestão",
-    "membersDesc": "Gerenciar membros da organização",
+    "backToPanel": "Voltar ao painel do clube",
+    "title": "Painel do clube",
+    "description": "Gerencie os eventos, as vagas e os membros do seu clube",
+    "eventsDesc": "Os eventos do seu clube e os ingressos para eles",
+    "positionsDesc": "As vagas abertas do seu clube",
+    "members": "Equipe de gestão",
+    "membersDesc": "Gerenciar membros do clube",
     "counts": {
       "upcomingEvents": "Próximos eventos",
       "openPositions": "Vagas abertas",
@@ -15,53 +15,53 @@
     "preview": {
       "open": "Pré-visualizar",
       "badge": "Pré-visualização",
-      "title": "Como os visitantes veem sua organização",
+      "title": "Como os visitantes veem seu clube",
       "description": "Na pré-visualização, os botões não funcionam."
     },
     "memberColumns": {
       "name": "Nome",
-      "email": "Email",
+      "email": "E-mail",
       "role": "Função",
-      "joined": "Ingressou",
+      "joined": "Entrou em",
       "requested": "Solicitado"
     },
     "noMembersYet": "Ainda não há membros",
-    "noMembersDesc": "Adicione membros à sua organização para vê-los aqui",
-    "enterEmail": "Digite o endereço de email",
-    "removeMemberConfirm": "Tem certeza de que deseja remover este membro? Ele perderá o acesso de gerente desta organização.\n\nE-mail: {{email}}",
+    "noMembersDesc": "Adicione membros ao seu clube para vê-los aqui",
+    "enterEmail": "Digite o endereço de e-mail",
+    "removeMemberConfirm": "Tem certeza de que deseja remover este membro? Ele perderá o acesso de gerente a este clube.\n\nE-mail: {{email}}",
     "addSuccess": "Membro adicionado com sucesso!",
     "removeSuccess": "Membro removido com sucesso!",
-    "noActiveClubSelected": "Nenhuma Organização Ativa Selecionada",
-    "noActiveClubSelectedDesc": "Você atualmente não possui um perfil de organização ativo configurado. Por favor, selecione ou entre em uma organização primeiro.",
-    "inviteOrAddManager": "Convidar ou Adicionar Gerente",
-    "inviteOrAddManagerDesc": "Convide qualquer endereço de e-mail para ajudar a gerenciar sua organização. Eles serão adicionados automaticamente se se registrarem ou fizerem login.",
+    "noActiveClubSelected": "Nenhum clube ativo selecionado",
+    "noActiveClubSelectedDesc": "Você ainda não tem um perfil de clube ativo. Selecione um clube ou entre em um primeiro.",
+    "inviteOrAddManager": "Convidar ou adicionar gerente",
+    "inviteOrAddManagerDesc": "Convide qualquer endereço de e-mail para ajudar a gerenciar seu clube. A pessoa entra na equipe automaticamente quando se cadastrar ou fizer login.",
     "sending": "Enviando...",
-    "inviteAddManagerButton": "Convidar / Adicionar Gerente",
-    "currentlyAuthorizedManagers": "Gerentes atualmente autorizados para",
+    "inviteAddManagerButton": "Convidar / adicionar gerente",
+    "currentlyAuthorizedManagers": "Gerentes autorizados",
     "searchManagersPlaceholder": "Pesquisar gerentes por nome ou e-mail...",
-    "loadingClubMembers": "Carregando membros da organização...",
-    "pendingInvitations": "Convites Pendentes ({{count}})",
-    "pendingInvitationsDesc": "Usuários que foram convidados a gerenciar esta organização, mas ainda não se cadastraram ou fizeram login.",
-    "emailAddress": "Endereço de Email",
-    "invitedAt": "Convidado Em",
-    "expiresAt": "Expira Em",
+    "loadingClubMembers": "Carregando membros do clube...",
+    "pendingInvitations": "Convites pendentes ({{count}})",
+    "pendingInvitationsDesc": "Pessoas convidadas para gerenciar este clube que ainda não se cadastraram nem fizeram login.",
+    "emailAddress": "Endereço de e-mail",
+    "invitedAt": "Convidado em",
+    "expiresAt": "Expira em",
     "revokeInvitationTitle": "Revogar convite",
     "roleOwner": "Proprietário",
-    "roleOfficer": "Oficial",
+    "roleOfficer": "Diretoria",
     "roleMember": "Membro",
     "remove": "Remover",
-    "joinDiscord": "Entrar no Servidor Discord",
+    "joinDiscord": "Entrar no servidor do Discord",
     "invitationSentSuccess": "Convite enviado para {{email}}!",
     "revokeInvitationConfirm": "Tem certeza de que deseja revogar o convite para {{email}}?",
-    "addManagerFailed": "Falha ao adicionar gerente ou enviar convite.",
+    "addManagerFailed": "Não foi possível adicionar o gerente nem enviar o convite.",
     "invitationRevokedSuccess": "Convite revogado com sucesso!",
-    "revokeInvitationFailed": "Falha ao revogar o convite.",
-    "loadManagementFailed": "Falha ao carregar detalhes de gerenciamento.",
+    "revokeInvitationFailed": "Não foi possível revogar o convite.",
+    "loadManagementFailed": "Não foi possível carregar os dados da equipe.",
     "payoutsDesc": "Receba pelos ingressos através da Stripe",
     "payouts": {
       "title": "Repasses",
-      "intro": "Quando a sua organização vende ingressos, o dinheiro vai direto para a conta bancária dela pela Stripe.",
-      "fees": "A Stripe fica com cerca de 2,9% + 30 centavos de cada pedido. O resto vai para a sua organização.",
+      "intro": "Quando o seu clube vende ingressos, o dinheiro vai direto para a conta bancária dele pela Stripe.",
+      "fees": "A Stripe fica com cerca de 2,9% + 30 centavos de cada pedido. O resto vai para o seu clube.",
       "timing": "A Stripe envia o dinheiro para o seu banco automaticamente, geralmente alguns dias úteis depois de cada venda. O primeiro repasse pode levar de 7 a 14 dias.",
       "currency": "Os preços dos seus ingressos estão em {{currency}}.",
       "setUp": "Configurar repasses",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Não configurado",
-          "description": "Cerca de 5 minutos na página segura da Stripe: a conta bancária da sua organização e um documento de identidade de um responsável."
+          "description": "Cerca de 5 minutos na página segura da Stripe: a conta bancária do seu clube e um documento de identidade de um responsável."
         },
         "inProgress": {
           "label": "Quase lá",
-          "description": "A Stripe precisa de mais alguns dados antes que sua organização possa receber pagamentos."
+          "description": "A Stripe precisa de mais alguns dados antes que seu clube possa receber pagamentos."
         },
         "payoutsPaused": {
           "label": "Ação necessária",
-          "description": "Sua organização pode vender ingressos, mas a Stripe precisa de mais dados antes de enviar dinheiro para o seu banco."
+          "description": "Seu clube pode vender ingressos, mas a Stripe precisa de mais dados antes de enviar dinheiro para o seu banco."
         },
         "ready": {
           "label": "Pronto",
-          "description": "Sua organização pode vender ingressos. Os repasses caem na sua conta bancária automaticamente."
+          "description": "Seu clube pode vender ingressos. Os repasses caem na sua conta bancária automaticamente."
         }
       }
     },

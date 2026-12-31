@@ -11,6 +11,7 @@ import {
 } from "@/shared/ui/popover";
 import { cn } from "@/shared/lib/utils";
 import { parseLocalDateValue } from "@/shared/utils/date";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 interface DateTimePickerProps {
   id?: string;
@@ -45,7 +46,7 @@ export function DateTimePicker({
     if (!date) return null;
     const dateTime = new Date(date);
     dateTime.setHours(hour, minute, 0, 0);
-    return new Intl.DateTimeFormat(i18n.language, {
+    return dateTimeFormat(i18n.language, {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
@@ -94,7 +95,7 @@ export function DateTimePicker({
           variant="outline"
           aria-invalid={ariaInvalid}
           className={cn(
-            "w-full min-w-0 justify-start px-3 text-left font-normal",
+            "w-full min-w-0 justify-start px-3 text-start font-normal",
             !date && "text-muted-foreground",
             className
           )}

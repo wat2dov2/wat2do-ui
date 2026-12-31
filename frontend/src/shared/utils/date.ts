@@ -1,23 +1,9 @@
 import { controlBox } from "@/shared/config/controlBox";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 
-/*
- * Building an Intl formatter costs far more than formatting with one (every
- * card's date and time built three, most of a card's render on a phone), so
- * each locale and option set is built once and kept.
- */
-const dateTimeFormats = new Map<string, Intl.DateTimeFormat>();
+// Each is built once and kept, as dateTimeFormat keeps its own.
 const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
-
-function dateTimeFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
-  const key = `${locale}|${JSON.stringify(options)}`;
-  let formatter = dateTimeFormats.get(key);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(locale, options);
-    dateTimeFormats.set(key, formatter);
-  }
-  return formatter;
-}
 
 function relativeDayFormat(locale: string): Intl.RelativeTimeFormat {
   let formatter = relativeTimeFormats.get(locale);
@@ -172,17 +158,18 @@ export function getPrimaryOccurrence<T extends Occurrence>(event: { occurrences?
   return sorted[0] || null;
 }
 
-/** Compact time-until label ("3d 4h", "15h 34m", "12m"); null once the start has passed. */
-export function formatCountdown(startMs: number, nowMs: number): string | null {
+/** Compact time-until label in the reader's language ("3d 4h", "15h 34m", "12m"); null once the start has passed. */
+export function formatCountdown(startMs: number, nowMs: number, locale: string): string | null {
   const diff = startMs - nowMs;
   if (diff <= 0) return null;
   const totalMinutes = Math.floor(diff / 60_000);
   const days = Math.floor(totalMinutes / 1440);
   const hours = Math.floor((totalMinutes % 1440) / 60);
   const minutes = totalMinutes % 60;
-  if (days > 0) return `${days}d ${hours}h`;
-  if (hours > 0) return `${hours}h ${minutes}m`;
-  return `${minutes}m`;
+  const label = (value: number, unit: "day" | "hour" | "minute") => unitFormat(locale, unit, "narrow").format(value);
+  if (days > 0) return `${label(days, "day")} ${label(hours, "hour")}`;
+  if (hours > 0) return `${label(hours, "hour")} ${label(minutes, "minute")}`;
+  return label(minutes, "minute");
 }
 
 /**
@@ -201,7 +188,7 @@ export function minutesUntilSoonStart(event: { occurrences?: Occurrence[] }, now
 
 const unitFormats = new Map<string, Intl.NumberFormat>();
 
-function unitFormat(locale: string, unit: "hour" | "minute", unitDisplay: "narrow" | "short"): Intl.NumberFormat {
+function unitFormat(locale: string, unit: "day" | "hour" | "minute", unitDisplay: "narrow" | "short"): Intl.NumberFormat {
   const key = `${locale}|${unit}|${unitDisplay}`;
   let formatter = unitFormats.get(key);
   if (!formatter) {
@@ -429,7 +416,10 @@ export function eventDateSectionOrder(section: EventDateSection): number {
   return section.startMs;
 }
 
-/** "Sun Jul 26 - Sun Aug 2" (single day collapses to one label). */
+/**
+ * "Sun Jul 26 - Sun Aug 2" (single day collapses to one label), each day in the
+ * language's own order; English does without its comma.
+ */
 export function formatEventDateSectionRange(
   startMs: number,
   endMs: number,
@@ -443,10 +433,8 @@ export function formatEventDateSectionRange(
     day: "numeric",
   });
   const formatDay = (ms: number): string => {
-    const parts = formatter.formatToParts(new Date(ms));
-    const partValue = (type: Intl.DateTimeFormatPartTypes): string =>
-      parts.find((part) => part.type === type)?.value ?? "";
-    return `${partValue("weekday")} ${partValue("month")} ${partValue("day")}`.trim();
+    const day = formatter.format(new Date(ms));
+    return locale.toLowerCase().startsWith("en") ? day.replace(",", "") : day;
   };
 
   const start = formatDay(startMs);
@@ -470,8 +458,9 @@ export function formatOccurrence(
   return `${formatCardDate(event, timeZone, locale, currentDate)}, ${formatCardTime(event, timeZone, locale, currentDate)}`;
 }
 
-/** A day of the month as a sentence says it: "15th" in English, the number in the language's own digits elsewhere. */
+/** A day of the month as a sentence says it: "15th" in English, "1er" in French, else the number in the language's own digits. */
 export function formatDayOfMonth(day: number, language: string): string {
+  if (day === 1 && language.toLowerCase().startsWith("fr")) return "1er";
   if (!language.toLowerCase().startsWith("en")) {
     return new Intl.NumberFormat(language).format(day);
   }
@@ -485,5 +474,6 @@ export function formatDayOfMonth(day: number, language: string): string {
 
 /** A calendar day ("2026-11-24") as "Tuesday, November 24, 2026", read at noon so no time zone moves it. */
 export function formatCalendarDay(day: string, language: string, options?: Intl.DateTimeFormatOptions): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString(language, { weekday: "long", month: "long", day: "numeric", year: "numeric", ...options });
+  return dateTimeFormat(language, { weekday: "long", month: "long", day: "numeric", year: "numeric", ...options })
+    .format(new Date(`${day}T12:00:00`));
 }

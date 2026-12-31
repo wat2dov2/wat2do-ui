@@ -1,8 +1,8 @@
 {
   "premium": {
     "name": "Wat's Next",
-    "headline": "Alle Karriere-Events, für die sich der Weg lohnt.",
-    "intro": "Karriere-Events an deiner Hochschule, dazu die online und offenen an {{schools}} anderen. Für nur {{price}} im Monat.",
+    "headline": "Alle Karriere-Veranstaltungen, für die sich der Weg lohnt.",
+    "intro": "Karriere-Veranstaltungen an deiner Hochschule, dazu die von {{schools}} anderen, die online oder für alle offen sind. Für nur {{price}} im Monat.",
     "tag": {
       "hello": "Hallo",
       "myNameIs": "ich heiße"
@@ -12,7 +12,7 @@
       "month": "{{price}} im Monat",
       "monthNote": "Jederzeit kündbar",
       "term": "{{price}} für vier Monate",
-      "termNote": "Das sind {{price}} im Monat",
+      "termNote": "Vier Monate, das sind {{price}} im Monat",
       "join": "Beitreten für {{plan}}"
     },
     "testMode": {
@@ -27,9 +27,9 @@
       "late": "Deine Zahlung dauert länger als sonst. Schau in einer Minute noch einmal nach."
     },
     "list": {
-      "events": "Karriere-Event",
-      "events_other": "Karriere-Events",
-      "events_one": "Karriere-Event",
+      "events": "Karriere-Veranstaltung",
+      "events_other": "Karriere-Veranstaltungen",
+      "events_one": "Karriere-Veranstaltung",
       "positions": "Karriere-Position",
       "positions_other": "Karriere-Positionen",
       "positions_one": "Karriere-Position",
@@ -69,7 +69,7 @@
     },
     "inside": {
       "title": "Was du bekommst",
-      "eventsTitle": "Events an anderen Hochschulen, zu denen du wirklich kannst",
+      "eventsTitle": "Veranstaltungen an anderen Hochschulen, zu denen du wirklich kannst",
       "eventsText": "Zuerst kommt, was online ist oder allen Studierenden offensteht. Sagt ein Post nicht, wer kommen darf, steht auf der Karte, dass du den Club fragen sollst.",
       "campusTitle": "Alles auf deinem eigenen Campus",
       "campusText": "Vorträge von Recruitern, Fallstudien-Wettbewerbe, Coffee Chats und Workshops.",
@@ -81,32 +81,32 @@
     },
     "company": {
       "title": "Stellst du Studierende ein?",
-      "text": "Dieselben Events als Daten für dein Team, für {{price}} im Monat.",
+      "text": "Dieselben Veranstaltungen als Daten für dein Team, für {{price}} im Monat.",
       "action": "Firmendaten ansehen"
     },
     "pointer": {
       "title": "Lust auf mehr als deinen Campus?",
-      "text": "Wat's Next bringt die online und offenen Karriere-Events von {{schools}} anderen Hochschulen dazu.",
+      "text": "Wat's Next zeigt dir auch die Karriere-Veranstaltungen von {{schools}} anderen Hochschulen, die online oder für alle offen sind.",
       "action": "Ansehen"
     },
     "data": {
-      "title": "Karriere-Events vom Campus, als Daten.",
-      "intro": "Jedes kommende Karriere-Event an {{schools}} Hochschulen, über eine einfache API. Für {{plan}}.",
+      "title": "Karriere-Veranstaltungen vom Campus, als Daten.",
+      "intro": "Jede kommende Karriere-Veranstaltung an {{schools}} Hochschulen, über eine einfache API. Für {{plan}}.",
       "getKey": "Schlüssel holen für {{plan}}",
       "manageKeys": "Schlüssel verwalten",
       "joined": "Du bist dabei. Erstelle deinen ersten Schlüssel und leg los.",
       "recordTitle": "Ein Datensatz",
-      "recordText": "Ein echtes Event, genau so, wie die API es sendet. Nur Fakten: keine Bildtexte, Bilder oder E-Mail-Adressen.",
+      "recordText": "Eine echte Veranstaltung, genau so, wie die API sie sendet. Nur Fakten: keine Bildtexte, Bilder oder E-Mail-Adressen.",
       "tryTitle": "Ausprobieren",
-      "tryText": "Das fragt nach Tech-Events, die online sind. Setze deinen eigenen Schlüssel anstelle von w2d_your_key ein.",
+      "tryText": "Das fragt nach Tech-Veranstaltungen, die online sind. Setze deinen eigenen Schlüssel anstelle von w2d_your_key ein.",
       "filtersTitle": "Filter",
       "filtersText": "Hänge sie einzeln oder zusammen an die Adresse an.",
       "filters": {
         "topic": "Ein Fach, zum Beispiel tech oder consulting",
         "school": "Der Kurzname einer Hochschule, zum Beispiel uwaterloo",
-        "online": "true nur für Online-Events",
+        "online": "true nur für Online-Veranstaltungen",
         "open_to": "Wer kommen darf, zum Beispiel any_student",
-        "company": "Eine Firma, die das Event nennt",
+        "company": "Eine Firma, die in der Veranstaltung genannt wird",
         "time": "Datum und Uhrzeit, zum Beispiel 2027-01-15T09:00:00Z",
         "cursor": "next_cursor aus der letzten Antwort, für die nächste Seite"
       },

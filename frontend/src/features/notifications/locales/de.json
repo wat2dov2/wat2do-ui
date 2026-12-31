@@ -17,7 +17,7 @@
       },
       "event_reminder": {
         "title": "Erinnerung: {{name}}",
-        "text": "Sie beginnt etwa {{duration}} nach dieser Erinnerung."
+        "text": "Los geht's etwa {{duration}} nach dieser Erinnerung."
       },
       "event_change": {
         "title": "{{name}} wurde geändert",
@@ -25,12 +25,12 @@
       },
       "event_cancelled": {
         "title": "{{name}} wurde abgesagt",
-        "text": "Die Organisation hat diese Veranstaltung abgesagt."
+        "text": "Der Club hat diese Veranstaltung abgesagt."
       },
       "tickets": {
         "title": "Dein Ticket für {{name}}",
         "titleMany": "Deine Tickets für {{name}}",
-        "text": "Zeig den QR-Code am Eingang."
+        "text": "Zeig den QR-Code am Einlass."
       },
       "ticket_refunded": {
         "title": "Erstattung für {{name}}",
@@ -38,7 +38,7 @@
       },
       "refund_requested": {
         "title": "Erstattungsanfrage für {{name}}",
-        "text": "Jemand hat deine Organisation um eine Erstattung gebeten."
+        "text": "Jemand hat deinen Club um eine Erstattung gebeten."
       },
       "refund_declined": {
         "title": "Erstattung für {{name}} abgelehnt",
@@ -46,14 +46,14 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Deine Organisation {{name}} ist online",
+          "club": "Dein Club {{name}} ist online",
           "claim": "Du kannst {{name}} jetzt verwalten",
           "event": "Deine Veranstaltung {{name}} ist online",
           "position": "Deine Position {{name}} ist online",
           "text": "Genehmigt."
         },
         "rejected": {
-          "club": "Deine Organisation {{name}} wurde nicht genehmigt",
+          "club": "Dein Club {{name}} wurde nicht genehmigt",
           "claim": "Dein Antrag für {{name}} wurde nicht genehmigt",
           "event": "Deine Veranstaltung {{name}} wurde nicht genehmigt",
           "position": "Deine Position {{name}} wurde nicht genehmigt",
@@ -62,7 +62,7 @@
       },
       "club_invitation": {
         "title": "Du wurdest eingeladen, {{name}} mitzuverwalten",
-        "text": "Nimm an, um Zugriff auf das Organisationspanel zu bekommen."
+        "text": "Nimm an, um Zugriff auf das Club-Panel zu bekommen."
       }
     }
   }

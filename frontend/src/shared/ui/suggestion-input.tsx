@@ -153,7 +153,7 @@ export function SuggestionPopover({ list, suggestions, anchorRef, heading, child
               // Under a search box the pointer only hovers: Enter goes on searching wherever it rests.
               onPointerMove={isSearch ? undefined : () => list.highlight(index)}
               className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-left text-sm text-foreground data-[active=true]:bg-surface-hover",
+                "flex cursor-pointer items-center gap-3 rounded-xl px-2 py-1.5 text-start text-sm text-foreground data-[active=true]:bg-surface-hover",
                 isSearch && "hover:bg-surface-hover",
               )}
             >

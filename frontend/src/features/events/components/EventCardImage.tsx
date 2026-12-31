@@ -138,7 +138,7 @@ export function EventCardImage({
           imageFallback={
             <div data-slot="event-poster-fallback" className="flex size-full flex-col items-center justify-center gap-3 px-8 py-10 text-center">
               <Calendar aria-hidden="true" className="size-8 text-primary" />
-              <span className="line-clamp-3 text-lg font-semibold leading-tight text-foreground">{event.title}</span>
+              <span dir="auto" className="line-clamp-3 text-lg font-semibold leading-tight text-foreground">{event.title}</span>
             </div>
           }
           cutouts={cutouts}

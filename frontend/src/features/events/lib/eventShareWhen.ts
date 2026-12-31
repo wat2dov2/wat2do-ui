@@ -1,4 +1,5 @@
 import { getPrimaryOccurrence, toLocalDateTimeInput, type Occurrence } from "@/shared/utils/date";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 const DAY_MS = 86_400_000;
 
@@ -47,7 +48,7 @@ export function describeEventWhen(
   const parsedEnd = new Date(occurrence.dtend_utc ?? Number.NaN);
   const end = parsedEnd.getTime() > start.getTime() ? parsedEnd : null;
 
-  const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone });
+  const format = (options: Intl.DateTimeFormatOptions) => dateTimeFormat(locale, { ...options, timeZone });
   const clock = format({ hour: "numeric", minute: "2-digit" });
   const time = (instant: Date) => plainRange(clock.format(instant));
 

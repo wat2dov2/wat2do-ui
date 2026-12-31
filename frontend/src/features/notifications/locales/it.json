@@ -6,15 +6,15 @@
     "openUnread_one": "Notifiche, {{count}} nuova",
     "openUnread_many": "Notifiche, {{count}} nuove",
     "openUnread_other": "Notifiche, {{count}} nuove",
-    "unread": "Nuovo:",
+    "unread": "Nuova:",
     "loading": "Caricamento delle notifiche",
     "loadFailed": "Impossibile caricare le notifiche.",
-    "empty": "Sei aggiornato",
+    "empty": "Sei in pari",
     "emptyDescription": "Ogni email che ti inviamo compare anche qui.",
     "kinds": {
       "morning_email": {
-        "title": "La tua email del mattino",
-        "text": "Scopri le novità di oggi nella tua scuola."
+        "title": "La tua email mattutina",
+        "text": "Scopri le novità di oggi nella tua università."
       },
       "event_reminder": {
         "title": "Promemoria: {{name}}",
@@ -26,7 +26,7 @@
       },
       "event_cancelled": {
         "title": "{{name}} è stato annullato",
-        "text": "L'organizzazione ha annullato questo evento."
+        "text": "Il club ha annullato questo evento."
       },
       "tickets": {
         "title": "Il tuo biglietto per {{name}}",
@@ -35,11 +35,11 @@
       },
       "ticket_refunded": {
         "title": "Rimborso per {{name}}",
-        "text": "I tuoi soldi stanno tornando."
+        "text": "Il rimborso è in arrivo."
       },
       "refund_requested": {
         "title": "Richiesta di rimborso per {{name}}",
-        "text": "Qualcuno ha chiesto un rimborso alla tua organizzazione."
+        "text": "Qualcuno ha chiesto un rimborso al tuo club."
       },
       "refund_declined": {
         "title": "Rimborso rifiutato per {{name}}",
@@ -47,14 +47,14 @@
       },
       "review_decision": {
         "approved": {
-          "club": "La tua organizzazione {{name}} è online",
+          "club": "Il tuo club {{name}} è online",
           "claim": "Ora puoi gestire {{name}}",
           "event": "Il tuo evento {{name}} è online",
           "position": "La tua posizione {{name}} è online",
-          "text": "È stato approvato."
+          "text": "Tutto approvato."
         },
         "rejected": {
-          "club": "La tua organizzazione {{name}} non è stata approvata",
+          "club": "Il tuo club {{name}} non è stato approvato",
           "claim": "La tua richiesta per {{name}} non è stata approvata",
           "event": "Il tuo evento {{name}} non è stato approvato",
           "position": "La tua posizione {{name}} non è stata approvata",
@@ -62,8 +62,8 @@
         }
       },
       "club_invitation": {
-        "title": "Sei stato invitato ad aiutare a gestire {{name}}",
-        "text": "Accetta per accedere al pannello dell'organizzazione."
+        "title": "Invito a gestire {{name}}",
+        "text": "Accetta per accedere al pannello del club."
       }
     }
   }

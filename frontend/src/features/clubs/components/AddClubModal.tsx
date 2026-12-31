@@ -340,7 +340,8 @@ export function ClubForm({
             <FieldLabel htmlFor="instagram-handle">
               {t("forms.instagramHandle")}
             </FieldLabel>
-            <div className="relative">
+            {/* Left-to-right in every language, as the handle it spells is. */}
+            <div dir="ltr" className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                 @
               </span>

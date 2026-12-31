@@ -4,6 +4,7 @@ import { ProfileListSection } from "@/features/profile/components/ProfileListSec
 import type { ProfileSubmissionRow } from "@/features/profile/hooks/useMySubmissions";
 import { ItemRow } from "@/shared/ui/item";
 import { ImageTile } from "@/shared/ui/tile";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 interface ProfileSubmissionSectionProps {
   title: string;
@@ -18,7 +19,7 @@ interface ProfileSubmissionSectionProps {
 /** The things of one kind the visitor submitted: each with where it stands in review and when it was sent. */
 export function ProfileSubmissionSection({ title, rows, isPending, icon: Icon, empty }: ProfileSubmissionSectionProps) {
   const { t, i18n } = useTranslation();
-  const dateFormat = new Intl.DateTimeFormat(i18n.language, { month: "short", day: "numeric", year: "numeric" });
+  const dateFormat = dateTimeFormat(i18n.language, { month: "short", day: "numeric", year: "numeric" });
   return (
     <ProfileListSection
       title={title}

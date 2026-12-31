@@ -1,8 +1,8 @@
 {
   "premium": {
     "name": "Wat's Next",
-    "headline": "Bawat kaganapang pangkarera na sulit puntahan.",
-    "intro": "Mga kaganapang pangkarera sa unibersidad mo, kasama ang mga online at bukas sa {{schools}} pa. {{price}} lang bawat buwan.",
+    "headline": "Bawat career event na sulit puntahan.",
+    "intro": "Mga career event sa school mo, kasama ang mga online at bukas sa {{schools}} pa. {{price}} lang bawat buwan.",
     "tag": {
       "hello": "Kumusta",
       "myNameIs": "ako si"
@@ -12,7 +12,7 @@
       "month": "{{price}} bawat buwan",
       "monthNote": "Kanselahin kahit kailan",
       "term": "{{price}} para sa apat na buwan",
-      "termNote": "Katumbas ng {{price}} bawat buwan",
+      "termNote": "Apat na buwan, kaya {{price}} bawat buwan",
       "join": "Sumali sa halagang {{plan}}"
     },
     "testMode": {
@@ -22,45 +22,45 @@
     "joined": {
       "title": "Kasali ka na, {{name}}.",
       "titleNoName": "Kasali ka na.",
-      "text": "Pumili ng larangan sa ibaba at tingnan kung ano ang paparating.",
+      "text": "Pumili ng field sa ibaba at tingnan kung ano ang paparating.",
       "waiting": "Kinukumpirma ang bayad mo. Ilang segundo lang ito.",
       "late": "Mas matagal kaysa karaniwan ang bayad mo. Tingnan ulit pagkalipas ng isang minuto."
     },
     "list": {
-      "events": "kaganapang pangkarera",
-      "events_other": "mga kaganapang pangkarera",
-      "events_one": "kaganapang pangkarera",
-      "positions": "posisyong pangkarera",
-      "positions_other": "mga posisyong pangkarera",
-      "positions_one": "posisyong pangkarera",
-      "searchPlaceholder": "Maghanap ng kompanya, larangan o club",
-      "fields": "Salain ayon sa larangan",
-      "allSchools": "Lahat ng unibersidad",
+      "events": "career event",
+      "events_other": "career event",
+      "events_one": "career event",
+      "positions": "career position",
+      "positions_other": "career position",
+      "positions_one": "career position",
+      "searchPlaceholder": "Maghanap ng kumpanya, field o club",
+      "fields": "I-filter ayon sa field",
+      "allSchools": "Lahat ng school",
       "online": "Online",
-      "open": "Bukas sa lahat ng unibersidad",
+      "open": "Bukas sa kahit anong school",
       "emptyTitle": "Wala pang laman dito ngayon",
-      "emptyText": "Araw-araw nagpo-post ang mga club. Sumubok ng ibang larangan o linisin ang mga filter."
+      "emptyText": "Araw-araw nagpo-post ang mga club. Sumubok ng ibang field o i-clear ang mga filter."
     },
     "topics": {
-      "tech": "Teknolohiya",
+      "tech": "Tech",
       "consulting": "Consulting",
-      "medicine": "Medisina",
-      "mcat": "Paghahanda sa MCAT",
-      "lsat": "Paghahanda sa LSAT",
-      "finance": "Pananalapi",
+      "medicine": "Medicine",
+      "mcat": "MCAT prep",
+      "lsat": "LSAT prep",
+      "finance": "Finance",
       "quant": "Quant",
-      "law": "Batas",
-      "engineering": "Inhinyeriya",
+      "law": "Law",
+      "engineering": "Engineering",
       "networking": "Networking",
       "resume_interview": "Resume at interview",
       "hackathon": "Mga hackathon",
-      "general_career": "Simula ng karera"
+      "general_career": "Career basics"
     },
     "card": {
       "yourCampus": "Sa campus mo",
       "online": "Online, kaya puwede kang sumali kahit saan",
-      "open": "Bukas sa mga estudyante ng kahit anong unibersidad",
-      "ask": "Magtanong muna sa club kung taga-ibang unibersidad ka",
+      "open": "Bukas sa mga estudyante ng kahit anong school",
+      "ask": "Magtanong muna sa club kung taga-ibang school ka",
       "with": "Kasama ang {{companies}}"
     },
     "locked": {
@@ -69,53 +69,53 @@
     },
     "inside": {
       "title": "Ang makukuha mo",
-      "eventsTitle": "Mga kaganapan sa ibang unibersidad na talagang mapupuntahan mo",
+      "eventsTitle": "Mga event sa ibang school na talagang mapupuntahan mo",
       "eventsText": "Nauuna ang mga online o bukas sa kahit sinong estudyante. Kapag hindi sinabi ng post kung sino ang puwedeng pumunta, sasabihin ng card na magtanong sa club.",
       "campusTitle": "Lahat sa sarili mong campus",
       "campusText": "Usapan kasama ang mga recruiter, case competition, coffee chat at workshop.",
-      "companiesTitle": "Sino ang naroon",
-      "companiesText": "Kapag may kompanyang nag-host, nag-sponsor o dumalo, makikita mo ang pangalan nito bago ka pumunta.",
-      "fieldsTitle": "Larangan mo lang",
-      "fieldsText": "Teknolohiya, consulting, medisina, inhinyeriya, batas at iba pa. Pumili ng isa at iyon lang ang makikita mo.",
-      "note": "Online ngayon: {{online}} sa {{events}}. Bukas sa lahat ng unibersidad: {{open}}. Kanselahin kahit kailan at gamitin pa rin hanggang matapos ang panahong binayaran mo."
+      "companiesTitle": "Kung sino ang pupunta",
+      "companiesText": "Kapag may kumpanyang nag-host, nag-sponsor o dumalo, makikita mo ang pangalan nito bago ka pumunta.",
+      "fieldsTitle": "Field mo lang",
+      "fieldsText": "Tech, consulting, medicine, engineering, law at iba pa. Pumili ng isa at iyon lang ang makikita mo.",
+      "note": "Online ngayon: {{online}} sa {{events}}. Bukas sa kahit anong school: {{open}}. Kanselahin kahit kailan at gamitin pa rin hanggang matapos ang panahong binayaran mo."
     },
     "company": {
       "title": "Kumukuha ka ba ng mga estudyante?",
-      "text": "Ang mga kaganapan ding ito bilang data para sa team mo, {{price}} bawat buwan.",
-      "action": "Tingnan ang data para sa kompanya"
+      "text": "Ang mga event ding ito bilang data para sa team mo, {{price}} bawat buwan.",
+      "action": "Tingnan ang data para sa kumpanya"
     },
     "pointer": {
       "title": "Naghahanap sa labas ng campus?",
-      "text": "Idinaragdag ng Wat's Next ang mga online at bukas na kaganapang pangkarera sa {{schools}} pang unibersidad.",
+      "text": "Idinaragdag ng Wat's Next ang mga online at bukas na career event sa {{schools}} pang school.",
       "action": "Tingnan"
     },
     "data": {
-      "title": "Mga kaganapang pangkarera sa campus, bilang data.",
-      "intro": "Bawat paparating na kaganapang pangkarera sa {{schools}} unibersidad, sa isang simpleng API. Ang presyo ay {{plan}}.",
+      "title": "Mga career event sa campus, bilang data.",
+      "intro": "Bawat paparating na career event sa {{schools}} school, sa isang simpleng API. Ang presyo ay {{plan}}.",
       "getKey": "Kumuha ng key sa halagang {{plan}}",
-      "manageKeys": "Pamahalaan ang mga key mo",
+      "manageKeys": "I-manage ang mga key mo",
       "joined": "Kasali ka na. Gawin ang una mong key at makapagsisimula ka na.",
       "recordTitle": "Isang record",
-      "recordText": "Isang totoong kaganapan, eksaktong gaya ng ipinapadala ng API. Mga katotohanan lang: walang caption, larawan o email.",
+      "recordText": "Isang totoong event, eksaktong gaya ng ipinapadala ng API. Facts lang: walang caption, larawan o email.",
       "tryTitle": "Subukan",
-      "tryText": "Humihingi ito ng mga online na kaganapan sa teknolohiya. Ilagay ang sarili mong key kapalit ng w2d_your_key.",
+      "tryText": "Humihingi ito ng mga online na tech event. Ilagay ang sarili mong key kapalit ng w2d_your_key.",
       "filtersTitle": "Mga filter",
       "filtersText": "Idagdag ang mga ito sa address, isa-isa o sabay-sabay.",
       "filters": {
-        "topic": "Isang larangan, gaya ng tech o consulting",
-        "school": "Maikling pangalan ng unibersidad, gaya ng uwaterloo",
-        "online": "true para sa mga online na kaganapan lang",
+        "topic": "Isang field, gaya ng tech o consulting",
+        "school": "Maikling pangalan ng school, gaya ng uwaterloo",
+        "online": "true para sa mga online na event lang",
         "open_to": "Sino ang puwedeng pumunta, gaya ng any_student",
-        "company": "Kompanyang binanggit sa kaganapan",
+        "company": "Kumpanyang binanggit sa event",
         "time": "Petsa at oras, gaya ng 2027-01-15T09:00:00Z",
-        "cursor": "next_cursor mula sa huling sagot, para makuha ang susunod na pahina"
+        "cursor": "next_cursor mula sa huling sagot, para makuha ang susunod na page"
       },
       "limitsTitle": "Mga limitasyon",
-      "limits": "{{minute}} request bawat minuto, {{month}} bawat buwan at {{page}} record bawat pahina."
+      "limits": "{{minute}} request bawat minuto, {{month}} bawat buwan at {{page}} record bawat page."
     },
     "billing": {
-      "tab": "Pagbabayad",
-      "company": "Data para sa kompanya",
+      "tab": "Billing",
+      "company": "Data para sa kumpanya",
       "active": "Aktibo",
       "pastDue": "Hindi natuloy ang bayad",
       "ending": "Kinansela",
@@ -139,7 +139,7 @@
       "payments": "Mga nakaraang bayad",
       "open": "Hindi pa bayad",
       "receipt": "Resibo",
-      "loadFailed": "Hindi ma-load ang pagbabayad mo."
+      "loadFailed": "Hindi ma-load ang billing mo."
     },
     "keys": {
       "title": "Mga API key",
@@ -149,8 +149,8 @@
       "details": "Ginawa noong {{date}}. {{used}} sa {{limit}} request ngayong buwan.",
       "newTitle": "Kopyahin na ang bago mong key",
       "newText": "Ngayon mo lang ito makikita. Ingatan ito gaya ng password.",
-      "delete": "Burahin ang key na nagtatapos sa {{last4}}",
-      "deleteTitle": "Burahin ang key na ito?",
+      "delete": "I-delete ang key na nagtatapos sa {{last4}}",
+      "deleteTitle": "I-delete ang key na ito?",
       "deleteText": "Agad na titigil ang anumang gumagamit ng key na nagtatapos sa {{last4}}."
     }
   }

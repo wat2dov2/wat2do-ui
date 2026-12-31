@@ -6,7 +6,7 @@
       "profile": "Profil",
       "notifications": "Powiadomienia",
       "appearance": "Wygląd",
-      "promoter": "Program promotorów"
+      "promoter": "Program plakatowy"
     },
     "profile": {
       "title": "Informacje o profilu",
@@ -17,11 +17,11 @@
       "email": "E-mail",
       "editProfile": "Edytuj profil",
       "completeProfile": "Uzupełnij profil",
-      "school": "Szkoła",
-      "selectSchool": "Wybierz szkołę",
+      "school": "Uczelnia",
+      "selectSchool": "Wybierz uczelnię",
       "faculty": "Wydział",
       "selectFaculty": "Wybierz wydział",
-      "firstYearStudent": "Student pierwszego roku",
+      "firstYearStudent": "Pierwszy rok studiów",
       "interests": "Zainteresowania",
       "selectInterests": "Wybierz swoje zainteresowania",
       "avatarAlt": "Awatar",

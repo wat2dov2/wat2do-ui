@@ -114,7 +114,7 @@ export function EventDetailsModal({
             </>
           ) : displayedEvent ? (
             <>
-              <DrawerHeader className="text-left" navigation={{ previous: previousEvent ? () => showEvent(previousEvent) : undefined, next: nextEvent ? () => showEvent(nextEvent) : undefined }}>
+              <DrawerHeader className="text-start" navigation={{ previous: previousEvent ? () => showEvent(previousEvent) : undefined, next: nextEvent ? () => showEvent(nextEvent) : undefined }}>
                 <Stack
                   direction="horizontal"
                   justify="end"
@@ -144,7 +144,7 @@ export function EventDetailsModal({
                   facts={renderFacts?.(displayedEvent)}
                   onClubNavigate={onClose}
                   renderTitle={(title) => (
-                    <DrawerTitle className="text-left text-2xl font-bold leading-tight sm:text-3xl">
+                    <DrawerTitle dir="auto" className="text-2xl font-bold leading-tight sm:text-3xl">
                       {title}
                     </DrawerTitle>
                   )}

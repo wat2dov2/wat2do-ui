@@ -4,8 +4,8 @@
     "confirm": "Kumpirmahin",
     "saving": "Sine-save...",
     "edit": "I-edit",
-    "delete": "Tanggalin",
-    "success": "Tagumpay",
+    "delete": "I-delete",
+    "success": "Success",
     "error": "Error",
     "search": "Maghanap",
     "later": "Mamaya",
@@ -14,8 +14,8 @@
     "free": "Libre",
     "backToTop": "Bumalik sa itaas",
     "cancelled": "Nakansela",
-    "registration": "Pagpaparehistro",
-    "registrationRequired": "Kinakailangan ang pagpaparehistro",
+    "registration": "Registration",
+    "registrationRequired": "Kailangang mag-register",
     "price": "Presyo: {{price}}",
     "active": "Aktibo",
     "inactive": "Hindi aktibo",
@@ -26,32 +26,32 @@
     "noDescription": "Walang paglalarawan",
     "justNow": "Ngayon lang",
     "minuteAgo": "{{count}} minuto ang nakalipas",
-    "minuteAgo_other": "{{count}} minuto ang nakalipas",
+    "minuteAgo_other": "{{count}} na minuto ang nakalipas",
     "hourAgo": "{{count}} oras ang nakalipas",
-    "hourAgo_other": "{{count}} oras ang nakalipas",
+    "hourAgo_other": "{{count}} na oras ang nakalipas",
     "dayAgo": "{{count}} araw ang nakalipas",
-    "dayAgo_other": "{{count}} araw ang nakalipas",
+    "dayAgo_other": "{{count}} na araw ang nakalipas",
     "minuteAgoCompact": "{{count}}m ang nakalipas",
     "hourAgoCompact": "{{count}}h ang nakalipas",
     "dayAgoCompact": "{{count}}d ang nakalipas",
     "moreFilters": "Higit pang mga filter",
-    "event": "kaganapan",
-    "events": "mga kaganapan",
+    "event": "event",
+    "events": "mga event",
     "generating": "Nagge-generate...",
-    "pleaseWait": "Paki-hintay...",
-    "submitting": "Isinusumite...",
+    "pleaseWait": "Sandali lang...",
+    "submitting": "Sina-submit...",
     "uploading": "Nag-u-upload…",
-    "loading": "Nagloload...",
-    "loadingStatus": "Nagloload",
-    "loadingPage": "Nagloload ng pahina...",
+    "loading": "Naglo-load...",
+    "loadingStatus": "Naglo-load",
+    "loadingPage": "Nilo-load ang page...",
     "actions": "Mga aksyon",
     "view": "Tingnan",
     "never": "Hindi kailanman",
     "back": "Bumalik",
     "continue": "Magpatuloy",
     "tryAgain": "Subukang muli",
-    "at": "sa",
-    "of": "ng",
+    "at": "nang",
+    "of": "sa",
     "share": "Ibahagi",
     "export": "I-export",
     "addToCalendar": "Idagdag sa kalendaryo",
@@ -62,42 +62,42 @@
     "copied": "Nakopya na",
     "copy": "Kopyahin",
     "copyFailed": "Hindi makopya. Piliin ang text at kopyahin ito nang mano-mano.",
-    "closeDialog": "Isara ang dialogo",
+    "closeDialog": "Isara ang dialog",
     "select": "Pumili…",
     "selectPlaceholder": "Pumili...",
-    "imageLoadErrorAlt": "Error sa pag-load ng imahe",
+    "imageLoadErrorAlt": "Hindi ma-load ang larawan",
     "logo": "Logo",
     "clearFilters": "I-clear ang mga filter",
     "all": "Lahat",
     "minuteAgo_one": "{{count}} minuto ang nakalipas",
     "hourAgo_one": "{{count}} oras ang nakalipas",
     "dayAgo_one": "{{count}} araw ang nakalipas",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>nagdagdag ng {{time}}</addedTime>",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>idinagdag {{time}}</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "Bago"
     },
     "addedToWat2Do": "Idinagdag sa Wat2Do",
-    "postedBy": "Ipinaskil ni",
+    "postedBy": "Ni-post ng",
     "scrollBack": "Mag-scroll pabalik",
     "scrollForward": "Mag-scroll pasulong"
   },
   "errorBoundary": {
-    "title": "May mali",
-    "message": "May naganap na hindi inaasahang error. Pakisubukan ulit i-refresh ang pahina.",
-    "refreshPage": "I-refresh ang pahina"
+    "title": "May nagkamali",
+    "message": "May nangyaring hindi inaasahang error. Subukang i-refresh ang page.",
+    "refreshPage": "I-refresh ang page"
   },
   "navigation": {
-    "events": "Mga Kaganapan",
-    "submit": "Magsumite",
-    "clubs": "Mga organisasyon",
+    "events": "Mga event",
+    "submit": "Mag-submit",
+    "clubs": "Mga club",
     "positions": "Mga posisyon",
     "myEvents": "Aking mga event",
     "admin": "Admin",
-    "adminPanel": "Panel ng Admin",
-    "clubPanel": "Panel ng organisasyon",
-    "clubPanelTooltip": "Pamahalaan ang iyong organisasyon",
+    "adminPanel": "Admin panel",
+    "clubPanel": "Club panel",
+    "clubPanelTooltip": "I-manage ang club mo",
     "mission": "Misyon",
-    "about": "Tungkol",
+    "about": "About",
     "primary": "Pangunahing nabigasyon",
     "openMenu": "Buksan ang menu ng nabigasyon",
     "switchToLightMode": "Lumipat sa light mode",
@@ -107,22 +107,22 @@
   "siteBanner": {
     "businessSupport": {
       "message": "Gusto naming suportahan ang isang negosyo malapit sa {{schoolName}} sa pamamagitan ng libreng pag-advertise rito.",
-      "cta": "Magsumite ng form"
+      "cta": "Mag-submit ng form"
     },
     "examSeason": {
       "message": "Good luck sa exams! 🍀",
-      "cta": "Tingnan ang mga kaganapang pampawala ng stress"
+      "cta": "Tingnan ang mga pang-destress na event"
     },
-    "localUniversity": "iyong unibersidad",
+    "localUniversity": "unibersidad mo",
     "partnerEvent": {
-      "message": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}, sa {{venue}}. {{discount}} diskwento gamit ang code na {{code}}.",
-      "messageWithoutVenue": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} diskwento gamit ang code na {{code}}.",
+      "message": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}, sa {{venue}}. {{discount}} off gamit ang code na {{code}}.",
+      "messageWithoutVenue": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} off gamit ang code na {{code}}.",
       "cta": "Tingnan ang post",
-      "ctaWithoutPost": "Tingnan ang kaganapan"
+      "ctaWithoutPost": "Tingnan ang event"
     },
     "termStart": {
-      "spring": "Magsisimula ang spring term sa {{date}}. Abangan ang pagdami ng mga kaganapan! 🎒",
-      "winter": "Magsisimula ang winter term sa {{date}}. Abangan ang pagdami ng mga kaganapan! 🎒"
+      "spring": "Magsisimula ang spring term sa {{date}}. Abangan ang pagdami ng mga event! 🎒",
+      "winter": "Magsisimula ang winter term sa {{date}}. Abangan ang pagdami ng mga event! 🎒"
     }
   },
   "cookieChoice": {
@@ -147,13 +147,13 @@
   "modals": {
     "welcome": {
       "title": "Maligayang pagdating sa wat2do",
-      "description": "Tuklasin ang mga kaganapan sa kampus, makipag-ugnayan sa mga organisasyon, at huwag palampasin ang mga nangyayari."
+      "description": "Tuklasin ang mga event sa campus, makilala ang mga club, at huwag palampasin ang mga nangyayari."
     },
     "signIn": {
       "title": "Mag-sign in",
       "description": "Piliin kung paano mo gustong magpatuloy",
       "username": "username",
-      "signInToSavePreferences": "Mag-sign in upang i-save ang mga kagustuhan",
+      "signInToSavePreferences": "Mag-sign in para ma-save ang mga preference mo",
       "continueWithGoogle": "Magpatuloy gamit ang Google"
     },
     "signOut": {
@@ -161,9 +161,9 @@
     },
     "getStarted": "Magsimula",
     "profile": {
-      "title": "Piliin ang iyong fakultad",
-      "description": "Piliin ang iyong fakultad at taon",
-      "firstYearQuestion": "Ikaw ba ay isang estudyante sa unang taon?"
+      "title": "Piliin ang faculty mo",
+      "description": "Piliin ang faculty at year mo",
+      "firstYearQuestion": "First year student ka ba?"
     },
     "interests": {
       "description": "Piliin ang mga paksang interesado ka",
@@ -171,16 +171,16 @@
     },
     "allSet": {
       "title": "Handa na!",
-      "description": "Handa ka nang magsimula sa paggalugad ng mga kaganapan",
-      "year": "Taon",
-      "firstYear": "Unang Taon",
-      "returningStudent": "Umuuwi na Estudyante",
-      "startExploring": "Magsimulang Maghanap"
+      "description": "Handa ka nang mag-explore ng mga event",
+      "year": "Year",
+      "firstYear": "First year",
+      "returningStudent": "Returning student",
+      "startExploring": "Mag-explore na"
     },
     "otp": {
       "description": "Ilagay ang 6-digit na code na ipinadala sa {{email}}",
-      "verifying": "Tini-verify...",
-      "enterCode": "Ilagay ang code sa beripikasyon",
+      "verifying": "Vine-verify...",
+      "enterCode": "Ilagay ang verification code",
       "changeEmail": "Palitan ang email",
       "verifyEmail": "I-verify ang iyong email"
     }
@@ -192,45 +192,45 @@
     "startsFrom": "Simula sa",
     "startDate": "Petsa ng simula",
     "startTime": "Oras ng simula",
-    "title": "Pamagat",
-    "location": "Lokasyon",
+    "title": "Title",
+    "location": "Lugar",
     "price": "Presyo",
     "minimumPrice": "Minimum na presyo",
-    "added_at": "Kamakailan lang idinagdag",
+    "added_at": "Bagong dagdag",
     "category": "Kategorya",
     "food": "Pagkain",
-    "employersOnCampus": "Networking events",
+    "employersOnCampus": "Mga networking event",
     "freeFoodOnCampus": "Libreng pagkain",
     "competitions": "Mga kompetisyon",
-    "featured": "Tampok",
+    "featured": "Featured",
     "sportsGame": "Mga laban ng varsity",
     "recurring": "Paulit-ulit",
     "searchFood": "Maghanap ng pagkain...",
-    "addedSince": "Idinagdag mula nang",
-    "sort": "Ayusin",
+    "addedSince": "Idinagdag simula",
+    "sort": "I-sort",
     "min": "Min",
     "max": "Max",
-    "today": "Ngayon",
+    "today": "Ngayong araw",
     "forYou": "Para sa Iyo",
     "going": "Pupunta",
     "dateRange": "Saklaw ng Petsa",
-    "dayOfWeek": "Araw ng Linggo",
-    "onlyShowEventsRequiringRegistration": "Ipakita lamang ang mga kaganapang nangangailangan ng rehistrasyon",
-    "maxPrice": "Pinakamataas na Presyo",
+    "dayOfWeek": "Araw sa linggo",
+    "onlyShowEventsRequiringRegistration": "Ipakita lang ang mga event na kailangang mag-register",
+    "maxPrice": "Maximum na presyo",
     "asc": "Pataas",
     "desc": "Pababa",
-    "ascending": "Paakyat",
-    "descending": "Pababang",
-    "club": "Organisasyon",
-    "searchClub": "Maghanap ng organisasyon...",
-    "noClubs": "Walang magagamit na mga organisasyon",
-    "anyPrice": "Anumang presyo",
+    "ascending": "Pataas",
+    "descending": "Pababa",
+    "club": "Club",
+    "searchClub": "Maghanap ng club...",
+    "noClubs": "Walang available na club",
+    "anyPrice": "Kahit anong presyo",
     "clearSection": "I-clear ang {{section}}",
     "allLocations": "Lahat ng lugar",
     "hostScope": {
       "label": "Sino ang nagpapatakbo ng mga event",
-      "clubs": "Mga organisasyon lang",
-      "all": "Mga organisasyon at unibersidad",
+      "clubs": "Mga club lang",
+      "all": "Mga club at unibersidad",
       "institutional": "Unibersidad lang"
     },
     "otherPlaces": "Iba pang lugar",
@@ -242,27 +242,27 @@
     "locationCount_other": "{{count}} na lugar",
     "selectAllMatches": "Piliin ang {{count}} resulta",
     "selectAllMatches_one": "Piliin ang {{count}} resulta",
-    "selectAllMatches_other": "Piliin lahat ng {{count}} resulta"
+    "selectAllMatches_other": "Piliin ang {{count}} na resulta"
   },
   "commands": {
-    "commands": "Mga Utos",
+    "commands": "Mga command",
     "personal": "Personal",
     "personalSettings": "Mga Personal na Setting",
-    "commandPalette": "Palette ng Utos",
-    "commandPaletteDescription": "Maghanap ng mga utos, aksyon, at setting",
-    "commandPaletteDescriptionDefault": "Maghanap ng utos na tatakbuhin...",
-    "typeCommand": "I-type ang utos o maghanap...",
-    "searchEvents": "Maghanap ng mga Kaganapan",
-    "showTodaysEvents": "Ipakita ang Mga Kaganapan Ngayon",
-    "showFreeEvents": "Ipakita ang mga Libreng Kaganapan",
-    "showPersonalizedEvents": "Ipakita ang Mga Personalized na Kaganapan",
+    "commandPalette": "Command palette",
+    "commandPaletteDescription": "Maghanap ng mga command, action, at setting",
+    "commandPaletteDescriptionDefault": "Maghanap ng command...",
+    "typeCommand": "Mag-type ng command o maghanap...",
+    "searchEvents": "Maghanap ng mga event",
+    "showTodaysEvents": "Ipakita ang mga event ngayong araw",
+    "showFreeEvents": "Ipakita ang mga libreng event",
+    "showPersonalizedEvents": "Ipakita ang mga personalized na event",
     "openFilters": "Buksan ang Mga Filter",
-    "createNewEvent": "Magsumite ng event",
+    "createNewEvent": "Mag-submit ng event",
     "goingEvents": "Mga event na pupuntahan",
-    "notificationPreferences": "Mga Kagustuhan sa Abiso",
+    "notificationPreferences": "Mga preference sa notification",
     "themeAppearance": "Tema at Hitsura",
     "helpSupport": "Tulong at Suporta",
-    "signInToUnlockFeatures": "Mag-sign in upang ma-access ang mga tampok",
+    "signInToUnlockFeatures": "Mag-sign in para ma-unlock ang mga feature",
     "editProfile": "I-edit ang Profile",
     "createProfile": "Gumawa ng Profile"
   },
@@ -276,22 +276,22 @@
     "saturday": "Sabado"
   },
   "forms": {
-    "eventImage": "Larawan ng Kaganapan",
+    "eventImage": "Larawan ng event",
     "selectCategory": "Pumili ng kategorya",
     "selectCategories": "Pumili ng Mga Kategorya",
-    "selectLocations": "Pumili ng Mga Lokasyon",
+    "selectLocations": "Pumili ng mga lugar",
     "selectFoods": "Pumili ng Mga Pagkain",
     "selectDays": "Pumili ng Mga Araw",
     "selectDate": "Pumili ng Petsa",
-    "selectLocation": "Pumili ng isang lokasyon",
+    "selectLocation": "Pumili ng lugar",
     "locationPlaceholder": "hal., MC 1234, SLC Great Hall",
     "selectPackage": "Pumili ng package",
     "eventTitlePlaceholder": "hal., Tech Talk: AI sa 2024",
     "clubNamePlaceholder": "hal., Computer Science Club",
-    "selectClub": "Pumili ng organisasyon",
-    "searchClubPlaceholder": "Maghanap ng mga organisasyon...",
-    "noClubFound": "Walang natagpuang organisasyon",
-    "descriptionPlaceholder": "Sabihin sa mga tao kung tungkol saan ang iyong kaganapan...",
+    "selectClub": "Pumili ng club",
+    "searchClubPlaceholder": "Maghanap ng club...",
+    "noClubFound": "Walang nahanap na club",
+    "descriptionPlaceholder": "Sabihin sa mga tao kung tungkol saan ang event mo...",
     "sourceUrl": "Link ng pinagkunan",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "Kailangan itong maging link, tulad ng instagram.com/p/abc.",
@@ -300,11 +300,11 @@
     "poster": {
       "uploading": "Ina-upload ang poster",
       "reading": "Binabasa ang poster",
-      "filled": "Pinunan namin ang mga ito. Suriin muna, saka isumite.",
-      "title": "Pamagat",
+      "filled": "Pinunan namin ang mga ito. Tingnan muna, saka i-submit.",
+      "title": "Title",
       "date": "Petsa",
       "place": "Lugar",
-      "deadline": "Mag-apply bago ang",
+      "deadline": "Deadline",
       "missing": "Wala sa poster",
       "unsure": "{{value}}. Suriin ito, baka wala ito sa poster."
     },
@@ -312,7 +312,7 @@
     "foodPlaceholder": "hal., Pizza, Meryenda",
     "posterNamePlaceholder": "hal., Main Campus Poster #1",
     "urlPlaceholder": "https://example.com",
-    "chooseEvent": "Pumili ng kaganapan",
+    "chooseEvent": "Pumili ng event",
     "addCategoryPlaceholder": "Magdagdag ng kategorya...",
     "discordPlaceholder": "https://discord.gg/...",
     "clickToUploadImage": "I-click upang mag-upload ng larawan",
@@ -321,29 +321,29 @@
     "optionalDetails": "Opsyonal na Detalye",
     "name": "Pangalan",
     "description": "Paglalarawan",
-    "unsavedChanges": "Hindi na-save na mga pagbabago",
-    "unsavedChangesDescription": "I-save o itapon ang mga pagbabago mo.",
-    "discard": "Itapon",
+    "unsavedChanges": "May mga hindi na-save na pagbabago",
+    "unsavedChangesDescription": "I-save o i-discard ang mga binago mo.",
+    "discard": "I-discard",
     "save": "I-save",
     "requiredInformation": "Kinakailangang Impormasyon",
-    "clubName": "Pangalan ng Organisasyon",
-    "clubType": "Uri ng Organisasyon",
+    "clubName": "Pangalan ng club",
+    "clubType": "Uri ng club",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "Independyente",
-    "clubNameRequired": "Kailangan ang pangalan ng organisasyon",
+    "clubNameRequired": "Kailangan ang pangalan ng club",
     "ownerEmail": "Email ng May-ari",
     "categories": "Mga Kategorya",
-    "categoryRequired": "Kailangan ang hindi bababa sa isang kategorya",
+    "categoryRequired": "Kailangan ng kahit isang kategorya",
     "add": "Idagdag",
-    "clubPageUrl": "Pahina ng Organisasyon URL",
+    "clubPageUrl": "URL ng club page",
     "clubPageUrlPlaceholder": "hal., https://example.com o 123",
     "instagramHandle": "Instagram Handle",
     "discordLink": "Discord Link",
-    "titleRequired": "Kailangan ang pamagat",
-    "clubRequired": "Kailangan ang organisasyon",
+    "titleRequired": "Kailangan ang title",
+    "clubRequired": "Kailangan ang club",
     "occurrenceRequired": "Maglagay ng kahit isang wastong petsa at oras. Dapat mas huli ang pagtatapos kaysa sa simula.",
-    "locationRequired": "Kailangan ang lokasyon",
-    "schoolRequired": "Kailangan ang paaralan",
+    "locationRequired": "Kailangan ang lugar",
+    "schoolRequired": "Kailangan ang school",
     "pickDate": "Pumili ng petsa",
     "time": "Oras",
     "occurrences": "Mga Petsa",
@@ -351,36 +351,36 @@
     "endDateTime": "Petsa at oras ng pagtatapos",
     "addDate": "Magdagdag ng petsa",
     "removeDate": "Alisin ang petsa",
-    "foodProvided": "Pagkain na Ibinigay",
-    "registration": "Kinakailangan ang pagpaparehistro",
-    "coverImage": "Pangunahing Larawan",
-    "jsonEditor": "Editor ng JSON",
-    "loadingEditor": "Ilo-load ang editor...",
-    "clickToUploadOrPasteImage": "I-click para mag-upload ng imahe o i-paste",
-    "imageTypeError": "Gumamit ng JPEG, PNG, WebP, o GIF na imahe.",
+    "foodProvided": "Pagkain",
+    "registration": "Kailangang mag-register",
+    "coverImage": "Cover image",
+    "jsonEditor": "JSON editor",
+    "loadingEditor": "Nilo-load ang editor...",
+    "clickToUploadOrPasteImage": "I-click para mag-upload ng larawan, o i-paste ito",
+    "imageTypeError": "Gumamit ng larawang JPEG, PNG, WebP, o GIF.",
     "skipImageUpload": "Laktawan at punan nang mano-mano"
   },
   "categories": {
     "artsAndCulture": "Sining",
-    "academicsAndScience": "Akademya",
-    "business": "Negosyo",
-    "communityService": "Serbisyong Pampamayanan",
+    "academicsAndScience": "Academics",
+    "business": "Business",
+    "communityService": "Community Service",
     "environment": "Kapaligiran",
     "gamesAndRecreation": "Mga Laro",
     "health": "Kalusugan",
     "mediaAndWeb": "Media",
     "politicsAndAdvocacy": "Pulitika",
     "religionAndSpirituality": "Relihiyon",
-    "events": "Mga Kaganapan",
-    "clubs": "Mga organisasyon"
+    "events": "Mga event",
+    "clubs": "Mga club"
   },
   "locations": {
     "LAX": "LAX",
     "Pollock": "Pollock",
     "TCF 1": "TCF 1",
     "SLC": "SLC",
-    "Student Union": "Unyon ng Mag-aaral",
-    "Library": "Aklatan",
+    "Student Union": "Student Union",
+    "Library": "Library",
     "Gym": "Gym"
   },
   "foods": {
@@ -388,10 +388,10 @@
     "Pizza": "Pizza",
     "Sandwiches": "Sandwich",
     "Salad": "Salad",
-    "Dessert": "Panghimagas",
+    "Dessert": "Dessert",
     "Drinks": "Inumin",
     "Vegan": "Vegan",
-    "Gluten-free": "Walang Gluten"
+    "Gluten-free": "Gluten-free"
   },
   "datePicker": {
     "previousMonth": "Nakaraang buwan",
@@ -399,47 +399,44 @@
     "pickDateTime": "Pumili ng petsa at oras"
   },
   "search": {
-    "placeholder": "Maghanap ng mga kaganapan",
-    "clear": "I-clear ang paghahanap ng kaganapan",
-    "ariaLabel": "Listahan ng mga kaganapan",
-    "suggestions": "Mga tugmang kaganapan at organisasyon"
+    "placeholder": "Maghanap ng event",
+    "clear": "I-clear ang paghahanap ng event",
+    "ariaLabel": "Listahan ng mga event",
+    "suggestions": "Mga tugmang event at club"
   },
   "schools": {
-    "school": "Paaralan",
-    "selectSchool": "Piliin ang paaralan",
-    "searchPlaceholder": "Maghanap ng mga paaralan...",
+    "school": "School",
+    "selectSchool": "Pumili ng school",
+    "searchPlaceholder": "Maghanap ng school...",
     "clearSearch": "I-clear ang paghahanap",
-    "noSchoolFound": "Walang nahanap na paaralan.",
-    "unknownSubdomainDocumentTitle": "Hindi Nahanap ang Paaralan | Wat2Do",
-    "unknownSubdomainTitle": "Wala pa kaming campus na iyon.",
-    "unknownSubdomainDescription": "Walang paaralan sa \"{{school}}\". Piliin ang sa iyo para makita ang mga kaganapan doon.",
-    "unknownSubdomainSuggestion": "Walang paaralan sa \"{{school}}\". Ang ibig mo bang sabihin ay {{suggestion}}?"
+    "noSchoolFound": "Walang nahanap na school.",
+    "unknownSubdomainDocumentTitle": "Hindi nahanap ang school | Wat2Do",
+    "unknownSubdomainTitle": "Wala pa sa Wat2Do ang campus na iyon.",
+    "unknownSubdomainDescription": "Walang school sa \"{{school}}\". Piliin ang school mo para makita kung ano ang meron doon.",
+    "unknownSubdomainSuggestion": "Walang school sa \"{{school}}\". {{suggestion}} ba ang ibig mong sabihin?"
   },
   "contact": {
-    "hero": {
-      "line1": "Ikinalulugod",
-      "line2": "kong makilala ka!"
-    },
+    "hero": "Masaya kaming makilala ka!",
     "about": {
-      "title": "Bakit namin nilikha ang Wat2Do",
+      "title": "Bakit namin ginawa ang Wat2Do",
       "summary": "Pinagsasama-sama ng Wat2Do sa iisang lugar ang mga event ng club, libreng pagkain, party, workshop at mga bukas na posisyon sa club sa mga unibersidad sa Canada at US, at naa-update ito araw-araw. Sina Tony at Erica, dalawang estudyante ng University of Waterloo, ang gumawa at nagpapatakbo nito.",
       "origin": "Nagsimula ang Wat2Do dahil naboboring kami, ganoon lang kasimple. Gusto naming humanap ng mga puwedeng gawin sa campus ng University of Waterloo pero wala kaming paraan para makita ang lahat sa isang lugar. Nang matuklasan namin ang paraan para kunin ang mga event mula sa Instagram, alam na namin ang gagawin.",
-      "captured": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} paaralan.",
-      "captured_one": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} paaralan.",
-      "captured_other": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} paaralan.",
-      "belief": "Isa ang unibersidad sa pinakamagandang panahon para sumubok ng bago. Ang mga club na hindi mo alam na umiiral ay madalas na nagdaraos ng mga welcoming at murang event na bukas sa lahat ng estudyante, mula sa mga workshop at game night hanggang sa sports at iba pa. Marami ang may libreng pagkain. Kung naghahanap ka ng trabaho, marami ring event na inisponsoran ng mga kumpanya at networking night.",
-      "problem": "Hindi kailanman naging problema na walang magawa. Ang problema ay malaman ang mga event kapag tapos na ang mga ito.",
+      "captured": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} school.",
+      "captured_one": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} school.",
+      "captured_other": " Mula Agosto 2025, mahigit {{events}} event na ang nakuha ng Wat2Do mula sa {{groups}} club at campus group sa {{count}} na school.",
+      "belief": "Isa ang unibersidad sa pinakamagandang panahon para sumubok ng bago. Ang mga club na hindi mo alam na meron pala, madalas may mga welcoming at murang event na bukas sa lahat ng estudyante, mula sa mga workshop at game night hanggang sa sports at iba pa. Marami rin ang may libreng pagkain. Kung naghahanap ka ng tr*baho (sorry), marami ring event na sponsored ng mga kumpanya at mga networking night.",
+      "problem": "Hindi naman problema na walang magawa. Ang problema, nalalaman mo lang ang mga event kapag tapos na.",
       "signature": "- Tony & Erica"
     },
     "features": {
       "title": "Ano ang magagawa mo sa Wat2Do",
       "schools": {
-        "title": "Magpalit ng paaralan",
-        "desc": "Gamitin ang school dropdown sa kaliwang itaas para makita kung ano ang nangyayari sa kahit anong paaralan."
+        "title": "Magpalit ng school",
+        "desc": "Gamitin ang school dropdown sa kaliwang itaas para makita kung ano ang nangyayari sa kahit anong school."
       },
       "discover": {
         "title": "Tingnan ang mga nangyayari",
-        "desc": "Tingnan ang mga featured at bagong event, mag-filter ayon sa pagkain, presyo, at iba pa, tingnan ito sa grid, map, o calendar, at ibahagi sa mga kaibigan."
+        "desc": "Tingnan ang mga featured at bagong event, i-filter ayon sa pagkain, presyo at iba pa, tingnan sila sa grid, mapa o kalendaryo, at ibahagi sa mga kaibigan."
       },
       "positions": {
         "title": "Mga bukas na posisyon",
@@ -447,32 +444,32 @@
       },
       "clubs": {
         "title": "Directory ng mga club",
-        "desc": "Tingnan ang lahat ng club sa paaralan mo at i-claim ang club mo bilang exec para mapamahalaan ang page nito."
+        "desc": "Tingnan ang lahat ng club sa school mo, at kung exec ka, i-claim ang club mo para ikaw ang mag-manage ng page nito."
       },
       "submit": {
-        "title": "Ipadala ang sarili mo!",
+        "title": "Idagdag ang sa iyo!",
         "desc": "Magdagdag ng event, posisyon, o club na wala pa sa listahan."
       },
       "account": {
         "title": "Mag-sign in para sa higit pa",
-        "desc": "Sa account, makakapag-save ka ng event, mamarkahan ang mga pupuntahan mo para sa mga paalala at update, at magagamit ang mga tool sa pagpapatakbo ng club."
+        "desc": "Kapag may account ka, puwede kang mag-save ng mga event, markahan ang mga pupuntahan mo para sa mga paalala at update, at gamitin ang mga tool sa pagpapatakbo ng club."
       }
     },
     "help": {
       "title": "Paano mo kami matutulungan",
-      "description": "Maglagay ng mga poster ng Wat2Do sa campus upang matulungan ang ibang estudyante na makita ang mga kaganapan bago mangyari ang mga ito. Ibibigay ng aming poster program ang lahat ng kailangan mo para makapagsimula.",
+      "description": "Maglagay ng mga poster ng Wat2Do sa campus para matulungan ang ibang estudyante na makita ang mga event bago mangyari ang mga ito. Ibibigay ng poster program namin ang lahat ng kailangan mo para makapagsimula.",
       "action": "Tumulong sa mga poster sa campus"
     },
     "form": {
       "title": "Makipag-ugnayan",
-      "description": "Ipadala ang mga tanong, mungkahi, pagwawasto, o mga ideya para sa pakikipagtulungan direkta sa koponan ng Wat2Do.",
+      "description": "Ipadala ang mga tanong, mungkahi, pagtatama, o ideya para sa partnership diretso sa Wat2Do team.",
       "email": "Email address",
       "emailPlaceholder": "you@example.com",
       "message": "Mensahe",
       "messagePlaceholder": "Paano kami makakatulong?",
       "submit": "Magpadala ng mensahe",
       "sending": "Nagpapadala ng mensahe...",
-      "success": "Salamat sa pag-abot. Naipadala na ang iyong mensahe.",
+      "success": "Salamat sa mensahe mo. Naipadala na ito.",
       "sendAnother": "Magpadala ng isa pang mensahe",
       "error": "Hindi namin maipadala ang iyong mensahe. Pakisubukang muli."
     },
@@ -480,11 +477,11 @@
       "text": "Lubos kaming nagpapasalamat sa suportang pinansyal mula sa ",
       "slef": "Student Life Endowment Fund (SLEF)",
       "wusa": " ng Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Student Life Endowment Fund Logo"
+      "logoAlt": "Logo ng Student Life Endowment Fund"
     },
     "actions": {
-      "browse": "Mag-browse ng Mga Kaganapan",
-      "explore": "Tuklasin ang mga Organisasyon"
+      "browse": "Mag-browse ng event",
+      "explore": "Tuklasin ang mga club"
     },
     "photos": {
       "label": "Mga pagbisita namin sa campus",
@@ -497,7 +494,7 @@
       "title": "Suportahan ang isang negosyo malapit sa {{schoolName}}",
       "description": "Magmungkahi ng kalapit na negosyong nangangailangan ng suporta ng mga estudyante.",
       "formTitle": "Magmungkahi ng negosyo",
-      "formDescription": "Sabihin kung bakit ito karapat-dapat suportahan. Sinusuri namin ang bawat mungkahi bago magtampok ng negosyo.",
+      "formDescription": "Sabihin kung bakit ito karapat-dapat suportahan. Sinusuri namin ang bawat mungkahi bago kami mag-feature ng negosyo.",
       "fields": {
         "businessName": {
           "label": "Pangalan ng negosyo"
@@ -510,8 +507,8 @@
           "hint": "Ilagay ang https:// o http:// sa simula ng kumpletong link."
         },
         "discount": {
-          "label": "Diskuwento para sa mga gumagamit ng wat2do (opsyonal)",
-          "hint": "Halimbawa, 10% diskuwento. Isama kung paano ito makukuha at ang mga kondisyon."
+          "label": "Discount para sa mga user ng wat2do (opsyonal)",
+          "hint": "Halimbawa, 10% off. Isama kung paano ito makukuha at ang mga kondisyon."
         },
         "reasonForSupport": {
           "label": "Bakit kailangan ng negosyong ito ng suporta?"
@@ -525,7 +522,7 @@
           "hint": "Sapat na ang tantiyang bilang. Kung hindi mo alam, ilagay ang “Hindi sigurado”."
         },
         "email": {
-          "label": "Iyong email address",
+          "label": "Email address mo",
           "hint": "Gagamitin lang namin ito para makipag-ugnayan tungkol sa iyong mungkahi."
         }
       },
@@ -554,27 +551,27 @@
         "free": "Libre, walang account",
         "source": "Kinuha mula sa Instagram"
       },
-      "titleLeadBefore": "Bawat",
+      "titleLeadBefore": "Bawat campus",
       "titleWords": {
-        "event": "kaganapan sa campus",
-        "networking": "networking na pagkakataon sa campus",
-        "social": "social event sa campus",
-        "position": "posisyon sa club sa campus"
+        "event": "event",
+        "networking": "networking event",
+        "social": "social event",
+        "position": "club position"
       },
-      "primaryAction": "Mag-browse ng events",
+      "primaryAction": "Mag-browse ng event",
       "secondaryAction": "Tungkol sa amin"
     },
     "problem": {
-      "title": "Karamihan ng mga kaganapan sa campus ay hindi umaabot sa feed mo.",
-      "description": "Inaanunsyo ng mga organisasyon sa {{school}} ang kanilang mga kaganapan sa sarili nilang Instagram account ilang araw bago nito, at ipinapakita lang ng Instagram ang bawat post sa ilan sa kanilang mga follower.",
+      "title": "Karamihan ng event sa campus, hindi umaabot sa feed mo.",
+      "description": "Ina-announce ng mga club sa {{school}} ang mga event nila sa sarili nilang Instagram account ilang araw bago ito mangyari, at ipinapakita lang ng Instagram ang bawat post sa ilan sa mga follower nila.",
       "points": {
         "buried": {
           "title": "Natatabunan sa feed mo",
-          "description": "Hindi porke naka-follow ka sa isang organisasyon ay makikita mo na ang mga post nito. Instagram ang pumipili kung ano ang makakarating sa iyo, at bihirang manaig ang mga flyer ng kaganapan sa lahat ng iba pa sa feed mo."
+          "description": "Hindi porke naka-follow ka sa isang club ay makikita mo na ang mga post nito. Instagram ang pumipili kung ano ang makakarating sa iyo, at bihirang manaig ang mga flyer ng event sa lahat ng iba pa sa feed mo."
         },
         "scattered": {
-          "title": "Daan-daang organisasyon, walang iisang feed",
-          "description": "Bawat organisasyon, samahan at team ay nagpo-post sa sarili nilang account. Hindi mo kayang i-follow ang daan-daan sa kanila, kaya ang nalalaman mo ay kung ano ang nagkataong ni-repost ng mga kaibigan mo."
+          "title": "Daan-daang club, walang iisang feed",
+          "description": "Bawat club, samahan at team ay nagpo-post sa sarili nilang account. Hindi mo kayang i-follow ang daan-daan sa kanila, kaya ang nalalaman mo lang ay kung ano ang nagkataong ni-repost ng mga kaibigan mo."
         },
         "late": {
           "title": "Kinabukasan mo na nalalaman",
@@ -582,42 +579,42 @@
         },
         "quiet": {
           "title": "Kaya parang tahimik ang campus",
-          "description": "Dahil kalat ang mga kaganapan sa daan-daang account, puwedeng magmukhang walang laman ang isang linggo kahit marami namang ginawa ang mga organisasyon."
+          "description": "Dahil kalat ang mga event sa daan-daang account, puwedeng magmukhang walang laman ang isang linggo kahit marami namang ginawa ang mga club."
         }
       }
     },
     "solution": {
       "title": "Inilalagay ng Wat2Do ang lahat sa iisang page at pinapanatili itong updated.",
-      "description": "Binabasa ng Wat2Do ang mga post ng mga club sa {{school}} at inililista ang mga kaganapan at bukas na posisyon sa club na nahahanap nito, kadalasan sa loob ng isang araw mula nang i-post. Puwede mo silang hanapin at i-filter, at i-save ang mga gusto mo.",
+      "description": "Binabasa ng Wat2Do ang mga post ng mga club sa {{school}} at inililista ang mga event at bukas na posisyon sa club na nahahanap nito, kadalasan sa loob ng isang araw mula nang i-post. Puwede mo silang hanapin at i-filter, at i-save ang mga gusto mo.",
       "stats": {
-        "clubsLabel": "organisasyong sinusubaybayan sa {{school}}",
-        "clubsLabel_one": "organisasyong sinusubaybayan sa {{school}}",
-        "clubsLabel_other": "mga organisasyong sinusubaybayan sa {{school}}",
-        "upcomingLabel": "paparating na kaganapan ngayon",
-        "upcomingLabel_one": "paparating na kaganapan ngayon",
-        "upcomingLabel_other": "mga paparating na kaganapan ngayon",
-        "newLabel": "bagong kaganapan sa nakaraang 7 araw",
-        "newLabel_one": "bagong kaganapan sa nakaraang 7 araw",
-        "newLabel_other": "mga bagong kaganapan sa nakaraang 7 araw",
-        "networkingLabel": "paparating na networking na pagkakataon",
-        "networkingLabel_one": "paparating na networking na pagkakataon",
-        "networkingLabel_other": "mga paparating na networking na pagkakataon",
-        "freeFoodLabel": "paparating na kaganapan na may libreng pagkain",
-        "freeFoodLabel_one": "paparating na kaganapan na may libreng pagkain",
-        "freeFoodLabel_other": "mga paparating na kaganapan na may libreng pagkain",
+        "clubsLabel": "club na tina-track sa {{school}}",
+        "clubsLabel_one": "club na tina-track sa {{school}}",
+        "clubsLabel_other": "club na tina-track sa {{school}}",
+        "upcomingLabel": "paparating na event ngayon",
+        "upcomingLabel_one": "paparating na event ngayon",
+        "upcomingLabel_other": "paparating na event ngayon",
+        "newLabel": "bagong event sa nakaraang 7 araw",
+        "newLabel_one": "bagong event sa nakaraang 7 araw",
+        "newLabel_other": "bagong event sa nakaraang 7 araw",
+        "networkingLabel": "paparating na networking event",
+        "networkingLabel_one": "paparating na networking event",
+        "networkingLabel_other": "paparating na networking event",
+        "freeFoodLabel": "paparating na event na may libreng pagkain",
+        "freeFoodLabel_one": "paparating na event na may libreng pagkain",
+        "freeFoodLabel_other": "paparating na event na may libreng pagkain",
         "positionsLabel": "bukas na posisyon sa club",
         "positionsLabel_one": "bukas na posisyon sa club",
-        "positionsLabel_other": "mga bukas na posisyon sa club"
+        "positionsLabel_other": "bukas na posisyon sa club"
       }
     },
     "features": {
       "filters": {
         "title": "Libreng pagkain sa isang tap",
-        "description": "I-on ang Libreng pagkain at libreng events na may pagkain lang ang ipapakita ng feed. Paliitin pa ayon sa araw, presyo, club at lokasyon."
+        "description": "I-on ang Libreng pagkain at mga libreng event na may pagkain lang ang ipapakita ng feed. I-filter pa ayon sa araw, presyo, club at lugar."
       },
       "clubs": {
-        "title": "Hanapin ang mga organisasyong hindi mo alam na meron pala",
-        "description": "I-browse ang mga organisasyon sa {{school}} at i-follow ang mga gusto mo. Kapag gusto mong sumali, nakalista rin ang mga bakanteng posisyon nila."
+        "title": "Hanapin ang mga club na hindi mo alam na meron pala",
+        "description": "I-browse ang mga club sa {{school}} at i-follow ang mga gusto mo. Kapag gusto mong sumali, nakalista rin ang mga bukas na posisyon nila."
       }
     },
     "faq": {
@@ -625,38 +622,38 @@
       "items": {
         "free": {
           "question": "Libre ba ang Wat2Do?",
-          "answer": "Oo. Libre ang Wat2Do para sa mga estudyante, at puwede mong i-browse ang lahat ng kaganapan kahit walang account. Mag-sign in para markahan ang mga kaganapan bilang Pupunta at makatanggap ng mga paalala."
+          "answer": "Oo. Libre ang Wat2Do para sa mga estudyante, at puwede mong i-browse ang lahat ng event kahit walang account. Mag-sign in para markahan ang mga event bilang Pupunta at makatanggap ng mga paalala."
         },
         "clubs": {
-          "question": "Kailangan bang mag-sign up ng organisasyon ko?",
-          "answer": "Hindi. Kung nagpo-post ang organisasyon mo ng mga kaganapan sa isang public na Instagram account, kusa itong makukuha ng Wat2Do. Puwede mo ring i-claim ang page ng organisasyon mo para ikaw ang mag-manage nito."
+          "question": "Kailangan bang mag-sign up ng club ko?",
+          "answer": "Hindi. Kung nagpo-post ang club mo ng mga event sa isang public na Instagram account, kusa itong makukuha ng Wat2Do. Puwede mo ring i-claim ang page ng club mo para ikaw ang mag-manage nito."
         },
         "speed": {
-          "question": "Gaano kabilis lumalabas ang mga bagong kaganapan?",
-          "answer": "Karamihan sa mga bagong kaganapan ay lumalabas sa loob ng 19 na oras matapos itong i-post ng organisasyon."
+          "question": "Gaano kabilis lumalabas ang mga bagong event?",
+          "answer": "Karamihan sa mga bagong event ay lumalabas sa loob ng 19 na oras matapos itong i-post ng club."
         },
         "submit": {
-          "question": "Puwede ba akong magdagdag ng kaganapan?",
-          "answer": "Oo. Isumite ito mula sa page ng mga kaganapan. I-upload ang poster at pupunan ng Wat2Do ang mga detalye para sa iyo."
+          "question": "Puwede ba akong magdagdag ng event?",
+          "answer": "Oo. I-submit ito mula sa page ng mga event. I-upload ang poster at pupunan ng Wat2Do ang mga detalye para sa iyo."
         },
         "schools": {
-          "question": "Saang mga paaralan available ang Wat2Do?",
-          "answer": "Nasa {{count}} paaralan ang Wat2Do. May sariling feed ang bawat paaralan, at puwede kang lumipat ng paaralan sa itaas ng page.",
-          "answer_one": "Nasa {{count}} paaralan ang Wat2Do. May sariling feed ang bawat paaralan, at puwede kang lumipat ng paaralan sa itaas ng page.",
-          "answer_other": "Nasa {{count}} paaralan sa Canada at US ang Wat2Do. May sariling feed ang bawat paaralan, at puwede kang lumipat ng paaralan sa itaas ng page."
+          "question": "Saang mga school available ang Wat2Do?",
+          "answer": "Nasa {{count}} school ang Wat2Do. May sariling feed ang bawat school, at puwede kang lumipat ng school sa itaas ng page.",
+          "answer_one": "Nasa {{count}} school sa Canada at US ang Wat2Do. May sariling feed ang bawat school, at puwede kang lumipat ng school sa itaas ng page.",
+          "answer_other": "Nasa {{count}} na school sa Canada at US ang Wat2Do. May sariling feed ang bawat school, at puwede kang lumipat ng school sa itaas ng page."
         }
       }
     },
     "closing": {
-      "title": "Tingnan ang mga kaganapan ngayong linggo bago mangyari.",
-      "action": "Mag-browse ng events"
+      "title": "Tingnan ang mga event ngayong linggo bago pa mangyari.",
+      "action": "Mag-browse ng event"
     }
   },
   "footer": {
     "tagline": "Ang buong campus, sa iisang kalendaryo.",
     "explore": "Mag-explore",
     "company": "Kumpanya",
-    "promote": "Kumita gamit ang mga poster",
+    "promote": "Kumita sa mga poster",
     "supportLocal": "Magmungkahi ng lokal na negosyo",
     "dataPolicy": "Patakaran sa Data",
     "copyright": "© {{year}} Wat2Do",
@@ -666,7 +663,7 @@
     "allCampuses": "Lahat ng campus"
   },
   "notFound": {
-    "title": "Hindi umiiral ang page na ito.",
+    "title": "Walang ganitong page.",
     "description": "Maaaring sira ang link o nailipat na ang page. Bumalik at maghanap ng puwedeng gawin.",
     "browseEvents": "Tingnan ang mga event",
     "browseClubs": "Tingnan ang mga club"

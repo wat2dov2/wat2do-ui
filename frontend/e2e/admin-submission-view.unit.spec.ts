@@ -216,7 +216,7 @@ test("the review sheet shows the submission as its event page, inert, then every
   // The event page's own layout: the title heading, the date, place, food, cost and registration facts,
   // the main action card, About and its source link, and the host with the club's loaded name.
   expect(preview).toContain('aria-hidden="true"');
-  expect(preview).toContain('<h1 class="text-2xl font-bold leading-tight sm:text-3xl">Blitz night</h1>');
+  expect(preview).toContain('<h1 dir="auto" class="text-2xl font-bold leading-tight sm:text-3xl">Blitz night</h1>');
   for (const shown of [
     "Highland Hall", "$5", "common.registrationRequired", "events.notifyMe.action", "events.aboutEvent",
     "Ten-minute games.", "events.sourceUrl", "https://instagram.com/p/abc", "events.hostedBy", "Chess Club at UTSC",

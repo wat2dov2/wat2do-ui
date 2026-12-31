@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next"
 
 import { cn } from "@/shared/lib/utils"
 import { Button, buttonVariants } from "@/shared/ui/button"
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat"
 import { ChevronLeftIcon, ChevronRightIcon, ChevronDown } from "lucide-react"
 
 function CalendarGrid({
@@ -32,8 +33,6 @@ function CalendarGrid({
       showOutsideDays={showOutsideDays}
       className={cn(
         "p-2 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(7)] bg-background group/calendar [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
-        String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
-        String.raw`rtl:**:[.rdp-button\_previous>svg]:rotate-180`,
         className
       )}
       captionLayout={captionLayout}
@@ -81,14 +80,14 @@ function CalendarGrid({
         week_number_header: "select-none w-(--cell-size)",
         week_number: "text-[0.8rem] select-none text-muted-foreground",
         day: cn(
-          "relative w-full rounded-(--cell-radius) h-full p-0 text-center [&:last-child[data-selected=true]_button]:rounded-r-(--cell-radius) group/day aspect-square select-none",
+          "relative w-full rounded-(--cell-radius) h-full p-0 text-center [&:last-child[data-selected=true]_button]:rounded-e-(--cell-radius) group/day aspect-square select-none",
           props.showWeekNumber
             ? "[&:nth-child(2)[data-selected=true]_button]:rounded-l-(--cell-radius)"
             : "[&:first-child[data-selected=true]_button]:rounded-l-(--cell-radius)]"
         ),
-        range_start: "rounded-l-(--cell-radius) bg-secondary relative after:bg-secondary after:absolute after:inset-y-0 after:w-4 after:right-0 -z-0 isolate",
+        range_start: "rounded-s-(--cell-radius) bg-secondary relative after:bg-secondary after:absolute after:inset-y-0 after:w-4 after:end-0 -z-0 isolate",
         range_middle: "rounded-none",
-        range_end: "rounded-r-(--cell-radius) bg-secondary relative after:bg-secondary after:absolute after:inset-y-0 after:w-4 after:left-0 -z-0 isolate",
+        range_end: "rounded-e-(--cell-radius) bg-secondary relative after:bg-secondary after:absolute after:inset-y-0 after:w-4 after:start-0 -z-0 isolate",
         today: "bg-secondary text-foreground rounded-xl data-[selected=true]:rounded-none",
         outside: "text-muted-foreground aria-selected:text-muted-foreground",
         disabled: "text-muted-foreground opacity-50",
@@ -148,7 +147,7 @@ function CalendarGrid({
 function useCalendarDateText(language: string) {
   return React.useMemo(() => {
     const formatter = (options: Intl.DateTimeFormatOptions) => {
-      const format = new Intl.DateTimeFormat(language, options)
+      const format = dateTimeFormat(language, options)
       return (date: Date) => format.format(date)
     }
     return {
@@ -193,7 +192,7 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       className={cn(
-        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[range-middle=true]:bg-secondary data-[range-middle=true]:text-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 dark:hover:text-foreground relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-r-(--cell-radius) data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) [&>span]:text-xs [&>span]:opacity-70",
+        "data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground data-[range-middle=true]:bg-secondary data-[range-middle=true]:text-foreground data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground data-[range-end=true]:bg-primary data-[range-end=true]:text-primary-foreground group-data-[focused=true]/day:border-ring group-data-[focused=true]/day:ring-ring/50 dark:hover:text-foreground relative isolate z-10 flex aspect-square size-auto w-full min-w-(--cell-size) flex-col gap-1 border-0 leading-none font-normal group-data-[focused=true]/day:relative group-data-[focused=true]/day:z-10 group-data-[focused=true]/day:ring-[3px] data-[range-end=true]:rounded-(--cell-radius) data-[range-end=true]:rounded-e-(--cell-radius) data-[range-middle=true]:rounded-none data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-s-(--cell-radius) [&>span]:text-xs [&>span]:opacity-70",
         className
       )}
       {...props}

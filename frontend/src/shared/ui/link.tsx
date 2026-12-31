@@ -62,7 +62,7 @@ function IconLink({ icon, children, className, ...props }: IconLinkProps) {
       {...props}
     >
       {icon}
-      <span className="min-w-0 truncate">{children}</span>
+      <span dir="auto" className="min-w-0 truncate">{children}</span>
     </Link>
   )
 }

@@ -119,7 +119,7 @@ function CampusDayFoldRow({ fold, day, open, onToggle }: CampusDayFoldRowProps) 
       <Landmark aria-hidden="true" className="text-muted-foreground" />
       {open ? t("events.showFewer") : t("events.moreOnCampus", { number: fold.count.toLocaleString(i18n.language) })}
       {day ? <span className="truncate font-normal text-muted-foreground">{day}</span> : null}
-      <ChevronDown aria-hidden="true" className={cn("ml-auto text-muted-foreground transition-transform", open && "rotate-180")} />
+      <ChevronDown aria-hidden="true" className={cn("ms-auto text-muted-foreground transition-transform", open && "rotate-180")} />
     </Button>
   );
 }

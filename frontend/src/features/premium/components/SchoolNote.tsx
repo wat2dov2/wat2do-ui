@@ -12,7 +12,7 @@ export function SchoolNote({ school }: { school: string }) {
     <span className="flex h-[1lh] items-center gap-1">
       <SchoolIcon school={school} className="size-3.5" />
       {/* The line is as tall as its letters, so the name gets room of its own for a g or a p. */}
-      <span className="-my-0.5 min-w-0 truncate py-0.5">
+      <span dir="auto" className="-my-0.5 min-w-0 truncate py-0.5">
         {school === ownSchool ? t("premium.card.yourCampus") : getSchoolName(school)}
       </span>
     </span>

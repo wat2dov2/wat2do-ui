@@ -14,7 +14,10 @@ export interface SignupPromptPoster {
 export interface SignupPromptHighlights {
   /** Events on now or still to come at the school. */
   eventCount: number;
-  /** Up to `posterCount` posters of different events to come, soonest first. */
+  /**
+   * Up to `posterCount` posters of different events to come, soonest first: one a club,
+   * and a club's second only where too few clubs have one.
+   */
   posters: SignupPromptPoster[];
 }
 
@@ -25,17 +28,22 @@ export function signupPromptHighlights(
   posterCount: number,
 ): SignupPromptHighlights {
   const active = events.filter((event) => hasActiveEventOccurrence(event, now));
-  const posters: SignupPromptPoster[] = [];
-  const seenTitles = new Set<string>();
-  for (const event of active) {
-    if (posters.length === posterCount) break;
-    if (!event.source_image_url || seenTitles.has(event.title)) continue;
-    seenTitles.add(event.title);
-    posters.push({
-      src: posterThumbnailUrl(event.source_image_url),
-      fallbackSrc: event.source_image_url,
-      handle: event.ig_handle ?? null,
+  const titles = new Set<string>();
+  const clubs = new Set<string | null>();
+  const firstOfClub: SignupPromptPoster[] = [];
+  const laterOfClub: SignupPromptPoster[] = [];
+  for (const { title, club, source_image_url: image, ig_handle } of active) {
+    if (!image || titles.has(title)) continue;
+    titles.add(title);
+    (clubs.has(club) ? laterOfClub : firstOfClub).push({
+      src: posterThumbnailUrl(image),
+      fallbackSrc: image,
+      handle: ig_handle ?? null,
     });
+    clubs.add(club);
   }
-  return { eventCount: active.length, posters };
+  return {
+    eventCount: active.length,
+    posters: [...firstOfClub, ...laterOfClub].slice(0, posterCount),
+  };
 }

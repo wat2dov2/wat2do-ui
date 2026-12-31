@@ -3,7 +3,7 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { formatCardDate, formatCardTime, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { formatCalendarDay, formatCardDate, formatCardTime, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
@@ -324,4 +324,42 @@ test("Instagram sticker styles follow meaning while placement varies safely by e
       expect(placements.size).toBeGreaterThanOrEqual(90);
     }
   }
+});
+
+test("a week's heading names its days in the language's own order", () => {
+  const range = (_key: string, days?: Record<string, unknown>) => `${days?.start} - ${days?.end}`;
+  const heading = (locale: string) =>
+    formatEventDateSectionRange(Date.UTC(2027, 0, 4), Date.UTC(2027, 0, 10), range, locale);
+
+  expect(heading("en-US")).toBe("Mon Jan 4 - Sun Jan 10");
+  expect(heading("de")).toBe("Mo., 4. Jan. - So., 10. Jan.");
+  expect(heading("zh")).toBe("1月4日周一 - 1月10日周日");
+  expect(heading("ko")).toBe("1월 4일 (월) - 1월 10일 (일)");
+});
+
+test("a day of the month reads as a sentence says it", () => {
+  expect(["en", "fr", "de"].map((language) => formatDayOfMonth(1, language))).toEqual(["1st", "1er", "1"]);
+  expect(formatDayOfMonth(15, "fr")).toBe("15");
+});
+
+test("every language dates a campus event on the Gregorian calendar, in its own digits", () => {
+  // Persian and Thai would otherwise say 19 Dey 1405 and the year 2570 for January 9, 2027.
+  const days = ["en", "fa", "th"].map((language) => formatCalendarDay("2027-01-09", language, { weekday: undefined }));
+  expect(days).toEqual(["January 9, 2027", "\u06f9 \u0698\u0627\u0646\u0648\u06cc\u0647\u0654 \u06f2\u06f0\u06f2\u06f7", "9 \u0e21\u0e01\u0e23\u0e32\u0e04\u0e21 2027"]);
+});
+
+test("a countdown is written in the reader's language", () => {
+  const minutes = (count: number) => count * 60_000;
+  expect(formatCountdown(minutes(3 * 1440 + 4 * 60 + 5), 0, "en")).toBe("3d 4h");
+  expect(formatCountdown(minutes(15 * 60 + 34), 0, "en")).toBe("15h 34m");
+  expect(formatCountdown(minutes(12), 0, "en")).toBe("12m");
+  expect(formatCountdown(0, 0, "en")).toBeNull();
+  expect(formatCountdown(minutes(3 * 1440 + 4 * 60), 0, "zh")).toBe("3\u5929 4\u5c0f\u65f6");
+});
+
+test("a number inside a sentence has the digits its language writes, and no separators", async () => {
+  const i18n = (await import("../src/shared/lib/i18n")).default.cloneInstance({ forkResourceStore: true });
+  for (const language of ["fa", "en"]) i18n.addResourceBundle(language, "translation", { left: "{{count}} / {{name}}" });
+  expect(i18n.t("left", { count: 2027, name: "7", lng: "fa" })).toBe("\u06f2\u06f0\u06f2\u06f7 / 7");
+  expect(i18n.t("left", { count: 2027, name: "7", lng: "en" })).toBe("2027 / 7");
 });

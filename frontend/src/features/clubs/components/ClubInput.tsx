@@ -95,8 +95,8 @@ export function ClubInput({
                 fallback={<span className="text-sm font-medium text-muted-foreground">{nameInitial(club.club_name)}</span>}
               />
               <ItemContent>
-                <ItemTitle>{getClubSocialHandle(club)}</ItemTitle>
-                <ItemDescription>{club.club_name}</ItemDescription>
+                <ItemTitle dir="auto">{getClubSocialHandle(club)}</ItemTitle>
+                <ItemDescription dir="auto">{club.club_name}</ItemDescription>
               </ItemContent>
             </>
           ),

@@ -8,7 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { HostScopeSelect } from "@/shared/ui/host-scope-select";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
-import { PageCountHeading } from "@/shared/ui/page-count-heading";
+import { PageCountHeading, PLACEHOLDER_COUNT } from "@/shared/ui/page-count-heading";
 import {
   Select,
   SelectContent,
@@ -44,7 +44,7 @@ interface ClubsPageHeaderProps {
 function countLabelKey(count: number | null, hostScope: ClubsHeaderState["hostScope"]) {
   if (hostScope === "institutional") return count === 1 ? "clubs.institutionLabel" : "clubs.institutionsLabel";
   if (hostScope === "all") return "clubs.clubsAndInstitutionsLabel";
-  return count === 1 ? "clubs.clubLabel" : "clubs.clubLabel_other";
+  return "clubs.clubLabel";
 }
 
 /**
@@ -66,7 +66,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
-        label={t(countLabelKey(count, state.hostScope))}
+        label={t(countLabelKey(count, state.hostScope), { count: count ?? PLACEHOLDER_COUNT })}
       />
 
       <SubmittedSearchInput
@@ -110,7 +110,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
           value={state.minEvents}
           active={state.minEvents > 0}
           onChange={(value) => state.setMinEvents(Number(value))}
-          label={`>${t("clubs.eventCount", { count: state.minEvents })}`}
+          label={t("clubs.eventCount", { count: state.minEvents })}
           inputLabel={t("clubs.minimumEvents")}
         />
         {state.allCategories.map((category) => (

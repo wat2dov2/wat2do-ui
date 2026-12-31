@@ -1,7 +1,7 @@
 {
   "settings": {
-    "saveSuccess": "Ihre Einstellungen wurden gespeichert.",
-    "saveError": "Wir konnten Ihre Einstellungen nicht speichern. Ihre Änderungen sind weiterhin vorhanden.",
+    "saveSuccess": "Deine Einstellungen wurden gespeichert.",
+    "saveError": "Deine Einstellungen konnten nicht gespeichert werden. Deine Änderungen sind noch da.",
     "tabs": {
       "profile": "Profil",
       "notifications": "Benachrichtigungen",
@@ -10,15 +10,15 @@
     },
     "profile": {
       "title": "Profilinformationen",
-      "description": "Verwalten Sie Ihre Profildetails und Präferenzen",
+      "description": "Verwalte dein Profil und deine Vorlieben",
       "status": "Profilstatus",
-      "statusComplete": "Ihr Profil ist eingerichtet und vollständig",
-      "statusIncomplete": "Vervollständigen Sie Ihr Profil, um Ihre Präferenzen für Campus-Events zu speichern",
+      "statusComplete": "Dein Profil ist vollständig eingerichtet",
+      "statusIncomplete": "Vervollständige dein Profil, um deine Vorlieben für Veranstaltungen zu speichern",
       "email": "E-Mail",
       "editProfile": "Profil bearbeiten",
       "completeProfile": "Profil vervollständigen",
-      "school": "Schule",
-      "selectSchool": "Eine Schule auswählen",
+      "school": "Hochschule",
+      "selectSchool": "Hochschule auswählen",
       "faculty": "Fakultät",
       "selectFaculty": "Fakultät auswählen",
       "firstYearStudent": "Erstsemester",
@@ -29,19 +29,19 @@
     },
     "notifications": {
       "title": "Benachrichtigungseinstellungen",
-      "description": "Wähle, wie du über Ereignisse und Updates benachrichtigt werden möchtest",
+      "description": "Wähle, wie wir dich über Veranstaltungen und Updates informieren",
       "morningEmail": "Morgen-E-Mail",
       "morningEmailDesc": "Um 9 Uhr morgens alle Veranstaltungen und Positionen erhalten, die in den letzten 24 Stunden an deiner Hochschule hinzugefügt wurden.",
       "eventReminder": "Veranstaltungserinnerungen",
-      "eventReminderDesc": "Erhalten Sie etwa eine Stunde vor einer von Ihnen ausgewählten Veranstaltung eine E-Mail.",
-      "eventChange": "Benachrichtigungen bei Veranstaltungsänderungen",
-      "eventChangeDesc": "Erhalten Sie sofort eine E-Mail, wenn sich eine ausgewählte Veranstaltung ändert.",
-      "loadFailed": "Konnte Ihre Benachrichtigungseinstellungen nicht laden.",
+      "eventReminderDesc": "Erhalte etwa eine Stunde vor jeder Veranstaltung, die du ausgewählt hast, eine E-Mail.",
+      "eventChange": "Änderungen an Veranstaltungen",
+      "eventChangeDesc": "Erhalte sofort eine E-Mail, wenn sich eine deiner ausgewählten Veranstaltungen ändert.",
+      "loadFailed": "Deine Benachrichtigungseinstellungen konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
     "appearance": {
       "language": "Sprache",
-      "languageDescription": "Wählen Sie Ihre bevorzugte Sprache"
+      "languageDescription": "Wähle deine Sprache"
     }
   }
 }

@@ -1,12 +1,12 @@
 {
   "clubPanel": {
-    "backToPanel": "返回组织面板",
-    "title": "组织面板",
-    "description": "管理您组织的活动、职位和成员",
-    "eventsDesc": "你组织的活动及其门票",
-    "positionsDesc": "您组织正在招募的职位",
+    "backToPanel": "返回社团面板",
+    "title": "社团面板",
+    "description": "管理你社团的活动、职位和成员",
+    "eventsDesc": "你社团的活动和门票",
+    "positionsDesc": "你社团正在招募的职位",
     "members": "管理团队",
-    "membersDesc": "管理组织成员",
+    "membersDesc": "管理社团成员",
     "counts": {
       "upcomingEvents": "即将举行的活动",
       "openPositions": "正在招募的职位",
@@ -15,7 +15,7 @@
     "preview": {
       "open": "预览",
       "badge": "预览",
-      "title": "访客看到的你的组织",
+      "title": "访客眼中的社团主页",
       "description": "预览中的按钮无法使用。"
     },
     "memberColumns": {
@@ -26,33 +26,33 @@
       "requested": "申请时间"
     },
     "noMembersYet": "暂无成员",
-    "noMembersDesc": "向您的组织添加成员以在此处查看他们",
+    "noMembersDesc": "给你的社团添加成员后，他们会显示在这里",
     "enterEmail": "输入电子邮箱地址",
-    "removeMemberConfirm": "您确定要移除该成员吗？他们将失去该组织的管理员管理权限。\n\n邮箱：{{email}}",
+    "removeMemberConfirm": "确定要移除这位成员吗？对方将失去该社团的管理权限。\n\n邮箱：{{email}}",
     "addSuccess": "成员添加成功！",
     "removeSuccess": "成员移除成功！",
-    "noActiveClubSelected": "未选择当前组织",
-    "noActiveClubSelectedDesc": "您目前没有配置当前组织。请先选择或加入一个组织。",
+    "noActiveClubSelected": "未选择社团",
+    "noActiveClubSelectedDesc": "你目前没有选中的社团。请先选择或加入一个社团。",
     "inviteOrAddManager": "邀请或添加管理员",
-    "inviteOrAddManagerDesc": "邀请任何邮箱协助管理您的组织。如果他们注册或登录，他们将被自动添加。",
+    "inviteOrAddManagerDesc": "输入任意邮箱，邀请对方一起管理你的社团。对方注册或登录后会自动加入。",
     "sending": "发送中...",
     "inviteAddManagerButton": "邀请 / 添加管理员",
-    "currentlyAuthorizedManagers": "当前已授权的管理员列表 - ",
+    "currentlyAuthorizedManagers": "已授权的管理员",
     "searchManagersPlaceholder": "按姓名或邮箱搜索管理员...",
-    "loadingClubMembers": "正在加载组织成员...",
-    "pendingInvitations": "待处理邀请 ({{count}})",
-    "pendingInvitationsDesc": "已被邀请管理此组织但尚未注册或登录的用户。",
+    "loadingClubMembers": "正在加载社团成员...",
+    "pendingInvitations": "待处理邀请（{{count}}）",
+    "pendingInvitationsDesc": "已被邀请管理此社团但尚未注册或登录的用户。",
     "emailAddress": "电子邮箱地址",
     "invitedAt": "邀请时间",
     "expiresAt": "过期时间",
     "revokeInvitationTitle": "撤销邀请",
     "roleOwner": "所有者",
-    "roleOfficer": "干事",
+    "roleOfficer": "管理人员",
     "roleMember": "成员",
     "remove": "移除",
     "joinDiscord": "加入 Discord 服务器",
     "invitationSentSuccess": "邀请已发送至 {{email}}！",
-    "revokeInvitationConfirm": "您确定要撤销对 {{email}} 的邀请吗？",
+    "revokeInvitationConfirm": "确定要撤销对 {{email}} 的邀请吗？",
     "addManagerFailed": "添加管理员或发送邀请失败。",
     "invitationRevokedSuccess": "邀请已成功撤销！",
     "revokeInvitationFailed": "撤销邀请失败。",
@@ -60,8 +60,8 @@
     "payoutsDesc": "通过 Stripe 收取门票款项",
     "payouts": {
       "title": "收款",
-      "intro": "你的组织售出门票后，款项会通过 Stripe 直接转入组织的银行账户。",
-      "fees": "Stripe 会从每笔订单中收取约 2.9% + 30¢ 的手续费，其余款项归你的组织。",
+      "intro": "你的社团售出门票后，款项会通过 Stripe 直接转入社团的银行账户。",
+      "fees": "Stripe 会从每笔订单中收取约 2.9% + 30¢ 的手续费，其余款项归你的社团。",
       "timing": "Stripe 会自动把款项转入你的银行账户，通常在每笔订单完成后的几个工作日内到账。首次收款可能需要 7 到 14 天。",
       "currency": "你的门票以 {{currency}} 定价。",
       "setUp": "设置收款",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "未设置",
-          "description": "在 Stripe 的安全页面上大约需要 5 分钟：填写组织的银行账户，并提供一位干事的身份证件。"
+          "description": "在 Stripe 的安全页面上大约需要 5 分钟：填写社团的银行账户，并提供一位管理人员的身份证件。"
         },
         "inProgress": {
           "label": "快完成了",
-          "description": "Stripe 还需要一些信息，你的组织才能收款。"
+          "description": "Stripe 还需要一些信息，你的社团才能收款。"
         },
         "payoutsPaused": {
           "label": "需要处理",
-          "description": "你的组织可以售票，但 Stripe 需要更多信息才能把钱转到你的银行账户。"
+          "description": "你的社团可以售票，但 Stripe 需要更多信息才能把钱转到你的银行账户。"
         },
         "ready": {
           "label": "已就绪",
-          "description": "你的组织可以售票了。款项会自动转入你的银行账户。"
+          "description": "你的社团可以售票了。款项会自动转入你的银行账户。"
         }
       }
     },

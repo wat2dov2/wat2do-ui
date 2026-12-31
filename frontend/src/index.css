@@ -244,6 +244,28 @@
   body {
     @apply bg-background text-foreground font-sans font-normal antialiased wrap-break-word;
   }
+  /* Korean separates its words with spaces, so a line ends between two of them, never inside one. */
+  :lang(ko) {
+    word-break: keep-all;
+  }
+  /* Arrows that mean back, forward, previous or next point the other way in a
+     right-to-left page. `transform` leaves an icon's own rotate, translate and
+     scale utilities, and their motions, alone. */
+  .lucide-arrow-left,
+  .lucide-arrow-right,
+  .lucide-chevron-left,
+  .lucide-chevron-right {
+    @variant rtl {
+      transform: scaleX(-1);
+    }
+  }
+  /* What clubs and visitors write (names, titles, places, handles) is marked
+     dir="auto": it reads, and is cut off, in its own language's direction, and
+     stays at the edge the text around it starts from. */
+  [dir="auto"] {
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+  }
   button,
   [role="button"] {
     cursor: pointer;

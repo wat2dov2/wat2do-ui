@@ -25,6 +25,7 @@ export function Highlighter({ children, color = "var(--muted)", padding = 2, cla
   return (
     <span
       data-slot="highlighter"
+      dir="auto"
       className={cn("highlighter", className)}
       style={{ "--highlighter-color": color, "--highlighter-padding": `${padding}px` } as CSSProperties}
     >

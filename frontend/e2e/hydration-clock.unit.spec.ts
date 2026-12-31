@@ -78,7 +78,7 @@ const { ClubEventsGrid } = source<typeof import("../src/features/events/componen
 const { PositionsPage } = source<typeof import("../src/features/positions/pages/PositionsPage")>("features/positions/pages/PositionsPage");
 const { ClubPositionsGrid } = source<typeof import("../src/features/positions/components/ClubPositionsGrid")>("features/positions/components/ClubPositionsGrid");
 const { DiscoveryLoading } = source<typeof import("../src/app/routes/DiscoveryLoading")>("app/routes/DiscoveryLoading");
-const { default: i18n, englishI18n } = source<typeof import("../src/shared/lib/i18n")>("shared/lib/i18n");
+const { default: i18n } = source<typeof import("../src/shared/lib/i18n")>("shared/lib/i18n");
 const { buildEventFeedFirstScreen } = source<typeof import("../src/features/events/lib/eventFeedFirstScreen")>("features/events/lib/eventFeedFirstScreen");
 
 const HOUR_MS = 3_600_000;
@@ -168,7 +168,7 @@ function onceHydrated<Result>(read: () => Result): Result {
   // Those two snapshots alone: the others read a document, which there is none of here.
   pageReact.useSyncExternalStore = (_subscribe, getSnapshot, getServerSnapshot) => {
     const server = getServerSnapshot!();
-    return typeof server === "function" || server === englishI18n ? getSnapshot() : server;
+    return typeof server === "function" || server === "en" ? getSnapshot() : server;
   };
   try {
     return read();

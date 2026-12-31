@@ -1,8 +1,8 @@
 {
   "common": {
     "cancel": "રદ કરો",
-    "confirm": "પષ્ટિ કરો",
-    "saving": "સાચવવામાં આવી રહ્યું છે...",
+    "confirm": "પુષ્ટિ કરો",
+    "saving": "સાચવી રહ્યા છીએ...",
     "edit": "ફેરફાર કરો",
     "delete": "કાઢી નાખો",
     "success": "સફળતા",
@@ -12,67 +12,67 @@
     "or": "અથવા",
     "separatorBullet": "•",
     "free": "મફત",
-    "backToTop": "ઉપર જઈએ",
-    "cancelled": "રદ કરાયું",
-    "registration": "નોંધણી",
+    "backToTop": "ઉપર જાઓ",
+    "cancelled": "રદ થઈ",
+    "registration": "રજિસ્ટ્રેશન",
     "registrationRequired": "રજિસ્ટ્રેશન જરૂરી છે",
     "price": "કિંમત: {{price}}",
     "active": "સક્રિય",
-    "inactive": "નૈસર્કિક",
-    "yes": "હાં",
+    "inactive": "નિષ્ક્રિય",
+    "yes": "હા",
     "no": "ના",
-    "live": "સજીવ",
-    "none": "કાંઈ નહીં",
+    "live": "લાઇવ",
+    "none": "કંઈ નહીં",
     "noDescription": "કોઈ વર્ણન નથી",
-    "justNow": "હમણાંજ",
-    "minuteAgo": "{{count}} મિનિટ પહેલા",
-    "minuteAgo_other": "{{count}} મિનીટ પહેલા",
-    "hourAgo": "{{count}} કલાક પહેલા",
-    "hourAgo_other": "{{count}} કલાક પહેલા",
-    "dayAgo": "{{count}} દિવસ પહેલા",
+    "justNow": "હમણાં જ",
+    "minuteAgo": "{{count}} મિનિટ પહેલાં",
+    "minuteAgo_other": "{{count}} મિનિટ પહેલાં",
+    "hourAgo": "{{count}} કલાક પહેલાં",
+    "hourAgo_other": "{{count}} કલાક પહેલાં",
+    "dayAgo": "{{count}} દિવસ પહેલાં",
     "dayAgo_other": "{{count}} દિવસ પહેલાં",
-    "minuteAgoCompact": "{{count}} મિનિટ પહેલા",
-    "hourAgoCompact": "{{count}} કલાક પહેલા",
-    "dayAgoCompact": "{{count}} દિવસ પહેલા",
+    "minuteAgoCompact": "{{count}} મિનિટ પહેલાં",
+    "hourAgoCompact": "{{count}} કલાક પહેલાં",
+    "dayAgoCompact": "{{count}} દિવસ પહેલાં",
     "moreFilters": "વધુ ફિલ્ટર્સ",
-    "event": "ઘટના",
-    "events": "ચરણે ઘટનાઓ",
-    "generating": "જનરેટ કરી રહ્યું છે...",
+    "event": "ઇવેન્ટ",
+    "events": "ઇવેન્ટ્સ",
+    "generating": "જનરેટ થઈ રહ્યું છે...",
     "pleaseWait": "કૃપા કરીને રાહ જુઓ...",
-    "submitting": "સબમિટ કરી રહ્યા છે...",
+    "submitting": "સબમિટ થઈ રહ્યું છે...",
     "uploading": "અપલોડ થઈ રહ્યું છે…",
     "loading": "લોડ થઈ રહ્યું છે...",
     "loadingStatus": "લોડ થઈ રહ્યું છે",
-    "loadingPage": "પૃષ્ઠ લોડ થઈ રહ્યું છે...",
+    "loadingPage": "પેજ લોડ થઈ રહ્યું છે...",
     "actions": "ક્રિયાઓ",
     "view": "જુઓ",
-    "never": "ક્યારેય નહિ",
+    "never": "ક્યારેય નહીં",
     "back": "પાછા",
     "continue": "આગળ વધો",
     "tryAgain": "ફરી પ્રયાસ કરો",
-    "at": "પર",
-    "of": "નં",
+    "at": "ના રોજ",
+    "of": "/",
     "share": "શેર કરો",
     "export": "નિકાસ કરો",
-    "addToCalendar": "કૅલેન્ડરમાં ઉમેરો",
+    "addToCalendar": "કેલેન્ડરમાં ઉમેરો",
     "report": "રિપોર્ટ કરો",
     "download": "ડાઉનલોડ કરો",
-    "done": "બન્યું",
+    "done": "થઈ ગયું",
     "close": "બંધ કરો",
     "copied": "કૉપિ થયું",
     "copy": "કૉપિ કરો",
     "copyFailed": "કૉપિ થઈ શક્યું નહીં. લખાણ પસંદ કરીને જાતે કૉપિ કરો.",
-    "closeDialog": "વાતચીત બંધ કરો",
-    "select": "ચુકાવો…",
-    "selectPlaceholder": "ચુકાવો...",
-    "imageLoadErrorAlt": "છબી લોડ કરવામાં ત્રુટિ",
+    "closeDialog": "વિન્ડો બંધ કરો",
+    "select": "પસંદ કરો…",
+    "selectPlaceholder": "પસંદ કરો...",
+    "imageLoadErrorAlt": "છબી લોડ થઈ શકી નહીં",
     "logo": "લોગો",
     "clearFilters": "ફિલ્ટર્સ સાફ કરો",
     "all": "બધા",
-    "minuteAgo_one": "{{count}} મિનિટ પહેલા",
-    "hourAgo_one": "{{count}} કલાક પહેલા",
-    "dayAgo_one": "{{count}} દિવસ પહેલા",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>એ {{time}} ઉમેર્યું</addedTime>",
+    "minuteAgo_one": "{{count}} મિનિટ પહેલાં",
+    "hourAgo_one": "{{count}} કલાક પહેલાં",
+    "dayAgo_one": "{{count}} દિવસ પહેલાં",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}} ઉમેર્યું</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "નવું"
     },
@@ -83,35 +83,35 @@
   },
   "errorBoundary": {
     "title": "કંઈક ખોટું થયું",
-    "message": "અનિર્ષિત ભૂલ આવી. કૃપા કરીને પૃષ્ઠ રિફ્રેશ કરવાનો પ્રયાસ કરો.",
-    "refreshPage": "પાનું રિફ્રેશ કરો"
+    "message": "અણધારી ભૂલ આવી. કૃપા કરીને પેજ રિફ્રેશ કરીને જુઓ.",
+    "refreshPage": "પેજ રિફ્રેશ કરો"
   },
   "navigation": {
     "events": "ઇવેન્ટ્સ",
     "submit": "સબમિટ કરો",
-    "clubs": "સંસ્થાઓ",
+    "clubs": "ક્લબ્સ",
     "positions": "હોદ્દાઓ",
-    "myEvents": "મારી ઇવેન્ટ",
+    "myEvents": "મારી ઇવેન્ટ્સ",
     "admin": "એડમિન",
     "adminPanel": "એડમિન પેનલ",
-    "clubPanel": "સંસ્થા પેનલ",
-    "clubPanelTooltip": "તમારી સંસ્થાનું સંચાલન કરો",
+    "clubPanel": "ક્લબ પેનલ",
+    "clubPanelTooltip": "તમારી ક્લબ મેનેજ કરો",
     "mission": "મિશન",
-    "about": "વિશે",
+    "about": "અમારા વિશે",
     "primary": "મુખ્ય નેવિગેશન",
     "openMenu": "નેવિગેશન મેનૂ ખોલો",
     "switchToLightMode": "લાઇટ મોડ પર સ્વિચ કરો",
     "switchToDarkMode": "ડાર્ક મોડ પર સ્વિચ કરો",
-    "profile": "પ્રોફાઈલ"
+    "profile": "પ્રોફાઇલ"
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "અમે {{schoolName}} નજીક એક વ્યવસાયની અહીં મફતમાં જાહેરાત કરીને મદદ કરવા માગીએ છીએ.",
-      "cta": "ફોર્મ મોકલો"
+      "message": "અમે {{schoolName}} નજીકના કોઈ વ્યવસાયની અહીં મફતમાં જાહેરાત કરીને તેને મદદ કરવા માંગીએ છીએ.",
+      "cta": "ફોર્મ ભરો"
     },
     "examSeason": {
       "message": "પરીક્ષા માટે શુભેચ્છાઓ! 🍀",
-      "cta": "તણાવ ઘટાડતી ઇવેન્ટ જુઓ"
+      "cta": "તણાવ ઘટાડતી ઇવેન્ટ્સ જુઓ"
     },
     "localUniversity": "તમારી યુનિવર્સિટી",
     "partnerEvent": {
@@ -146,91 +146,91 @@
   },
   "modals": {
     "welcome": {
-      "title": "સ્વાગતમ્ કરો wat2do",
-      "description": "કેમ્પસ ઇવેન્ટ્સ શોધો, સંગઠનો સાથે જોડાઓ, અને શું થઇ રહ્યું છે તે કદી ચૂકી ન જવાનું."
+      "title": "wat2do પર સ્વાગત છે",
+      "description": "કેમ્પસ ઇવેન્ટ્સ શોધો, ક્લબ્સ સાથે જોડાઓ, અને જે ચાલી રહ્યું છે તે ક્યારેય ચૂકશો નહીં."
     },
     "signIn": {
       "title": "સાઇન ઇન કરો",
-      "description": "જારી રાખવા માટે રીતે પસંદ કરો",
+      "description": "કેવી રીતે આગળ વધવું તે પસંદ કરો",
       "username": "યુઝરનેમ",
-      "signInToSavePreferences": "પ્રિફરન્સ સેવ કરવા માટે સાઇન ઇન કરો",
-      "continueWithGoogle": "જારી રાખો Google સાથે"
+      "signInToSavePreferences": "તમારી પસંદગીઓ સાચવવા માટે સાઇન ઇન કરો",
+      "continueWithGoogle": "Google સાથે આગળ વધો"
     },
     "signOut": {
       "logOut": "લૉગ આઉટ કરો"
     },
-    "getStarted": "પ્રારંભ કરો",
+    "getStarted": "શરૂ કરો",
     "profile": {
       "title": "તમારી ફેકલ્ટી પસંદ કરો",
       "description": "તમારી ફેકલ્ટી અને વર્ષ પસંદ કરો",
       "firstYearQuestion": "શું તમે પ્રથમ વર્ષના વિદ્યાર્થી છો?"
     },
     "interests": {
-      "description": "એ તે મુદ્દાઓ પસંદ કરો જે તમને રસ પડે છે",
+      "description": "તમને રસ હોય તે વિષયો પસંદ કરો",
       "selected": "પસંદ કર્યું"
     },
     "allSet": {
       "title": "બધું તૈયાર!",
-      "description": "તમે ઇવેન્ટ્સ ખોજવાનું શરૂ કરવા માટે તૈયાર છો",
+      "description": "તમે ઇવેન્ટ્સ શોધવા માટે તૈયાર છો",
       "year": "વર્ષ",
       "firstYear": "પ્રથમ વર્ષ",
-      "returningStudent": "પરત આવતા વિદ્યાર્થી",
-      "startExploring": "ખોજવાનું શરૂ કરો"
+      "returningStudent": "જૂના વિદ્યાર્થી",
+      "startExploring": "શોધવાનું શરૂ કરો"
     },
     "otp": {
-      "description": "તમે 6 અંકનો કોડ {{email}} પર મોકલાયો છે તે દાખલ કરો",
-      "verifying": "સત્યાપન થઈ રહ્યું છે...",
-      "enterCode": "સત્યાપન કોડ દાખલ કરો",
+      "description": "{{email}} પર મોકલેલો 6 અંકનો કોડ દાખલ કરો",
+      "verifying": "ચકાસી રહ્યા છીએ...",
+      "enterCode": "ચકાસણી કોડ દાખલ કરો",
       "changeEmail": "ઇમેઇલ બદલો",
-      "verifyEmail": "તમારો ઇમેઇલ સત્યાપિત કરો"
+      "verifyEmail": "તમારું ઇમેઇલ ચકાસો"
     }
   },
   "filters": {
     "filtersHeader": "ફિલ્ટર્સ",
     "resetFilters": "ફિલ્ટર્સ રીસેટ કરો",
     "date": "તારીખ",
-    "startsFrom": "થી શરૂ",
+    "startsFrom": "ક્યારથી શરૂ",
     "startDate": "શરૂઆતની તારીખ",
     "startTime": "શરૂઆતનો સમય",
     "title": "શીર્ષક",
     "location": "સ્થળ",
     "price": "કિંમત",
     "minimumPrice": "ન્યૂનતમ કિંમત",
-    "added_at": "નવી ઉમેરાઈ",
+    "added_at": "નવી ઉમેરાયેલી",
     "category": "શ્રેણી",
-    "food": "ખોરાક",
+    "food": "ભોજન",
     "employersOnCampus": "નેટવર્કિંગ ઇવેન્ટ્સ",
     "freeFoodOnCampus": "મફત ભોજન",
     "competitions": "સ્પર્ધાઓ",
     "featured": "વિશેષ",
-    "sportsGame": "યુનિવર્સિટીની પ્રતિનિધિ ટીમોના મુકાબલા",
-    "recurring": "પુનરાવર્તિત",
-    "searchFood": "ખોરાક શોધો...",
-    "addedSince": "ઉમેરાયેલ ત્યારથી",
-    "sort": "શ્રેણીબદ્ધ કરો",
+    "sportsGame": "યુનિવર્સિટી ટીમની મેચ",
+    "recurring": "વારંવાર થતી",
+    "searchFood": "ભોજન શોધો...",
+    "addedSince": "ક્યારથી ઉમેરાયેલી",
+    "sort": "સૉર્ટ કરો",
     "min": "ન્યૂનતમ",
-    "max": "તમાની મહત્તમ",
-    "today": "આજ",
+    "max": "મહત્તમ",
+    "today": "આજે",
     "forYou": "તમારા માટે",
-    "going": "જઈ રહ્યાં છો",
-    "dateRange": "તારીખ શ્રેણી",
-    "dayOfWeek": "આઠાવર નો દિવસ",
-    "onlyShowEventsRequiringRegistration": "ફક્ત તે પ્રવૃત્તિઓ બતાવો જેણે રજિસ્ટ્રેશન જરૂરી છે",
-    "maxPrice": "અધિકતમ કિંમત",
+    "going": "હું જઈશ",
+    "dateRange": "તારીખનો ગાળો",
+    "dayOfWeek": "અઠવાડિયાનો દિવસ",
+    "onlyShowEventsRequiringRegistration": "ફક્ત રજિસ્ટ્રેશન જરૂરી હોય તેવી ઇવેન્ટ્સ બતાવો",
+    "maxPrice": "મહત્તમ કિંમત",
     "asc": "ચડતો",
-    "desc": "ઉતરતો",
-    "ascending": "વધતો",
-    "descending": "કલાક તરીકે અવહેલના",
-    "club": "સંસ્થા",
-    "searchClub": "સંસ્થા શોધો...",
-    "noClubs": "કોઈ સંસ્થાઓ ઉપલબ્ધ નથી",
+    "desc": "ઊતરતો",
+    "ascending": "ચડતો ક્રમ",
+    "descending": "ઊતરતો ક્રમ",
+    "club": "ક્લબ",
+    "searchClub": "ક્લબ શોધો...",
+    "noClubs": "કોઈ ક્લબ ઉપલબ્ધ નથી",
     "anyPrice": "કોઈપણ કિંમત",
     "clearSection": "{{section}} સાફ કરો",
     "allLocations": "બધાં સ્થળો",
     "hostScope": {
       "label": "ઇવેન્ટ્સ કોણ યોજે છે",
-      "clubs": "ફક્ત સંસ્થાઓ",
-      "all": "સંસ્થાઓ અને યુનિવર્સિટી",
+      "clubs": "ફક્ત ક્લબ્સ",
+      "all": "ક્લબ્સ અને યુનિવર્સિટી",
       "institutional": "ફક્ત યુનિવર્સિટી"
     },
     "otherPlaces": "અન્ય સ્થળો",
@@ -245,25 +245,25 @@
     "selectAllMatches_other": "બધાં {{count}} પરિણામો પસંદ કરો"
   },
   "commands": {
-    "commands": "અદેશો",
+    "commands": "કમાન્ડ",
     "personal": "વ્યક્તિગત",
     "personalSettings": "વ્યક્તિગત સેટિંગ્સ",
-    "commandPalette": "આદેશ પેલેટ",
-    "commandPaletteDescription": "આદેશો, ક્રિયાઓ અને સેટિંગ્સ માટે શોધો",
-    "commandPaletteDescriptionDefault": "ચાલાવવા માટે કોઈ આદેશ માટે શોધો...",
-    "typeCommand": "આદેશ અથવા શોધ માટે લખો...",
-    "searchEvents": "પ્રવૃત્તિઓ માટે શોધો",
-    "showTodaysEvents": "આજની પ્રવૃત્તિઓ બતાવો",
-    "showFreeEvents": "મફત પ્રવૃત્તિઓ બતાવો",
-    "showPersonalizedEvents": "વ્યક્તિગત ઇવેન્ટ બતાવો",
+    "commandPalette": "કમાન્ડ પેલેટ",
+    "commandPaletteDescription": "કમાન્ડ, ક્રિયાઓ અને સેટિંગ્સ શોધો",
+    "commandPaletteDescriptionDefault": "ચલાવવા માટે કમાન્ડ શોધો...",
+    "typeCommand": "કમાન્ડ લખો અથવા શોધો...",
+    "searchEvents": "ઇવેન્ટ્સ શોધો",
+    "showTodaysEvents": "આજની ઇવેન્ટ્સ બતાવો",
+    "showFreeEvents": "મફત ઇવેન્ટ્સ બતાવો",
+    "showPersonalizedEvents": "મારા માટેની ઇવેન્ટ્સ બતાવો",
     "openFilters": "ફિલ્ટર્સ ખોલો",
     "createNewEvent": "ઇવેન્ટ સબમિટ કરો",
-    "goingEvents": "જે ઇવેન્ટમાં જઈ રહ્યાં છો",
+    "goingEvents": "જે ઇવેન્ટ્સમાં હું જઈશ",
     "notificationPreferences": "સૂચના પસંદગીઓ",
     "themeAppearance": "થીમ અને દેખાવ",
-    "helpSupport": "મદદ અને સહાય",
-    "signInToUnlockFeatures": "ફીચર્સ અનલોક કરવા માટે સાઇન ઇન કરો",
-    "editProfile": "પ્રોફાઈલ સંપાદિત કરો",
+    "helpSupport": "મદદ અને સપોર્ટ",
+    "signInToUnlockFeatures": "વધુ સુવિધાઓ માટે સાઇન ઇન કરો",
+    "editProfile": "પ્રોફાઇલ સંપાદિત કરો",
     "createProfile": "પ્રોફાઇલ બનાવો"
   },
   "days": {
@@ -276,22 +276,22 @@
     "saturday": "શનિવાર"
   },
   "forms": {
-    "eventImage": "ઇવેન્ટ છબી",
-    "selectCategory": "વર્ગ પસંદ કરો",
-    "selectCategories": "વર્ગો પસંદ કરો",
-    "selectLocations": "સ્થાનો પસંદ કરો",
-    "selectFoods": "ખોરાક પસંદ કરો",
+    "eventImage": "ઇવેન્ટની છબી",
+    "selectCategory": "શ્રેણી પસંદ કરો",
+    "selectCategories": "શ્રેણીઓ પસંદ કરો",
+    "selectLocations": "સ્થળો પસંદ કરો",
+    "selectFoods": "ભોજન પસંદ કરો",
     "selectDays": "દિવસો પસંદ કરો",
     "selectDate": "તારીખ પસંદ કરો",
-    "selectLocation": "એક સ્થાન પસંદ કરો",
-    "locationPlaceholder": "જેવી કે MC 1234, SLC ગ્રેટ હલ",
+    "selectLocation": "સ્થળ પસંદ કરો",
+    "locationPlaceholder": "દા.ત. MC 1234, SLC Great Hall",
     "selectPackage": "પેકેજ પસંદ કરો",
-    "eventTitlePlaceholder": "જેવી કે, ટેક ટોક: AI માં 2024",
-    "clubNamePlaceholder": "જેવી કે, કમ્પ્યુટર સાઇન્સ સંગઠન",
-    "selectClub": "સંગઠન પસંદ કરો",
-    "searchClubPlaceholder": "સંસ્થાઓ શોધો...",
-    "noClubFound": "કોઈ સંગઠન મળી શક્યું નથી",
-    "descriptionPlaceholder": "લોકોને જણાવો કે તમારી ઈવેન્ટ વિષે શું છે...",
+    "eventTitlePlaceholder": "દા.ત. ટેક ટૉક: 2024 માં AI",
+    "clubNamePlaceholder": "દા.ત. કમ્પ્યુટર સાયન્સ ક્લબ",
+    "selectClub": "ક્લબ પસંદ કરો",
+    "searchClubPlaceholder": "ક્લબ્સ શોધો...",
+    "noClubFound": "કોઈ ક્લબ મળી નથી",
+    "descriptionPlaceholder": "તમારી ઇવેન્ટ શેના વિશે છે તે લોકોને જણાવો...",
     "sourceUrl": "સોર્સ લિંક",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "આ એક લિંક હોવી જોઈએ, જેમ કે instagram.com/p/abc.",
@@ -309,70 +309,70 @@
       "unsure": "{{value}}. તપાસો, કદાચ પોસ્ટર પર ન લખ્યું હોય."
     },
     "pricePlaceholder": "0",
-    "foodPlaceholder": "જેવી કે, પિઝા, નાસ્તો",
-    "posterNamePlaceholder": "જેવી કે, મુખ્ય કેમ્પસ પોસ્ટર #1",
+    "foodPlaceholder": "દા.ત. પિઝા, નાસ્તો",
+    "posterNamePlaceholder": "દા.ત. મુખ્ય કેમ્પસ પોસ્ટર #1",
     "urlPlaceholder": "https://example.com",
-    "chooseEvent": "એક ઈવેન્ટ પસંદ કરો",
+    "chooseEvent": "ઇવેન્ટ પસંદ કરો",
     "addCategoryPlaceholder": "શ્રેણી ઉમેરો...",
     "discordPlaceholder": "https://discord.gg/...",
     "clickToUploadImage": "છબી અપલોડ કરવા માટે ક્લિક કરો",
     "clickToUpload": "અપલોડ કરવા માટે ક્લિક કરો",
-    "livePreview": "જીવંત પૂર્વાવલોકન",
+    "livePreview": "લાઇવ પૂર્વાવલોકન",
     "optionalDetails": "વૈકલ્પિક વિગતો",
     "name": "નામ",
     "description": "વર્ણન",
-    "unsavedChanges": "બચાવેલ નથી તે ફેરફારો",
+    "unsavedChanges": "સાચવ્યા વિનાના ફેરફારો",
     "unsavedChangesDescription": "તમારા ફેરફારો સાચવો અથવા છોડી દો.",
     "discard": "છોડો",
     "save": "સાચવો",
     "requiredInformation": "આવશ્યક માહિતી",
-    "clubName": "સંસ્થાનું નામ",
-    "clubType": "સંસ્થા પ્રકાર",
+    "clubName": "ક્લબનું નામ",
+    "clubType": "ક્લબનો પ્રકાર",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "સ્વતંત્ર",
-    "clubNameRequired": "સંસ્થાનું નામ જરૂરી છે",
-    "ownerEmail": "માલિકનો ઇમેલ",
+    "clubNameRequired": "ક્લબનું નામ જરૂરી છે",
+    "ownerEmail": "માલિકનું ઇમેઇલ",
     "categories": "શ્રેણીઓ",
-    "categoryRequired": "કમ સે કમ એક શ્રેણી જરૂરી છે",
+    "categoryRequired": "ઓછામાં ઓછી એક શ્રેણી જરૂરી છે",
     "add": "ઉમેરો",
-    "clubPageUrl": "સંસ્થાનું પાનું URL",
+    "clubPageUrl": "ક્લબ પેજનું URL",
     "clubPageUrlPlaceholder": "જેમ કે, https://example.com અથવા 123",
     "instagramHandle": "Instagram હેન્ડલ",
     "discordLink": "Discord લિંક",
-    "titleRequired": "શિર્ષક જરૂરી છે",
-    "clubRequired": "સંસ્થા જરૂરી છે",
+    "titleRequired": "શીર્ષક જરૂરી છે",
+    "clubRequired": "ક્લબ જરૂરી છે",
     "occurrenceRequired": "ઓછામાં ઓછી એક માન્ય તારીખ અને સમય દાખલ કરો. સમાપ્તિનો સમય શરૂઆત પછીનો હોવો જોઈએ.",
-    "locationRequired": "સ્થાન જરૂરી છે",
-    "schoolRequired": "શાળા જરૂરી છે",
+    "locationRequired": "સ્થળ જરૂરી છે",
+    "schoolRequired": "યુનિવર્સિટી જરૂરી છે",
     "pickDate": "તારીખ પસંદ કરો",
     "time": "સમય",
     "occurrences": "તારીખો",
-    "startDateTime": "પ્રારંભ તારીખ અને સમય",
-    "endDateTime": "સમાપ્ત તારીખ અને સમય",
+    "startDateTime": "શરૂ થવાની તારીખ અને સમય",
+    "endDateTime": "પૂરી થવાની તારીખ અને સમય",
     "addDate": "તારીખ ઉમેરો",
     "removeDate": "તારીખ કાઢી નાખો",
-    "foodProvided": "ખાદ્ય આપવામાં આવે છે",
+    "foodProvided": "ભોજન મળશે",
     "registration": "રજિસ્ટ્રેશન જરૂરી છે",
     "coverImage": "કવર છબી",
-    "jsonEditor": "JSON સંપાદક",
-    "loadingEditor": "સંપાદક લોડ થઈ રહ્યું છે...",
-    "clickToUploadOrPasteImage": "ઇમેજ અપલોડ કરવા માટે ક્લિક કરો અથવા પેસ્ટ કરો",
-    "imageTypeError": "એક JPEG, PNG, WebP, અથવા GIF ઇમેજનો ઉપયોગ કરો.",
+    "jsonEditor": "JSON એડિટર",
+    "loadingEditor": "એડિટર લોડ થઈ રહ્યું છે...",
+    "clickToUploadOrPasteImage": "છબી અપલોડ કરવા માટે ક્લિક કરો અથવા પેસ્ટ કરો",
+    "imageTypeError": "JPEG, PNG, WebP અથવા GIF છબી વાપરો.",
     "skipImageUpload": "છોડો અને જાતે ભરો"
   },
   "categories": {
     "artsAndCulture": "કલા",
     "academicsAndScience": "શૈક્ષણિક",
     "business": "વ્યવસાય",
-    "communityService": "સામુદાયિક સેવા",
+    "communityService": "સમાજસેવા",
     "environment": "પર્યાવરણ",
     "gamesAndRecreation": "રમતો",
     "health": "સ્વાસ્થ્ય",
-    "mediaAndWeb": "માધ્યમ",
+    "mediaAndWeb": "મીડિયા",
     "politicsAndAdvocacy": "રાજકારણ",
     "religionAndSpirituality": "ધર્મ",
     "events": "ઇવેન્ટ્સ",
-    "clubs": "સંસ્થાઓ"
+    "clubs": "ક્લબ્સ"
   },
   "locations": {
     "LAX": "LAX",
@@ -380,15 +380,15 @@
     "TCF 1": "TCF 1",
     "SLC": "SLC",
     "Student Union": "વિદ્યાર્થી યુનિયન",
-    "Library": "ગ્રંથાલય",
+    "Library": "લાઇબ્રેરી",
     "Gym": "જિમ"
   },
   "foods": {
-    "Snacks": "સ્નેક",
-    "Pizza": "પીઝા",
+    "Snacks": "નાસ્તો",
+    "Pizza": "પિઝા",
     "Sandwiches": "સેન્ડવિચ",
-    "Salad": "સેલાડ",
-    "Dessert": "મિઠાઈ",
+    "Salad": "સલાડ",
+    "Dessert": "મીઠાઈ",
     "Drinks": "પીણાં",
     "Vegan": "વેગન",
     "Gluten-free": "ગ્લૂટન-મુક્ત"
@@ -401,90 +401,87 @@
   "search": {
     "placeholder": "ઇવેન્ટ્સ શોધો",
     "clear": "ઇવેન્ટ શોધ સાફ કરો",
-    "ariaLabel": "ઇવેન્ટ્સ યાદી",
-    "suggestions": "મેળ ખાતી ઇવેન્ટ્સ અને સંસ્થાઓ"
+    "ariaLabel": "ઇવેન્ટ્સની યાદી",
+    "suggestions": "મેળ ખાતી ઇવેન્ટ્સ અને ક્લબ્સ"
   },
   "schools": {
-    "school": "શાળા",
-    "selectSchool": "શાળું પસંદ કરો",
-    "searchPlaceholder": "શાળાઓ શોધો...",
+    "school": "યુનિવર્સિટી",
+    "selectSchool": "યુનિવર્સિટી પસંદ કરો",
+    "searchPlaceholder": "યુનિવર્સિટી શોધો...",
     "clearSearch": "શોધ સાફ કરો",
-    "noSchoolFound": "કોઈ શાળા મળી નહિ.",
-    "unknownSubdomainDocumentTitle": "શાળા મળી નથી | Wat2Do",
-    "unknownSubdomainTitle": "અમારી પાસે તે કેમ્પસ હજુ નથી.",
-    "unknownSubdomainDescription": "\"{{school}}\" નામની કોઈ શાળા નથી. ત્યાંની ઇવેન્ટ્સ જોવા માટે તમારી શાળા પસંદ કરો.",
-    "unknownSubdomainSuggestion": "\"{{school}}\" નામની કોઈ શાળા નથી. શું તમારો મતલબ {{suggestion}} હતો?"
+    "noSchoolFound": "કોઈ યુનિવર્સિટી મળી નહીં.",
+    "unknownSubdomainDocumentTitle": "યુનિવર્સિટી મળી નથી | Wat2Do",
+    "unknownSubdomainTitle": "આ કેમ્પસ હજી અમારી પાસે નથી.",
+    "unknownSubdomainDescription": "\"{{school}}\" નામની કોઈ યુનિવર્સિટી નથી. શું ચાલી રહ્યું છે તે જોવા તમારી યુનિવર્સિટી પસંદ કરો.",
+    "unknownSubdomainSuggestion": "\"{{school}}\" નામની કોઈ યુનિવર્સિટી નથી. શું તમે {{suggestion}} શોધી રહ્યાં હતા?"
   },
   "contact": {
-    "hero": {
-      "line1": "મળીને આનંદ થયો",
-      "line2": "તમને મળીને ખુશી થઈ!"
-    },
+    "hero": "તમને મળીને આનંદ થયો!",
     "about": {
-      "title": "અમારો ઉદ્દેશ્ય Wat2Do બનાવવાનો કેમ હતો",
-      "summary": "Wat2Do કેનેડા અને અમેરિકાની યુનિવર્સિટીઓના ક્લબ ઇવેન્ટ, મફત ભોજન, પાર્ટીઓ, વર્કશોપ અને ક્લબના ખુલ્લા હોદ્દા એક જ જગ્યાએ લાવે છે અને દરરોજ અપડેટ થાય છે. Tony અને Erica, University of Waterloo ના બે વિદ્યાર્થીઓ, તેને બનાવે છે અને ચલાવે છે.",
+      "title": "અમે Wat2Do કેમ બનાવ્યું",
+      "summary": "Wat2Do કેનેડા અને અમેરિકાની યુનિવર્સિટીઓની ક્લબ ઇવેન્ટ્સ, મફત ભોજન, પાર્ટીઓ, વર્કશોપ અને ક્લબના ખુલ્લા હોદ્દા એક જ જગ્યાએ લાવે છે અને દરરોજ અપડેટ થાય છે. Tony અને Erica, University of Waterloo ના બે વિદ્યાર્થીઓ, તેને બનાવે છે અને ચલાવે છે.",
       "origin": "Wat2Do ની શરૂઆત કંટાળામાંથી થઈ, બસ આટલી સીધી વાત. અમે University of Waterloo ના કેમ્પસમાં કરવા જેવી વસ્તુઓ શોધવા માગતા હતા, પણ બધું એક જગ્યાએ જોવાનો કોઈ રસ્તો નહોતો. જ્યારે અમને Instagram પરથી ઇવેન્ટ કાઢવાની રીત મળી, ત્યારે અમને સમજાયું કે શું કરવું છે.",
-      "captured": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} શાળા ના {{groups}} ક્લબ અને કેમ્પસ જૂથોમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠા કર્યા છે.",
-      "captured_one": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} શાળા ના {{groups}} ક્લબ અને કેમ્પસ જૂથોમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠા કર્યા છે.",
-      "captured_other": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} શાળાઓ ના {{groups}} ક્લબ અને કેમ્પસ જૂથોમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠા કર્યા છે.",
-      "belief": "યુનિવર્સિટી કંઈક નવું અજમાવવાનો શ્રેષ્ઠ સમય છે. જે ક્લબ વિશે તમને ખબર પણ ન હોય તે ઘણીવાર બધા વિદ્યાર્થીઓ માટે આવકારદાયક અને ઓછા ખર્ચવાળા ઇવેન્ટ યોજે છે, વર્કશોપ અને ગેમ નાઇટથી લઈને રમતગમત અને વધુ સુધી. ઘણામાં મફત ખોરાક પણ હોય છે. જો તમે નોકરી શોધી રહ્યા હો, તો કંપનીઓના સ્પોન્સર કરેલા ઘણા ઇવેન્ટ અને નેટવર્કિંગ નાઇટ પણ છે.",
+      "captured": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} યુનિવર્સિટીની {{groups}} ક્લબ અને કેમ્પસ ગ્રુપમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠી કરી છે.",
+      "captured_one": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} યુનિવર્સિટીની {{groups}} ક્લબ અને કેમ્પસ ગ્રુપમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠી કરી છે.",
+      "captured_other": " ઑગસ્ટ 2025 થી Wat2Do એ {{count}} યુનિવર્સિટીઓની {{groups}} ક્લબ અને કેમ્પસ ગ્રુપમાંથી {{events}} થી વધુ ઇવેન્ટ એકઠી કરી છે.",
+      "belief": "કંઈક નવું અજમાવવા માટે યુનિવર્સિટી સૌથી સારો સમય છે. તમને ખબર પણ ન હોય તેવી ક્લબ્સ ઘણી વાર બધા વિદ્યાર્થીઓ માટે આવકારદાયક અને ઓછા ખર્ચવાળી ઇવેન્ટ્સ રાખે છે, વર્કશોપ અને ગેમ નાઇટથી લઈને રમતગમત સુધી. ઘણી ઇવેન્ટ્સમાં મફત ભોજન પણ હોય છે. જો તમે નો*રી (સોરી) શોધી રહ્યાં હો, તો કંપનીઓએ સ્પોન્સર કરેલી ઘણી ઇવેન્ટ્સ અને નેટવર્કિંગ નાઇટ્સ પણ છે.",
       "problem": "સમસ્યા ક્યારેય એ નહોતી કે કરવા માટે કંઈ નથી. સમસ્યા એ હતી કે ઇવેન્ટ થઈ ગયા પછી તેની ખબર પડતી.",
       "signature": "- Tony & Erica"
     },
     "features": {
       "title": "Wat2Do પર તમે શું કરી શકો",
       "schools": {
-        "title": "શાળા બદલો",
-        "desc": "ઉપર ડાબી બાજુના શાળા ડ્રોપડાઉનથી જુઓ કે કોઈપણ શાળામાં શું ચાલી રહ્યું છે."
+        "title": "યુનિવર્સિટી બદલો",
+        "desc": "કોઈ પણ યુનિવર્સિટીમાં શું ચાલી રહ્યું છે તે જોવા ઉપર ડાબી બાજુની યાદીમાંથી યુનિવર્સિટી પસંદ કરો."
       },
       "discover": {
         "title": "જુઓ શું ચાલી રહ્યું છે",
-        "desc": "ફીચર્ડ અને નવા ઇવેન્ટ જુઓ, ખોરાક, કિંમત અને વધુ પ્રમાણે ફિલ્ટર કરો, તેને ગ્રિડ, નકશા અથવા કૅલેન્ડરમાં જુઓ અને મિત્રો સાથે શેર કરો."
+        "desc": "વિશેષ અને નવી ઇવેન્ટ્સ જુઓ, ભોજન, કિંમત વગેરે પ્રમાણે ફિલ્ટર કરો, તેમને ગ્રિડ, નકશા અથવા કેલેન્ડરમાં જુઓ અને મિત્રો સાથે શેર કરો."
       },
       "positions": {
-        "title": "ખુલ્લી જગ્યાઓ",
-        "desc": "કેમ્પસની ખુલ્લી જગ્યાઓ અને તકો જુઓ."
+        "title": "ખુલ્લા હોદ્દા",
+        "desc": "આખા કેમ્પસના ખુલ્લા હોદ્દા અને તકો જુઓ."
       },
       "clubs": {
         "title": "ક્લબ ડિરેક્ટરી",
-        "desc": "તમારી શાળાની બધી ક્લબ જુઓ અને એક્ઝિક્યુટિવ તરીકે તમારી ક્લબનું પેજ સંભાળવા તેનો દાવો કરો."
+        "desc": "તમારી યુનિવર્સિટીની બધી ક્લબ્સ જુઓ, અને તમે એક્ઝિક્યુટિવ હો તો તમારી ક્લબનું પેજ સંભાળવા તેનો દાવો કરો."
       },
       "submit": {
         "title": "તમારું પોતાનું ઉમેરો!",
-        "desc": "કોઈ ઇવેન્ટ, જગ્યા અથવા ક્લબ ઉમેરો જે હજી યાદીમાં નથી."
+        "desc": "હજી યાદીમાં ન હોય તેવી ઇવેન્ટ, હોદ્દો અથવા ક્લબ ઉમેરો."
       },
       "account": {
         "title": "વધુ માટે સાઇન ઇન કરો",
-        "desc": "એકાઉન્ટથી તમે ઇવેન્ટ સાચવી શકો છો, રિમાઇન્ડર અને અપડેટ માટે તમે જે ઇવેન્ટમાં જઈ રહ્યાં છો તેને ચિહ્નિત કરી શકો છો અને ક્લબ ચલાવવાના ટૂલ વાપરી શકો છો."
+        "desc": "એકાઉન્ટથી તમે ઇવેન્ટ્સ સાચવી શકો છો, રિમાઇન્ડર અને અપડેટ માટે \"હું જઈશ\" પસંદ કરી શકો છો અને ક્લબ ચલાવવાના ટૂલ વાપરી શકો છો."
       }
     },
     "help": {
       "title": "તમે અમને કેવી રીતે મદદ કરી શકો",
-      "description": "બીજા વિદ્યાર્થીઓને ઇવેન્ટ્સ પહેલાંથી શોધવામાં મદદ કરવા કેમ્પસમાં Wat2Do પોસ્ટર્સ લગાવો. અમારો પોસ્ટર કાર્યક્રમ શરૂઆત કરવા માટે જરૂરી બધું આપે છે.",
+      "description": "બીજા વિદ્યાર્થીઓને ઇવેન્ટ્સની અગાઉથી ખબર પડે તે માટે કેમ્પસમાં Wat2Do પોસ્ટર્સ લગાવો. શરૂ કરવા માટે જરૂરી બધું અમારો પોસ્ટર પ્રોગ્રામ આપે છે.",
       "action": "કેમ્પસ પોસ્ટર્સમાં મદદ કરો"
     },
     "form": {
       "title": "સંપર્ક કરો",
       "description": "પ્રશ્નો, સૂચનો, સુધારાઓ અથવા ભાગીદારીના વિચાર સીધા Wat2Do ટીમને મોકલો.",
-      "email": "ઈમેઈલ સરનામું",
+      "email": "ઇમેઇલ સરનામું",
       "emailPlaceholder": "you@example.com",
       "message": "સંદેશ",
       "messagePlaceholder": "અમે કેવી રીતે મદદ કરી શકીએ?",
       "submit": "સંદેશ મોકલો",
-      "sending": "સંદેશ મોકલાય રહ્યો છે...",
-      "success": "સંપર્ક સાધવા માટે આભાર. તમારો સંદેશ મોકલ્યો થઇ ગયો છે.",
-      "sendAnother": "બીજું સંદેશ મોકલો",
-      "error": "અમે તમારો મેસેજ મોકલી શક્યા ન હતા. કૃપા કરીને ફરી પ્રયાસ કરો."
+      "sending": "સંદેશ મોકલાઈ રહ્યો છે...",
+      "success": "સંપર્ક કરવા બદલ આભાર. તમારો સંદેશ મોકલાઈ ગયો છે.",
+      "sendAnother": "બીજો સંદેશ મોકલો",
+      "error": "તમારો સંદેશ મોકલી શકાયો નહીં. કૃપા કરીને ફરી પ્રયાસ કરો."
     },
     "funding": {
-      "text": "અમે ",
+      "text": "અમને આર્થિક મદદ કરવા બદલ અમે આમના ખૂબ આભારી છીએ: ",
       "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " ની Waterloo Undergraduate Student Association (WUSA).",
+      "wusa": ", Waterloo Undergraduate Student Association (WUSA).",
       "logoAlt": "Student Life Endowment Fund લોગો"
     },
     "actions": {
-      "browse": "ઈવેન્ટ્સ બ્રાઉઝ કરો",
-      "explore": "સંસ્થાઓનો અન્વેષણ કરો"
+      "browse": "ઇવેન્ટ્સ જુઓ",
+      "explore": "ક્લબ્સ જુઓ"
     },
     "photos": {
       "label": "અમારી કેમ્પસ મુલાકાતો",
@@ -525,7 +522,7 @@
           "hint": "આશરે અંદાજ પૂરતો છે. જો ખબર ન હોય તો “ખાતરી નથી” લખો."
         },
         "email": {
-          "label": "તમારું ઈમેઈલ સરનામું",
+          "label": "તમારું ઇમેઇલ સરનામું",
           "hint": "અમે તેનો ઉપયોગ ફક્ત તમારા સૂચન અંગે સંપર્ક કરવા માટે કરીશું."
         }
       },
@@ -537,7 +534,7 @@
       "error": "અમે તમારું સૂચન મોકલી શક્યા નથી. તમારા જવાબો અહીં સાચવેલા છે જેથી તમે ફરી પ્રયાસ કરી શકો.",
       "validation": {
         "required": "કૃપા કરીને આ માહિતી ભરો.",
-        "email": "માન્ય ઈમેઈલ સરનામું આપો.",
+        "email": "માન્ય ઇમેઇલ સરનામું આપો.",
         "website": "શરૂઆતમાં http:// અથવા https:// ધરાવતી માન્ય લિંક આપો.",
         "tooLong": "{{maximum}} કે તેથી ઓછા અક્ષરો વાપરો.",
         "messageTooLong": "તમારું સૂચન ખૂબ લાંબું છે. કૃપા કરીને જવાબો ટૂંકા કરો."
@@ -545,7 +542,7 @@
     },
     "schools": {
       "title": "Wat2Do પર બધા કેમ્પસ",
-      "description": "કેનેડા અને અમેરિકાની યુનિવર્સિટીઓમાં ક્લબ ઇવેન્ટ્સ, મફત ભોજન, પાર્ટીઓ અને ક્લબોમાં ખુલ્લી જગ્યાઓ. તમારું કેમ્પસ પસંદ કરો અને જુઓ શું ચાલી રહ્યું છે."
+      "description": "કેનેડા અને અમેરિકાની યુનિવર્સિટીઓમાં ક્લબ ઇવેન્ટ્સ, મફત ભોજન, પાર્ટીઓ અને ક્લબના ખુલ્લા હોદ્દા. તમારું કેમ્પસ પસંદ કરો અને જુઓ શું ચાલી રહ્યું છે."
     }
   },
   "landing": {
@@ -559,7 +556,7 @@
         "event": "ઇવેન્ટ",
         "networking": "નેટવર્કિંગ તક",
         "social": "સોશિયલ ઇવેન્ટ",
-        "position": "ક્લબ પદ"
+        "position": "ક્લબ હોદ્દો"
       },
       "primaryAction": "ઇવેન્ટ્સ જુઓ",
       "secondaryAction": "અમારા વિશે"
@@ -573,8 +570,8 @@
           "description": "કોઈ ક્લબને ફોલો કરવાનો અર્થ એ નથી કે તમે તેની પોસ્ટ્સ જોશો. તમારા સુધી શું પહોંચે તે Instagram પસંદ કરે છે, અને ઇવેન્ટ ફ્લાયર્સ ભાગ્યે જ તમારી ફીડની બાકીની વસ્તુઓથી આગળ નીકળે છે."
         },
         "scattered": {
-          "title": "સેંકડો ક્લબ્સ, કોઈ સામાન્ય ફીડ નહીં",
-          "description": "ક્લબ્સ, સોસાયટીઓ અને ટીમો દરેક પોતાના એકાઉન્ટ પર પોસ્ટ કરે છે. તમે સેંકડોને ફોલો ન કરી શકો, એટલે તમારા મિત્રો જે સંજોગવશાત્ રીપોસ્ટ કરે તેની તમને ખબર પડે છે."
+          "title": "સેંકડો ક્લબ્સ, પણ કોઈ સહિયારી ફીડ નહીં",
+          "description": "ક્લબ્સ, સોસાયટીઓ અને ટીમો દરેક પોતાના એકાઉન્ટ પર પોસ્ટ કરે છે. તમે સેંકડોને ફોલો ન કરી શકો, એટલે તમારા મિત્રો જે રીપોસ્ટ કરે તેની જ તમને ખબર પડે છે."
         },
         "late": {
           "title": "બીજા દિવસે ખબર પડે છે",
@@ -593,9 +590,9 @@
         "clubsLabel": "{{school}} માં ટ્રૅક થતી ક્લબ",
         "clubsLabel_one": "{{school}} માં ટ્રૅક થતી ક્લબ",
         "clubsLabel_other": "{{school}} માં ટ્રૅક થતી ક્લબ્સ",
-        "upcomingLabel": "હાલમાં આવનારી ઇવેન્ટ",
-        "upcomingLabel_one": "હાલમાં આવનારી ઇવેન્ટ",
-        "upcomingLabel_other": "હાલમાં આવનારી ઇવેન્ટ્સ",
+        "upcomingLabel": "હાલમાં આગામી ઇવેન્ટ",
+        "upcomingLabel_one": "હાલમાં આગામી ઇવેન્ટ",
+        "upcomingLabel_other": "હાલમાં આગામી ઇવેન્ટ્સ",
         "newLabel": "છેલ્લા 7 દિવસમાં નવી ઇવેન્ટ",
         "newLabel_one": "છેલ્લા 7 દિવસમાં નવી ઇવેન્ટ",
         "newLabel_other": "છેલ્લા 7 દિવસમાં નવી ઇવેન્ટ્સ",
@@ -605,19 +602,19 @@
         "freeFoodLabel": "મફત ભોજન સાથેની આગામી ઇવેન્ટ",
         "freeFoodLabel_one": "મફત ભોજન સાથેની આગામી ઇવેન્ટ",
         "freeFoodLabel_other": "મફત ભોજન સાથેની આગામી ઇવેન્ટ્સ",
-        "positionsLabel": "ક્લબમાં ખુલ્લું પદ",
-        "positionsLabel_one": "ક્લબમાં ખુલ્લું પદ",
-        "positionsLabel_other": "ક્લબમાં ખુલ્લાં પદ"
+        "positionsLabel": "ક્લબમાં ખુલ્લો હોદ્દો",
+        "positionsLabel_one": "ક્લબમાં ખુલ્લો હોદ્દો",
+        "positionsLabel_other": "ક્લબમાં ખુલ્લા હોદ્દા"
       }
     },
     "features": {
       "filters": {
         "title": "એક ટૅપમાં મફત ભોજન",
-        "description": "મફત ભોજન ચાલુ કરો અને ફીડ માત્ર ભોજનવાળી મફત ઇવેન્ટ્સ બતાવશે. પછી દિવસ, કિંમત, ક્લબ અને સ્થળ પ્રમાણે વધુ સંકુચિત કરો."
+        "description": "મફત ભોજન ચાલુ કરો અને ફીડ માત્ર ભોજનવાળી મફત ઇવેન્ટ્સ બતાવશે. પછી દિવસ, કિંમત, ક્લબ અને સ્થળ પ્રમાણે વધુ ફિલ્ટર કરો."
       },
       "clubs": {
         "title": "એવી ક્લબ્સ શોધો જેના વિશે તમને ખબર જ નહોતી",
-        "description": "{{school}} ની ક્લબ્સ જુઓ અને ગમતી ક્લબ્સને ફોલો કરો. જ્યારે જોડાવું હોય, ત્યારે તેમના ખાલી હોદ્દાઓની યાદી પણ મળે છે."
+        "description": "{{school}} ની ક્લબ્સ જુઓ અને ગમતી ક્લબ્સને ફોલો કરો. જ્યારે જોડાવું હોય, ત્યારે તેમના ખુલ્લા હોદ્દા પણ અહીં જ મળે છે."
       }
     },
     "faq": {
@@ -625,11 +622,11 @@
       "items": {
         "free": {
           "question": "શું Wat2Do મફત છે?",
-          "answer": "હા. Wat2Do વિદ્યાર્થીઓ માટે મફત છે, અને તમે એકાઉન્ટ વગર બધી ઇવેન્ટ્સ જોઈ શકો છો. ઇવેન્ટ્સને \"જઈ રહ્યાં છો\" તરીકે ચિહ્નિત કરવા અને રિમાઇન્ડર્સ મેળવવા સાઇન ઇન કરો."
+          "answer": "હા. Wat2Do વિદ્યાર્થીઓ માટે મફત છે, અને તમે એકાઉન્ટ વગર બધી ઇવેન્ટ્સ જોઈ શકો છો. ઇવેન્ટ્સને \"હું જઈશ\" તરીકે ચિહ્નિત કરવા અને રિમાઇન્ડર્સ મેળવવા સાઇન ઇન કરો."
         },
         "clubs": {
           "question": "શું મારી ક્લબે સાઇન અપ કરવું પડશે?",
-          "answer": "ના. જો તમારી ક્લબ પબ્લિક Instagram એકાઉન્ટ પર ઇવેન્ટ્સ પોસ્ટ કરે છે, તો Wat2Do તેને જાતે જ પકડી લે છે. તમે તમારી ક્લબનું પેજ ક્લેમ કરીને તેને મેનેજ પણ કરી શકો છો."
+          "answer": "ના. જો તમારી ક્લબ પબ્લિક Instagram એકાઉન્ટ પર ઇવેન્ટ્સ પોસ્ટ કરે છે, તો Wat2Do તેને જાતે જ પકડી લે છે. તમે તમારી ક્લબના પેજનો દાવો કરીને તેને મેનેજ પણ કરી શકો છો."
         },
         "speed": {
           "question": "નવી ઇવેન્ટ્સ કેટલી ઝડપથી દેખાય છે?",
@@ -640,10 +637,10 @@
           "answer": "હા. ઇવેન્ટ્સ પેજ પરથી સબમિટ કરો. પોસ્ટર અપલોડ કરો અને Wat2Do તમારા માટે વિગતો ભરી દેશે."
         },
         "schools": {
-          "question": "Wat2Do કઈ શાળાઓમાં છે?",
-          "answer": "Wat2Do {{count}} શાળામાં છે. દરેક શાળાની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી શાળા બદલી શકો છો.",
-          "answer_one": "Wat2Do {{count}} શાળામાં છે. દરેક શાળાની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી શાળા બદલી શકો છો.",
-          "answer_other": "Wat2Do કેનેડા અને અમેરિકાની {{count}} શાળાઓમાં છે. દરેક શાળાની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી શાળા બદલી શકો છો."
+          "question": "Wat2Do કઈ યુનિવર્સિટીઓમાં છે?",
+          "answer": "Wat2Do {{count}} યુનિવર્સિટીમાં છે. દરેક યુનિવર્સિટીની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી યુનિવર્સિટી બદલી શકો છો.",
+          "answer_one": "Wat2Do {{count}} યુનિવર્સિટીમાં છે. દરેક યુનિવર્સિટીની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી યુનિવર્સિટી બદલી શકો છો.",
+          "answer_other": "Wat2Do કેનેડા અને અમેરિકાની {{count}} યુનિવર્સિટીઓમાં છે. દરેક યુનિવર્સિટીની પોતાની ફીડ છે, અને તમે પેજની ઉપરથી યુનિવર્સિટી બદલી શકો છો."
         }
       }
     },
@@ -657,7 +654,7 @@
     "explore": "એક્સપ્લોર કરો",
     "company": "કંપની",
     "promote": "પોસ્ટર્સથી કમાણી કરો",
-    "supportLocal": "કોઈ સ્થાનિક વ્યવસાય સૂચવો",
+    "supportLocal": "સ્થાનિક વ્યવસાય સૂચવો",
     "dataPolicy": "ડેટા નીતિ",
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "વિદ્યાર્થીઓએ બનાવ્યું, વિદ્યાર્થીઓ માટે.",

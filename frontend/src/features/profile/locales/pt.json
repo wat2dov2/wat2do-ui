@@ -1,7 +1,7 @@
 {
   "profile": {
     "settings": "Configurações",
-    "backToClubs": "Voltar às suas organizações",
+    "backToClubs": "Voltar aos seus clubes",
     "backToProfile": "Voltar ao perfil",
     "events": {
       "saved": "Eventos salvos",
@@ -15,12 +15,12 @@
       "submittedEmpty": "Os eventos que você enviar aparecem aqui enquanto os revisamos, e abrem quando já estiverem publicados."
     },
     "clubs": {
-      "following": "Organizações que você segue",
-      "empty": "As organizações que você segue aparecem aqui.",
-      "member": "Organizações das quais você é membro",
-      "memberEmpty": "As organizações de cuja equipe você faz parte aparecem aqui. Toque em uma para abrir o painel dela.",
-      "submitted": "Organizações que você enviou",
-      "submittedEmpty": "As organizações que você enviar aparecem aqui enquanto as revisamos."
+      "following": "Clubes que você segue",
+      "empty": "Os clubes que você segue aparecem aqui.",
+      "member": "Clubes de que você faz parte",
+      "memberEmpty": "Os clubes que têm você na equipe aparecem aqui. Toque em um para abrir o painel dele.",
+      "submitted": "Clubes que você enviou",
+      "submittedEmpty": "Os clubes que você enviar aparecem aqui enquanto os revisamos."
     },
     "submissions": {
       "status": {
@@ -33,10 +33,10 @@
     "showAll": "Mostrar tudo ({{count}})",
     "showFewer": "Mostrar menos",
     "positions": {
-      "saved": "Posições salvas",
+      "saved": "Vagas salvas",
       "deadline": "Inscreva-se até {{date}}",
-      "submitted": "Posições que você enviou",
-      "submittedEmpty": "As posições que você enviar aparecem aqui enquanto as revisamos."
+      "submitted": "Vagas que você enviou",
+      "submittedEmpty": "As vagas que você enviar aparecem aqui enquanto as revisamos."
     }
   }
 }

@@ -74,7 +74,7 @@ export function EventReportDialog({
         ) : (
           <>
             <DrawerBody className="mx-auto w-full max-w-md">
-              <DrawerHeader className="p-0 text-left">
+              <DrawerHeader className="p-0 text-start">
                 <DrawerTitle>{t("events.reportDialog.title")}</DrawerTitle>
                 <DrawerDescription>
                   {t("events.reportDialog.description", { title: eventTitle })}

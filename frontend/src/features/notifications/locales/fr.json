@@ -10,10 +10,10 @@
     "loading": "Chargement de vos notifications",
     "loadFailed": "Impossible de charger vos notifications.",
     "empty": "Vous êtes à jour",
-    "emptyDescription": "Chaque e-mail que nous vous envoyons apparaît aussi ici.",
+    "emptyDescription": "Chaque courriel que nous vous envoyons apparaît aussi ici.",
     "kinds": {
       "morning_email": {
-        "title": "Votre e-mail du matin",
+        "title": "Votre courriel du matin",
         "text": "Découvrez les nouveautés de votre école aujourd'hui."
       },
       "event_reminder": {
@@ -26,7 +26,7 @@
       },
       "event_cancelled": {
         "title": "{{name}} a été annulé",
-        "text": "L'organisation a annulé cet événement."
+        "text": "Le club a annulé cet événement."
       },
       "tickets": {
         "title": "Votre billet pour {{name}}",
@@ -39,7 +39,7 @@
       },
       "refund_requested": {
         "title": "Demande de remboursement pour {{name}}",
-        "text": "Quelqu'un a demandé un remboursement à votre organisation."
+        "text": "Quelqu'un a demandé un remboursement à votre club."
       },
       "refund_declined": {
         "title": "Remboursement refusé pour {{name}}",
@@ -47,23 +47,23 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Votre organisation {{name}} est en ligne",
+          "club": "Votre club {{name}} est en ligne",
           "claim": "Vous pouvez maintenant gérer {{name}}",
           "event": "Votre événement {{name}} est en ligne",
           "position": "Votre poste {{name}} est en ligne",
           "text": "C'est approuvé."
         },
         "rejected": {
-          "club": "Votre organisation {{name}} n'a pas été approuvée",
+          "club": "Votre club {{name}} n'a pas été approuvé",
           "claim": "Votre demande pour {{name}} n'a pas été approuvée",
           "event": "Votre événement {{name}} n'a pas été approuvé",
           "position": "Votre poste {{name}} n'a pas été approuvé",
-          "text": "Répondez à notre e-mail si vous avez des questions."
+          "text": "Répondez à notre courriel si vous avez des questions."
         }
       },
       "club_invitation": {
-        "title": "Vous êtes invité à aider à gérer {{name}}",
-        "text": "Acceptez pour accéder au panneau de l'organisation."
+        "title": "On vous invite à gérer {{name}}",
+        "text": "Acceptez pour accéder au panneau du club."
       }
     }
   }

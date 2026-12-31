@@ -12,9 +12,10 @@ import type { ApiLatestAddedItem } from "@/shared/generated";
 
 /**
  * Stands in for the count while it loads. Three digits is the common size of a
- * campus feed or directory, so the label beside it usually stays put.
+ * campus feed or directory, so the label beside it, in this count's plural form,
+ * usually stays put.
  */
-const PLACEHOLDER_COUNT = 100;
+export const PLACEHOLDER_COUNT = 100;
 
 export interface PageCountHeadingProps {
   count: number | null;
@@ -38,7 +39,7 @@ export function PageCountHeading({ count, label, latest, currentTimeMs, as: Head
   const pageClock = usePageClock();
   return (
     <Stack gap={1} className="sm:gap-2">
-    <Heading data-skeleton-key="count-heading" aria-busy={count === null} className="inline-flex items-baseline gap-2 text-left text-2xl font-bold text-foreground sm:text-3xl">
+    <Heading data-skeleton-key="count-heading" aria-busy={count === null} className="inline-flex items-baseline gap-2 text-start text-2xl font-bold text-foreground sm:text-3xl">
       {/* Tabular digits keep the label still as the count changes. The placeholder is an invisible
           count, so it takes the real count's box; the bar covers the digits' cap height. */}
       {/* Plain text: an animated counter (number-flow) registered CSS properties on the
@@ -64,12 +65,12 @@ export function PageCountHeading({ count, label, latest, currentTimeMs, as: Head
             {latest.item.club_logo_url ? (
               <AvatarStack size="sm" avatars={[{ src: latest.item.club_logo_url, name: latest.item.club_name ?? latest.item.title }]} />
             ) : null}
-            <Button type="button" variant="link" size="inline" onClick={latest.onSelect} className="min-w-0 shrink text-left leading-tight sm:leading-normal">
+            <Button type="button" variant="link" size="inline" onClick={latest.onSelect} className="min-w-0 shrink text-start leading-tight sm:leading-normal">
               {/* One line: a long title ellipsizes so the arrival age always stays in full. Flex drops the
                   translation's spaces between parts, so the gap stands in for them. The age is secondary,
                   so it takes the muted shade and the title keeps the link colour. */}
               <span className="flex min-w-0 items-baseline gap-[0.3em] whitespace-nowrap">
-                <Trans i18nKey="common.latestAddedItem" values={{ title: latest.item.title, time: formatRelativeTime(latest.item.added_at, t, { alwaysAgo: true, locale: i18n.language, now: currentTimeMs ?? pageClock() }) }} components={{ addedPrefix: <span className="shrink-0 empty:hidden" />, eventTitle: <span className="min-w-0 truncate" />, addedTime: <span className="shrink-0 text-muted-foreground" /> }} />
+                <Trans i18nKey="common.latestAddedItem" values={{ title: latest.item.title, time: formatRelativeTime(latest.item.added_at, t, { alwaysAgo: true, locale: i18n.language, now: currentTimeMs ?? pageClock() }) }} components={{ addedPrefix: <span className="shrink-0 empty:hidden" />, eventTitle: <span dir="auto" className="min-w-0 truncate" />, addedTime: <span className="shrink-0 text-muted-foreground" /> }} />
               </span>
             </Button>
           </Stack>

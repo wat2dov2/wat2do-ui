@@ -355,7 +355,7 @@ test("discovery headings show one latest-item placeholder without exposing place
   expect(loaded).not.toContain('data-slot="skeleton"');
   // The arrival age reads as secondary: muted shade, while the title keeps the link colour.
   expect(loaded).toMatch(/<span class="shrink-0 text-muted-foreground">added [^<]+<\/span>/);
-  expect(loaded).toMatch(/<span class="min-w-0 truncate">Campus lunch<\/span>/);
+  expect(loaded).toMatch(/<span dir="auto" class="min-w-0 truncate">Campus lunch<\/span>/);
 });
 
 test("a list page's title is its one h1, above the bar that sticks, and its loading stand-in has none", () => {
@@ -428,19 +428,20 @@ test("an event's map box is as it was without the new look, and with it draws st
   process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY = "test-key";
   try {
     const react = createRequire(import.meta.url)("react");
-    const src = "https://www.google.com/maps/embed/v1/place?key=test-key&q=SLC%2C%20Waterloo";
+    const src = "https://www.google.com/maps/embed/v1/place?key=test-key&q=SLC%2C%20Waterloo&language=zh-HK";
     const render = ({ quickUi, near, loaded = false }: { quickUi: boolean; near: boolean; loaded?: boolean }) => {
       const { EventLocationMap } = loadComponent("features/events/components/EventLocationMap", {
         react: { ...react, useState: () => [loaded ? src : null, () => {}] },
         "@/shared/store/quickUi.store": { useQuickUi: () => quickUi },
         "@/shared/hooks/useIntersectionObserver": { useIntersectionObserver: () => ({ ref: null, hasIntersected: near }) },
         "@/shared/hooks/useSchoolDirectory": { useSchoolDirectory: () => ({ getSchoolName: () => "Waterloo" }) },
+        "react-i18next": { useTranslation: () => ({ i18n: { language: "yue-Hant" } }) },
       }) as typeof import("../src/features/events/components/EventLocationMap");
       return renderToStaticMarkup(createElement(EventLocationMap, { location: "SLC", school: "uwaterloo" }));
     };
     const box = '<div data-slot="event-location-map" class="mt-2 w-full overflow-hidden rounded-lg bg-muted" style="height:256px">';
     expect(render({ quickUi: false, near: false })).toBe(`${box}</div>`);
-    expect(render({ quickUi: false, near: true })).toBe(`${box}<iframe title="SLC" src="${src.replace("&", "&amp;")}" height="256" loading="lazy" referrerPolicy="no-referrer-when-downgrade" class="block h-full w-full border-0" allowfullscreen=""></iframe></div>`);
+    expect(render({ quickUi: false, near: true })).toBe(`${box}<iframe title="SLC" src="${src.replaceAll("&", "&amp;")}" height="256" loading="lazy" referrerPolicy="no-referrer-when-downgrade" class="block h-full w-full border-0" allowfullscreen=""></iframe></div>`);
 
     // The streets and the pin wait before the map is even asked for, in the same box.
     const waiting = render({ quickUi: true, near: false });
@@ -675,13 +676,25 @@ test("the load failure notice offers to try again and shows a retry under way", 
 
 test("an unavailable integer filter disables its actual popover trigger", () => {
   const { IntegerFilter } = loadComponent("shared/ui/integer-filter") as typeof import("../src/shared/ui/integer-filter");
-  const html = renderToStaticMarkup(createElement(IntegerFilter, {
-    value: 0, active: false, disabled: true, onChange: () => {}, label: ">0 going", inputLabel: "Minimum going",
+  const render = (label: string) => renderToStaticMarkup(createElement(IntegerFilter, {
+    value: 0, active: false, disabled: true, onChange: () => {}, label, inputLabel: "Minimum going",
   }));
+  const html = render("0 going");
   expect(html).toMatch(/<button[^>]*disabled=""/);
   expect(html).toContain('aria-expanded="false"');
+  // The sign stays before its number in every language.
+  expect(html).toContain('<span dir="ltr">&gt;0</span> going');
+  expect(render("۰ رویداد")).toContain('<span dir="ltr">&gt;۰</span> رویداد');
 });
 
+
+test("a date tile holds its month on one line", () => {
+  const { DateTile } = loadComponent("shared/ui/tile") as typeof import("../src/shared/ui/tile");
+  const month = (locale: string) => renderToStaticMarkup(createElement(DateTile, { dtstartUtc: "2027-01-16T17:00:00Z", locale, timeZone: "America/Toronto" }))
+    .match(/whitespace-nowrap[^>]*>([^<]*)</)?.[1];
+  expect(month("en")).toBe("Jan");
+  expect(month("vi")).toBe("Thg 1");
+});
 
 test("catalog arrival timestamps show an absolute school-local date and omit missing or invalid values", () => {
   const { AddedAt } = loadComponent("shared/ui/added-at") as typeof import("../src/shared/ui/added-at");

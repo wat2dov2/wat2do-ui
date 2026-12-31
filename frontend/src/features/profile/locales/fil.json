@@ -1,26 +1,26 @@
 {
   "profile": {
-    "settings": "Mga setting",
-    "backToClubs": "Bumalik sa iyong mga organisasyon",
+    "settings": "Settings",
+    "backToClubs": "Bumalik sa mga club mo",
     "backToProfile": "Bumalik sa profile",
     "events": {
-      "saved": "Mga naka-save na kaganapan",
-      "savedEmpty": "Dito lalabas ang mga kaganapang ise-save mo.",
-      "past": "Mga nakaraan mong kaganapan",
-      "pastEmpty": "Dito lalabas, kapag tapos na, ang mga kaganapang minarkahan mo ng Pupunta o may tiket ka.",
+      "saved": "Mga naka-save na event",
+      "savedEmpty": "Dito lalabas ang mga event na ise-save mo.",
+      "past": "Mga nakaraan mong event",
+      "pastEmpty": "Kapag tapos na, dito lalabas ang mga event na minarkahan mo ng Pupunta o may tiket ka.",
       "upcoming": "Pupunta",
-      "upcomingEmpty": "Dito lalabas ang mga kaganapang minarkahan mo ng Pupunta o kinuhanan mo ng tiket.",
+      "upcomingEmpty": "Dito lalabas ang mga event na minarkahan mo ng Pupunta o kinuhanan mo ng tiket.",
       "ticket": "Tiket",
-      "submitted": "Mga kaganapang isinumite mo",
-      "submittedEmpty": "Dito lalabas ang mga kaganapang isusumite mo habang nire-review namin, at mabubuksan na kapag live na."
+      "submitted": "Mga event na na-submit mo",
+      "submittedEmpty": "Dito lalabas ang mga event na isa-submit mo habang nire-review namin, at mabubuksan na kapag live na."
     },
     "clubs": {
-      "following": "Mga organisasyong sinusundan mo",
-      "empty": "Dito lalabas ang mga organisasyong sinusundan mo.",
-      "member": "Mga organisasyong kasapi ka",
-      "memberEmpty": "Dito lalabas ang mga organisasyong kasama ka sa team. I-tap ang isa para buksan ang panel nito.",
-      "submitted": "Mga organisasyong isinumite mo",
-      "submittedEmpty": "Dito lalabas ang mga organisasyong isusumite mo habang nire-review namin."
+      "following": "Mga club na fina-follow mo",
+      "empty": "Dito lalabas ang mga club na fina-follow mo.",
+      "member": "Mga club na miyembro ka",
+      "memberEmpty": "Dito lalabas ang mga club na kasama ka sa team. I-tap ang isa para buksan ang club panel nito.",
+      "submitted": "Mga club na na-submit mo",
+      "submittedEmpty": "Dito lalabas ang mga club na isa-submit mo habang nire-review namin."
     },
     "submissions": {
       "status": {
@@ -28,15 +28,15 @@
         "approved": "Naaprubahan",
         "rejected": "Hindi naaprubahan"
       },
-      "statusOn": "{{status}} · Isinumite noong {{date}}"
+      "statusOn": "{{status}} · Na-submit noong {{date}}"
     },
     "showAll": "Ipakita lahat ({{count}})",
     "showFewer": "Ipakita ang mas kaunti",
     "positions": {
       "saved": "Mga naka-save na posisyon",
-      "deadline": "Mag-apply bago ang {{date}}",
-      "submitted": "Mga posisyong isinumite mo",
-      "submittedEmpty": "Dito lalabas ang mga posisyong isusumite mo habang nire-review namin."
+      "deadline": "Mag-apply hanggang {{date}}",
+      "submitted": "Mga posisyong na-submit mo",
+      "submittedEmpty": "Dito lalabas ang mga posisyong isa-submit mo habang nire-review namin."
     }
   }
 }

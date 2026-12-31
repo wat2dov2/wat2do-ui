@@ -15,13 +15,13 @@
     "backToTop": "Quay về đầu trang",
     "cancelled": "Đã hủy",
     "registration": "Đăng ký",
-    "registrationRequired": "Yêu cầu đăng ký",
+    "registrationRequired": "Cần đăng ký",
     "price": "Giá: {{price}}",
     "active": "Đang hoạt động",
     "inactive": "Không hoạt động",
     "yes": "Có",
     "no": "Không",
-    "live": "Trực tiếp",
+    "live": "Ngay lúc này",
     "none": "Không có",
     "noDescription": "Không có mô tả",
     "justNow": "Vừa xong",
@@ -34,9 +34,9 @@
     "minuteAgoCompact": "{{count}} phút trước",
     "hourAgoCompact": "{{count}} giờ trước",
     "dayAgoCompact": "{{count}} ngày trước",
-    "moreFilters": "Thêm bộ lọc",
+    "moreFilters": "Bộ lọc khác",
     "event": "sự kiện",
-    "events": "các sự kiện",
+    "events": "sự kiện",
     "generating": "Đang tạo...",
     "pleaseWait": "Vui lòng chờ...",
     "submitting": "Đang gửi...",
@@ -69,11 +69,11 @@
     "logo": "Logo",
     "clearFilters": "Xóa bộ lọc",
     "all": "Tất cả",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>đã thêm {{time}}</addedTime>",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>được thêm {{time}}</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "Mới"
     },
-    "addedToWat2Do": "Đã thêm vào Wat2Do",
+    "addedToWat2Do": "Được thêm vào Wat2Do lúc",
     "postedBy": "Đăng bởi",
     "scrollBack": "Cuộn lại",
     "scrollForward": "Cuộn tới"
@@ -85,14 +85,14 @@
   },
   "navigation": {
     "events": "Sự kiện",
-    "submit": "Gửi",
-    "clubs": "Tổ chức",
+    "submit": "Đăng tin",
+    "clubs": "Câu lạc bộ",
     "positions": "Vị trí",
     "myEvents": "Sự kiện của tôi",
     "admin": "Quản trị",
     "adminPanel": "Bảng điều khiển quản trị",
-    "clubPanel": "Bảng điều khiển tổ chức",
-    "clubPanelTooltip": "Quản lý tổ chức của bạn",
+    "clubPanel": "Bảng quản lý câu lạc bộ",
+    "clubPanelTooltip": "Quản lý câu lạc bộ của bạn",
     "mission": "Sứ mệnh",
     "about": "Giới thiệu",
     "primary": "Điều hướng chính",
@@ -104,7 +104,7 @@
   "siteBanner": {
     "businessSupport": {
       "message": "Chúng tôi muốn hỗ trợ một doanh nghiệp gần {{schoolName}} bằng cách quảng bá miễn phí tại đây.",
-      "cta": "Gửi biểu mẫu"
+      "cta": "Điền biểu mẫu"
     },
     "examSeason": {
       "message": "Chúc các bạn thi thật tốt! 🍀",
@@ -136,7 +136,7 @@
     "prompt": "Chào bạn! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
     "placeholder": "Hỏi bất cứ điều gì",
     "send": "Gửi",
-    "received": "Cảm ơn, chúng tôi đã nhận được! Một người sẽ xem qua.",
+    "received": "Cảm ơn bạn, chúng tôi đã nhận được! Sẽ có người xem tin nhắn này.",
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
     "aiHelper": "Trợ lý AI",
     "writing": "Trợ lý AI đang viết"
@@ -144,7 +144,7 @@
   "modals": {
     "welcome": {
       "title": "Chào mừng đến với wat2do",
-      "description": "Khám phá các sự kiện trong khuôn viên, kết nối với các tổ chức và không bao giờ bỏ lỡ những gì đang diễn ra."
+      "description": "Khám phá sự kiện ở trường, kết nối với các câu lạc bộ và không bỏ lỡ điều gì hay."
     },
     "signIn": {
       "title": "Đăng nhập",
@@ -171,11 +171,11 @@
       "description": "Bạn đã sẵn sàng để bắt đầu khám phá các sự kiện",
       "year": "Năm",
       "firstYear": "Năm nhất",
-      "returningStudent": "Sinh viên trở lại",
+      "returningStudent": "Năm hai trở lên",
       "startExploring": "Bắt đầu khám phá"
     },
     "otp": {
-      "description": "Nhập mã 6-chữ số đã được gửi tới {{email}}",
+      "description": "Nhập mã 6 chữ số đã được gửi tới {{email}}",
       "verifying": "Đang xác minh...",
       "enterCode": "Nhập mã xác minh",
       "changeEmail": "Thay đổi email",
@@ -195,8 +195,8 @@
     "minimumPrice": "Giá tối thiểu",
     "added_at": "Mới được thêm",
     "category": "Danh mục",
-    "food": "Thức ăn",
-    "employersOnCampus": "Sự kiện kết nối",
+    "food": "Đồ ăn",
+    "employersOnCampus": "Sự kiện networking",
     "freeFoodOnCampus": "Đồ ăn miễn phí",
     "competitions": "Cuộc thi",
     "featured": "Nổi bật",
@@ -218,16 +218,16 @@
     "desc": "Giảm dần",
     "ascending": "Theo thứ tự tăng dần",
     "descending": "Theo thứ tự giảm dần",
-    "club": "Tổ chức",
-    "searchClub": "Tìm tổ chức...",
-    "noClubs": "Không có tổ chức nào khả dụng",
+    "club": "Câu lạc bộ",
+    "searchClub": "Tìm câu lạc bộ...",
+    "noClubs": "Không có câu lạc bộ nào",
     "anyPrice": "Mọi mức giá",
-    "clearSection": "Xóa {{section}}",
+    "clearSection": "Bỏ lọc: {{section}}",
     "allLocations": "Tất cả địa điểm",
     "hostScope": {
       "label": "Ai tổ chức sự kiện",
-      "clubs": "Chỉ tổ chức",
-      "all": "Tổ chức và nhà trường",
+      "clubs": "Chỉ câu lạc bộ",
+      "all": "Câu lạc bộ và nhà trường",
       "institutional": "Chỉ nhà trường"
     },
     "otherPlaces": "Địa điểm khác",
@@ -247,19 +247,19 @@
     "commandPaletteDescription": "Tìm kiếm lệnh, hành động và cài đặt",
     "commandPaletteDescriptionDefault": "Tìm lệnh để chạy...",
     "typeCommand": "Gõ lệnh hoặc tìm kiếm...",
-    "searchEvents": "Tìm Kiếm Sự Kiện",
+    "searchEvents": "Tìm kiếm sự kiện",
     "showTodaysEvents": "Hiển thị sự kiện hôm nay",
     "showFreeEvents": "Hiển thị sự kiện miễn phí",
-    "showPersonalizedEvents": "Hiển Thị Sự Kiện Cá Nhân Hóa",
-    "openFilters": "Mở Bộ Lọc",
+    "showPersonalizedEvents": "Hiển thị sự kiện dành cho bạn",
+    "openFilters": "Mở bộ lọc",
     "createNewEvent": "Gửi sự kiện",
     "goingEvents": "Sự kiện sẽ đi",
     "notificationPreferences": "Tùy chọn thông báo",
-    "themeAppearance": "Chủ Đề & Giao Diện",
-    "helpSupport": "Trợ Giúp & Hỗ Trợ",
+    "themeAppearance": "Chủ đề & giao diện",
+    "helpSupport": "Trợ giúp & hỗ trợ",
     "signInToUnlockFeatures": "Đăng nhập để mở khóa tính năng",
     "editProfile": "Chỉnh sửa hồ sơ",
-    "createProfile": "Tạo Hồ Sơ"
+    "createProfile": "Tạo hồ sơ"
   },
   "days": {
     "sunday": "Chủ Nhật",
@@ -271,21 +271,21 @@
     "saturday": "Thứ Bảy"
   },
   "forms": {
-    "eventImage": "Hình Ảnh Sự Kiện",
+    "eventImage": "Hình ảnh sự kiện",
     "selectCategory": "Chọn danh mục",
-    "selectCategories": "Chọn Các Danh Mục",
-    "selectLocations": "Chọn Địa Điểm",
-    "selectFoods": "Chọn Món Ăn",
-    "selectDays": "Chọn Ngày",
-    "selectDate": "Chọn Ngày Tháng",
+    "selectCategories": "Chọn danh mục",
+    "selectLocations": "Chọn địa điểm",
+    "selectFoods": "Chọn món ăn",
+    "selectDays": "Chọn ngày",
+    "selectDate": "Chọn ngày tháng",
     "selectLocation": "Chọn một địa điểm",
-    "locationPlaceholder": "ví dụ: MC 1234, SLC Đại sảnh",
+    "locationPlaceholder": "ví dụ: MC 1234, SLC Great Hall",
     "selectPackage": "Chọn một gói",
-    "eventTitlePlaceholder": "ví dụ, Talk Công nghệ: AI ở 2024",
-    "clubNamePlaceholder": "ví dụ, Tổ chức Khoa học Máy tính",
-    "selectClub": "Chọn một tổ chức",
-    "searchClubPlaceholder": "Tìm kiếm tổ chức...",
-    "noClubFound": "Không tìm thấy tổ chức",
+    "eventTitlePlaceholder": "ví dụ: Tech Talk: AI năm 2024",
+    "clubNamePlaceholder": "ví dụ: Computer Science Club",
+    "selectClub": "Chọn một câu lạc bộ",
+    "searchClubPlaceholder": "Tìm kiếm câu lạc bộ...",
+    "noClubFound": "Không tìm thấy câu lạc bộ nào",
     "descriptionPlaceholder": "Cho mọi người biết về sự kiện của bạn...",
     "sourceUrl": "Liên kết nguồn",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
@@ -304,8 +304,8 @@
       "unsure": "{{value}}. Hãy kiểm tra, có thể poster không ghi."
     },
     "pricePlaceholder": "0",
-    "foodPlaceholder": "ví dụ, Pizza, Đồ ăn nhẹ",
-    "posterNamePlaceholder": "ví dụ, Poster Chính tại Cơ sở #1",
+    "foodPlaceholder": "ví dụ: Pizza, đồ ăn nhẹ",
+    "posterNamePlaceholder": "ví dụ: Poster khu chính số 1",
     "urlPlaceholder": "https://example.com",
     "chooseEvent": "Chọn một sự kiện",
     "addCategoryPlaceholder": "Thêm danh mục...",
@@ -321,21 +321,21 @@
     "discard": "Hủy thay đổi",
     "save": "Lưu",
     "requiredInformation": "Thông tin bắt buộc",
-    "clubName": "Tên tổ chức",
-    "clubType": "Loại tổ chức",
+    "clubName": "Tên câu lạc bộ",
+    "clubType": "Loại câu lạc bộ",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "Độc lập",
-    "clubNameRequired": "Tên tổ chức là bắt buộc",
+    "clubNameRequired": "Tên câu lạc bộ là bắt buộc",
     "ownerEmail": "Email chủ sở hữu",
     "categories": "Danh mục",
     "categoryRequired": "Cần ít nhất một danh mục",
     "add": "Thêm",
-    "clubPageUrl": "Trang tổ chức URL",
-    "clubPageUrlPlaceholder": "ví dụ, https://example.com hoặc 123",
-    "instagramHandle": "Instagram Tên dùng",
-    "discordLink": "Discord Liên kết",
+    "clubPageUrl": "URL trang câu lạc bộ",
+    "clubPageUrlPlaceholder": "ví dụ: https://example.com hoặc 123",
+    "instagramHandle": "Tên người dùng Instagram",
+    "discordLink": "Liên kết Discord",
     "titleRequired": "Tiêu đề là bắt buộc",
-    "clubRequired": "Tổ chức là bắt buộc",
+    "clubRequired": "Vui lòng chọn câu lạc bộ",
     "occurrenceRequired": "Nhập ít nhất một ngày và giờ hợp lệ. Thời gian kết thúc phải sau thời gian bắt đầu.",
     "locationRequired": "Địa điểm là bắt buộc",
     "schoolRequired": "Trường học là bắt buộc",
@@ -346,12 +346,12 @@
     "endDateTime": "Ngày và giờ kết thúc",
     "addDate": "Thêm ngày",
     "removeDate": "Xóa ngày",
-    "foodProvided": "Cung cấp đồ ăn",
-    "registration": "Yêu cầu đăng ký",
+    "foodProvided": "Có đồ ăn",
+    "registration": "Cần đăng ký",
     "coverImage": "Ảnh bìa",
     "jsonEditor": "Trình chỉnh sửa JSON",
     "loadingEditor": "Đang tải trình chỉnh sửa...",
-    "clickToUploadOrPasteImage": "Nhấp để tải lên hình ảnh hoặc dán",
+    "clickToUploadOrPasteImage": "Nhấp để tải ảnh lên hoặc dán ảnh",
     "imageTypeError": "Sử dụng hình ảnh JPEG, PNG, WebP, hoặc GIF.",
     "skipImageUpload": "Bỏ qua và điền thủ công"
   },
@@ -359,22 +359,22 @@
     "artsAndCulture": "Nghệ thuật",
     "academicsAndScience": "Học thuật",
     "business": "Kinh doanh",
-    "communityService": "Dịch vụ cộng đồng",
+    "communityService": "Cộng đồng",
     "environment": "Môi trường",
-    "gamesAndRecreation": "Trò chơi",
+    "gamesAndRecreation": "Giải trí",
     "health": "Sức khỏe",
     "mediaAndWeb": "Truyền thông",
     "politicsAndAdvocacy": "Chính trị",
     "religionAndSpirituality": "Tôn giáo",
     "events": "Sự kiện",
-    "clubs": "Tổ chức"
+    "clubs": "Câu lạc bộ"
   },
   "locations": {
     "LAX": "LAX",
     "Pollock": "Pollock",
     "TCF 1": "TCF 1",
     "SLC": "SLC",
-    "Student Union": "Liên hiệp sinh viên",
+    "Student Union": "Hội sinh viên",
     "Library": "Thư viện",
     "Gym": "Phòng tập gym"
   },
@@ -397,54 +397,51 @@
     "placeholder": "Tìm kiếm sự kiện",
     "clear": "Xóa tìm kiếm sự kiện",
     "ariaLabel": "Danh sách sự kiện",
-    "suggestions": "Sự kiện và tổ chức phù hợp"
+    "suggestions": "Sự kiện và câu lạc bộ phù hợp"
   },
   "schools": {
     "school": "Trường học",
     "selectSchool": "Chọn trường",
     "searchPlaceholder": "Tìm kiếm trường...",
     "clearSearch": "Xóa tìm kiếm",
-    "noSchoolFound": "Không tìm thấy trường học.",
-    "unknownSubdomainDocumentTitle": "Trường học không được tìm thấy | Wat2Do",
-    "unknownSubdomainTitle": "Chúng tôi chưa có cơ sở này.",
+    "noSchoolFound": "Không tìm thấy trường nào.",
+    "unknownSubdomainDocumentTitle": "Không tìm thấy trường | Wat2Do",
+    "unknownSubdomainTitle": "Chúng tôi chưa có trường này.",
     "unknownSubdomainDescription": "Không có trường nào ở \"{{school}}\". Chọn trường của bạn để xem có gì đang diễn ra.",
     "unknownSubdomainSuggestion": "Không có trường nào ở \"{{school}}\". Ý bạn là {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Rất vui được",
-      "line2": "gặp bạn!"
-    },
+    "hero": "Rất vui được gặp bạn!",
     "about": {
       "title": "Tại sao chúng tôi xây dựng Wat2Do",
       "summary": "Wat2Do tổng hợp sự kiện câu lạc bộ, đồ ăn miễn phí, tiệc tùng, workshop và các vị trí đang mở trong câu lạc bộ tại các trường đại học ở Canada và Mỹ về một nơi, cập nhật mỗi ngày. Tony và Erica, hai sinh viên University of Waterloo, xây dựng và vận hành Wat2Do.",
-      "origin": "Wat2Do bắt đầu vì chúng tôi chán, đơn giản vậy thôi. Chúng tôi muốn tìm việc để làm trong khuôn viên University of Waterloo nhưng không có cách nào xem tất cả ở một nơi. Khi tìm ra cách thu thập sự kiện từ Instagram, chúng tôi biết mình phải làm gì.",
+      "origin": "Wat2Do ra đời vì chúng tôi thấy chán, đơn giản vậy thôi. Chúng tôi muốn tìm gì đó vui ở University of Waterloo nhưng không có chỗ nào để xem tất cả cùng lúc. Khi tìm ra cách thu thập sự kiện từ Instagram, chúng tôi biết mình phải làm gì.",
       "captured": " Từ tháng 8 năm 2025, Wat2Do đã ghi nhận hơn {{events}} sự kiện từ {{groups}} câu lạc bộ và nhóm trong trường tại {{count}} trường.",
       "captured_other": " Từ tháng 8 năm 2025, Wat2Do đã ghi nhận hơn {{events}} sự kiện từ {{groups}} câu lạc bộ và nhóm trong trường tại {{count}} trường.",
-      "belief": "Đại học là một trong những khoảng thời gian tuyệt nhất để thử điều mới. Những câu lạc bộ bạn chưa từng biết đến thường tổ chức các sự kiện thân thiện, chi phí thấp, mở cho mọi sinh viên, từ hội thảo thực hành và đêm trò chơi đến thể thao và hơn thế nữa. Nhiều sự kiện có đồ ăn miễn phí. Nếu bạn đang tìm việc, cũng có rất nhiều sự kiện do công ty tài trợ và các buổi giao lưu networking.",
-      "problem": "Vấn đề chưa bao giờ là không có gì để làm. Vấn đề là biết đến sự kiện khi chúng đã diễn ra rồi.",
+      "belief": "Đại học là một trong những khoảng thời gian tuyệt nhất để thử điều mới. Những câu lạc bộ bạn chưa từng nghe tên thường tổ chức các sự kiện thân thiện, ít tốn kém, dành cho mọi sinh viên, từ workshop, buổi tối chơi game đến thể thao và nhiều thứ khác. Nhiều sự kiện còn có đồ ăn miễn phí. Nếu bạn đang tìm v*ệc (xin lỗi nhé), cũng có rất nhiều sự kiện do công ty tài trợ và các buổi networking.",
+      "problem": "Vấn đề chưa bao giờ là thiếu thứ để chơi, mà là sự kiện xong rồi mới biết.",
       "signature": "- Tony & Erica"
     },
     "features": {
       "title": "Bạn có thể làm gì trên Wat2Do",
       "schools": {
         "title": "Đổi trường",
-        "desc": "Dùng menu chọn trường ở góc trên bên trái để xem điều gì đang diễn ra ở bất kỳ trường nào."
+        "desc": "Dùng menu chọn trường ở góc trên bên trái để xem trường nào đang có gì hay."
       },
       "discover": {
-        "title": "Xem điều gì đang diễn ra",
+        "title": "Xem trường đang có gì",
         "desc": "Xem các sự kiện nổi bật và sự kiện mới, lọc theo đồ ăn, giá cả và nhiều tiêu chí khác, xem dưới dạng lưới, bản đồ hoặc lịch, và chia sẻ với bạn bè."
       },
       "positions": {
         "title": "Vị trí đang tuyển",
-        "desc": "Xem các vị trí và cơ hội đang mở trong khuôn viên trường."
+        "desc": "Xem các vị trí và cơ hội đang mở ở trường."
       },
       "clubs": {
         "title": "Danh bạ câu lạc bộ",
-        "desc": "Xem tất cả câu lạc bộ ở trường bạn và nhận quyền quản lý câu lạc bộ của bạn với tư cách ban điều hành để quản lý trang."
+        "desc": "Xem tất cả câu lạc bộ ở trường bạn. Nếu bạn ở trong ban điều hành, hãy nhận quản lý để tự chăm sóc trang của câu lạc bộ mình."
       },
       "submit": {
-        "title": "Tự gửi của bạn!",
+        "title": "Tự đăng lên nhé!",
         "desc": "Thêm sự kiện, vị trí hoặc câu lạc bộ chưa có trong danh sách."
       },
       "account": {
@@ -454,8 +451,8 @@
     },
     "help": {
       "title": "Cách bạn có thể giúp chúng tôi",
-      "description": "Dán áp phích Wat2Do trong khuôn viên để giúp các sinh viên khác tìm thấy sự kiện trước khi chúng diễn ra. Chương trình áp phích cung cấp mọi thứ bạn cần để bắt đầu.",
-      "action": "Giúp dán áp phích trong khuôn viên"
+      "description": "Dán poster Wat2Do ở trường để giúp các sinh viên khác biết đến sự kiện trước khi chúng diễn ra. Chương trình poster có sẵn mọi thứ bạn cần để bắt đầu.",
+      "action": "Giúp dán poster ở trường"
     },
     "form": {
       "title": "Liên hệ",
@@ -471,14 +468,14 @@
       "error": "Chúng tôi không thể gửi tin nhắn của bạn. Vui lòng thử lại."
     },
     "funding": {
-      "text": "Chúng tôi vô cùng biết ơn sự hỗ trợ tài trợ từ ",
+      "text": "Chúng tôi vô cùng biết ơn khoản tài trợ từ ",
       "slef": "Student Life Endowment Fund (SLEF)",
       "wusa": " của Waterloo Undergraduate Student Association (WUSA).",
       "logoAlt": "Student Life Endowment Fund Logo"
     },
     "actions": {
-      "browse": "Duyệt các Sự kiện",
-      "explore": "Khám phá Các Tổ chức"
+      "browse": "Xem sự kiện",
+      "explore": "Khám phá câu lạc bộ"
     },
     "photos": {
       "label": "Những chuyến thăm trường của chúng tôi",
@@ -511,7 +508,7 @@
           "label": "Vì sao doanh nghiệp này cần được hỗ trợ?"
         },
         "proposedBannerText": {
-          "label": "Biểu ngữ nên có nội dung gì?",
+          "label": "Banner nên viết gì?",
           "hint": "Gợi ý một thông điệp ngắn khuyến khích sinh viên ghé thăm."
         },
         "studentTrafficPerWeek": {
@@ -538,7 +535,7 @@
       }
     },
     "schools": {
-      "title": "Tất cả khuôn viên trên Wat2Do",
+      "title": "Tất cả các trường trên Wat2Do",
       "description": "Sự kiện câu lạc bộ, đồ ăn miễn phí, tiệc tùng và vị trí đang tuyển trong các câu lạc bộ ở các trường đại học tại Canada và Mỹ. Chọn trường của bạn để xem có gì đang diễn ra."
     }
   },
@@ -551,9 +548,9 @@
       "titleLeadBefore": "Mọi",
       "titleWords": {
         "event": "sự kiện trong trường",
-        "networking": "cơ hội kết nối trong trường",
+        "networking": "sự kiện networking trong trường",
         "social": "buổi giao lưu trong trường",
-        "position": "vị trí câu lạc bộ trong trường"
+        "position": "vị trí CLB đang tuyển"
       },
       "primaryAction": "Xem sự kiện",
       "secondaryAction": "Về chúng tôi"
@@ -564,10 +561,10 @@
       "points": {
         "buried": {
           "title": "Chìm nghỉm trong bảng tin",
-          "description": "Theo dõi một tổ chức không có nghĩa là bạn sẽ thấy bài đăng của họ. Instagram chọn những gì đến với bạn, và poster sự kiện hiếm khi nổi hơn mọi thứ khác trong bảng tin của bạn."
+          "description": "Theo dõi một câu lạc bộ không có nghĩa là bạn sẽ thấy bài đăng của họ. Instagram chọn những gì đến với bạn, và poster sự kiện hiếm khi nổi hơn mọi thứ khác trong bảng tin của bạn."
         },
         "scattered": {
-          "title": "Hàng trăm tổ chức, không có bảng tin chung",
+          "title": "Hàng trăm câu lạc bộ, không có bảng tin chung",
           "description": "Câu lạc bộ, hội và đội nào cũng đăng trên tài khoản riêng. Bạn không thể theo dõi hàng trăm tài khoản, nên bạn biết những gì bạn bè tình cờ đăng lại."
         },
         "late": {
@@ -584,8 +581,8 @@
       "title": "Wat2Do gom tất cả vào một trang và luôn cập nhật.",
       "description": "Wat2Do đọc bài đăng của các câu lạc bộ ở {{school}} và liệt kê những sự kiện và vị trí câu lạc bộ đang tuyển mà nó tìm thấy, thường trong vòng một ngày sau khi đăng. Bạn có thể tìm, lọc và lưu những cái bạn muốn.",
       "stats": {
-        "clubsLabel": "tổ chức được theo dõi tại {{school}}",
-        "clubsLabel_other": "tổ chức được theo dõi tại {{school}}",
+        "clubsLabel": "câu lạc bộ được theo dõi tại {{school}}",
+        "clubsLabel_other": "câu lạc bộ được theo dõi tại {{school}}",
         "upcomingLabel": "sự kiện sắp diễn ra",
         "upcomingLabel_other": "sự kiện sắp diễn ra",
         "newLabel": "sự kiện mới trong 7 ngày qua",
@@ -604,8 +601,8 @@
         "description": "Bật Đồ ăn miễn phí và bảng tin chỉ hiện sự kiện miễn phí có đồ ăn. Lọc thêm theo ngày, giá, câu lạc bộ và địa điểm."
       },
       "clubs": {
-        "title": "Khám phá những tổ chức bạn chưa từng biết",
-        "description": "Xem các tổ chức tại {{school}} và theo dõi những nơi bạn thích. Khi bạn muốn tham gia, vị trí đang tuyển của họ cũng được liệt kê."
+        "title": "Khám phá những câu lạc bộ bạn chưa từng biết",
+        "description": "Xem các câu lạc bộ tại {{school}} và theo dõi những nơi bạn thích. Khi bạn muốn tham gia, vị trí đang tuyển của họ cũng có sẵn ở đó."
       }
     },
     "faq": {
@@ -616,12 +613,12 @@
           "answer": "Có. Wat2Do miễn phí cho sinh viên, và bạn có thể xem mọi sự kiện mà không cần tài khoản. Đăng nhập để đánh dấu \"Sẽ đi\" cho sự kiện và nhận lời nhắc."
         },
         "clubs": {
-          "question": "Tổ chức của mình có cần đăng ký không?",
-          "answer": "Không. Nếu tổ chức của bạn đăng sự kiện trên tài khoản Instagram công khai, Wat2Do sẽ tự lấy về. Bạn cũng có thể nhận quyền quản lý trang của tổ chức."
+          "question": "Câu lạc bộ của mình có cần đăng ký không?",
+          "answer": "Không. Nếu câu lạc bộ của bạn đăng sự kiện trên tài khoản Instagram công khai, Wat2Do sẽ tự lấy về. Bạn cũng có thể nhận quản lý trang của câu lạc bộ."
         },
         "speed": {
           "question": "Sự kiện mới xuất hiện nhanh cỡ nào?",
-          "answer": "Hầu hết sự kiện mới xuất hiện trong vòng 19 giờ sau khi tổ chức đăng bài."
+          "answer": "Hầu hết sự kiện mới xuất hiện trong vòng 19 giờ sau khi câu lạc bộ đăng bài."
         },
         "submit": {
           "question": "Mình có thể tự thêm sự kiện không?",
@@ -640,7 +637,7 @@
     }
   },
   "footer": {
-    "tagline": "Cả khuôn viên trường, trong một lịch.",
+    "tagline": "Cả trường, gọn trong một cuốn lịch.",
     "explore": "Khám phá",
     "company": "Công ty",
     "promote": "Kiếm tiền với poster",
@@ -649,12 +646,12 @@
     "copyright": "© {{year}} Wat2Do",
     "madeBy": "Do sinh viên làm, dành cho sinh viên.",
     "social": "Mạng xã hội",
-    "campuses": "Khuôn viên",
-    "allCampuses": "Tất cả khuôn viên"
+    "campuses": "Các trường",
+    "allCampuses": "Tất cả các trường"
   },
   "notFound": {
     "title": "Trang này không tồn tại.",
-    "description": "Liên kết có thể bị hỏng hoặc trang đã được di chuyển. Hãy quay lại và tìm việc gì đó để làm.",
+    "description": "Liên kết có thể bị hỏng hoặc trang đã được chuyển đi. Hãy quay lại và tìm một sự kiện để tham gia.",
     "browseEvents": "Xem sự kiện",
     "browseClubs": "Xem câu lạc bộ"
   }

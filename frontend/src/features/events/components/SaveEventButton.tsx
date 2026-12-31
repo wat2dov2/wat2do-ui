@@ -7,7 +7,7 @@ import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { IconSwap } from "@/shared/ui/icon-swap";
 
-/** "Save", or "Saved" once it is, in one slot as wide as the longer word. */
+/** "Save", or "Saved" once it is, in one slot as wide as the longer word, both starting beside the bookmark. */
 function SaveLabel({ saved }: { saved: boolean }) {
   const { t } = useTranslation();
   return (
@@ -15,6 +15,7 @@ function SaveLabel({ saved }: { saved: boolean }) {
       showAlternate={saved}
       icon={t("events.savedEvents.save")}
       alternate={t("events.savedEvents.saved")}
+      className="justify-items-start"
     />
   );
 }

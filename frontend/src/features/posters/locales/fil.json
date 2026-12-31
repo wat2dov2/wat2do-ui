@@ -5,176 +5,176 @@
     "downloadPng": "PNG",
     "promote": {
       "title": "Dalhin ang Wat2Do sa {{school}}",
-      "description": "Maglagay ng mga opisyal na poster sa paligid ng kampus at kumita ng {{rate}} para sa bawat kwalipikadong bagong bisita na kanilang nadadala.",
+      "description": "Maglagay ng mga opisyal na poster sa campus at kumita ng {{rate}} para sa bawat kwalipikadong bagong bisita na dala ng mga ito.",
       "stepsTitle": "Paano ito gumagana",
-      "stepsDescription": "Magsimula sa loob ng ilang minuto gamit ang opisyal, handa nang iprint na disenyo.",
+      "stepsDescription": "Magsimula sa loob ng ilang minuto gamit ang opisyal na disenyong handa nang i-print.",
       "step1Title": "Pumili ng opisyal na poster",
       "step1Description": "Pumili mula sa mga aprubadong disenyo ng Wat2Do.",
       "step2Title": "Ilagay at i-activate ito",
-      "step2Description": "Ilagay ang bawat kopya sa isang lokasyon ng kampus, pagkatapos i-scan ito upang matukoy ang paglalagay.",
-      "step3Title": "Kumita para sa mga bagong bisita",
-      "step3Description": "Kumita ng {{rate}} kapag dumating ang isang kumpirmado, kwalipikadong bagong bisita.",
-      "coverageTitle": "Saklaw ng kampus sa {{school}}",
-      "coverageDescription": "Ang tinatayang mga cell ay nagpapakita kung saan ang mga aktibong poster ay tumutulong sa mga estudyante na matuklasan ang mga kaganapan nang hindi naihahayag ang anumang tagapag-promote."
+      "step2Description": "Ilagay ang bawat kopya sa isang lugar sa campus, tapos i-scan ito para maitala kung nasaan ito.",
+      "step3Title": "Kumita sa mga bagong bisita",
+      "step3Description": "Kumita ng {{rate}} kapag may dumating na kumpirmado at kwalipikadong bagong bisita.",
+      "coverageTitle": "Coverage sa campus ng {{school}}",
+      "coverageDescription": "Ipinapakita ng mga tinatayang lugar kung saan nakakatulong ang mga aktibong poster na makahanap ng event ang mga estudyante, nang hindi ibinubunyag kung sino ang promoter."
     },
     "enrollment": {
-      "pausedTitle": "Panandaliang nililimitahan ang programa ng tagapag-promote",
-      "pausedDescription": "Mananatiling available ang mga umiiral na poster at kita, ngunit pansamantalang pinahinto ang bagong pag-enroll at paggawa ng poster.",
-      "pausedMaintenanceDescription": "Pansamantalang pinahinto ang paggawa ng bagong poster, ngunit maaari mo pa ring i-update ang iyong payout email.",
+      "pausedTitle": "Naka-pause ang promoter program",
+      "pausedDescription": "Magagamit mo pa rin ang mga poster at kita mo, pero naka-pause muna ang bagong pagsali at paggawa ng poster.",
+      "pausedMaintenanceDescription": "Naka-pause ang paggawa ng bagong poster, pero puwede mo pa ring i-update ang payout email mo.",
       "readyTitle": "Handa ka na bang tumulong sa iyong campus?",
-      "readyDescription": "I-verify ang iyong school email para makasali. Ito ang magiging unang Interac e-Transfer address mo, at maaari mo itong i-update sa hinaharap.",
-      "schoolRequiredTitle": "Idagdag muna ang iyong paaralan",
-      "schoolRequiredDescription": "Kinakailangan ang isang paaralan sa iyong profile upang matiyak na patungo sa tamang feed ng campus event ang iyong mga poster.",
-      "completeProfile": "Kumpletuhin ang aking profile",
-      "enrolledTitle": "Kasali ka sa programa",
-      "enrolled": "Nakarehistro",
+      "readyDescription": "I-verify ang school email mo para makasali. Ito ang magiging una mong Interac e-Transfer address, at puwede mo itong i-update sa ibang pagkakataon.",
+      "schoolRequiredTitle": "Idagdag muna ang school mo",
+      "schoolRequiredDescription": "Kailangan ng school sa profile mo para dalhin ng mga poster mo ang mga tao sa event feed ng tamang campus.",
+      "completeProfile": "Kumpletuhin ang profile ko",
+      "enrolledTitle": "Kasali ka na sa programa",
+      "enrolled": "Kasali na",
       "enrolledDescription": "Handa na ang iyong promoter dashboard.",
-      "settingsTitle": "Programa ng Promoter",
-      "settingsDescription": "Suriin ang iyong status at panatilihing updated ang iyong Interac e-Transfer email.",
-      "joinTitle": "Sumali sa programa ng promoter",
-      "joinDescription": "Agad ang pag-enroll. Kailangan mo lamang ng payout email at pagtanggap sa mga termino ng promoter.",
-      "payoutEmail": "Email ng payout",
+      "settingsTitle": "Promoter program",
+      "settingsDescription": "Tingnan ang status mo at panatilihing updated ang Interac e-Transfer email mo.",
+      "joinTitle": "Sumali sa promoter program",
+      "joinDescription": "Kasali ka agad. Payout email lang at pagtanggap sa mga tuntunin ng promoter ang kailangan.",
+      "payoutEmail": "Payout email",
       "payoutEmailPlaceholder": "you@example.com",
-      "payoutEmailDescription": "Ang buwanang Interac e-Transfers ay ipapadala sa address na ito.",
-      "acceptTermsPrefix": "Basahin ang kumpletong mga termino bago tanggapin.",
-      "termsAccepted": "Tinanggap mo na ang mga termino ng promoter.",
+      "payoutEmailDescription": "Sa address na ito ipapadala ang buwanang Interac e-Transfer.",
+      "acceptTermsPrefix": "Basahin nang buo ang mga tuntunin bago tanggapin.",
+      "termsAccepted": "Tinanggap mo na ang mga tuntunin ng promoter.",
       "termsLink": "Mga Tuntunin sa Serbisyo ng Promoter",
-      "error": "Hindi namin ma-update ang iyong pagpaparehistro bilang promoter.",
+      "error": "Hindi namin ma-update ang pagsali mo sa promoter program.",
       "trustMonthly": "Ipinapadala ang mga bayad sa unang araw ng bawat buwan sa pamamagitan ng Interac e-Transfer.",
-      "trustActivation": "Itinatakda ng Activation scan ang placement at kumikita ng $0.",
-      "trustTraffic": "Hindi kasama ang duplicate, hindi nakumpirma, automated, at pandarayang traffic.",
-      "trustPrivacy": "Wat2Do ay hindi nag-iimbak ng raw IP addresses.",
+      "trustActivation": "Itinatala ng Activation scan kung nasaan ang poster, at walang kita rito ($0).",
+      "trustTraffic": "Hindi kasama ang traffic na duplicate, hindi nakumpirma, automated, o peke.",
+      "trustPrivacy": "Hindi nag-iimbak ang Wat2Do ng mga raw IP address.",
       "join": "Sumali sa programa",
       "save": "I-save ang mga setting ng payout",
       "discord": "Kumuha ng tulong sa Discord"
     },
     "dashboard": {
       "title": "Aking mga poster",
-      "description": "Gumawa, maglagay, at subaybayan ang iyong opisyal na Wat2Do posters.",
+      "description": "Gumawa, maglagay, at mag-track ng mga opisyal mong poster ng Wat2Do.",
       "discordHelp": "Kailangan ng tulong? Sumali sa Discord.",
-      "enrollmentRequired": "Sumali sa programa ng tagapagtaguyod upang lumikha at pamahalaan ang opisyal na mga poster.",
+      "enrollmentRequired": "Sumali sa promoter program para gumawa at mag-manage ng mga opisyal na poster.",
       "loadErrorTitle": "Hindi ma-load ang iyong dashboard",
-      "loadErrorDescription": "Subukang muli sa loob ng sandali. Hindi nagbago ang iyong mga poster at kita.",
+      "loadErrorDescription": "Subukan ulit maya-maya. Walang nagbago sa mga poster at kita mo.",
       "pendingEarnings": "Naka-pending ngayong buwan",
       "creditableVisitors": "Mga kwalipikadong bisita ngayong buwan",
-      "unqualifiedScans": "Hindi kwalipikadong mga scan ngayong buwan",
-      "lifetimePaid": "Kabuuang bayad sa buhay",
+      "unqualifiedScans": "Mga hindi kwalipikadong scan ngayong buwan",
+      "lifetimePaid": "Kabuuang nabayaran sa iyo",
       "activeSlots": "Mga aktibong slot ng poster",
-      "slotValue": "{{used}} ng {{limit}}",
+      "slotValue": "{{used}} sa {{limit}}",
       "updatedDaily": "Ina-update araw-araw",
-      "mapTitle": "Mapa ng poster sa campus",
-      "mapDescription": "Ang iyong inilagay na mga poster ay tiyak at mapipili. Ang ibang saklaw sa campus ay tinatayang at pribado.",
-      "pausedTitle": "Pansamantalang itinigil ang paggawa ng poster",
-      "pausedDescription": "Mananatiling magagamit ang iyong dashboard, downloads, kita, at payouts."
+      "mapTitle": "Mapa ng mga poster sa campus",
+      "mapDescription": "Eksakto at puwedeng piliin ang mga inilagay mong poster. Tinatayang lugar lang ang ipinapakita para sa iba pang poster sa campus, at pribado ang mga ito.",
+      "pausedTitle": "Naka-pause ang paggawa ng poster",
+      "pausedDescription": "Magagamit mo pa rin ang dashboard, mga download, kita, at mga payout mo."
     },
     "create": {
       "open": "Gumawa ng mga poster",
-      "title": "Gumawa ng opisyal na mga poster",
-      "description": "Pumili ng isang aprubadong disenyo at gumawa ng hiwalay na sinusubaybayang QR para sa bawat pisikal na kopya.",
+      "title": "Gumawa ng mga opisyal na poster",
+      "description": "Pumili ng isang aprubadong disenyo at gumawa ng sariling QR para sa bawat naka-print na kopya, na hiwalay na tina-track.",
       "chooseTemplate": "Pumili ng disenyo ng poster",
-      "chooseTemplateDescription": "Ang napiling template ay may nakatakdang QR na posisyon at format ng pag-print.",
+      "chooseTemplateDescription": "May nakatakdang puwesto ng QR at format ng pag-print ang napili mong disenyo.",
       "selectTemplate": "Pumili ng disenyo",
       "customTitle": "May sarili ka bang disenyo ng poster?",
-      "customDescription": "Sumali sa aming Discord at ibahagi ito sa amin. Nirerepaso namin ang mga isinumiteng disenyo at idinadagdag ang mga aprubadong disenyo sa opisyal na koleksyon.",
+      "customDescription": "Sumali sa Discord namin at i-share ito sa amin. Nire-review namin ang mga na-submit na disenyo at idinadagdag ang mga aprubado sa opisyal na koleksyon.",
       "discord": "Ibahagi ito sa Discord",
       "copies": "Mga kopya",
-      "slotsRemaining": "{{count}} natitirang aktibong slots",
+      "slotsRemaining": "{{count}} pang aktibong slot",
       "submit": "Gumawa ng mga poster",
-      "error": "Hindi malikha ang batch ng poster.",
-      "createdTitle": "Handa na ang iyong natatanging mga poster",
-      "createdDescription": "{{count}} hiwalay na nasubaybayang mga kopya ang nalikha. I-download ang mga ito bago ilagay ang bawat kopya.",
-      "downloadError": "Hindi malikhang ang mga file ng poster. Pakisubukang muli."
+      "error": "Hindi nagawa ang mga poster.",
+      "createdTitle": "Handa na ang mga poster mo",
+      "createdDescription": "Nakagawa ng {{count}} kopya, at hiwalay na tina-track ang bawat isa. I-download ang mga ito bago ilagay ang bawat kopya.",
+      "downloadError": "Hindi nagawa ang mga file ng poster. Pakisubukang muli."
     },
     "inventory": {
-      "title": "Imbentaryo ng poster",
-      "description": "Ang mga nailagay na poster ay magiging tahimik pagkatapos ng {{days}} araw nang walang tinanggap na scan.",
-      "emptyTitle": "Gumawa ng iyong unang opisyal na poster na Wat2Do",
-      "emptyDescription": "I-download ito, ilagay sa campus, at i-scan ito mismo upang i-activate ang paglalagay. Ang Activation scan ay kikita ng $0.",
+      "title": "Listahan ng mga poster",
+      "description": "Nagiging tahimik ang isang nailagay na poster kapag {{days}} araw na itong walang tinatanggap na scan.",
+      "emptyTitle": "Gumawa ng una mong opisyal na poster ng Wat2Do",
+      "emptyDescription": "I-download ito, ilagay sa campus, at ikaw mismo ang mag-scan para ma-activate. Walang kita ang Activation scan ($0).",
       "lastScanned": "Huling na-scan {{time}}",
       "totalVisitors": "Kabuuang kumpirmadong bisita",
       "periodVisitors": "Kwalipikado ngayong buwan",
       "periodEarnings": "Naka-pending ngayong buwan",
-      "activationInstruction": "Ilapag ang kopyang ito, i-scan ang QR, at payagan ang pag-access sa lokasyon upang maitatag ang kinalalagyan.",
-      "downloadError": "Hindi malikha ang poster na ito para ma-download.",
-      "templateUnavailable": "Ang legacy poster na ito ay walang maaring muling malikha na template."
+      "activationInstruction": "Ilagay ang kopyang ito, i-scan ang QR, at payagan ang access sa lokasyon para maitala kung nasaan ito.",
+      "downloadError": "Hindi nagawa ang poster na ito para i-download.",
+      "templateUnavailable": "Luma na ang poster na ito at wala nang template para gawin ulit."
     },
     "lifecycle": {
-      "not-placed": "Hindi nailagay",
+      "not-placed": "Hindi pa nailalagay",
       "quiet": "Tahimik"
     },
     "map": {
       "loading": "Naglo-load ng coverage sa campus...",
       "loadErrorTitle": "Hindi available ang coverage",
-      "loadErrorDescription": "Bukas pa rin ang pagkakataon. Subukang muli ang mapa mamaya.",
-      "coverageMarker": "Tinatayang cell ng campus na may {{count}} poster",
+      "loadErrorDescription": "Puwede ka pa ring sumali. Subukan ulit ang mapa mamaya.",
+      "coverageMarker": "Tinatayang lugar sa campus na may {{count}} poster",
       "campusCoverage": "Tinatayang coverage ng campus",
-      "coverageSummary": "{{count}} poster, {{recent}} na-scan kamakailan",
+      "coverageSummary": "{{count}} poster, {{recent}} ang na-scan kamakailan",
       "ownedMarker": "Ang iyong poster: {{name}}",
-      "managedMarker": "Pinamahalaang poster: {{name}}",
-      "visitorCount": "{{count}} nakumpirmang mga bisita",
+      "managedMarker": "Mina-manage na poster: {{name}}",
+      "visitorCount": "{{count}} kumpirmadong bisita",
       "yourPosters": "Ang iyong mga poster",
-      "managedPosters": "Pinamahalaang mga poster",
-      "otherCoverage": "Iba pang saklaw ng campus",
-      "noCoverageTitle": "Walang nailagay na mga poster dito",
-      "noCoverageDescription": "Maging isa sa mga unang tagapagtaguyod na magdagdag ng saklaw ng campus."
+      "managedPosters": "Mga mina-manage na poster",
+      "otherCoverage": "Iba pang coverage sa campus",
+      "noCoverageTitle": "Wala pang nailagay na poster dito",
+      "noCoverageDescription": "Maging isa sa mga unang promoter na maglagay ng poster sa campus na ito."
     },
     "payouts": {
       "title": "Kasaysayan ng payout",
-      "description": "Buwanang Interac rekord ng e-Transfer. Ang mga hawak na payout ay nire-review kaysa alisin.",
-      "loading": "Ilo-load ang kasaysayan ng payout...",
-      "loadErrorTitle": "Hindi magagamit ang kasaysayan ng payout",
-      "loadErrorDescription": "Subukang muli mamaya. Ang iyong mga rekord ng payout ay hindi nabago.",
-      "empty": "Walang ganap na panahon ng payout hanggang ngayon.",
-      "period": "Panahon",
-      "visitors": "Karapat-dapat na mga bisita",
+      "description": "Mga buwanang record ng Interac e-Transfer. Nire-review ang mga naka-hold na payout, hindi tinatanggal.",
+      "loading": "Nilo-load ang kasaysayan ng payout...",
+      "loadErrorTitle": "Hindi available ang kasaysayan ng payout",
+      "loadErrorDescription": "Subukan ulit mamaya. Walang nagbago sa mga record ng payout mo.",
+      "empty": "Wala pang natapos na payout period.",
+      "period": "Period",
+      "visitors": "Mga kwalipikadong bisita",
       "rate": "Rate",
       "amount": "Halaga",
-      "status": "Katayuan",
+      "status": "Status",
       "paidDate": "Petsa ng bayad",
       "statuses": {
-        "pending": "Nakabinbin",
-        "held": "Nakasaklaw para sa pagsusuri",
+        "pending": "Pending",
+        "held": "Naka-hold para i-review",
         "paid": "Bayad na",
-        "voided": "Binawian ng bisa"
+        "voided": "Na-void"
       }
     },
     "terms": {
       "title": "Mga Tuntunin sa Serbisyo ng Promoter",
-      "description": "Pakisuri ang mga tuntunin ng programa ng promoter.",
-      "scrollToAccept": "I-scroll ang lahat ng tuntunin upang payagan ang pagtanggap.",
+      "description": "Pakibasa ang mga tuntunin ng promoter program.",
+      "scrollToAccept": "I-scroll hanggang dulo ang mga tuntunin para matanggap mo ang mga ito.",
       "accept": "Tanggapin ang mga tuntunin",
       "eligibility": {
-        "title": "Kakayahan at pag-enroll",
-        "body": "Dapat mong gamitin ang sarili mong Wat2Do account, maglagay ng paaralan sa iyong profile, magbigay ng email na makakatanggap ng Interac e-Transfers, at tanggapin ang mga tuntunin ng promoter kapag nag-e-enroll. Ang pag-enroll ay hindi garantiya ng hinaharap na availability ng poster."
+        "title": "Eligibility at pag-enroll",
+        "body": "Dapat mong gamitin ang sarili mong Wat2Do account, panatilihing may school ang profile mo, magbigay ng email na makakatanggap ng Interac e-Transfer, at tanggapin ang mga tuntunin ng promoter kapag nag-enroll ka. Hindi ginagarantiya ng pag-enroll na may available na poster sa hinaharap."
       },
       "posters": {
-        "title": "Opisyal na mga poster at mga lugar",
-        "body": "Gamitin lamang ang mga aprubadong file na ginawa ng Wat2Do. Ang bawat natatanging QR ay kabilang sa isang pisikal na lugar. Huwag kopyahin ang isang QR sa iba't ibang lokasyon, ilipat ito sa ibang lugar, o gamitin muli ito para sa ibang poster."
+        "title": "Mga opisyal na poster at paglalagay",
+        "body": "Gamitin lang ang mga aprubadong file na ginawa ng Wat2Do. Para sa isang pisikal na lugar lang ang bawat natatanging QR. Huwag kopyahin ang isang QR sa iba't ibang lugar, ilipat ito sa ibang lugar, o gamitin ulit para sa ibang poster."
       },
       "scans": {
-        "title": "Aktibasyon at kwalipikadong mga scan",
-        "body": "Ang unang scan ay itinatag bilang Activation scan para sa paglalagay ng poster at hindi ito binabayaran. Ang isang bisita ay dapat manatili sa Wat2Do ng hindi bababa sa {{seconds}} na segundo bago ang isang scan ay maaaring maging kwalipikado. Ang mga duplicate, hindi nakumpirma, automated, manipuladong, at pandaraya na scans ay hindi kwalipikado. Maaaring suriin ng Wat2Do ang hindi karaniwang trapiko bago maglabas ng bayad."
+        "title": "Activation at mga kwalipikadong scan",
+        "body": "Itinatala ng unang scan kung nasaan ang poster bilang Activation scan, at hindi ito binabayaran. Dapat manatili ang bisita sa Wat2Do nang hindi bababa sa {{seconds}} segundo bago maging kwalipikado ang isang scan. Hindi kwalipikado ang mga scan na duplicate, hindi nakumpirma, automated, minanipula, o may pandaraya. Puwedeng suriin ng Wat2Do ang hindi karaniwang traffic bago maglabas ng payout."
       },
       "payments": {
         "title": "Pagbabayad",
-        "body": "Bawat kwalipikadong scan ay kumikita ng {{rate}}. Ang karapat-dapat na balanse para sa nakaraang UTC na buwan ng kalendaryo ay binabayaran sa pamamagitan ng Interac e-Transfer sa {{payoutDay}} ng susunod na buwan. Ang mga naihold na halaga ay nananatiling sinusuri. Ang buwis at tamang detalye ng bayad ay nananatiling iyong responsibilidad."
+        "body": "Kumikita ng {{rate}} ang bawat kwalipikadong scan. Binabayaran sa pamamagitan ng Interac e-Transfer ang kwalipikadong balanse para sa nakaraang buwan ng kalendaryo (UTC) sa ika-{{payoutDay}} ng susunod na buwan. Sinusuri pa ang mga naka-hold na halaga. Responsibilidad mo pa rin ang mga buwis at ang tamang detalye ng payout."
       },
       "disputes": {
-        "title": "Hindi pagkakaunawaan sa payout at scan",
-        "body": "Kung naniniwala ka na ang isang scan o payout ay nasukat nang mali, makipag-ugnayan sa Wat2Do sa pamamagitan ng promoter na Discord at isama ang poster, panahon ng payout, at mga kaugnay na detalye. Susuriin ni Wat2Do ang mga rekord ng programa at ipapaliwanag ang resulta.",
-        "contact": "Makipag-ugnayan sa suporta ng promoter"
+        "title": "Mga hindi pagkakasundo sa payout at scan",
+        "body": "Kung sa tingin mo ay mali ang bilang ng isang scan o payout, makipag-ugnayan sa Wat2Do sa promoter Discord at isama ang poster, ang payout period, at ang mga kaugnay na detalye. Susuriin ng Wat2Do ang mga record ng programa at ipapaliwanag ang resulta.",
+        "contact": "Makipag-ugnayan sa promoter support"
       },
       "conduct": {
         "title": "Ligtas at magalang na paglalagay",
-        "body": "Maglagay ng mga poster lamang sa mga lugar na may pahintulot. Huwag takpan ang mga kinakailangang paalala, sirain ang ari-arian, maling ipakita si Wat2Do, o ilagay ang mga materyales sa mga lugar na ipinagbabawal ng mga patakaran ng kampus o lokal."
+        "body": "Maglagay lang ng mga poster kung saan may pahintulot ka. Huwag takpan ang mga kinakailangang paalala, manira ng ari-arian, magbigay ng maling impresyon tungkol sa Wat2Do, o maglagay ng mga materyal kung saan ito ipinagbabawal ng mga patakaran ng campus o ng lugar."
       },
       "privacy": {
-        "title": "Pribado at pagsukat",
-        "body": "Ang mga pampublikong lugar ng poster ay lumilitaw lamang bilang tinatayang mga selula sa mapa. Gumagamit si Wat2Do ng mga naka-hash na identifier ng bisita, hindi nag-iimbak ng raw na mga address ng IP, at pinananatili ang pagkakakilanlan ng promoter, detalye ng bayad, at eksaktong lugar na pribado. Ang pagsukat ay limitado sa pagkumpirma ng natatangi at wastong pagbisita at sa pagprotekta sa programa mula sa pang-aabuso."
+        "title": "Privacy at pagsukat",
+        "body": "Tinatayang lugar lang sa mapa ang nakikita ng publiko para sa mga poster. Gumagamit ang Wat2Do ng mga naka-hash na identifier ng bisita, hindi nag-iimbak ng mga raw IP address, at pinananatiling pribado ang pagkakakilanlan ng mga promoter, mga detalye ng payout, at eksaktong lugar ng mga poster. Limitado ang pagsukat sa pagkumpirma ng mga natatangi at valid na pagbisita at sa pagprotekta sa programa laban sa pang-aabuso."
       },
       "changes": {
         "title": "Mga pagbabago sa programa at suspensyon",
-        "body": "Wat2Do ay maaaring pansamantalang ihinto ang bagong pag-enroll o paggawa ng poster, alisin ang mga disenyo, i-update ang mga tuntuning ito, o suspindihin ang partisipasyon para sa pang-aabuso. Ang umiiral na QR na mga redireksyon at mga record ng natanggap na bayad ay mananatiling magagamit alinsunod sa mga patakaran ng programa."
+        "body": "Puwedeng i-pause ng Wat2Do ang bagong pag-enroll o paggawa ng poster, alisin ang mga disenyo, i-update ang mga tuntuning ito, o suspindihin ang pagsali dahil sa pang-aabuso. Mananatiling available ang mga kasalukuyang QR redirect at ang mga record ng kinitang payout ayon sa mga patakaran ng programa."
       }
     }
   }

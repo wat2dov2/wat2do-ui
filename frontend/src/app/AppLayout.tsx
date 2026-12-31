@@ -41,13 +41,13 @@ export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> 
         {children}
       </PageFrame>
 
-      {/* The arrow stands above the message bubble. Flex, so the wrapper has no
+      {/* The arrow stands above the message bubble, bottom right (bottom left in a right-to-left page). Flex, so the wrapper has no
           line box and is always exactly its buttons' size. As a plain block it took the line height and font
           metrics it inherits, and the corner moved as they settled.
-          A panel that holds the bottom-right corner while it shows (the 3D
+          A panel that holds that corner while it shows (the 3D
           map's place card and sheet, the cookie box on a phone) marks itself
           data-hides-back-to-top. */}
-      <div className="pointer-events-none fixed right-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:right-4 group-has-[[data-hides-back-to-top]]/app:hidden">
+      <div className="pointer-events-none fixed end-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:end-4 group-has-[[data-hides-back-to-top]]/app:hidden">
         <BackToTopButton hidden={!corner.backToTop} />
         {corner.messageBubble && quickUi ? <MessageBubble /> : null}
       </div>

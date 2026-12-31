@@ -143,7 +143,7 @@ export function NavigationProgress() {
       className={`pointer-events-none fixed inset-x-0 top-0 z-[var(--z-index-max)] h-0.5 overflow-hidden motion-reduce:transition-none ${state.visible ? "opacity-100 transition-none" : "opacity-0 transition-opacity duration-150"}`}
     >
       <div
-        className={`h-full w-full origin-left bg-primary transition-transform ease-out motion-reduce:transition-none ${state.phase === "priming" ? "duration-0" : state.phase === "loading" ? "duration-700" : "duration-150"}`}
+        className={`h-full w-full origin-left rtl:origin-right bg-primary transition-transform ease-out motion-reduce:transition-none ${state.phase === "priming" ? "duration-0" : state.phase === "loading" ? "duration-700" : "duration-150"}`}
         style={{ transform: `scaleX(${state.progress / 100})` }}
       />
     </div>

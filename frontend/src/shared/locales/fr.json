@@ -24,22 +24,22 @@
     "live": "En cours",
     "none": "Aucun",
     "noDescription": "Pas de description",
-    "justNow": "À l'instant",
+    "justNow": "à l'instant",
     "minuteAgo": "il y a {{count}} minute",
     "minuteAgo_other": "il y a {{count}} minutes",
     "hourAgo": "il y a {{count}} heure",
     "hourAgo_other": "il y a {{count}} heures",
-    "dayAgo": "Il y a {{count}} jour",
-    "dayAgo_other": "Il y a {{count}} jours",
-    "minuteAgoCompact": "Il y a {{count}} min",
-    "hourAgoCompact": "Il y a {{count}} h",
-    "dayAgoCompact": "Il y a {{count}} j",
+    "dayAgo": "il y a {{count}} jour",
+    "dayAgo_other": "il y a {{count}} jours",
+    "minuteAgoCompact": "il y a {{count}} min",
+    "hourAgoCompact": "il y a {{count}} h",
+    "dayAgoCompact": "il y a {{count}} j",
     "moreFilters": "Plus de filtres",
     "event": "événement",
     "events": "événements",
     "generating": "Génération...",
     "pleaseWait": "Veuillez patienter...",
-    "submitting": "Soumission...",
+    "submitting": "Envoi...",
     "uploading": "Téléversement…",
     "loading": "Chargement...",
     "loadingStatus": "Chargement",
@@ -57,7 +57,7 @@
     "addToCalendar": "Ajouter au calendrier",
     "report": "Signaler",
     "download": "Télécharger",
-    "done": "Fait",
+    "done": "Terminé",
     "close": "Fermer",
     "copied": "Copié",
     "copy": "Copier",
@@ -73,32 +73,32 @@
     "minuteAgo_many": "il y a {{count}} minutes",
     "hourAgo_one": "il y a {{count}} heure",
     "hourAgo_many": "il y a {{count}} heures",
-    "dayAgo_one": "Il y a {{count}} jour",
-    "dayAgo_many": "Il y a {{count}} jours",
-    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>ajouté(e) {{time}}</addedTime>",
+    "dayAgo_one": "il y a {{count}} jour",
+    "dayAgo_many": "il y a {{count}} jours",
+    "latestAddedItem": "<addedPrefix></addedPrefix><eventTitle>{{title}}</eventTitle> <addedTime>{{time}}</addedTime>",
     "newlyAddedFilter": {
       "last24Hours": "Nouveau"
     },
-    "addedToWat2Do": "Ajouté à Wat2Do",
+    "addedToWat2Do": "Ajouté à Wat2Do le",
     "postedBy": "Publié par",
     "scrollBack": "Défiler vers l'arrière",
     "scrollForward": "Défiler vers l'avant"
   },
   "errorBoundary": {
-    "title": "Quelque chose a mal tourné",
-    "message": "Une erreur inattendue s'est produite. Veuillez essayer de rafraîchir la page.",
+    "title": "Un problème est survenu",
+    "message": "Une erreur inattendue s'est produite. Essayez de rafraîchir la page.",
     "refreshPage": "Rafraîchir la page"
   },
   "navigation": {
     "events": "Événements",
     "submit": "Soumettre",
-    "clubs": "Organisations",
+    "clubs": "Clubs",
     "positions": "Postes",
-    "myEvents": "Mes Événements",
+    "myEvents": "Mes événements",
     "admin": "Admin",
     "adminPanel": "Panneau d'administration",
-    "clubPanel": "Panneau de l'organisation",
-    "clubPanelTooltip": "Gérez votre organisation",
+    "clubPanel": "Panneau du club",
+    "clubPanelTooltip": "Gérez votre club",
     "mission": "Mission",
     "about": "À propos",
     "primary": "Navigation principale",
@@ -109,7 +109,7 @@
   },
   "siteBanner": {
     "businessSupport": {
-      "message": "Nous souhaitons soutenir un commerce près de {{schoolName}} en lui offrant gratuitement de la visibilité ici.",
+      "message": "Nous voulons soutenir un commerce près du campus ({{schoolName}}) en l'affichant ici gratuitement.",
       "cta": "Remplir un formulaire"
     },
     "examSeason": {
@@ -143,14 +143,14 @@
     "placeholder": "Posez votre question",
     "send": "Envoyer",
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
-    "leaveEmail": "Écrivez votre e-mail ici si vous voulez une réponse.",
+    "leaveEmail": "Écrivez votre courriel ici si vous voulez une réponse.",
     "aiHelper": "Assistant IA",
     "writing": "L'assistant IA est en train d'écrire"
   },
   "modals": {
     "welcome": {
       "title": "Bienvenue sur wat2do",
-      "description": "Découvrez les événements sur le campus, connectez-vous avec des organisations et ne manquez jamais ce qui se passe."
+      "description": "Découvrez les événements du campus, trouvez des clubs et ne manquez rien de ce qui se passe."
     },
     "signIn": {
       "title": "Se connecter",
@@ -166,18 +166,18 @@
     "profile": {
       "title": "Choisissez votre faculté",
       "description": "Sélectionnez votre faculté et votre année",
-      "firstYearQuestion": "Êtes-vous un étudiant de première année?"
+      "firstYearQuestion": "Êtes-vous en première année ?"
     },
     "interests": {
       "description": "Choisissez les sujets qui vous intéressent",
       "selected": "sélectionné"
     },
     "allSet": {
-      "title": "Tout est prêt!",
+      "title": "Tout est prêt !",
       "description": "Vous êtes prêt à commencer à explorer les événements",
       "year": "Année",
       "firstYear": "Première année",
-      "returningStudent": "Étudiant en reprise d'études",
+      "returningStudent": "Deuxième année ou plus",
       "startExploring": "Commencer à explorer"
     },
     "otp": {
@@ -206,9 +206,9 @@
     "freeFoodOnCampus": "Bouffe gratuite",
     "competitions": "Compétitions",
     "featured": "À la une",
-    "sportsGame": "Matchs des équipes universitaires officielles",
+    "sportsGame": "Matchs universitaires",
     "recurring": "Récurrents",
-    "searchFood": "Rechercher nourriture...",
+    "searchFood": "Chercher un aliment...",
     "addedSince": "Ajouté depuis",
     "sort": "Trier",
     "min": "Min",
@@ -224,16 +224,16 @@
     "desc": "Décroiss.",
     "ascending": "Ascendant",
     "descending": "Descendant",
-    "club": "Organisation",
-    "searchClub": "Rechercher une organisation...",
-    "noClubs": "Aucune organisation disponible",
+    "club": "Club",
+    "searchClub": "Rechercher un club...",
+    "noClubs": "Aucun club disponible",
     "anyPrice": "Tous les prix",
     "clearSection": "Effacer {{section}}",
     "allLocations": "Tous les lieux",
     "hostScope": {
       "label": "Qui organise les événements",
-      "clubs": "Organisations seulement",
-      "all": "Organisations et université",
+      "clubs": "Clubs seulement",
+      "all": "Clubs et université",
       "institutional": "Université seulement"
     },
     "otherPlaces": "Autres lieux",
@@ -262,7 +262,7 @@
     "showFreeEvents": "Afficher les événements gratuits",
     "showPersonalizedEvents": "Afficher les événements personnalisés",
     "openFilters": "Ouvrir les filtres",
-    "createNewEvent": "Soumettre l'événement",
+    "createNewEvent": "Soumettre un événement",
     "goingEvents": "Événements où je vais",
     "notificationPreferences": "Préférences de notification",
     "themeAppearance": "Thème et apparence",
@@ -285,23 +285,23 @@
     "selectCategory": "Sélectionner une catégorie",
     "selectCategories": "Sélectionner des catégories",
     "selectLocations": "Sélectionner des lieux",
-    "selectFoods": "Sélectionner des nourritures",
+    "selectFoods": "Choisir la nourriture",
     "selectDays": "Sélectionner des jours",
     "selectDate": "Sélectionner une date",
     "selectLocation": "Sélectionner un lieu",
-    "locationPlaceholder": "par ex. MC 1234, SLC Grande Salle",
+    "locationPlaceholder": "p. ex. MC 1234, SLC Great Hall",
     "selectPackage": "Sélectionner un forfait",
-    "eventTitlePlaceholder": "par ex., Conférence Tech : L'IA en 2024",
-    "clubNamePlaceholder": "par ex., Organisation Informatique",
-    "selectClub": "Sélectionner une organisation",
-    "searchClubPlaceholder": "Rechercher des organisations...",
-    "noClubFound": "Aucune organisation trouvée",
+    "eventTitlePlaceholder": "p. ex. Conférence tech : l'IA en 2024",
+    "clubNamePlaceholder": "p. ex. Club d'informatique",
+    "selectClub": "Sélectionner un club",
+    "searchClubPlaceholder": "Rechercher des clubs...",
+    "noClubFound": "Aucun club trouvé",
     "descriptionPlaceholder": "Dites aux gens de quoi parle votre événement...",
     "sourceUrl": "Lien source",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
     "linkNeeded": "Il faut un lien, comme instagram.com/p/abc.",
     "linkHttpsAdded": "Nous avons ajouté le https pour vous",
-    "priceUnreadable": "Nous ne pouvons pas lire ce prix. Écrivez-le comme 12,50, ou gratuit.",
+    "priceUnreadable": "Nous ne pouvons pas lire ce prix. Écrivez par exemple 12,50 ou gratuit.",
     "poster": {
       "uploading": "Envoi de l'affiche",
       "reading": "Lecture de l'affiche",
@@ -314,8 +314,8 @@
       "unsure": "{{value}}. Vérifiez, l'affiche ne le dit peut-être pas."
     },
     "pricePlaceholder": "0",
-    "foodPlaceholder": "par ex., Pizza, Collations",
-    "posterNamePlaceholder": "par ex., Affiche du campus principal #1",
+    "foodPlaceholder": "p. ex. Pizza, Collations",
+    "posterNamePlaceholder": "p. ex. Affiche du campus principal 1",
     "urlPlaceholder": "https://example.com",
     "chooseEvent": "Choisissez un événement",
     "addCategoryPlaceholder": "Ajouter une catégorie...",
@@ -331,24 +331,24 @@
     "discard": "Abandonner",
     "save": "Enregistrer",
     "requiredInformation": "Informations requises",
-    "clubName": "Nom de l'organisation",
-    "clubType": "Type d'organisation",
+    "clubName": "Nom du club",
+    "clubType": "Type de club",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "Indépendant",
-    "clubNameRequired": "Le nom de l'organisation est requis",
+    "clubNameRequired": "Le nom du club est requis",
     "ownerEmail": "Courriel du propriétaire",
     "categories": "Catégories",
     "categoryRequired": "Au moins une catégorie est requise",
     "add": "Ajouter",
-    "clubPageUrl": "Page de l'organisation URL",
-    "clubPageUrlPlaceholder": "par ex., https://example.com ou 123",
-    "instagramHandle": "Instagram Identifiant",
-    "discordLink": "Discord Lien",
+    "clubPageUrl": "URL de la page",
+    "clubPageUrlPlaceholder": "p. ex. https://example.com ou 123",
+    "instagramHandle": "Identifiant Instagram",
+    "discordLink": "Lien Discord",
     "titleRequired": "Le titre est requis",
-    "clubRequired": "L'organisation est requise",
+    "clubRequired": "Le club est requis",
     "occurrenceRequired": "Saisissez au moins une date et une heure valides. La fin doit être après le début.",
-    "locationRequired": "L'emplacement est requis",
-    "schoolRequired": "École est requise",
+    "locationRequired": "Le lieu est requis",
+    "schoolRequired": "L'école est requise",
     "pickDate": "Choisir une date",
     "time": "Heure",
     "occurrences": "Dates",
@@ -361,15 +361,15 @@
     "coverImage": "Image de couverture",
     "jsonEditor": "Éditeur JSON",
     "loadingEditor": "Chargement de l'éditeur...",
-    "clickToUploadOrPasteImage": "Cliquez pour téléverser l'image ou coller",
-    "imageTypeError": "Utilisez une image JPEG, PNG, WebP, ou GIF.",
+    "clickToUploadOrPasteImage": "Cliquez pour téléverser une image, ou collez-la",
+    "imageTypeError": "Utilisez une image JPEG, PNG, WebP ou GIF.",
     "skipImageUpload": "Passer et remplir manuellement"
   },
   "categories": {
     "artsAndCulture": "Arts",
     "academicsAndScience": "Études",
     "business": "Affaires",
-    "communityService": "Service communautaire",
+    "communityService": "Communauté",
     "environment": "Environnement",
     "gamesAndRecreation": "Jeux",
     "health": "Santé",
@@ -377,16 +377,16 @@
     "politicsAndAdvocacy": "Politique",
     "religionAndSpirituality": "Religion",
     "events": "Événements",
-    "clubs": "Organisations"
+    "clubs": "Clubs"
   },
   "locations": {
     "LAX": "LAX",
     "Pollock": "Pollock",
     "TCF 1": "TCF 1",
     "SLC": "SLC",
-    "Student Union": "Syndicat étudiant",
+    "Student Union": "Centre étudiant",
     "Library": "Bibliothèque",
-    "Gym": "Salle de sport"
+    "Gym": "Gym"
   },
   "foods": {
     "Snacks": "Collations",
@@ -395,7 +395,7 @@
     "Salad": "Salade",
     "Dessert": "Dessert",
     "Drinks": "Boissons",
-    "Vegan": "Vegan",
+    "Vegan": "Végane",
     "Gluten-free": "Sans gluten"
   },
   "datePicker": {
@@ -407,7 +407,7 @@
     "placeholder": "Rechercher des événements",
     "clear": "Effacer la recherche d'événements",
     "ariaLabel": "Liste des événements",
-    "suggestions": "Événements et organisations correspondants"
+    "suggestions": "Événements et clubs correspondants"
   },
   "schools": {
     "school": "École",
@@ -417,24 +417,21 @@
     "noSchoolFound": "Aucune école trouvée.",
     "unknownSubdomainDocumentTitle": "École introuvable | Wat2Do",
     "unknownSubdomainTitle": "Nous n'avons pas encore ce campus.",
-    "unknownSubdomainDescription": "Il n'y a pas d'école à l'adresse \"{{school}}\". Choisissez la vôtre pour voir ce qui s'y passe.",
-    "unknownSubdomainSuggestion": "Il n'y a pas d'école à l'adresse \"{{school}}\". Vouliez-vous dire {{suggestion}} ?"
+    "unknownSubdomainDescription": "Il n'y a pas d'école à l'adresse « {{school}} ». Choisissez la vôtre pour voir ce qui s'y passe.",
+    "unknownSubdomainSuggestion": "Il n'y a pas d'école à l'adresse « {{school}} ». Vouliez-vous dire {{suggestion}} ?"
   },
   "contact": {
-    "hero": {
-      "line1": "Ravis de",
-      "line2": "faire votre connaissance!"
-    },
+    "hero": "Ravis de faire votre connaissance !",
     "about": {
       "title": "Pourquoi on a construit Wat2Do",
-      "summary": "Wat2Do rassemble au même endroit les événements des regroupements étudiants, la nourriture gratuite, les fêtes, les ateliers et les postes ouverts des universités du Canada et des États-Unis, mis à jour chaque jour. Tony et Erica, deux étudiants de l'Université de Waterloo, le créent et le gèrent.",
+      "summary": "Wat2Do rassemble au même endroit les événements des clubs étudiants, la bouffe gratuite, les partys, les ateliers et les postes ouverts des universités du Canada et des États-Unis, mis à jour chaque jour. Tony et Erica, deux étudiants de l'Université de Waterloo, le créent et le gèrent.",
       "origin": "Wat2Do est né de l'ennui, tout simplement. On voulait trouver des choses à faire sur le campus de l'Université de Waterloo, mais on n'avait aucun moyen de tout voir au même endroit. Quand on a découvert comment extraire les événements d'Instagram, on a su quoi faire.",
       "captured": " Depuis août 2025, Wat2Do a recensé plus de {{events}} événements provenant de {{groups}} clubs et groupes universitaires dans {{count}} école.",
       "captured_one": " Depuis août 2025, Wat2Do a recensé plus de {{events}} événements provenant de {{groups}} clubs et groupes universitaires dans {{count}} école.",
       "captured_many": " Depuis août 2025, Wat2Do a recensé plus de {{events}} événements provenant de {{groups}} clubs et groupes universitaires dans {{count}} écoles.",
       "captured_other": " Depuis août 2025, Wat2Do a recensé plus de {{events}} événements provenant de {{groups}} clubs et groupes universitaires dans {{count}} écoles.",
-      "belief": "L'université est l'un des meilleurs moments pour essayer quelque chose de nouveau. Des regroupements étudiants dont vous ignoriez l'existence organisent souvent des événements conviviaux et peu coûteux, ouverts à tous les étudiants, des ateliers aux soirées de jeux en passant par le sport. Plusieurs offrent aussi de la nourriture gratuite. Si vous cherchez un emploi, il y a aussi plein d'événements commandités par des entreprises et de soirées de réseautage.",
-      "problem": "Le problème n'a jamais été qu'il n'y a rien à faire. C'était d'apprendre l'existence des événements une fois qu'ils étaient déjà passés.",
+      "belief": "L'université est l'un des meilleurs moments pour essayer quelque chose de nouveau. Des clubs dont vous ignoriez l'existence organisent souvent des événements conviviaux et peu coûteux, ouverts à tous les étudiants, des ateliers aux soirées de jeux en passant par le sport. Plusieurs offrent aussi de la bouffe gratuite. Si vous cherchez un emploi, il y a aussi plein d'événements commandités par des entreprises et de soirées de réseautage.",
+      "problem": "Le problème n'a jamais été le manque de choses à faire. C'est qu'on entendait parler des événements une fois qu'ils étaient passés.",
       "signature": "- Tony et Erica"
     },
     "features": {
@@ -445,37 +442,37 @@
       },
       "discover": {
         "title": "Voir ce qui se passe",
-        "desc": "Consultez les événements en vedette et les nouveautés, filtrez selon la nourriture, le prix et plus encore, affichez-les en mode grille, carte ou calendrier et partagez-les avec vos amis."
+        "desc": "Consultez les événements à la une et les nouveautés, filtrez selon la nourriture, le prix et plus encore, affichez-les en mode grille, carte ou calendrier et partagez-les avec vos amis."
       },
       "positions": {
         "title": "Postes à pourvoir",
         "desc": "Parcourez les postes et les occasions à saisir sur le campus."
       },
       "clubs": {
-        "title": "Répertoire des regroupements étudiants",
-        "desc": "Voyez tous les regroupements étudiants de votre école et réclamez le vôtre à titre de membre de l'exécutif pour gérer sa page."
+        "title": "Répertoire des clubs",
+        "desc": "Voyez tous les clubs de votre école et, si vous faites partie de l'exécutif, revendiquez le vôtre pour gérer sa page."
       },
       "submit": {
-        "title": "Ajoutez le vôtre!",
-        "desc": "Ajoutez un événement, un poste ou un regroupement étudiant qui n'est pas encore répertorié."
+        "title": "Ajoutez le vôtre !",
+        "desc": "Ajoutez un événement, un poste ou un club qui n'est pas encore sur Wat2Do."
       },
       "account": {
         "title": "Connectez-vous pour en faire plus",
-        "desc": "Un compte vous permet d'enregistrer des événements, d'indiquer ceux où vous allez pour recevoir des rappels et des mises à jour, et d'utiliser les outils pour gérer une organisation."
+        "desc": "Un compte vous permet d'enregistrer des événements, d'indiquer ceux où vous allez pour recevoir des rappels et des mises à jour, et d'utiliser les outils pour gérer un club."
       }
     },
     "help": {
       "title": "Comment nous aider",
-      "description": "Placez des affiches Wat2Do sur le campus pour aider les autres étudiants à découvrir les événements avant qu’ils aient lieu. Notre programme d’affichage vous donne tout ce qu’il faut pour commencer.",
+      "description": "Placez des affiches Wat2Do sur le campus pour aider les autres étudiants à découvrir les événements avant qu'ils aient lieu. Notre programme d'affichage vous donne tout ce qu'il faut pour commencer.",
       "action": "Aider avec les affiches du campus"
     },
     "form": {
-      "title": "Prenez contact",
+      "title": "Contactez-nous",
       "description": "Envoyez vos questions, suggestions, corrections ou idées de partenariat directement à l'équipe Wat2Do.",
       "email": "Adresse courriel",
       "emailPlaceholder": "you@example.com",
       "message": "Message",
-      "messagePlaceholder": "Comment pouvons-nous vous aider?",
+      "messagePlaceholder": "Comment pouvons-nous vous aider ?",
       "submit": "Envoyer le message",
       "sending": "Envoi du message...",
       "success": "Merci de nous avoir contactés. Votre message a été envoyé.",
@@ -483,24 +480,24 @@
       "error": "Nous n'avons pas pu envoyer votre message. Veuillez réessayer."
     },
     "funding": {
-      "text": "Nous sommes extrêmement reconnaissants pour le soutien financier du ",
+      "text": "Un grand merci pour le soutien financier du ",
       "slef": "Fonds de dotation pour la vie étudiante (SLEF)",
-      "wusa": " de l'Association des étudiants de premier cycle Waterloo (WUSA).",
+      "wusa": " de l'Association des étudiants de premier cycle de Waterloo (WUSA).",
       "logoAlt": "Logo du Fonds de dotation pour la vie étudiante"
     },
     "actions": {
-      "browse": "Parcourir les Événements",
-      "explore": "Explorer les Organisations"
+      "browse": "Parcourir les événements",
+      "explore": "Explorer les clubs"
     },
     "photos": {
       "label": "Nos visites sur les campus",
-      "alt": "L’équipe Wat2Do en visite à {{school}}",
+      "alt": "L'équipe Wat2Do en visite sur le campus ({{school}})",
       "previous": "Photo précédente",
       "next": "Photo suivante",
       "position": "{{current}} sur {{total}}"
     },
     "businessSupport": {
-      "title": "Soutenez un commerce près de {{schoolName}}",
+      "title": "Soutenez un commerce près du campus ({{schoolName}})",
       "description": "Proposez un commerce à proximité qui aurait besoin du soutien des étudiants.",
       "formTitle": "Proposer un commerce",
       "formDescription": "Dites-nous pourquoi il mérite votre soutien. Nous examinons chaque proposition avant de mettre un commerce en avant.",
@@ -520,11 +517,11 @@
           "hint": "Par exemple, 10 % de réduction. Précisez comment en profiter et les conditions."
         },
         "reasonForSupport": {
-          "label": "Pourquoi ce commerce a-t-il besoin de soutien?"
+          "label": "Pourquoi ce commerce a-t-il besoin de soutien ?"
         },
         "proposedBannerText": {
-          "label": "Que devrait dire la bannière?",
-          "hint": "Proposez un court message qui encouragerait les étudiants à s’y rendre."
+          "label": "Quel message mettre sur la bannière ?",
+          "hint": "Proposez un court message qui encouragerait les étudiants à s'y rendre."
         },
         "studentTrafficPerWeek": {
           "label": "Nombre estimé de visites étudiantes par semaine",
@@ -532,7 +529,7 @@
         },
         "email": {
           "label": "Votre adresse courriel",
-          "hint": "Nous l’utiliserons uniquement pour vous contacter au sujet de votre proposition."
+          "hint": "Nous l'utiliserons uniquement pour vous contacter au sujet de votre proposition."
         }
       },
       "submit": "Envoyer la proposition",
@@ -540,7 +537,7 @@
       "successTitle": "Proposition reçue",
       "success": "Merci de soutenir votre communauté. Nous examinerons votre proposition et vous contacterons si nous avons besoin de précisions.",
       "sendAnother": "Proposer un autre commerce",
-      "error": "Nous n’avons pas pu envoyer votre proposition. Vos réponses sont conservées ici pour que vous puissiez réessayer.",
+      "error": "Nous n'avons pas pu envoyer votre proposition. Vos réponses sont conservées ici pour que vous puissiez réessayer.",
       "validation": {
         "required": "Veuillez remplir ce champ.",
         "email": "Saisissez une adresse courriel valide.",
@@ -572,10 +569,10 @@
     },
     "problem": {
       "title": "La plupart des événements du campus n'arrivent jamais dans votre fil.",
-      "description": "Les clubs de {{school}} annoncent leurs événements sur leurs propres comptes Instagram quelques jours à l'avance, et Instagram ne montre chaque publication qu'à une partie de leurs abonnés.",
+      "description": "Les clubs du campus ({{school}}) annoncent leurs événements sur leurs propres comptes Instagram quelques jours à l'avance, et Instagram ne montre chaque publication qu'à une partie de leurs abonnés.",
       "points": {
         "buried": {
-          "title": "Noyé dans votre fil",
+          "title": "Noyés dans votre fil",
           "description": "Suivre un club ne veut pas dire que vous voyez ses publications. Instagram choisit ce qui vous parvient, et les affiches d'événements passent rarement devant tout le reste de votre fil."
         },
         "scattered": {
@@ -584,7 +581,7 @@
         },
         "late": {
           "title": "Vous l'apprenez le lendemain",
-          "description": "Vous tombez sur le récap d'une soirée recruteurs ou d'un dîner gratuit et réalisez que c'était hier."
+          "description": "Vous tombez sur le récap d'une soirée recruteurs ou d'un repas gratuit et réalisez que c'était hier."
         },
         "quiet": {
           "title": "Alors le campus paraît calme",
@@ -594,16 +591,16 @@
     },
     "solution": {
       "title": "Wat2Do rassemble tout sur une seule page et la tient à jour.",
-      "description": "Wat2Do lit les publications des clubs de {{school}} et liste les événements et les postes ouverts dans les clubs qu'il trouve, en général moins d'un jour après la publication. Vous pouvez les chercher, les filtrer et enregistrer ceux que vous voulez.",
+      "description": "Wat2Do lit les publications des clubs du campus ({{school}}) et répertorie les événements et les postes ouverts qu'il y trouve, en général moins d'un jour après la publication. Vous pouvez les chercher, les filtrer et enregistrer ceux que vous voulez.",
       "stats": {
-        "clubsLabel": "club suivi à {{school}}",
-        "clubsLabel_one": "club suivi à {{school}}",
-        "clubsLabel_many": "clubs suivis à {{school}}",
-        "clubsLabel_other": "clubs suivis à {{school}}",
-        "upcomingLabel": "événement à venir en ce moment",
-        "upcomingLabel_one": "événement à venir en ce moment",
-        "upcomingLabel_many": "événements à venir en ce moment",
-        "upcomingLabel_other": "événements à venir en ce moment",
+        "clubsLabel": "club suivi ({{school}})",
+        "clubsLabel_one": "club suivi ({{school}})",
+        "clubsLabel_many": "clubs suivis ({{school}})",
+        "clubsLabel_other": "clubs suivis ({{school}})",
+        "upcomingLabel": "événement à venir",
+        "upcomingLabel_one": "événement à venir",
+        "upcomingLabel_many": "événements à venir",
+        "upcomingLabel_other": "événements à venir",
         "newLabel": "nouvel événement ces 7 derniers jours",
         "newLabel_one": "nouvel événement ces 7 derniers jours",
         "newLabel_many": "nouveaux événements ces 7 derniers jours",
@@ -612,10 +609,10 @@
         "networkingLabel_many": "occasions de réseautage à venir",
         "networkingLabel_one": "occasion de réseautage à venir",
         "networkingLabel_other": "occasions de réseautage à venir",
-        "freeFoodLabel": "événement à venir avec repas gratuit",
-        "freeFoodLabel_many": "événements à venir avec repas gratuit",
-        "freeFoodLabel_one": "événement à venir avec repas gratuit",
-        "freeFoodLabel_other": "événements à venir avec repas gratuit",
+        "freeFoodLabel": "événement à venir avec bouffe gratuite",
+        "freeFoodLabel_many": "événements à venir avec bouffe gratuite",
+        "freeFoodLabel_one": "événement à venir avec bouffe gratuite",
+        "freeFoodLabel_other": "événements à venir avec bouffe gratuite",
         "positionsLabel": "poste ouvert dans un club",
         "positionsLabel_many": "postes ouverts dans des clubs",
         "positionsLabel_one": "poste ouvert dans un club",
@@ -624,35 +621,35 @@
     },
     "features": {
       "filters": {
-        "title": "La nourriture gratuite en un clic",
-        "description": "Activez Repas gratuit et le fil n'affiche que les événements gratuits avec de quoi manger. Affinez encore par jour, prix, club et lieu."
+        "title": "La bouffe gratuite en un clic",
+        "description": "Activez Bouffe gratuite et le fil n'affiche que les événements gratuits avec de quoi manger. Affinez encore par jour, prix, club et lieu."
       },
       "clubs": {
         "title": "Découvrez des clubs dont vous ignoriez l'existence",
-        "description": "Parcourez les clubs de {{school}} et suivez ceux qui vous plaisent. Quand vous voulez vous impliquer, leurs postes ouverts sont aussi indiqués."
+        "description": "Parcourez les clubs du campus ({{school}}) et suivez ceux qui vous plaisent. Quand vous voulez vous impliquer, leurs postes ouverts sont aussi indiqués."
       }
     },
     "faq": {
       "title": "Les questions des étudiants",
       "items": {
         "free": {
-          "question": "Wat2Do est-il gratuit?",
-          "answer": "Oui. Wat2Do est gratuit pour les étudiants, et vous pouvez parcourir tous les événements sans compte. Connectez-vous pour marquer des événements avec J'y vais et recevoir des rappels."
+          "question": "Wat2Do est-il gratuit ?",
+          "answer": "Oui. Wat2Do est gratuit pour les étudiants, et vous pouvez parcourir tous les événements sans compte. Connectez-vous pour indiquer « J'y vais » et recevoir des rappels."
         },
         "clubs": {
-          "question": "Mon club doit-il s'inscrire?",
+          "question": "Mon club doit-il s'inscrire ?",
           "answer": "Non. Si votre club publie ses événements sur un compte Instagram public, Wat2Do les récupère tout seul. Vous pouvez aussi revendiquer la page de votre club pour la gérer."
         },
         "speed": {
-          "question": "En combien de temps les nouveaux événements apparaissent-ils?",
+          "question": "En combien de temps les nouveaux événements apparaissent-ils ?",
           "answer": "La plupart des nouveaux événements apparaissent dans les 19 heures suivant leur publication par le club."
         },
         "submit": {
-          "question": "Puis-je ajouter un événement moi-même?",
+          "question": "Puis-je ajouter un événement moi-même ?",
           "answer": "Oui. Soumettez-le depuis la page des événements. Téléversez l'affiche et Wat2Do remplit les détails pour vous."
         },
         "schools": {
-          "question": "Dans quelles écoles Wat2Do est-il disponible?",
+          "question": "Dans quelles écoles Wat2Do est-il disponible ?",
           "answer": "Wat2Do est disponible dans {{count}} école. Chaque école a son propre fil, et vous pouvez en changer depuis le haut de la page.",
           "answer_one": "Wat2Do est disponible dans {{count}} école. Chaque école a son propre fil, et vous pouvez en changer depuis le haut de la page.",
           "answer_many": "Wat2Do est disponible dans {{count}} écoles au Canada et aux États-Unis. Chaque école a son propre fil, et vous pouvez en changer depuis le haut de la page.",
@@ -669,7 +666,7 @@
     "tagline": "Tout le campus, dans un seul calendrier.",
     "explore": "Explorer",
     "company": "Entreprise",
-    "promote": "Gagnez de l'argent avec des affiches",
+    "promote": "Gagner de l'argent avec des affiches",
     "supportLocal": "Proposer un commerce local",
     "dataPolicy": "Politique de données",
     "copyright": "© {{year}} Wat2Do",
@@ -680,7 +677,7 @@
   },
   "notFound": {
     "title": "Cette page n'existe pas.",
-    "description": "Le lien est peut-être rompu ou la page a été déplacée. Revenez en arrière pour trouver quoi faire.",
+    "description": "Le lien est peut-être rompu ou la page a été déplacée. Revenez en arrière et trouvez quelque chose à faire.",
     "browseEvents": "Voir les événements",
     "browseClubs": "Voir les clubs"
   }

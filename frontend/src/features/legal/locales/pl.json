@@ -7,32 +7,32 @@
       "translationNotice": "To tłumaczenie udostępniamy dla wygody. Jeśli różni się od wersji angielskiej, obowiązuje wersja angielska."
     },
     "clubPayoutTerms": {
-      "title": "Warunki wypłat dla organizacji",
-      "intro": "Te warunki wyjaśniają, jak Wat2Do płaci organizacjom studenckim za osoby zameldowane na ich wydarzeniach za pomocą bezpłatnych biletów QR Wat2Do. Stanowią umowę między Twoją organizacją a Wat2Do, więc przeczytaj je w całości, zanim Twoja organizacja zacznie na nich polegać. Jeśli coś jest niejasne, napisz do nas na adres <email>{{email}}</email>.",
+      "title": "Warunki wypłat dla klubów",
+      "intro": "Te warunki wyjaśniają, jak Wat2Do płaci klubom studenckim za osoby zameldowane na ich wydarzeniach za pomocą bezpłatnych biletów QR Wat2Do. Stanowią umowę między Twoim klubem a Wat2Do, więc przeczytaj je w całości, zanim Twój klub zacznie na nich polegać. Jeśli coś jest niejasne, napisz do nas na adres <email>{{email}}</email>.",
       "summary": {
-        "rate": "Wat2Do płaci Twojej organizacji {{rate}} za każdego kwalifikującego się uczestnika, którego zameldujesz przy wejściu za pomocą biletów QR Wat2Do.",
-        "who": "Twoja organizacja musi mieć przejętą stronę w Wat2Do na jednej z tych uczelni: {{schools}}. Wydarzenie musi widnieć w Wat2Do i mieć włączone bilety Wat2Do.",
+        "rate": "Wat2Do płaci Twojemu klubowi {{rate}} za każdego kwalifikującego się uczestnika, którego zameldujesz przy wejściu za pomocą biletów QR Wat2Do.",
+        "who": "Twój klub musi mieć przejętą stronę w Wat2Do na jednej z tych uczelni: {{schools}}. Wydarzenie musi widnieć w Wat2Do i mieć włączone bilety Wat2Do.",
         "attendees": "Każdy uczestnik liczy się raz na termin wydarzenia, jeśli ma własne konto Wat2Do i jest na wydarzeniu osobiście.",
-        "limits": "Płacimy maksymalnie {{maxPerEventDate}} za jeden termin wydarzenia i maksymalnie {{monthlyCap}} jednej organizacji za miesiąc kalendarzowy.",
+        "limits": "Płacimy maksymalnie {{maxPerEventDate}} za jeden termin wydarzenia i maksymalnie {{monthlyCap}} jednemu klubowi za miesiąc kalendarzowy.",
         "payment": "Wypłaty za dany miesiąc wysyłamy przez Interac e-Transfer do {{payoutDay}}. dnia następnego miesiąca.",
         "fraud": "Nie płacimy za zameldowania, za którymi nie stoją prawdziwi uczestnicy. Możemy wstrzymać wypłatę na czas sprawdzania i odzyskać wypłaty za zameldowania, które ostatecznie się nie liczą.",
-        "leave": "Twoja organizacja może zrezygnować w dowolnym momencie i nadal otrzyma zapłatę za kwalifikujące się zameldowania sprzed rezygnacji.",
+        "leave": "Twój klub może zrezygnować w dowolnym momencie i nadal otrzyma zapłatę za kwalifikujące się zameldowania sprzed rezygnacji.",
         "full": "To podsumowanie pomija szczegóły. Obowiązują pełne warunki poniżej."
       },
       "sections": {
         "about": {
           "title": "Kogo dotyczą te warunki",
-          "p1": "Wat2Do („my” lub „nas”) prowadzi serwis wat2do.io, w którym studenci dowiadują się, co dzieje się na ich uczelni. W tych warunkach „Twoja organizacja” (lub „Ty”) oznacza studencką organizację, stowarzyszenie, drużynę lub grupę, której strona w Wat2Do została przejęta i która działa za pośrednictwem osób zarządzających tą stroną w Wat2Do (jej „menedżerów organizacji”).",
-          "p2": "Menedżer organizacji, który włącza bilety Wat2Do dla wydarzenia albo wysyła nam dane do wypłat, akceptuje te warunki w imieniu organizacji i potwierdza, że ma co najmniej 18 lat i prawo podjąć za nią tę decyzję. Jeśli nie spełniasz tych warunków, nie bierz udziału, dopóki nie zgodzi się ktoś, kto je spełnia.",
-          "p3": "Te warunki dotyczą wyłącznie wypłat dla organizacji. Nasza <dataPolicy>Polityka danych</dataPolicy> wyjaśnia, jak przetwarzamy dane osobowe."
+          "p1": "Wat2Do („my” lub „nas”) prowadzi serwis wat2do.io, w którym studenci dowiadują się, co dzieje się na ich uczelni. W tych warunkach „Twój klub” (lub „Ty”) oznacza studencki klub, stowarzyszenie, drużynę lub grupę, której strona w Wat2Do została przejęta i która działa za pośrednictwem osób zarządzających tą stroną w Wat2Do (jej „menedżerów klubu”).",
+          "p2": "Menedżer klubu, który włącza bilety Wat2Do dla wydarzenia albo wysyła nam dane do wypłat, akceptuje te warunki w imieniu klubu i potwierdza, że ma co najmniej 18 lat i prawo podjąć za niego tę decyzję. Jeśli nie spełniasz tych warunków, nie bierz udziału, dopóki nie zgodzi się ktoś, kto je spełnia.",
+          "p3": "Te warunki dotyczą wyłącznie wypłat dla klubów. Nasza <dataPolicy>Polityka danych</dataPolicy> wyjaśnia, jak przetwarzamy dane osobowe."
         },
         "eligibility": {
-          "title": "Które organizacje mogą wziąć udział",
-          "p1": "Twoja organizacja może brać udział, dopóki spełnia wszystkie te warunki:",
+          "title": "Które kluby mogą wziąć udział",
+          "p1": "Twój klub może brać udział, dopóki spełnia wszystkie te warunki:",
           "conditions": {
-            "school": "Jest prowadzoną przez studentów organizacją, stowarzyszeniem, drużyną lub grupą na jednej z tych uczelni: {{schools}}.",
-            "claimed": "Jej strona w Wat2Do została przejęta przez menedżera organizacji.",
-            "rules": "Organizuje własne wydarzenia i przestrzega zasad, które jej uczelnia i samorząd studencki ustalają dla organizacji, w tym zasad dotyczących finansów organizacji.",
+            "school": "Jest prowadzonym przez studentów klubem, stowarzyszeniem, drużyną lub grupą na jednej z tych uczelni: {{schools}}.",
+            "claimed": "Jego strona w Wat2Do została przejęta przez menedżera klubu.",
+            "rules": "Organizuje własne wydarzenia i przestrzega zasad, które jego uczelnia i samorząd studencki ustalają dla klubów, w tym zasad dotyczących finansów klubów.",
             "transfer": "Może otrzymywać przelewy Interac e-Transfer w dolarach kanadyjskich."
           },
           "p2": "Udziału nie mogą brać jednostki, biura i służby uczelni, przedsiębiorstwa ani osoby lub firmy organizujące wydarzenia w celach zarobkowych. Możemy później dodać kolejne uczelnie, aktualizując te warunki."
@@ -41,7 +41,7 @@
           "title": "Które wydarzenia się liczą",
           "p1": "Wydarzenie daje prawo do wypłat, gdy spełnione są wszystkie te warunki:",
           "conditions": {
-            "listed": "Organizuje je Twoja organizacja i widnieje ono na stronie Twojej organizacji w Wat2Do z prawdziwym tytułem, datą, godziną i miejscem.",
+            "listed": "Organizuje je Twój klub i widnieje ono na stronie Twojego klubu w Wat2Do z prawdziwym tytułem, datą, godziną i miejscem.",
             "tickets": "Bilety Wat2Do są dla niego włączone przed jego rozpoczęciem, a uczestników meldujesz skanerem biletów Wat2Do.",
             "inPerson": "Odbywa się stacjonarnie, w miejscu i czasie podanych w ogłoszeniu, a studenci Twojej uczelni mogą na nie przyjść.",
             "rules": "Jest zgodne z prawem oraz z zasadami Twojej uczelni i samorządu studenckiego."
@@ -63,97 +63,97 @@
           "conditions": {
             "ticket": "Bilet jest ważnym biletem Wat2Do na ten termin wydarzenia i znajduje się na własnym koncie Wat2Do uczestnika.",
             "present": "Uczestnik jest osobiście na wydarzeniu w chwili skanowania.",
-            "scanner": "Menedżer organizacji melduje uczestnika z tym biletem w systemie zameldowań Wat2Do, skanując lub wpisując kod biletu, w czasie, gdy zameldowanie na ten termin jest otwarte: otwiera się ono {{opensHours}} przed rozpoczęciem i zamyka {{closesHours}} po zakończeniu.",
+            "scanner": "Menedżer klubu melduje uczestnika z tym biletem w systemie zameldowań Wat2Do, skanując lub wpisując kod biletu, w czasie, gdy zameldowanie na ten termin jest otwarte: otwiera się ono {{opensHours}} przed rozpoczęciem i zamyka {{closesHours}} po zakończeniu.",
             "first": "Jest to pierwsze zameldowanie tego konta na ten termin wydarzenia. Jeśli zeskanujesz tę samą osobę ponownie, nadal liczy się ona tylko raz.",
-            "notManager": "Uczestnik nie zarządza Twoją organizacją w Wat2Do."
+            "notManager": "Uczestnik nie zarządza Twoim klubem w Wat2Do."
           },
           "p2": "Nigdy nie liczą się:",
           "excluded": {
             "absent": "Bilety zeskanowane pod nieobecność uczestnika, na przykład zrzuty ekranu lub kody wysłane wcześniej.",
-            "fakeAccounts": "Konta założone, kupione lub kontrolowane przez Twoją organizację lub jej członków, aby zwiększyć liczbę zameldowań, oraz konta, które nie należą do prawdziwej osoby.",
+            "fakeAccounts": "Konta założone, kupione lub kontrolowane przez Twój klub lub jego członków, aby zwiększyć liczbę zameldowań, oraz konta, które nie należą do prawdziwej osoby.",
             "paid": "Zameldowania osób, które dostały pieniądze lub nagrodę za to, żeby się zameldować, a nie przyszły dla samego wydarzenia.",
             "undone": "Cofnięte zameldowania oraz bilety, za które zwrócono pieniądze lub które anulowano.",
             "tests": "Zameldowania wykonane w celu przetestowania skanera.",
             "otherTools": "Zameldowania dokonane poza własnym skanerem Wat2Do lub w jakikolwiek zautomatyzowany sposób."
           },
-          "p3": "W panelu organizacji widzisz zameldowania z każdego terminu wydarzenia. Płacimy za kwalifikujące się skany odnotowane w naszych rejestrach po zakończeniu kontroli opisanych w części „Weryfikacja i oszustwa”."
+          "p3": "W panelu klubu widzisz zameldowania z każdego terminu wydarzenia. Płacimy za kwalifikujące się skany odnotowane w naszych rejestrach po zakończeniu kontroli opisanych w części „Weryfikacja i oszustwa”."
         },
         "amount": {
           "title": "Ile płacimy",
           "p1": "Płacimy {{rate}} za każdy kwalifikujący się skan.",
-          "p2": "Płacimy maksymalnie {{maxPerEventDate}} za jeden termin wydarzenia i maksymalnie {{monthlyCap}} Twojej organizacji za wszystkie jej terminy wydarzeń w jednym miesiącu kalendarzowym. Kwalifikujące się skany powyżej któregokolwiek z tych limitów nie dają prawa do wypłat.",
+          "p2": "Płacimy maksymalnie {{maxPerEventDate}} za jeden termin wydarzenia i maksymalnie {{monthlyCap}} Twojemu klubowi za wszystkie jego terminy wydarzeń w jednym miesiącu kalendarzowym. Kwalifikujące się skany powyżej któregokolwiek z tych limitów nie dają prawa do wypłat.",
           "p3": "Dla danego terminu wydarzenia obowiązują stawka i limity zapisane w tych warunkach w dniu, w którym ten termin przypada.",
-          "p4": "Wypłaty są płatnością promocyjną od Wat2Do dla Twojej organizacji. Nie są wynagrodzeniem ani opłatą za usługi i nie czynią Wat2Do organizatorem, gospodarzem ani sponsorem Twojego wydarzenia. Są niezależne od pieniędzy za płatne bilety, które trafiają bezpośrednio na własne konto Stripe Twojej organizacji."
+          "p4": "Wypłaty są płatnością promocyjną od Wat2Do dla Twojego klubu. Nie są wynagrodzeniem ani opłatą za usługi i nie czynią Wat2Do organizatorem, gospodarzem ani sponsorem Twojego wydarzenia. Są niezależne od pieniędzy za płatne bilety, które trafiają bezpośrednio na własne konto Stripe Twojego klubu."
         },
         "payment": {
           "title": "Jak i kiedy płacimy",
-          "p1": "Po zakończeniu każdego miesiąca kalendarzowego liczymy kwalifikujące się skany Twojej organizacji z terminów wydarzeń w tym miesiącu i wysyłamy menedżerom Twojej organizacji podsumowanie e-mailem.",
-          "p2": "Do {{payoutDay}}. dnia następnego miesiąca wysyłamy wypłatę przez Interac e-Transfer, w dolarach kanadyjskich, na adres e-mail do wypłat Twojej organizacji i pokrywamy ewentualną opłatę, którą nasz bank pobiera za jej wysłanie. Jeśli ten dzień nie jest dniem roboczym w Ontario, wysyłamy ją najpóźniej następnego dnia roboczego.",
-          "p3": "Twoja organizacja podaje nam jeden adres e-mail do wypłat. Musi on móc odbierać przelewy Interac e-Transfer i należeć do Twojej organizacji albo do tego, kto zgodnie z zasadami Twojego samorządu studenckiego przechowuje pieniądze Twojej organizacji, na przykład do biura samorządu zajmującego się organizacjami lub do skarbnika Twojej organizacji. Jeśli go nie mamy, poprosimy o niego menedżerów Twojej organizacji. Odebranej wypłaty nie można cofnąć, dlatego daj nam znać, gdy tylko zmieni się adres e-mail do wypłat Twojej organizacji.",
-          "expired": "Jeśli przelew e-Transfer wygaśnie, zanim ktokolwiek go odbierze, wyślemy go ponownie, gdy Twoja organizacja potwierdzi swój adres e-mail do wypłat.",
-          "p4": "Jeśli w ciągu {{deadlineDays}} od terminu wydarzenia Twoja organizacja nie poda nam sposobu, w jaki możemy jej zapłacić, wypłata za ten termin wygasa i nie jesteśmy już zobowiązani jej wypłacić.",
-          "p5": "Twoja organizacja musi rozliczać wypłaty zgodnie z zasadami swojej uczelni i samorządu studenckiego, na przykład wpłacając je na własne konto organizacji. Jeśli Twój samorząd musi zatwierdzać środki z zewnątrz lub sponsoring, uzyskaj tę zgodę, zanim Twoja organizacja zacznie przyjmować wypłaty."
+          "p1": "Po zakończeniu każdego miesiąca kalendarzowego liczymy kwalifikujące się skany Twojego klubu z terminów wydarzeń w tym miesiącu i wysyłamy menedżerom Twojego klubu podsumowanie e-mailem.",
+          "p2": "Do {{payoutDay}}. dnia następnego miesiąca wysyłamy wypłatę przez Interac e-Transfer, w dolarach kanadyjskich, na adres e-mail do wypłat Twojego klubu i pokrywamy ewentualną opłatę, którą nasz bank pobiera za jej wysłanie. Jeśli ten dzień nie jest dniem roboczym w Ontario, wysyłamy ją najpóźniej następnego dnia roboczego.",
+          "p3": "Twój klub podaje nam jeden adres e-mail do wypłat. Musi on móc odbierać przelewy Interac e-Transfer i należeć do Twojego klubu albo do tego, kto zgodnie z zasadami Twojego samorządu studenckiego przechowuje pieniądze Twojego klubu, na przykład do biura samorządu zajmującego się klubami lub do skarbnika Twojego klubu. Jeśli go nie mamy, poprosimy o niego menedżerów Twojego klubu. Odebranej wypłaty nie można cofnąć, dlatego daj nam znać, gdy tylko zmieni się adres e-mail do wypłat Twojego klubu.",
+          "expired": "Jeśli przelew e-Transfer wygaśnie, zanim ktokolwiek go odbierze, wyślemy go ponownie, gdy Twój klub potwierdzi swój adres e-mail do wypłat.",
+          "p4": "Jeśli w ciągu {{deadlineDays}} od terminu wydarzenia Twój klub nie poda nam sposobu, w jaki możemy mu zapłacić, wypłata za ten termin wygasa i nie jesteśmy już zobowiązani jej wypłacić.",
+          "p5": "Twój klub musi rozliczać wypłaty zgodnie z zasadami swojej uczelni i samorządu studenckiego, na przykład wpłacając je na własne konto klubu. Jeśli Twój samorząd musi zatwierdzać środki z zewnątrz lub sponsoring, uzyskaj tę zgodę, zanim Twój klub zacznie przyjmować wypłaty."
         },
         "taxes": {
           "title": "Podatki",
-          "p1": "Twoja organizacja odpowiada za wszelkie podatki od swoich wypłat, a każda wypłata zawiera już ewentualny podatek GST lub HST, który jej dotyczy. Nie potrącamy podatku, chyba że wymaga tego od nas prawo.",
-          "p2": "Jeśli prawo wymaga od nas zgłaszania wypłat organowi podatkowemu, na przykład na formularzu T4A, możemy poprosić Twoją organizację o potrzebne informacje, w tym o numer ubezpieczenia społecznego (Social Insurance Number), ale tylko wtedy, gdy prawo go wymaga, i wstrzymać jej wypłaty, dopóki ich nie otrzymamy."
+          "p1": "Twój klub odpowiada za wszelkie podatki od swoich wypłat, a każda wypłata zawiera już ewentualny podatek GST lub HST, który jej dotyczy. Nie potrącamy podatku, chyba że wymaga tego od nas prawo.",
+          "p2": "Jeśli prawo wymaga od nas zgłaszania wypłat organowi podatkowemu, na przykład na formularzu T4A, możemy poprosić Twój klub o potrzebne informacje, w tym o numer ubezpieczenia społecznego (Social Insurance Number), ale tylko wtedy, gdy prawo go wymaga, i wstrzymać jego wypłaty, dopóki ich nie otrzymamy."
         },
         "reviews": {
           "title": "Weryfikacja i oszustwa",
           "p1": "Sprawdzamy zameldowania przed wypłatą i możemy sprawdzić je ponownie później.",
-          "p2": "Możemy poprosić Twoją organizację o rozsądne dowody na to, że wydarzenie odbyło się zgodnie z ogłoszeniem i że jego zameldowania są prawdziwe, na przykład zdjęcia, posty o wydarzeniu lub liczbę obecnych. Jeśli Twoja organizacja nie prześle ich w ciągu {{proofDays}} od naszej prośby, możemy uznać te zameldowania za niekwalifikujące się.",
+          "p2": "Możemy poprosić Twój klub o rozsądne dowody na to, że wydarzenie odbyło się zgodnie z ogłoszeniem i że jego zameldowania są prawdziwe, na przykład zdjęcia, posty o wydarzeniu lub liczbę obecnych. Jeśli Twój klub nie prześle ich w ciągu {{proofDays}} od naszej prośby, możemy uznać te zameldowania za niekwalifikujące się.",
           "p3": "Wypłatę za zameldowania, które sprawdzamy, możemy wstrzymać maksymalnie na {{holdDays}} po terminie wypłaty, a następnie zapłacić za te, które uznamy za kwalifikujące się. Nie płacimy za zameldowania, co do których mamy uzasadnione podstawy sądzić, że nie są kwalifikującymi się skanami.",
-          "clawback": "Jeśli w ciągu {{clawbackDays}} od wypłaty stwierdzimy, że obejmowała ona zameldowania, które nie były kwalifikującymi się skanami, Twoja organizacja jest nam winna tę kwotę. Najpierw potrącamy ją z kolejnych wypłat dla Twojej organizacji, a jeśli coś pozostanie, prosimy o zwrot tej reszty. Za jej pozostałe, kwalifikujące się zameldowania nadal płacimy.",
-          "p4": "Jeśli organizacja narusza te warunki celowo lub więcej niż raz, na przykład skanując fałszywe konta lub bilety bez obecnego uczestnika, możemy usunąć ją z programu, anulować wypłaty wciąż należne za wydarzenia, których to dotyczy, i ograniczyć jej korzystanie z Wat2Do.",
-          "p5": "Podejmujemy te decyzje rozsądnie i w dobrej wierze, a Twojej organizacji podajemy ich powód."
+          "clawback": "Jeśli w ciągu {{clawbackDays}} od wypłaty stwierdzimy, że obejmowała ona zameldowania, które nie były kwalifikującymi się skanami, Twój klub jest nam winien tę kwotę. Najpierw potrącamy ją z kolejnych wypłat dla Twojego klubu, a jeśli coś pozostanie, prosimy o zwrot tej reszty. Za jego pozostałe, kwalifikujące się zameldowania nadal płacimy.",
+          "p4": "Jeśli klub narusza te warunki celowo lub więcej niż raz, na przykład skanując fałszywe konta lub bilety bez obecnego uczestnika, możemy usunąć go z programu, anulować wypłaty wciąż należne za wydarzenia, których to dotyczy, i ograniczyć jego korzystanie z Wat2Do.",
+          "p5": "Podejmujemy te decyzje rozsądnie i w dobrej wierze, a Twojemu klubowi podajemy ich powód."
         },
         "disputes": {
           "title": "Pytania i spory",
           "p1": "Jeśli uważasz, że wypłata jest błędna, napisz na <email>{{email}}</email> w ciągu {{disputeDays}} od jej wysłania albo, jeśli nigdy nie dotarła, od terminu wypłaty. Podaj nazwę wydarzenia i napisz, co Twoim zdaniem jest nie tak.",
-          "p2": "Badamy sprawę, w miarę możliwości z udziałem osoby, która nie podejmowała pierwotnej decyzji, i w ciągu {{replyDays}} odpowiadamy, podając naszą decyzję. Jeśli jesteśmy winni Twojej organizacji więcej, dopłacamy brakującą kwotę przy następnej wypłacie lub wcześniej.",
+          "p2": "Badamy sprawę, w miarę możliwości z udziałem osoby, która nie podejmowała pierwotnej decyzji, i w ciągu {{replyDays}} odpowiadamy, podając naszą decyzję. Jeśli jesteśmy winni Twojemu klubowi więcej, dopłacamy brakującą kwotę przy następnej wypłacie lub wcześniej.",
           "talkFirst": "Zanim którakolwiek ze stron pójdzie do sądu w sprawie tych warunków, obie strony przez 30 dni będą w dobrej wierze próbowały rozwiązać sprawę drogą e-mailową."
         },
         "responsibilities": {
-          "title": "Obowiązki Twojej organizacji",
-          "p1": "Twoja organizacja odpowiada za swoje wydarzenia, w tym za planowanie, bezpieczeństwo, dostępność, jedzenie, alkohol, limit miejsc, ubezpieczenie i zwroty pieniędzy, a także za przestrzeganie prawa i zasad Twojej uczelni.",
+          "title": "Obowiązki Twojego klubu",
+          "p1": "Twój klub odpowiada za swoje wydarzenia, w tym za planowanie, bezpieczeństwo, dostępność, jedzenie, alkohol, limit miejsc, ubezpieczenie i zwroty pieniędzy, a także za przestrzeganie prawa i zasad Twojej uczelni.",
           "p2": "Dbaj o to, żeby ogłoszenia Twoich wydarzeń były zgodne z prawdą, i uprzedzaj uczestników, że przy wejściu zeskanujesz ich bilety Wat2Do.",
           "p3": "Danych uczestników, które widzisz w Wat2Do, używaj wyłącznie do organizacji swojego wydarzenia. Nie kopiuj ich, nie sprzedawaj ani nie udostępniaj.",
-          "p4": "Chroń dostęp do swojego konta Wat2Do i daj nam znać na <email>{{email}}</email>, jeśli uważasz, że ktoś niewłaściwie wykorzystał stronę Twojej organizacji.",
-          "describe": "Opisuj wypłaty zgodnie z prawdą: trafiają do Twojej organizacji, a nie do osób, które meldujesz. Nie sugeruj, że Twoja uczelnia lub samorząd studencki prowadzi lub popiera Wat2Do albo te wypłaty."
+          "p4": "Chroń dostęp do swojego konta Wat2Do i daj nam znać na <email>{{email}}</email>, jeśli uważasz, że ktoś niewłaściwie wykorzystał stronę Twojego klubu.",
+          "describe": "Opisuj wypłaty zgodnie z prawdą: trafiają do Twojego klubu, a nie do osób, które meldujesz. Nie sugeruj, że Twoja uczelnia lub samorząd studencki prowadzi lub popiera Wat2Do albo te wypłaty."
         },
         "names": {
           "title": "Nazwy i logo",
-          "p1": "Możemy publicznie informować, że Twoja organizacja bierze udział w programie, używając nazwy i logo z jej strony w Wat2Do. Możesz mówić innym, że Twoje wydarzenie korzysta z biletów Wat2Do, ale nie używaj nazwy ani logo Wat2Do w sposób sugerujący, że prowadzimy lub sponsorujemy Twoje wydarzenie."
+          "p1": "Możemy publicznie informować, że Twój klub bierze udział w programie, używając nazwy i logo z jego strony w Wat2Do. Możesz mówić innym, że Twoje wydarzenie korzysta z biletów Wat2Do, ale nie używaj nazwy ani logo Wat2Do w sposób sugerujący, że prowadzimy lub sponsorujemy Twoje wydarzenie."
         },
         "privacy": {
           "title": "Dane osobowe",
-          "p1": "Do obsługi wypłat używamy rejestru zameldowań Twojej organizacji, kont, na których znajdują się skanowane przez Ciebie bilety, imion i nazwisk oraz adresów e-mail menedżerów Twojej organizacji, a także adresu e-mail do wypłat Twojej organizacji. Wykorzystujemy je, aby liczyć i sprawdzać skany, wysyłać wypłaty, zapobiegać oszustwom i prowadzić dokumentację wymaganą przez prawo.",
+          "p1": "Do obsługi wypłat używamy rejestru zameldowań Twojego klubu, kont, na których znajdują się skanowane przez Ciebie bilety, imion i nazwisk oraz adresów e-mail menedżerów Twojego klubu, a także adresu e-mail do wypłat Twojego klubu. Wykorzystujemy je, aby liczyć i sprawdzać skany, wysyłać wypłaty, zapobiegać oszustwom i prowadzić dokumentację wymaganą przez prawo.",
           "p2": "Nasza <dataPolicy>Polityka danych</dataPolicy> wyjaśnia, jak przetwarzamy dane osobowe, w tym dane uczestników, i jakie wybory mają w związku z nimi poszczególne osoby."
         },
         "changes": {
           "title": "Zmiany i rezygnacja",
           "p1": "Możemy zmienić te warunki, w tym stawkę i limity, albo całkowicie zakończyć wypłaty. Każdą zmianę publikujemy na tej stronie z nową datą wejścia w życie.",
-          "p2": "Zmiana zmniejszająca wypłaty dla organizacji albo zakończenie wypłat dotyczy tylko terminów wydarzeń przypadających co najmniej {{noticeDays}} po publikacji, a przy publikacji wysyłamy o tym e-mail do menedżerów organizacji. Pozostałe zmiany dotyczą terminów wydarzeń przypadających po ich publikacji.",
+          "p2": "Zmiana zmniejszająca wypłaty dla klubów albo zakończenie wypłat dotyczy tylko terminów wydarzeń przypadających co najmniej {{noticeDays}} po publikacji, a przy publikacji wysyłamy o tym e-mail do menedżerów klubów. Pozostałe zmiany dotyczą terminów wydarzeń przypadających po ich publikacji.",
           "p3": "Żadna zmiana nie zmniejsza wypłat za terminy wydarzeń przypadające przed dniem, od którego obowiązuje.",
-          "p4": "Twoja organizacja może zrezygnować w dowolnym momencie, pisząc na <email>{{email}}</email> albo wyłączając bilety Wat2Do dla swoich wydarzeń. Za kwalifikujące się skany sprzed rezygnacji nadal zapłacimy.",
-          "survival": "Jeśli Twoja organizacja zrezygnuje lub wypłaty się zakończą, nadal obowiązują części tych warunków dotyczące już zarobionych wypłat, podatków, weryfikacji i odzyskiwania wypłat oraz część „Kwestie prawne”.",
+          "p4": "Twój klub może zrezygnować w dowolnym momencie, pisząc na <email>{{email}}</email> albo wyłączając bilety Wat2Do dla swoich wydarzeń. Za kwalifikujące się skany sprzed rezygnacji nadal zapłacimy.",
+          "survival": "Jeśli Twój klub zrezygnuje lub wypłaty się zakończą, nadal obowiązują części tych warunków dotyczące już zarobionych wypłat, podatków, weryfikacji i odzyskiwania wypłat oraz część „Kwestie prawne”.",
           "archive": "Przechowujemy wcześniejsze wersje tych warunków i wyślemy Ci kopię, jeśli do nas napiszesz."
         },
         "legal": {
           "title": "Kwestie prawne",
-          "p1": "Twoja organizacja i Wat2Do są od siebie niezależne. Nic w tych warunkach nie czyni żadnej ze stron wspólnikiem, pracodawcą, pracownikiem ani pełnomocnikiem drugiej strony.",
-          "p2": "Skaner biletów Wat2Do i resztę serwisu udostępniamy takie, jakie są. Dbamy o to, żeby system zameldowań działał, ale nie możemy obiecać, że nigdy nie zawiedzie. Jeśli zawiedzie podczas Twojego wydarzenia, możemy uwzględnić zameldowania, które Twoja organizacja wykaże nam w inny sposób, ale nie musimy tego robić.",
-          "p3": "W zakresie dozwolonym przez prawo łączna odpowiedzialność każdej ze stron wobec drugiej na podstawie tych warunków jest ograniczona do wyższej z dwóch kwot: {{liabilityFloor}} albo suma wypłat, które zapłaciliśmy lub byliśmy winni Twojej organizacji w ciągu 12 miesięcy przed zgłoszeniem roszczenia. Żadna ze stron nie odpowiada za straty pośrednie, takie jak utracone przychody czy koszt wydarzenia. Te ograniczenia nie dotyczą należnych od nas wypłat ani przypadków oszustwa lub umyślnego naruszenia.",
+          "p1": "Twój klub i Wat2Do są od siebie niezależne. Nic w tych warunkach nie czyni żadnej ze stron wspólnikiem, pracodawcą, pracownikiem ani pełnomocnikiem drugiej strony.",
+          "p2": "Skaner biletów Wat2Do i resztę serwisu udostępniamy takie, jakie są. Dbamy o to, żeby system zameldowań działał, ale nie możemy obiecać, że nigdy nie zawiedzie. Jeśli zawiedzie podczas Twojego wydarzenia, możemy uwzględnić zameldowania, które Twój klub wykaże nam w inny sposób, ale nie musimy tego robić.",
+          "p3": "W zakresie dozwolonym przez prawo łączna odpowiedzialność każdej ze stron wobec drugiej na podstawie tych warunków jest ograniczona do wyższej z dwóch kwot: {{liabilityFloor}} albo suma wypłat, które zapłaciliśmy lub byliśmy winni Twojemu klubowi w ciągu 12 miesięcy przed zgłoszeniem roszczenia. Żadna ze stron nie odpowiada za straty pośrednie, takie jak utracone przychody czy koszt wydarzenia. Te ograniczenia nie dotyczą należnych od nas wypłat ani przypadków oszustwa lub umyślnego naruszenia.",
           "p4": "Te warunki podlegają prawu Ontario oraz prawu federalnemu Kanady obowiązującemu w Ontario, a wszelkie spory dotyczące tych warunków rozstrzygają sądy Ontario.",
           "delays": "Żadna ze stron nie odpowiada za opóźnienia spowodowane zdarzeniami pozostającymi poza jej rozsądną kontrolą, takimi jak awarie u naszych dostawców lub w bankach, ale takie zdarzenia nie anulują już zarobionych wypłat.",
-          "p5": "Jeśli sąd uzna część tych warunków za niewykonalną, pozostała część nadal obowiązuje. Jeśli nie egzekwujemy któregoś postanowienia od razu, nadal możemy egzekwować je później. Twoja organizacja nie może przenieść swoich praw wynikających z tych warunków na nikogo innego.",
-          "notices": "Zawiadomienia dotyczące tych warunków wysyłamy na adresy e-mail przypisane do kont Wat2Do menedżerów Twojej organizacji, a Ty wysyłasz swoje na <email>{{email}}</email>.",
-          "p6": "Te warunki stanowią całą umowę między Twoją organizacją a Wat2Do w sprawie wypłat. Napisaliśmy je po angielsku; jeśli tłumaczenie się różni, obowiązuje wersja angielska."
+          "p5": "Jeśli sąd uzna część tych warunków za niewykonalną, pozostała część nadal obowiązuje. Jeśli nie egzekwujemy któregoś postanowienia od razu, nadal możemy egzekwować je później. Twój klub nie może przenieść swoich praw wynikających z tych warunków na nikogo innego.",
+          "notices": "Zawiadomienia dotyczące tych warunków wysyłamy na adresy e-mail przypisane do kont Wat2Do menedżerów Twojego klubu, a Ty wysyłasz swoje na <email>{{email}}</email>.",
+          "p6": "Te warunki stanowią całą umowę między Twoim klubem a Wat2Do w sprawie wypłat. Napisaliśmy je po angielsku; jeśli tłumaczenie się różni, obowiązuje wersja angielska."
         },
         "contact": {
           "title": "Kontakt",
-          "p1": "Pytania dotyczące tych warunków lub wypłaty wysyłaj na <email>{{email}}</email>, podając nazwę swojej organizacji.",
+          "p1": "Pytania dotyczące tych warunków lub wypłaty wysyłaj na <email>{{email}}</email>, podając nazwę swojego klubu.",
           "formats": "Jeśli potrzebujesz tych warunków w innym formacie, na przykład w wersji z dużą czcionką, napisz do nas, a je udostępnimy."
         }
       }
@@ -162,11 +162,11 @@
       "title": "Polityka danych",
       "intro": "Ta polityka wyjaśnia, jakie dane osobowe zbiera Wat2Do i w jakim celu, komu je udostępniamy, jak długo je przechowujemy i jakie masz możliwości wyboru. Obejmuje wat2do.io i każdą stronę uczelni w tym serwisie (na przykład uwaterloo.wat2do.io), wysyłane przez nas e-maile oraz konta na Instagramie, które prowadzimy dla każdej uczelni. Jeśli masz pytanie, napisz do nas na adres <email>{{email}}</email>.",
       "summary": {
-        "collect": "Zbieramy to, co nam podajesz (Twój e-mail, uczelnię, wydział i zainteresowania), to, co robisz w Wat2Do (wydarzenia, które zapisujesz lub oznaczasz jako Idę, bilety, obserwowane organizacje), oraz niektóre dane techniczne, na przykład zamaskowaną postać Twojego adresu IP.",
+        "collect": "Zbieramy to, co nam podajesz (Twój e-mail, uczelnię, wydział i zainteresowania), to, co robisz w Wat2Do (wydarzenia, które zapisujesz lub oznaczasz jako „Idę”, bilety, obserwowane kluby), oraz niektóre dane techniczne, na przykład zamaskowaną postać Twojego adresu IP.",
         "noSale": "Nie sprzedajemy Twoich danych osobowych i nie wyświetlamy reklam.",
-        "share": "Gdy oznaczysz wydarzenie jako Idę, osoby, które je oglądają, mogą zobaczyć Twoje zdjęcie profilowe (jeśli je dodano) wśród osób, które idą, ale nigdy Twojego imienia. Organizacje widzą Twoje imię i nazwisko oraz adres e-mail, gdy masz bilet na ich wydarzenie. Firmy takie jak Amazon Web Services, Cloudflare i Google obsługują dla nas części Wat2Do, niektóre z nich poza Kanadą.",
+        "share": "Gdy oznaczysz wydarzenie jako „Idę”, osoby, które je oglądają, mogą zobaczyć Twoje zdjęcie profilowe (jeśli je dodano) wśród osób, które idą, ale nigdy Twojego imienia. Kluby widzą Twoje imię i nazwisko oraz adres e-mail, gdy masz bilet na ich wydarzenie. Firmy takie jak Amazon Web Services, Cloudflare i Google obsługują dla nas części Wat2Do, niektóre z nich poza Kanadą.",
         "analytics": "Jeśli zaakceptujesz opcjonalne pliki cookie, używamy Google Analytics do liczenia odwiedzin. Z adresów stron, które otrzymuje, usuwamy kody i adresy e-mail.",
-        "public": "Korzystamy też z informacji publicznych: wydarzeń organizacji z publicznych postów na Instagramie oraz kontaktowych adresów e-mail, które organizacje publikują w internecie.",
+        "public": "Korzystamy też z informacji publicznych: wydarzeń klubów z publicznych postów na Instagramie oraz kontaktowych adresów e-mail, które kluby publikują w internecie.",
         "choices": "W każdej chwili możesz wyłączyć nasze e-maile, zmienić swój profil w Ustawieniach i poprosić nas o pokazanie, poprawienie lub usunięcie swoich danych.",
         "contact": "Pytania i prośby wysyłaj na <email>{{email}}</email>."
       },
@@ -179,7 +179,7 @@
         },
         "collect": {
           "title": "Co zbieramy",
-          "p1": "To, co zbieramy, zależy od tego, jak korzystasz z Wat2Do. Wydarzenia, organizacje i stanowiska możesz przeglądać bez konta, a do założenia konta wystarczy Twój adres e-mail; wszystko inne dodajesz według własnego uznania. Od Ciebie zbieramy następujące informacje:",
+          "p1": "To, co zbieramy, zależy od tego, jak korzystasz z Wat2Do. Wydarzenia, kluby i stanowiska możesz przeglądać bez konta, a do założenia konta wystarczy Twój adres e-mail; wszystko inne dodajesz według własnego uznania. Od Ciebie zbieramy następujące informacje:",
           "fromYou": {
             "account": {
               "term": "Twoje konto.",
@@ -191,23 +191,23 @@
             },
             "activity": {
               "term": "Co robisz w Wat2Do.",
-              "text": "Wydarzenia, które zapisujesz lub oznaczasz jako Idę, stanowiska, które zapisujesz, filtry wydarzeń, które zapisujesz, obserwowane organizacje, otrzymane bilety, moment, w którym organizacja Cię melduje, oraz wysyłane przez Ciebie prośby o zwrot pieniędzy."
+              "text": "Wydarzenia, które zapisujesz lub oznaczasz jako „Idę”, stanowiska, które zapisujesz, filtry wydarzeń, które zapisujesz, obserwowane kluby, otrzymane bilety, moment, w którym klub Cię melduje, oraz wysyłane przez Ciebie prośby o zwrot pieniędzy."
             },
             "submissions": {
               "term": "Co nam przesyłasz.",
-              "text": "Przesłane przez Ciebie wydarzenia, stanowiska i organizacje wraz z Twoim adresem e-mail, abyśmy mogli przekazać Ci naszą decyzję, plakaty, o których odczytanie nas prosisz, oraz zgłaszane przez Ciebie wydarzenia."
+              "text": "Przesłane przez Ciebie wydarzenia, stanowiska i kluby wraz z Twoim adresem e-mail, abyśmy mogli przekazać Ci naszą decyzję, plakaty, o których odczytanie nas prosisz, oraz zgłaszane przez Ciebie wydarzenia."
             },
             "clubs": {
-              "term": "Jeśli prowadzisz organizację.",
-              "text": "Organizacja, którą zarządzasz, i Twoja rola w niej, adresy e-mail osób, które zapraszasz, dowód przesłany przy przejmowaniu organizacji oraz adres e-mail do wypłat Twojej organizacji, jeśli bierze ona udział w wypłatach dla organizacji."
+              "term": "Jeśli prowadzisz klub.",
+              "text": "Organizacja, którą zarządzasz, i Twoja rola w niej, adresy e-mail osób, które zapraszasz, dowód przesłany przy przejmowaniu organizacji oraz adres e-mail do wypłat Twojej organizacji, jeśli bierze ona udział w wypłatach dla klubów."
             },
             "promoters": {
               "term": "Jeśli promujesz Wat2Do.",
-              "text": "Twój adres e-mail do wypłat, moment zaakceptowania warunków programu promotorów oraz tworzone przez Ciebie plakaty."
+              "text": "Twój adres e-mail do wypłat, moment zaakceptowania regulaminu programu plakatowego oraz tworzone przez Ciebie plakaty."
             },
             "messages": {
               "term": "Wiadomości.",
-              "text": "Treść, którą wpisujesz w nasz formularz kontaktowy i formularz zgłaszania firm, trafiająca do naszych skrzynek e-mail, oraz wiadomości, które wysyłasz na nasze konta na Instagramie."
+              "text": "Treść, którą wpisujesz w nasz formularz kontaktowy i formularz zgłaszania firm, trafiająca do naszych skrzynek e-mail, oraz wiadomości, które wysyłasz na nasze konta na Instagramie. Gdy piszesz do nas za pomocą przycisku wiadomości na naszych stronach, zachowujemy Twoją wiadomość, stronę, z której ją wysyłasz, oraz Twoje konto albo podany przez Ciebie adres e-mail."
             }
           },
           "p2": "Niektóre informacje zbieramy automatycznie:",
@@ -228,16 +228,16 @@
           "p3": "Zbieramy też informacje ze źródeł publicznych:",
           "public": {
             "posts": {
-              "term": "Posty organizacji.",
-              "text": "Czytamy publiczne posty organizacji studenckich na Instagramie, aby publikować ich wydarzenia i stanowiska. Zachowujemy tekst, obrazy i wideo każdego posta, konto, które go opublikowało, i oznaczone w nim nazwy użytkowników, a zdjęcia profilowe organizacji kopiujemy, aby używać ich jako logo."
+              "term": "Posty klubów.",
+              "text": "Czytamy publiczne posty klubów studenckich na Instagramie, aby publikować ich wydarzenia i stanowiska. Zachowujemy tekst, obrazy i wideo każdego posta, konto, które go opublikowało, i oznaczone w nim nazwy użytkowników, a zdjęcia profilowe klubów kopiujemy, aby używać ich jako logo."
             },
             "contacts": {
-              "term": "Dane kontaktowe organizacji.",
-              "text": "Zbieramy adresy e-mail, które organizacje publikują na swoich stronach i w katalogach uczelni, aby zaprosić je do przejęcia ich strony w Wat2Do."
+              "term": "Dane kontaktowe klubów.",
+              "text": "Zbieramy adresy e-mail, które kluby publikują na swoich stronach i w katalogach uczelni, aby zaprosić je do przejęcia ich strony w Wat2Do."
             },
             "instagram": {
               "term": "Konta na Instagramie.",
-              "text": "Nasze konta prowadzone dla uczelni otrzymują powiadomienia i wiadomości, a listy kont obserwowanych przez organizacje czytamy, aby znaleźć inne organizacje. Zachowujemy nazwy użytkowników i nazwy wyświetlane publicznych kont, które możemy zacząć obserwować."
+              "text": "Nasze konta prowadzone dla uczelni otrzymują powiadomienia i wiadomości, a listy kont obserwowanych przez kluby czytamy, aby znaleźć inne kluby. Zachowujemy nazwy użytkowników i nazwy wyświetlane publicznych kont, które możemy zacząć obserwować."
             },
             "feedback": {
               "term": "Publiczne posty o aplikacjach dla studentów.",
@@ -250,16 +250,16 @@
           "p1": "Danych osobowych używamy wyłącznie w tych celach:",
           "purposes": {
             "account": "Aby obsługiwać Twoje konto, logować Cię i utrzymywać Twoją sesję logowania.",
-            "show": "Aby pokazywać Ci, co dzieje się na Twojej uczelni, oraz wydarzenia, które zapisujesz, oznaczasz jako Idę lub na które masz bilety.",
-            "emails": "Aby wysyłać e-maile, nad którymi masz kontrolę: poranny e-mail z wydarzeniami, przypomnienia przed wydarzeniami, które oznaczasz jako Idę, i alerty, gdy któreś z nich się zmieni. Wysyłamy też e-maile, których potrzebujesz, na przykład kody logowania, bilety i nasze decyzje dotyczące tego, co nam przesyłasz.",
-            "tickets": "Aby wydawać bilety i pozwalać organizacjom meldować Cię przy wejściu.",
-            "payouts": "Aby płacić promotorom i organizacjom uczestniczącym w naszych programach wypłat oraz prowadzić dokumentację wymaganą przez prawo.",
+            "show": "Aby pokazywać Ci, co dzieje się na Twojej uczelni, oraz wydarzenia, które zapisujesz, oznaczasz jako „Idę” lub na które masz bilety.",
+            "emails": "Aby wysyłać e-maile, nad którymi masz kontrolę: poranny e-mail z wydarzeniami, przypomnienia przed wydarzeniami, które oznaczasz jako „Idę”, i alerty, gdy któreś z nich się zmieni. Wysyłamy też e-maile, których potrzebujesz, na przykład kody logowania, bilety i nasze decyzje dotyczące tego, co nam przesyłasz.",
+            "tickets": "Aby wydawać bilety i pozwalać klubom meldować Cię przy wejściu.",
+            "payouts": "Aby płacić uczestnikom programu plakatowego i klubom w ramach naszych programów wypłat oraz prowadzić dokumentację wymaganą przez prawo.",
             "safety": "Aby dbać o bezpieczeństwo Wat2Do: ograniczać nadużycia, wykrywać fałszywe konta, kliknięcia i skany oraz wyjaśniać problemy.",
             "improve": "Aby za pomocą Google Analytics i naszych własnych zapisów kliknięć liczyć odwiedziny i sprawdzać, z jakich stron i funkcji korzystają ludzie, dzięki czemu możemy je poprawiać i ulepszać.",
-            "clubs": "Aby publikować wydarzenia organizacji, zapraszać organizacje do przejęcia ich stron i odpowiadać na wiadomości wysyłane na nasze konta na Instagramie.",
+            "clubs": "Aby publikować wydarzenia klubów, zapraszać kluby do przejęcia ich stron i odpowiadać na wiadomości wysyłane na nasze konta na Instagramie.",
             "law": "Aby przestrzegać prawa i odpowiadać na zgodne z prawem żądania."
           },
-          "p2": "W części tych działań korzystamy ze sztucznej inteligencji. Claude, model stworzony przez Anthropic, czyta publiczne posty organizacji i wiadomości, które otrzymują nasze konta na Instagramie, aby publikować wydarzenia i pomagać w decyzji, jak odpowiedzieć. Modele OpenAI odczytują plakaty, o których odczytanie nas prosisz. Żadne z tych działań nie prowadzi do decyzji w Twojej sprawie, które wywołują skutki prawne lub w podobny sposób istotnie na Ciebie wpływają.",
+          "p2": "W części tych działań korzystamy ze sztucznej inteligencji. Claude, model stworzony przez Anthropic, czyta publiczne posty klubów i wiadomości, które otrzymują nasze konta na Instagramie, aby publikować wydarzenia i pomagać w decyzji, jak odpowiedzieć. Modele OpenAI odczytują plakaty, o których odczytanie nas prosisz. Żadne z tych działań nie prowadzi do decyzji w Twojej sprawie, które wywołują skutki prawne lub w podobny sposób istotnie na Ciebie wpływają.",
           "messageButton": "Gdy piszesz do nas za pomocą przycisku wiadomości na naszych stronach, odpowiada Ci sztuczna inteligencja: Claude, stworzony przez Anthropic. Przechowujemy Twoją wiadomość i odpowiedź sztucznej inteligencji, a osoba z naszego zespołu może przeczytać jedno i drugie. Nie podawaj w tych wiadomościach prywatnych informacji.",
           "training": "Nie używamy Twoich danych osobowych do trenowania modeli sztucznej inteligencji.",
           "p3": "Nie sprzedajemy ani nie wynajmujemy danych osobowych i nie wykorzystujemy ich do reklamy."
@@ -267,17 +267,17 @@
         "emails": {
           "title": "E-maile",
           "p1": "Wysyłamy dwa rodzaje e-maili. E-maile, których potrzebujesz, na przykład kody logowania, bilety, decyzje dotyczące tego, co nam przesyłasz, i odpowiedzi na Twoje wiadomości, przychodzą zawsze. Powiadomienia e-mail o wydarzeniach (poranny e-mail, przypomnienia i alerty o zmianach) są włączone od chwili rejestracji, a każde z nich możesz wyłączyć w Ustawieniach lub za pomocą linku do wypisania się, który się w nim znajduje. Przestajemy je wysyłać w ciągu 10 dni roboczych, a zwykle od razu.",
-          "inbox": "Krótką kopię tych e-maili oraz e-maili o Twoich biletach, zgłoszeniach i zaproszeniach do organizacji przechowujemy też w Twoich powiadomieniach w Wat2Do (pod ikoną dzwonka) i usuwamy każdą kopię, gdy minie {{inboxDays}}.",
-          "p2": "Piszemy też do organizacji na adresy, które publikują, w sprawie ich własnej strony w Wat2Do. Organizacja może w każdej chwili poprosić nas, żebyśmy przestali."
+          "inbox": "Krótką kopię tych e-maili oraz e-maili o Twoich biletach, zgłoszeniach i zaproszeniach do klubów przechowujemy też w Twoich powiadomieniach w Wat2Do (pod ikoną dzwonka) i usuwamy każdą kopię, gdy minie {{inboxDays}}.",
+          "p2": "Piszemy też do klubów na adresy, które publikują, w sprawie ich własnej strony w Wat2Do. Klub może w każdej chwili poprosić nas, żebyśmy przestali."
         },
         "sharing": {
           "title": "Kto widzi dane i komu je udostępniamy",
           "p1": "Część Twojej aktywności w Wat2Do jest widoczna dla innych:",
           "visible": {
-            "going": "Gdy oznaczysz wydarzenie jako Idę, osoby, które je oglądają, mogą zobaczyć Twoje zdjęcie profilowe wśród osób, które idą, chyba że masz na nie bilet. Jeśli nie dodano zdjęcia, zamiast Ciebie widać neutralną sylwetkę. Nigdy nie widzą Twojego imienia ani adresu e-mail. Wszyscy widzą, ile osób idzie.",
-            "tickets": "Gdy masz bilet, organizacja prowadząca wydarzenie widzi Twoje imię i nazwisko (albo początek Twojego adresu e-mail), Twój adres e-mail, kod biletu, czas zameldowania i ewentualną prośbę o zwrot pieniędzy.",
-            "teams": "Osoby zarządzające tą samą organizacją widzą nawzajem swoje imiona i nazwiska, adresy e-mail i zdjęcia.",
-            "submissions": "Wydarzenia, stanowiska i organizacje, które publikujemy na podstawie tego, co nam przesyłasz, są publiczne, ale Twój adres e-mail nie."
+            "going": "Gdy oznaczysz wydarzenie jako „Idę”, osoby, które je oglądają, mogą zobaczyć Twoje zdjęcie profilowe wśród osób, które idą, chyba że masz na nie bilet. Jeśli nie dodano zdjęcia, zamiast Ciebie widać neutralną sylwetkę. Nigdy nie widzą Twojego imienia ani adresu e-mail. Wszyscy widzą, ile osób idzie.",
+            "tickets": "Gdy masz bilet, klub prowadzący wydarzenie widzi Twoje imię i nazwisko (albo początek Twojego adresu e-mail), Twój adres e-mail, kod biletu, czas zameldowania i ewentualną prośbę o zwrot pieniędzy.",
+            "teams": "Osoby zarządzające tym samym klubem widzą nawzajem swoje imiona i nazwiska, adresy e-mail i zdjęcia.",
+            "submissions": "Wydarzenia, stanowiska i kluby, które publikujemy na podstawie tego, co nam przesyłasz, są publiczne, ale Twój adres e-mail nie."
           },
           "p2": "Udostępniamy dane osobowe firmom, które obsługują dla nas części Wat2Do, i tylko w zakresie, jakiego każda z nich potrzebuje do tej pracy:",
           "providers": {
@@ -299,7 +299,7 @@
             },
             "stripe": {
               "term": "Stripe:",
-              "text": "przyjmuje płatności, gdy organizacja sprzedaje bilety. Stripe otrzymuje adres e-mail kupującego i dane karty oraz wykorzystuje je także zgodnie z własną polityką prywatności; my nigdy nie widzimy ani nie przechowujemy numerów kart."
+              "text": "przyjmuje płatności, gdy klub sprzedaje bilety. Stripe otrzymuje adres e-mail kupującego i dane karty oraz wykorzystuje je także zgodnie z własną polityką prywatności; my nigdy nie widzimy ani nie przechowujemy numerów kart."
             },
             "github": {
               "term": "GitHub:",
@@ -380,7 +380,7 @@
               "text": "kody wygasają po upływie {{codeMinutes}}, a sesja kończy się {{sessionDays}} po jej ostatnim użyciu."
             },
             "activity": {
-              "term": "Idę, zapisane wydarzenia i stanowiska, obserwowane organizacje i bilety:",
+              "term": "Wydarzenia oznaczone jako „Idę”, zapisane wydarzenia i stanowiska, obserwowane organizacje i bilety:",
               "text": "do czasu, aż je usuniesz lub usuniesz swoje konto."
             },
             "usage": {
@@ -396,8 +396,8 @@
               "text": "sześć lat od wypłaty, zgodnie z wymogami kanadyjskiego prawa podatkowego."
             },
             "outreach": {
-              "term": "Dane kontaktowe organizacji:",
-              "text": "razem z naszymi notatkami o tym, czy kontaktowaliśmy się z organizacją. Jeśli organizacja o to poprosi, przestajemy się z nią kontaktować i usuwamy jej dane kontaktowe."
+              "term": "Dane kontaktowe klubów:",
+              "text": "razem z naszymi notatkami o tym, czy kontaktowaliśmy się z klubem. Jeśli klub o to poprosi, przestajemy się z nim kontaktować i usuwamy jego dane kontaktowe."
             },
             "messages": {
               "term": "Wiadomości:",
@@ -420,7 +420,7 @@
           "choices": {
             "emails": "Wyłączyć poranny e-mail, przypomnienia i alerty o zmianach w Ustawieniach albo za pomocą linku do wypisania się w każdej z tych wiadomości. Kody logowania i bilety nadal będą przychodzić, bo są Ci potrzebne.",
             "profile": "Zmienić zdjęcie, uczelnię, wydział, zainteresowania i język w Ustawieniach.",
-            "activity": "Odznaczać Idę, usuwać zapisane wydarzenia i przestawać obserwować organizacje, kiedy tylko chcesz.",
+            "activity": "Odznaczać „Idę”, usuwać zapisane wydarzenia i przestawać obserwować kluby, kiedy tylko chcesz.",
             "analytics": "Blokować pliki cookie Google Analytics w swojej przeglądarce."
           },
           "p2": "Możesz też poprosić nas o:",
@@ -437,9 +437,9 @@
         },
         "others": {
           "title": "Jeśli nie korzystasz z Wat2Do",
-          "p1": "Część przechowywanych przez nas informacji dotyczy osób, które nie korzystają z Wat2Do. Są to nazwy użytkowników oznaczone w publicznym poście organizacji, wiadomości wysłane na nasze konta na Instagramie oraz adresy e-mail organizacji opublikowane w internecie.",
-          "p2": "Gdy piszesz do jednego z naszych kont na Instagramie, czytamy Twoją wiadomość i każdy post, który udostępnisz, aby na nią odpowiedzieć, a sztuczna inteligencja pomaga zdecydować, jak to zrobić. Przechowujemy krótki zapis każdej rozmowy (nazwę konta i ostatnią wiadomość), żeby wiedzieć, na które już odpowiedzieliśmy, a także słowa organizacji, gdy prosi nas o poprawienie jednego z jej ogłoszeń. Nigdy nie zapisujemy treści wiadomości w naszych logach.",
-          "p3": "Masz takie same prawa jak wszyscy inni: możesz zapytać, jakie informacje o Tobie przechowujemy, i poprosić nas o ich usunięcie. Organizacja może też poprosić nas, abyśmy nie umieszczali jej w naszych postach na Instagramie albo przestali się z nią kontaktować."
+          "p1": "Część przechowywanych przez nas informacji dotyczy osób, które nie korzystają z Wat2Do. Są to nazwy użytkowników oznaczone w publicznym poście klubu, wiadomości wysłane na nasze konta na Instagramie oraz adresy e-mail klubów opublikowane w internecie.",
+          "p2": "Gdy piszesz do jednego z naszych kont na Instagramie, czytamy Twoją wiadomość i każdy post, który udostępnisz, aby na nią odpowiedzieć, a sztuczna inteligencja pomaga zdecydować, jak to zrobić. Przechowujemy krótki zapis każdej rozmowy (nazwę konta i ostatnią wiadomość), żeby wiedzieć, na które już odpowiedzieliśmy, a także słowa klubu, gdy prosi nas o poprawienie jednego z jego ogłoszeń. Nigdy nie zapisujemy treści wiadomości w naszych logach.",
+          "p3": "Masz takie same prawa jak wszyscy inni: możesz zapytać, jakie informacje o Tobie przechowujemy, i poprosić nas o ich usunięcie. Klub może też poprosić nas, abyśmy nie umieszczali go w naszych postach na Instagramie albo przestali się z nim kontaktować."
         },
         "children": {
           "title": "Dzieci",

@@ -1,10 +1,11 @@
 import type { TFunction } from "i18next";
 import type { ApiPremiumPlan, ApiPremiumResponse } from "@/shared/generated";
 import { formatShortPrice } from "@/shared/utils/currency";
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 /** "January 30, 2027" in the reader's locale, or "Jan 30, 2027" where a list has little room. */
 export function formatBillingDate(iso: string, locale: string, dateStyle: "long" | "medium" = "long"): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle }).format(new Date(iso));
+  return dateTimeFormat(locale, { dateStyle }).format(new Date(iso));
 }
 
 /** The term plan is sold as four months, and its text says so. */

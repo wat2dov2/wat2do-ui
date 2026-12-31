@@ -1,12 +1,12 @@
 {
   "clubPanel": {
-    "backToPanel": "Powrót do panelu organizacji",
-    "title": "Panel organizacji",
-    "description": "Zarządzaj wydarzeniami, stanowiskami i członkami swojej organizacji",
-    "eventsDesc": "Wydarzenia Twojej organizacji i bilety na nie",
-    "positionsDesc": "Otwarte stanowiska Twojej organizacji",
+    "backToPanel": "Powrót do panelu klubu",
+    "title": "Panel klubu",
+    "description": "Zarządzaj wydarzeniami, stanowiskami i członkami swojego klubu",
+    "eventsDesc": "Wydarzenia Twojego klubu i bilety na nie",
+    "positionsDesc": "Otwarte stanowiska Twojego klubu",
     "members": "Zespół zarządzający",
-    "membersDesc": "Zarządzaj członkami organizacji",
+    "membersDesc": "Zarządzaj członkami klubu",
     "counts": {
       "upcomingEvents": "Nadchodzące wydarzenia",
       "openPositions": "Otwarte stanowiska",
@@ -15,54 +15,54 @@
     "preview": {
       "open": "Podgląd",
       "badge": "Podgląd",
-      "title": "Tak odwiedzający widzą Twoją organizację",
+      "title": "Tak odwiedzający widzą Twój klub",
       "description": "W podglądzie przyciski nie działają."
     },
     "memberColumns": {
       "name": "Imię",
       "email": "E-mail",
       "role": "Rola",
-      "joined": "Dołączył",
-      "requested": "Poproszono"
+      "joined": "W klubie od",
+      "requested": "Data prośby"
     },
     "noMembersYet": "Brak członków",
-    "noMembersDesc": "Dodaj członków do swojej organizacji, aby zobaczyć ich tutaj",
+    "noMembersDesc": "Dodaj członków do swojego klubu, aby zobaczyć ich tutaj",
     "enterEmail": "Wprowadź adres e-mail",
-    "removeMemberConfirm": "Czy na pewno chcesz usunąć tego członka? Straci on dostęp menedżera do tej organizacji.\n\nE-mail: {{email}}",
-    "addSuccess": "Członek został pomyślnie dodany!",
-    "removeSuccess": "Członek został pomyślnie usunięty!",
-    "noActiveClubSelected": "Nie wybrano aktywnej organizacji",
-    "noActiveClubSelectedDesc": "Nie masz obecnie skonfigurowanego aktywnego profilu organizacji. Najpierw wybierz lub dołącz do organizacji.",
+    "removeMemberConfirm": "Czy na pewno chcesz usunąć tę osobę? Straci możliwość zarządzania tym klubem.\n\nE-mail: {{email}}",
+    "addSuccess": "Dodano członka!",
+    "removeSuccess": "Usunięto członka!",
+    "noActiveClubSelected": "Nie wybrano aktywnego klubu",
+    "noActiveClubSelectedDesc": "Nie masz jeszcze aktywnego profilu klubu. Najpierw wybierz klub lub do niego dołącz.",
     "inviteOrAddManager": "Zaproś lub dodaj menedżera",
-    "inviteOrAddManagerDesc": "Zaproś dowolny adres e-mail do pomocy w zarządzaniu Twoją organizacją. Zostaną automatycznie dodani, jeśli się zarejestrują lub zalogują.",
+    "inviteOrAddManagerDesc": "Zaproś dowolną osobę do zarządzania klubem, podając jej adres e-mail. Dodamy ją automatycznie, gdy się zarejestruje lub zaloguje.",
     "sending": "Wysyłanie...",
     "inviteAddManagerButton": "Zaproś / Dodaj menedżera",
-    "currentlyAuthorizedManagers": "Obecnie autoryzowani menedżerowie dla",
+    "currentlyAuthorizedManagers": "Menedżerowie klubu",
     "searchManagersPlaceholder": "Wyszukaj menedżerów po imieniu lub e-mailu...",
-    "loadingClubMembers": "Ładowanie członków organizacji...",
+    "loadingClubMembers": "Ładowanie członków klubu...",
     "pendingInvitations": "Oczekujące zaproszenia ({{count}})",
-    "pendingInvitationsDesc": "Użytkownicy, którzy zostali zaproszeni do zarządzania tą organizacją, ale jeszcze się nie zarejestrowali ani nie zalogowali.",
+    "pendingInvitationsDesc": "Użytkownicy, którzy zostali zaproszeni do zarządzania tym klubem, ale jeszcze się nie zarejestrowali ani nie zalogowali.",
     "emailAddress": "Adres e-mail",
     "invitedAt": "Zaproszono",
     "expiresAt": "Wygasa",
     "revokeInvitationTitle": "Cofnij zaproszenie",
     "roleOwner": "Właściciel",
-    "roleOfficer": "Oficer",
+    "roleOfficer": "Zarząd",
     "roleMember": "Członek",
     "remove": "Usuń",
     "joinDiscord": "Dołącz do serwera Discord",
     "invitationSentSuccess": "Zaproszenie wysłane do {{email}}!",
     "revokeInvitationConfirm": "Czy na pewno chcesz cofnąć zaproszenie dla {{email}}?",
     "addManagerFailed": "Nie udało się dodać menedżera ani wysłać zaproszenia.",
-    "invitationRevokedSuccess": "Zaproszenie cofnięto pomyślnie!",
+    "invitationRevokedSuccess": "Cofnięto zaproszenie!",
     "revokeInvitationFailed": "Nie udało się cofnąć zaproszenia.",
-    "loadManagementFailed": "Nie udało się załadować szczegółów zarządzania.",
+    "loadManagementFailed": "Nie udało się wczytać danych zespołu.",
     "payoutsDesc": "Otrzymuj pieniądze za bilety przez Stripe",
     "payouts": {
       "title": "Wypłaty",
-      "intro": "Gdy Twoja organizacja sprzedaje bilety, pieniądze trafiają przez Stripe prosto na jej konto bankowe.",
-      "fees": "Stripe pobiera około 2,9% + 30 centów od każdego zamówienia. Resztę dostaje Twoja organizacja.",
-      "timing": "Stripe automatycznie przesyła pieniądze na konto bankowe Twojej organizacji, zwykle kilka dni roboczych po każdej sprzedaży. Pierwsza wypłata może potrwać od 7 do 14 dni.",
+      "intro": "Gdy Twój klub sprzedaje bilety, pieniądze trafiają przez Stripe prosto na jego konto bankowe.",
+      "fees": "Stripe pobiera około 2,9% + 30 centów od każdego zamówienia. Resztę dostaje Twój klub.",
+      "timing": "Stripe automatycznie przesyła pieniądze na konto bankowe Twojego klubu, zwykle kilka dni roboczych po każdej sprzedaży. Pierwsza wypłata może potrwać od 7 do 14 dni.",
       "currency": "Ceny Twoich biletów są w {{currency}}.",
       "setUp": "Skonfiguruj wypłaty",
       "continueSetup": "Kontynuuj konfigurację",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Nieskonfigurowane",
-          "description": "Około 5 minut na bezpiecznej stronie Stripe: konto bankowe Twojej organizacji i dokument tożsamości jednej osoby z zarządu."
+          "description": "Około 5 minut na bezpiecznej stronie Stripe: konto bankowe Twojego klubu i dokument tożsamości jednej osoby z zarządu."
         },
         "inProgress": {
           "label": "Prawie gotowe",
-          "description": "Stripe potrzebuje jeszcze kilku informacji, zanim Twoja organizacja będzie mogła przyjmować płatności."
+          "description": "Stripe potrzebuje jeszcze kilku informacji, zanim Twój klub będzie mógł przyjmować płatności."
         },
         "payoutsPaused": {
           "label": "Wymagane działanie",
-          "description": "Twoja organizacja może sprzedawać bilety, ale Stripe potrzebuje więcej informacji, zanim prześle pieniądze na jej konto bankowe."
+          "description": "Twój klub może sprzedawać bilety, ale Stripe potrzebuje więcej informacji, zanim prześle pieniądze na jego konto bankowe."
         },
         "ready": {
           "label": "Gotowe",
-          "description": "Twoja organizacja może sprzedawać bilety. Wypłaty trafiają automatycznie na jej konto bankowe."
+          "description": "Twój klub może sprzedawać bilety. Wypłaty trafiają automatycznie na jego konto bankowe."
         }
       }
     },

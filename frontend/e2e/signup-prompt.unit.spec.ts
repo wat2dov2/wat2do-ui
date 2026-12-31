@@ -20,11 +20,18 @@ import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 const HOUR = 60 * 60 * 1000;
 const now = Date.parse("2026-11-30T18:00:00Z");
 const at = (offsetHours: number) => new Date(now + offsetHours * HOUR).toISOString();
-const event = (id: number, title: string, startsInHours: number, image: string | null): Event =>
+const event = (
+  id: number,
+  title: string,
+  startsInHours: number,
+  image: string | null,
+  club = `Club of ${title}`,
+): Event =>
   ({
     id,
     school: "uwaterloo",
     title,
+    club,
     source_image_url: image,
     occurrences: [{ dtstart_utc: at(startsInHours), dtend_utc: at(startsInHours + 2) }],
   }) as Event;
@@ -148,6 +155,24 @@ test("the popup counts events on now or to come and fans posters of different ev
     poster("karaoke"),
     poster("hack"),
   ]);
+});
+
+test("the popup's posters are of different clubs while enough clubs have one", () => {
+  const posters = (events: Event[]) =>
+    signupPromptHighlights(events, now, 3).posters.map((poster) => poster.fallbackSrc);
+  const ringette = [
+    event(1, "Home opener", 1, "opener", "Ringette"),
+    event(2, "Away game", 2, "away", "Ringette"),
+    event(3, "Playoffs", 3, "playoffs", "Ringette"),
+  ];
+  const chess = event(4, "Blitz night", 4, "blitz", "Chess Club");
+
+  expect(posters([...ringette, chess, event(5, "Bake sale", 5, "bake", "Bakers")])).toEqual([
+    "opener",
+    "blitz",
+    "bake",
+  ]);
+  expect(posters([...ringette, chess])).toEqual(["opener", "blitz", "away"]);
 });
 
 test("crawlers and automated browsers never see it", () => {

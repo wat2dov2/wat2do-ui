@@ -92,7 +92,7 @@ test("a club's website, Instagram and Discord links stay on one line and end in 
   for (const [, className, inner] of links) {
     // The link may shrink to its row, and its label truncates inside it.
     expect(className.split(" ")).toEqual(expect.arrayContaining(["flex", "min-w-0", "max-w-full"]));
-    expect(inner).toMatch(/<span class="min-w-0 truncate">[^<]+<\/span>$/);
+    expect(inner).toMatch(/<span dir="auto" class="min-w-0 truncate">[^<]+<\/span>$/);
   }
   expect(links[0][2]).toContain(CLUB.club_page);
   expect(links[1][2]).toContain(`@${CLUB.ig}`);

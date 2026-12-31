@@ -1,26 +1,26 @@
 {
   "profile": {
     "settings": "설정",
-    "backToClubs": "내 조직으로 돌아가기",
+    "backToClubs": "내 동아리로 돌아가기",
     "backToProfile": "프로필로 돌아가기",
     "events": {
       "saved": "저장한 이벤트",
-      "savedEmpty": "저장한 이벤트가 여기에 표시됩니다.",
+      "savedEmpty": "저장한 이벤트가 여기에 표시돼요.",
       "past": "지난 이벤트",
-      "pastEmpty": "'참석'을 눌렀거나 티켓이 있던 이벤트는 끝난 뒤 여기에 표시됩니다.",
-      "upcoming": "참석",
-      "upcomingEmpty": "'참석'을 누르거나 티켓을 받은 이벤트가 여기에 표시됩니다.",
+      "pastEmpty": "'참석'을 눌렀거나 티켓이 있던 이벤트는 끝난 뒤 여기에 표시돼요.",
+      "upcoming": "참석 예정",
+      "upcomingEmpty": "'참석'을 누르거나 티켓을 받은 이벤트가 여기에 표시돼요.",
       "ticket": "티켓",
       "submitted": "제출한 이벤트",
-      "submittedEmpty": "제출한 이벤트는 검토하는 동안 여기에 표시되고, 게시되면 열어 볼 수 있습니다."
+      "submittedEmpty": "제출한 이벤트는 검토하는 동안 여기에 표시되고, 게시되면 열어 볼 수 있어요."
     },
     "clubs": {
-      "following": "팔로우하는 조직",
-      "empty": "팔로우하는 조직이 여기에 표시됩니다.",
-      "member": "내가 속한 조직",
-      "memberEmpty": "내가 팀에 속한 조직이 여기에 표시됩니다. 조직을 누르면 조직 패널이 열립니다.",
-      "submitted": "제출한 조직",
-      "submittedEmpty": "제출한 조직은 검토하는 동안 여기에 표시됩니다."
+      "following": "팔로우하는 동아리",
+      "empty": "팔로우하는 동아리가 여기에 표시돼요.",
+      "member": "내가 속한 동아리",
+      "memberEmpty": "내가 팀에 속한 동아리가 여기에 표시돼요. 동아리를 누르면 동아리 패널이 열려요.",
+      "submitted": "제출한 동아리",
+      "submittedEmpty": "제출한 동아리는 검토하는 동안 여기에 표시돼요."
     },
     "submissions": {
       "status": {
@@ -33,10 +33,10 @@
     "showAll": "모두 보기 ({{count}})",
     "showFewer": "간단히 보기",
     "positions": {
-      "saved": "저장한 직책",
+      "saved": "저장한 포지션",
       "deadline": "{{date}}까지 지원",
-      "submitted": "제출한 직책",
-      "submittedEmpty": "제출한 직책은 검토하는 동안 여기에 표시됩니다."
+      "submitted": "제출한 포지션",
+      "submittedEmpty": "제출한 포지션은 검토하는 동안 여기에 표시돼요."
     }
   }
 }

@@ -1,21 +1,21 @@
 {
   "clubPanel": {
-    "backToPanel": "Zurück zum Organisationspanel",
-    "title": "Organisationspanel",
-    "description": "Verwalten Sie die Veranstaltungen, Stellen und Mitglieder Ihrer Organisation",
-    "eventsDesc": "Veranstaltungen deiner Organisation und die Tickets dafür",
-    "positionsDesc": "Offene Stellen Ihrer Organisation",
+    "backToPanel": "Zurück zum Club-Panel",
+    "title": "Club-Panel",
+    "description": "Verwalte die Veranstaltungen, Positionen und Mitglieder deines Clubs",
+    "eventsDesc": "Veranstaltungen deines Clubs und die Tickets dafür",
+    "positionsDesc": "Offene Positionen deines Clubs",
     "members": "Management-Team",
-    "membersDesc": "Organisationmitglieder verwalten",
+    "membersDesc": "Mitglieder des Clubs verwalten",
     "counts": {
       "upcomingEvents": "Kommende Veranstaltungen",
-      "openPositions": "Offene Stellen",
+      "openPositions": "Offene Positionen",
       "activeMembers": "Aktive Mitglieder"
     },
     "preview": {
       "open": "Vorschau anzeigen",
       "badge": "Vorschau",
-      "title": "So sehen Besucher deine Organisation",
+      "title": "So sehen Besucher deinen Club",
       "description": "Die Buttons hier sind nur zur Ansicht."
     },
     "memberColumns": {
@@ -26,43 +26,43 @@
       "requested": "Angefragt"
     },
     "noMembersYet": "Noch keine Mitglieder",
-    "noMembersDesc": "Fügen Sie Mitglieder zu Ihrer Organisation hinzu, um sie hier zu sehen",
+    "noMembersDesc": "Füge deinem Club Mitglieder hinzu, dann siehst du sie hier",
     "enterEmail": "E-Mail-Adresse eingeben",
-    "removeMemberConfirm": "Sind Sie sicher, dass Sie dieses Mitglied entfernen möchten? Sie verlieren den Manager-Zugang zu dieser Organisation.\n\nE-Mail: {{email}}",
+    "removeMemberConfirm": "Möchtest du dieses Mitglied wirklich entfernen? Die Person verliert den Manager-Zugang zu diesem Club.\n\nE-Mail: {{email}}",
     "addSuccess": "Mitglied erfolgreich hinzugefügt!",
     "removeSuccess": "Mitglied erfolgreich entfernt!",
-    "noActiveClubSelected": "Keine aktive Organisation ausgewählt",
-    "noActiveClubSelectedDesc": "Sie haben derzeit kein aktives Organisationsprofil konfiguriert. Bitte wählen Sie zuerst eine Organisation aus oder treten Sie ihr bei.",
+    "noActiveClubSelected": "Kein aktiver Club ausgewählt",
+    "noActiveClubSelectedDesc": "Du hast gerade kein Club-Profil ausgewählt. Bitte wähle zuerst einen Club aus oder tritt einem bei.",
     "inviteOrAddManager": "Manager einladen oder hinzufügen",
-    "inviteOrAddManagerDesc": "Laden Sie jede E-Mail-Adresse ein, um bei der Verwaltung Ihrer Organisation zu helfen. Sie werden automatisch hinzugefügt, wenn sie sich registrieren oder einloggen.",
+    "inviteOrAddManagerDesc": "Lade jemanden per E-Mail-Adresse ein, deinen Club mitzuverwalten. Die Person wird automatisch hinzugefügt, sobald sie sich registriert oder anmeldet.",
     "sending": "Senden...",
     "inviteAddManagerButton": "Manager einladen / hinzufügen",
-    "currentlyAuthorizedManagers": "Derzeit autorisierte Manager für",
+    "currentlyAuthorizedManagers": "Aktuelle Manager von",
     "searchManagersPlaceholder": "Manager nach Name oder E-Mail suchen...",
-    "loadingClubMembers": "Organisationsmitglieder werden geladen...",
+    "loadingClubMembers": "Clubmitglieder werden geladen...",
     "pendingInvitations": "Ausstehende Einladungen ({{count}})",
-    "pendingInvitationsDesc": "Benutzer, die eingeladen wurden, diese Organisation zu verwalten, sich aber noch nicht registriert oder eingeloggt haben.",
+    "pendingInvitationsDesc": "Personen, die eingeladen wurden, diesen Club zu verwalten, sich aber noch nicht registriert oder angemeldet haben.",
     "emailAddress": "E-Mail-Adresse",
     "invitedAt": "Eingeladen am",
     "expiresAt": "Läuft ab am",
-    "revokeInvitationTitle": "Einladung widerrufen",
-    "roleOwner": "Eigentümer",
-    "roleOfficer": "Beauftragter",
+    "revokeInvitationTitle": "Einladung zurückziehen",
+    "roleOwner": "Inhaber",
+    "roleOfficer": "Vorstand",
     "roleMember": "Mitglied",
     "remove": "Entfernen",
-    "joinDiscord": "Trete dem Discord Server bei",
+    "joinDiscord": "Discord-Server beitreten",
     "invitationSentSuccess": "Einladung an {{email}} gesendet!",
-    "revokeInvitationConfirm": "Sind Sie sicher, dass Sie die Einladung für {{email}} zurückziehen möchten?",
-    "addManagerFailed": "Manager konnte nicht hinzugefügt oder Einladung nicht gesendet werden.",
+    "revokeInvitationConfirm": "Möchtest du die Einladung für {{email}} wirklich zurückziehen?",
+    "addManagerFailed": "Der Manager konnte nicht hinzugefügt oder eingeladen werden.",
     "invitationRevokedSuccess": "Einladung erfolgreich zurückgezogen!",
     "revokeInvitationFailed": "Einladung konnte nicht zurückgezogen werden.",
     "loadManagementFailed": "Verwaltungsdetails konnten nicht geladen werden.",
     "payoutsDesc": "Ticketeinnahmen über Stripe erhalten",
     "payouts": {
       "title": "Auszahlungen",
-      "intro": "Wenn deine Organisation Tickets verkauft, geht das Geld über Stripe direkt auf ihr Bankkonto.",
-      "fees": "Stripe behält etwa 2,9 % + 30 Cent pro Bestellung ein. Den Rest bekommt deine Organisation.",
-      "timing": "Stripe überweist das Geld automatisch auf das Bankkonto deiner Organisation, meist ein paar Werktage nach jedem Verkauf. Die erste Auszahlung kann 7 bis 14 Tage dauern.",
+      "intro": "Wenn dein Club Tickets verkauft, geht das Geld über Stripe direkt auf sein Bankkonto.",
+      "fees": "Stripe behält etwa 2,9 % + 30 Cent pro Bestellung ein. Den Rest bekommt dein Club.",
+      "timing": "Stripe überweist das Geld automatisch auf das Bankkonto deines Clubs, meist ein paar Werktage nach jedem Verkauf. Die erste Auszahlung kann 7 bis 14 Tage dauern.",
       "currency": "Die Preise deiner Tickets sind in {{currency}} angegeben.",
       "setUp": "Auszahlungen einrichten",
       "continueSetup": "Einrichtung fortsetzen",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Nicht eingerichtet",
-          "description": "Etwa 5 Minuten auf der sicheren Seite von Stripe: das Bankkonto deiner Organisation und der Ausweis einer verantwortlichen Person."
+          "description": "Etwa 5 Minuten auf der sicheren Seite von Stripe: das Bankkonto deines Clubs und der Ausweis einer verantwortlichen Person."
         },
         "inProgress": {
           "label": "Fast geschafft",
-          "description": "Stripe braucht noch ein paar Angaben, bevor deine Organisation Zahlungen annehmen kann."
+          "description": "Stripe braucht noch ein paar Angaben, bevor dein Club Zahlungen annehmen kann."
         },
         "payoutsPaused": {
           "label": "Aktion erforderlich",
-          "description": "Deine Organisation kann Tickets verkaufen, aber Stripe braucht noch weitere Angaben, bevor Geld auf ihr Bankkonto fließen kann."
+          "description": "Dein Club kann Tickets verkaufen, aber Stripe braucht noch weitere Angaben, bevor Geld auf sein Bankkonto fließen kann."
         },
         "ready": {
           "label": "Bereit",
-          "description": "Deine Organisation kann Tickets verkaufen. Auszahlungen gehen automatisch auf ihr Bankkonto."
+          "description": "Dein Club kann Tickets verkaufen. Auszahlungen gehen automatisch auf sein Bankkonto."
         }
       }
     },

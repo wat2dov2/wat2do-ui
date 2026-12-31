@@ -225,25 +225,25 @@ function ItemRow({
       <ItemContent>
         <ItemTitle>
           {target === null ? (
-            title
+            <span dir="auto">{title}</span>
           ) : "href" in target ? (
             <ItemLink asChild>
-              <NextLink href={target.href} onClick={target.onFollow}>{title}</NextLink>
+              <NextLink dir="auto" href={target.href} onClick={target.onFollow}>{title}</NextLink>
             </ItemLink>
           ) : (
-            <ItemLink type="button" onClick={target.onOpen}>
+            <ItemLink dir="auto" type="button" onClick={target.onOpen}>
               {title}
             </ItemLink>
           )}
         </ItemTitle>
         {description ? <ItemDescription>{description}</ItemDescription> : null}
-        {facts?.length ? <ItemDescription length="lines">{facts.map((fact) => <span key={fact}>{fact}</span>)}</ItemDescription> : null}
+        {facts?.length ? <ItemDescription length="lines">{facts.map((fact) => <span key={fact} dir="auto">{fact}</span>)}</ItemDescription> : null}
       </ItemContent>
       {actions ? (
         <ItemActions>{actions}</ItemActions>
       ) : target ? (
         // Under the row's link, unlike its actions, so a click on it opens the row.
-        <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground rtl:rotate-180" />
+        <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
       ) : null}
     </Item>
   )

@@ -11,7 +11,7 @@
     },
     "notFound": {
       "title": "Questo biglietto non esiste",
-      "description": "Controlla il link, oppure trova i tuoi biglietti in I miei biglietti."
+      "description": "Controlla il link, oppure cerca i tuoi biglietti in \"I miei biglietti\"."
     },
     "status": {
       "valid": "Valido",
@@ -91,7 +91,7 @@
     "order": {
       "confirming": "Stiamo confermando il pagamento",
       "confirmingDescription": "Di solito ci vuole qualche secondo. I biglietti ti arriveranno anche via email.",
-      "paidTitle": "Sei dentro!",
+      "paidTitle": "È fatta!",
       "paidDescription": "Hai {{count}} biglietto: lo trovi qui sotto e nella tua email.",
       "paidDescription_other": "Hai {{count}} biglietti: li trovi qui sotto e nella tua email.",
       "paidDescription_one": "Hai {{count}} biglietto: lo trovi qui sotto e nella tua email.",
@@ -128,15 +128,15 @@
       "capacityPlaceholder": "Nessun limite",
       "capacityRange": "Scrivi un numero da 1 a {{maximum}}, oppure lascia vuoto per non avere limiti.",
       "turnOffLocked": "Qualcuno ha già un biglietto, quindi restano attivi.",
-      "fees": "Stripe trattiene circa il 2,9% + 30 centesimi su ogni ordine. Il resto va alla tua organizzazione.",
-      "payoutNoteSetup": "Ogni check-in idoneo fa guadagnare {{rate}} alla tua organizzazione. Attivando i biglietti, la tua organizzazione accetta i <terms>Termini di pagamento alle organizzazioni</terms>.",
-      "payoutNote": "Ogni check-in idoneo fa guadagnare {{rate}} alla tua organizzazione, secondo i <terms>Termini di pagamento alle organizzazioni</terms>.",
+      "fees": "Stripe trattiene circa il 2,9% + 30 centesimi su ogni ordine. Il resto va al tuo club.",
+      "payoutNoteSetup": "Ogni check-in idoneo fa guadagnare {{rate}} al tuo club. Attivando i biglietti, il tuo club accetta i <terms>Termini di pagamento ai club</terms>.",
+      "payoutNote": "Ogni check-in idoneo fa guadagnare {{rate}} al tuo club, secondo i <terms>Termini di pagamento ai club</terms>.",
       "payoutsNeeded": "Imposta prima gli accrediti, così i soldi avranno dove arrivare.",
       "setUpPayouts": "Imposta gli accrediti",
       "openScanner": "Scansiona i biglietti",
       "openDesk": "Lista ingressi e scanner",
       "notSaved": "L'evento è salvato, ma i suoi biglietti no",
-      "attendees": "Lista partecipanti",
+      "attendees": "Lista ingressi",
       "attendeesEmpty": "Nessuno ha ancora un biglietto",
       "search": "Cerca per nome, email o codice",
       "noMatches": "Nessuno corrisponde a questa ricerca",
@@ -155,12 +155,12 @@
       },
       "refund": "Rimborsa",
       "refundTitle": "Rimborsare questo biglietto?",
-      "refundDescription": "{{name}} riceve {{amount}} sulla carta, più un'email. Stripe non restituisce la sua commissione alla tua organizzazione.",
+      "refundDescription": "{{name}} riceve {{amount}} sulla carta, più un'email. Stripe non restituisce la sua commissione al tuo club.",
       "refundConfirm": "Rimborsa {{amount}}",
       "refundRequested": "Rimborso richiesto",
       "decline": "Rifiuta",
       "declineTitle": "Rifiutare questa richiesta di rimborso?",
-      "declineDescription": "{{name}} riceve un'email che comunica il rifiuto della tua organizzazione. Il biglietto resta valido.",
+      "declineDescription": "{{name}} riceve un'email che comunica il rifiuto del tuo club. Il biglietto resta valido.",
       "declineConfirm": "Rifiuta richiesta",
       "declined": "Richiesta di rimborso rifiutata",
       "cancelledTitle": "Questo evento è stato annullato",
@@ -178,13 +178,13 @@
       "signIn": "Accedi per chiedere un rimborso",
       "title": "Vuoi che {{club}} ti rimborsi?",
       "description": "Se {{club}} accetta, l'intero importo torna sulla tua carta. Riceverai un'email in ogni caso.",
-      "noteLabel": "Qualcosa che l'organizzazione dovrebbe sapere? (facoltativo)",
+      "noteLabel": "Qualcosa che il club dovrebbe sapere? (facoltativo)",
       "notePlaceholder": "Ad esempio: non posso esserci nella nuova data.",
       "send": "Invia richiesta",
       "sent": "Richiesta di rimborso inviata: ora decide {{club}}",
       "pending": "Il {{date}} hai chiesto un rimborso. Riceverai un'email quando {{club}} avrà deciso.",
       "declined": "Il {{date}}, {{club}} ha rifiutato la tua richiesta di rimborso. Il tuo biglietto è ancora valido.",
-      "theClub": "l'organizzazione"
+      "theClub": "il club"
     },
     "scanner": {
       "title": "Scansiona i biglietti",

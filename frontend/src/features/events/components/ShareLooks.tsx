@@ -144,7 +144,7 @@ export function ShareLooks({ looks, active, onActiveChange, layout, onGround }: 
             aria-label={t("common.scrollBack")}
             onClick={() => turnTo((active + looks.length - 1) % looks.length)}
           >
-            <ChevronLeft className="size-5 rtl:rotate-180" />
+            <ChevronLeft className="size-5" />
           </Button>
           <Button
             variant="outline"
@@ -153,7 +153,7 @@ export function ShareLooks({ looks, active, onActiveChange, layout, onGround }: 
             aria-label={t("common.scrollForward")}
             onClick={() => turnTo((active + 1) % looks.length)}
           >
-            <ChevronRight className="size-5 rtl:rotate-180" />
+            <ChevronRight className="size-5" />
           </Button>
         </>
       ) : null}

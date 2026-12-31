@@ -4,6 +4,7 @@ import type { LucideIcon } from "lucide-react"
 import { cn } from "@/shared/lib/utils"
 import { LazyImage } from "@/shared/ui/lazy-image"
 import { logoThumbnailUrl, posterThumbnailUrl } from "@/shared/utils/media"
+import { dateTimeFormat } from "@/shared/utils/dateTimeFormat"
 
 const TILE_CLASS = "flex size-10 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-surface text-foreground"
 
@@ -22,10 +23,11 @@ function DateLeaf({ dtstartUtc, locale, timeZone }: { dtstartUtc: string; locale
   if (Number.isNaN(start.getTime())) return null
   return (
     <span className="flex flex-col items-center gap-0.5 text-foreground">
-      <span className="text-[9px] font-semibold uppercase leading-none tracking-wide text-muted-foreground">
-        {start.toLocaleDateString(locale, { month: "short", timeZone })}
+      <span className="text-[9px] font-semibold whitespace-nowrap uppercase leading-none tracking-wide text-muted-foreground">
+        {/* A month standing alone is spelled out in Vietnamese ("Tháng 1"): the leaf has room for its short form. */}
+        {dateTimeFormat(locale, { month: "short", timeZone }).format(start).replace("Tháng", "Thg")}
       </span>
-      <span className="text-base font-bold leading-none">{start.toLocaleDateString(locale, { day: "numeric", timeZone })}</span>
+      <span className="text-base font-bold leading-none">{dateTimeFormat(locale, { day: "numeric", timeZone }).format(start)}</span>
     </span>
   )
 }

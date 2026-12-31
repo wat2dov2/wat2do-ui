@@ -11,8 +11,8 @@
       "label": "결제 방법",
       "month": "월 {{price}}",
       "monthNote": "언제든지 해지할 수 있어요",
-      "term": "4개월에 {{price}}",
-      "termNote": "한 달에 {{price}}인 셈이에요",
+      "term": "4개월 {{price}}",
+      "termNote": "4개월 이용권이라 한 달에 {{price}}인 셈이에요",
       "join": "{{plan}}에 가입하기"
     },
     "testMode": {
@@ -27,10 +27,10 @@
       "late": "결제가 평소보다 오래 걸리고 있어요. 1분 뒤에 다시 확인해 주세요."
     },
     "list": {
-      "events": "커리어 이벤트",
-      "events_other": "커리어 이벤트",
-      "positions": "커리어 포지션",
-      "positions_other": "커리어 포지션",
+      "events": "개의 커리어 이벤트",
+      "events_other": "개의 커리어 이벤트",
+      "positions": "개의 커리어 포지션",
+      "positions_other": "개의 커리어 포지션",
       "searchPlaceholder": "회사, 분야 또는 동아리 검색",
       "fields": "분야별로 보기",
       "allSchools": "모든 대학",

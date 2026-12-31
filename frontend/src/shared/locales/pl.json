@@ -33,12 +33,12 @@
     "dayAgo_other": "{{count}} dnia temu",
     "minuteAgoCompact": "{{count}} min temu",
     "hourAgoCompact": "{{count}} godz. temu",
-    "dayAgoCompact": "{{count}} dni temu",
+    "dayAgoCompact": "{{count}} d temu",
     "moreFilters": "Więcej filtrów",
     "event": "wydarzenie",
     "events": "wydarzenia",
     "generating": "Generowanie...",
-    "pleaseWait": "Proszę czekać...",
+    "pleaseWait": "Chwileczkę...",
     "submitting": "Przesyłanie...",
     "uploading": "Wysyłanie…",
     "loading": "Ładowanie...",
@@ -94,14 +94,14 @@
   },
   "navigation": {
     "events": "Wydarzenia",
-    "submit": "Prześlij",
-    "clubs": "Organizacje",
+    "submit": "Dodaj",
+    "clubs": "Kluby",
     "positions": "Stanowiska",
     "myEvents": "Moje wydarzenia",
     "admin": "Admin",
     "adminPanel": "Panel administracyjny",
-    "clubPanel": "Panel organizacji",
-    "clubPanelTooltip": "Zarządzaj swoją organizacją",
+    "clubPanel": "Panel klubu",
+    "clubPanelTooltip": "Zarządzaj swoim klubem",
     "mission": "Misja",
     "about": "O nas",
     "primary": "Główna nawigacja",
@@ -153,7 +153,7 @@
   "modals": {
     "welcome": {
       "title": "Witamy w wat2do",
-      "description": "Odkrywaj wydarzenia na kampusie, nawiązuj kontakty z organizacjami i nigdy nie przegap tego, co się dzieje."
+      "description": "Odkrywaj wydarzenia na kampusie, poznawaj kluby i bądź zawsze na bieżąco."
     },
     "signIn": {
       "title": "Zaloguj się",
@@ -169,7 +169,7 @@
     "profile": {
       "title": "Wybierz swój wydział",
       "description": "Wybierz swój wydział i rok",
-      "firstYearQuestion": "Czy jesteś studentem pierwszego roku?"
+      "firstYearQuestion": "Czy jesteś na pierwszym roku?"
     },
     "interests": {
       "description": "Wybierz tematy, które Cię interesują",
@@ -177,18 +177,18 @@
     },
     "allSet": {
       "title": "Gotowe!",
-      "description": "Jesteś gotowy, aby zacząć odkrywać wydarzenia",
+      "description": "Możesz już odkrywać wydarzenia",
       "year": "Rok",
       "firstYear": "Pierwszy rok",
-      "returningStudent": "Powracający student",
+      "returningStudent": "Wyższy rok",
       "startExploring": "Zacznij odkrywać"
     },
     "otp": {
       "description": "Wprowadź 6-cyfrowy kod wysłany na {{email}}",
       "verifying": "Weryfikacja...",
       "enterCode": "Wprowadź kod weryfikacyjny",
-      "changeEmail": "Zmień email",
-      "verifyEmail": "Zweryfikuj swój email"
+      "changeEmail": "Zmień e-mail",
+      "verifyEmail": "Zweryfikuj swój e-mail"
     }
   },
   "filters": {
@@ -199,7 +199,7 @@
     "startDate": "Data rozpoczęcia",
     "startTime": "Godzina rozpoczęcia",
     "title": "Tytuł",
-    "location": "Lokalizacja",
+    "location": "Miejsce",
     "price": "Cena",
     "minimumPrice": "Cena minimalna",
     "added_at": "Nowo dodane",
@@ -216,7 +216,7 @@
     "sort": "Sortuj",
     "min": "Min",
     "max": "Maks",
-    "today": "Dziś",
+    "today": "Dzisiaj",
     "forYou": "Dla Ciebie",
     "going": "Idę",
     "dateRange": "Zakres dat",
@@ -227,16 +227,16 @@
     "desc": "Malej.",
     "ascending": "Rosnąco",
     "descending": "Malejąco",
-    "club": "Organizacja",
-    "searchClub": "Szukaj organizacji...",
-    "noClubs": "Brak dostępnych organizacji",
+    "club": "Klub",
+    "searchClub": "Szukaj klubu...",
+    "noClubs": "Brak dostępnych klubów",
     "anyPrice": "Dowolna cena",
     "clearSection": "Wyczyść: {{section}}",
     "allLocations": "Wszystkie miejsca",
     "hostScope": {
       "label": "Kto organizuje wydarzenia",
-      "clubs": "Tylko organizacje",
-      "all": "Organizacje i uczelnia",
+      "clubs": "Tylko kluby",
+      "all": "Kluby i uczelnia",
       "institutional": "Tylko uczelnia"
     },
     "otherPlaces": "Inne miejsca",
@@ -258,7 +258,7 @@
     "commands": "Polecenia",
     "personal": "Osobiste",
     "personalSettings": "Ustawienia osobiste",
-    "commandPalette": "Paleta Poleceń",
+    "commandPalette": "Paleta poleceń",
     "commandPaletteDescription": "Szukaj poleceń, akcji i ustawień",
     "commandPaletteDescriptionDefault": "Szukaj polecenia do uruchomienia...",
     "typeCommand": "Wpisz polecenie lub wyszukaj...",
@@ -267,7 +267,7 @@
     "showFreeEvents": "Pokaż bezpłatne wydarzenia",
     "showPersonalizedEvents": "Pokaż spersonalizowane wydarzenia",
     "openFilters": "Otwórz filtry",
-    "createNewEvent": "Prześlij wydarzenie",
+    "createNewEvent": "Dodaj wydarzenie",
     "goingEvents": "Wydarzenia, na które idę",
     "notificationPreferences": "Preferencje powiadomień",
     "themeAppearance": "Motyw i wygląd",
@@ -289,18 +289,18 @@
     "eventImage": "Obraz wydarzenia",
     "selectCategory": "Wybierz kategorię",
     "selectCategories": "Wybierz kategorie",
-    "selectLocations": "Wybierz lokalizacje",
+    "selectLocations": "Wybierz miejsca",
     "selectFoods": "Wybierz jedzenie",
     "selectDays": "Wybierz dni",
     "selectDate": "Wybierz datę",
-    "selectLocation": "Wybierz lokalizację",
-    "locationPlaceholder": "np. MC 1234, SLC Wielka Sala",
+    "selectLocation": "Wybierz miejsce",
+    "locationPlaceholder": "np. MC 1234, SLC Great Hall",
     "selectPackage": "Wybierz pakiet",
-    "eventTitlePlaceholder": "np. Talk Technologiczny: AI w 2024",
-    "clubNamePlaceholder": "np. Organizacja Informatyczna",
-    "selectClub": "Wybierz organizację",
-    "searchClubPlaceholder": "Szukaj organizacji...",
-    "noClubFound": "Nie znaleziono organizacji",
+    "eventTitlePlaceholder": "np. Prelekcja: AI w 2024 roku",
+    "clubNamePlaceholder": "np. Klub Informatyczny",
+    "selectClub": "Wybierz klub",
+    "searchClubPlaceholder": "Szukaj klubów...",
+    "noClubFound": "Nie znaleziono klubu",
     "descriptionPlaceholder": "Powiedz ludziom, o czym jest Twoje wydarzenie...",
     "sourceUrl": "Link do źródła",
     "sourceUrlPlaceholder": "https://instagram.com/p/...",
@@ -319,8 +319,8 @@
       "unsure": "{{value}}. Sprawdź, plakat może tego nie podawać."
     },
     "pricePlaceholder": "0",
-    "foodPlaceholder": "np. Pizza, Przekąski",
-    "posterNamePlaceholder": "np. Plakat Głównego Kampusu #1",
+    "foodPlaceholder": "np. pizza, przekąski",
+    "posterNamePlaceholder": "np. Plakat na głównym kampusie nr 1",
     "urlPlaceholder": "https://example.com",
     "chooseEvent": "Wybierz wydarzenie",
     "addCategoryPlaceholder": "Dodaj kategorię...",
@@ -336,26 +336,26 @@
     "discard": "Odrzuć",
     "save": "Zapisz",
     "requiredInformation": "Wymagane informacje",
-    "clubName": "Nazwa organizacji",
-    "clubType": "Typ organizacji",
+    "clubName": "Nazwa klubu",
+    "clubType": "Typ klubu",
     "clubTypeMapped": "{{type}}",
     "clubTypeIndependent": "Niezależny",
-    "clubNameRequired": "Nazwa organizacji jest wymagana",
-    "ownerEmail": "Email właściciela",
+    "clubNameRequired": "Nazwa klubu jest wymagana",
+    "ownerEmail": "E-mail właściciela",
     "categories": "Kategorie",
     "categoryRequired": "Wymagana jest przynajmniej jedna kategoria",
     "add": "Dodaj",
-    "clubPageUrl": "Strona organizacji URL",
-    "clubPageUrlPlaceholder": "np., https://example.com lub 123",
-    "instagramHandle": "Instagram Nazwa użytkownika",
-    "discordLink": "Discord Link",
+    "clubPageUrl": "Adres strony klubu",
+    "clubPageUrlPlaceholder": "np. https://example.com lub 123",
+    "instagramHandle": "Nazwa na Instagramie",
+    "discordLink": "Link do Discorda",
     "titleRequired": "Tytuł jest wymagany",
-    "clubRequired": "Organizacja jest wymagana",
+    "clubRequired": "Klub jest wymagany",
     "occurrenceRequired": "Podaj co najmniej jedną prawidłową datę i godzinę. Koniec musi następować po rozpoczęciu.",
-    "locationRequired": "Lokalizacja jest wymagana",
-    "schoolRequired": "Szkoła jest wymagana",
+    "locationRequired": "Miejsce jest wymagane",
+    "schoolRequired": "Uczelnia jest wymagana",
     "pickDate": "Wybierz datę",
-    "time": "Czas",
+    "time": "Godzina",
     "occurrences": "Daty",
     "startDateTime": "Data i godzina rozpoczęcia",
     "endDateTime": "Data i godzina zakończenia",
@@ -366,30 +366,30 @@
     "coverImage": "Okładka",
     "jsonEditor": "Edytor JSON",
     "loadingEditor": "Ładowanie edytora...",
-    "clickToUploadOrPasteImage": "Kliknij, aby przesłać obraz lub wkleić",
-    "imageTypeError": "Użyj obrazu JPEG, PNG, WebP, lub GIF.",
+    "clickToUploadOrPasteImage": "Kliknij, aby przesłać obraz, albo go wklej",
+    "imageTypeError": "Użyj obrazu JPEG, PNG, WebP lub GIF.",
     "skipImageUpload": "Pomiń i wypełnij ręcznie"
   },
   "categories": {
     "artsAndCulture": "Sztuka",
     "academicsAndScience": "Nauka",
     "business": "Biznes",
-    "communityService": "Usługi społeczne",
+    "communityService": "Wolontariat",
     "environment": "Środowisko",
-    "gamesAndRecreation": "Gry",
+    "gamesAndRecreation": "Sport i gry",
     "health": "Zdrowie",
     "mediaAndWeb": "Media",
     "politicsAndAdvocacy": "Polityka",
     "religionAndSpirituality": "Religia",
     "events": "Wydarzenia",
-    "clubs": "Organizacje"
+    "clubs": "Kluby"
   },
   "locations": {
     "LAX": "LAX",
     "Pollock": "Pollock",
     "TCF 1": "TCF 1",
     "SLC": "SLC",
-    "Student Union": "Związek studentów",
+    "Student Union": "Centrum studenckie",
     "Library": "Biblioteka",
     "Gym": "Siłownia"
   },
@@ -412,24 +412,21 @@
     "placeholder": "Szukaj wydarzeń",
     "clear": "Wyczyść wyszukiwanie wydarzeń",
     "ariaLabel": "Lista wydarzeń",
-    "suggestions": "Pasujące wydarzenia i organizacje"
+    "suggestions": "Pasujące wydarzenia i kluby"
   },
   "schools": {
-    "school": "Szkoła",
-    "selectSchool": "Wybierz szkołę",
-    "searchPlaceholder": "Szukaj szkół...",
+    "school": "Uczelnia",
+    "selectSchool": "Wybierz uczelnię",
+    "searchPlaceholder": "Szukaj uczelni...",
     "clearSearch": "Wyczyść wyszukiwanie",
-    "noSchoolFound": "Nie znaleziono szkoły.",
-    "unknownSubdomainDocumentTitle": "Szkoła nie znaleziona | Wat2Do",
+    "noSchoolFound": "Nie znaleziono uczelni.",
+    "unknownSubdomainDocumentTitle": "Nie znaleziono uczelni | Wat2Do",
     "unknownSubdomainTitle": "Nie mamy jeszcze tego kampusu.",
-    "unknownSubdomainDescription": "Pod adresem „{{school}}” nie ma żadnej szkoły. Wybierz swoją, aby zobaczyć, co się tam dzieje.",
-    "unknownSubdomainSuggestion": "Pod adresem „{{school}}” nie ma żadnej szkoły. Czy chodziło Ci o {{suggestion}}?"
+    "unknownSubdomainDescription": "Pod adresem „{{school}}” nie ma żadnej uczelni. Wybierz swoją, aby zobaczyć, co się tam dzieje.",
+    "unknownSubdomainSuggestion": "Pod adresem „{{school}}” nie ma żadnej uczelni. Czy chodziło Ci o {{suggestion}}?"
   },
   "contact": {
-    "hero": {
-      "line1": "Miło Cię",
-      "line2": "poznać!"
-    },
+    "hero": "Miło Cię poznać!",
     "about": {
       "title": "Dlaczego zbudowaliśmy Wat2Do",
       "summary": "Wat2Do zbiera w jednym miejscu wydarzenia klubów, darmowe jedzenie, imprezy, warsztaty i otwarte stanowiska w klubach na uczelniach w Kanadzie i USA, aktualizowane codziennie. Tony i Erica, studenci University of Waterloo, tworzą je i prowadzą.",
@@ -439,19 +436,19 @@
       "captured_few": " Od sierpnia 2025 roku Wat2Do zebrało ponad {{events}} wydarzeń z {{groups}} klubów i grup kampusowych na {{count}} uczelniach.",
       "captured_many": " Od sierpnia 2025 roku Wat2Do zebrało ponad {{events}} wydarzeń z {{groups}} klubów i grup kampusowych na {{count}} uczelniach.",
       "captured_other": " Od sierpnia 2025 roku Wat2Do zebrało ponad {{events}} wydarzeń z {{groups}} klubów i grup kampusowych na {{count}} uczelniach.",
-      "belief": "Studia to jeden z najlepszych momentów, żeby spróbować czegoś nowego. Kluby, o których istnieniu możesz nawet nie wiedzieć, często organizują przyjazne, tanie wydarzenia otwarte dla wszystkich studentów, od warsztatów i wieczorów gier po sport i nie tylko. Wiele z nich oferuje darmowe jedzenie. Jeśli szukasz pracy, jest też mnóstwo wydarzeń sponsorowanych przez firmy i spotkań networkingowych.",
-      "problem": "Problemem nigdy nie był brak rzeczy do zrobienia, tylko dowiadywanie się o wydarzeniach, gdy już się odbyły.",
+      "belief": "Studia to jeden z najlepszych momentów, żeby spróbować czegoś nowego. Kluby, o których istnieniu możesz nawet nie wiedzieć, często organizują przyjazne, tanie wydarzenia otwarte dla wszystkich studentów, od warsztatów i wieczorów gier po sport i nie tylko. Wiele z nich oferuje darmowe jedzenie. Jeśli szukasz pr*cy (przepraszamy), jest też mnóstwo wydarzeń sponsorowanych przez firmy i spotkań networkingowych.",
+      "problem": "Problemem nigdy nie był brak rzeczy do roboty, tylko to, że o wydarzeniach dowiadywaliśmy się już po fakcie.",
       "signature": "- Tony & Erica"
     },
     "features": {
-      "title": "Co możesz robić w Wat2Do",
+      "title": "Co możesz robić na Wat2Do",
       "schools": {
         "title": "Zmień uczelnię",
         "desc": "Użyj menu uczelni w lewym górnym rogu, aby zobaczyć, co dzieje się na dowolnej uczelni."
       },
       "discover": {
         "title": "Zobacz, co się dzieje",
-        "desc": "Przeglądaj wyróżnione i nowe wydarzenia, filtruj według jedzenia, ceny i nie tylko, wyświetlaj je jako siatkę, na mapie lub w kalendarzu i udostępniaj znajomym."
+        "desc": "Przeglądaj polecane i nowe wydarzenia, filtruj według jedzenia, ceny i nie tylko, wyświetlaj je jako siatkę, na mapie lub w kalendarzu i udostępniaj znajomym."
       },
       "positions": {
         "title": "Otwarte stanowiska",
@@ -467,7 +464,7 @@
       },
       "account": {
         "title": "Zaloguj się, by zyskać więcej",
-        "desc": "Konto pozwala zapisywać wydarzenia, zaznaczać te, na które idziesz, by dostawać przypomnienia i aktualizacje, oraz korzystać z narzędzi do prowadzenia organizacji."
+        "desc": "Konto pozwala zapisywać wydarzenia, zaznaczać te, na które idziesz, by dostawać przypomnienia i aktualizacje, oraz korzystać z narzędzi do prowadzenia klubu."
       }
     },
     "help": {
@@ -495,8 +492,8 @@
       "logoAlt": "Logo Student Life Endowment Fund"
     },
     "actions": {
-      "browse": "Przeglądaj Wydarzenia",
-      "explore": "Odkrywaj Organizacje"
+      "browse": "Przeglądaj wydarzenia",
+      "explore": "Odkrywaj kluby"
     },
     "photos": {
       "label": "Nasze wizyty na kampusach",
@@ -557,7 +554,7 @@
     },
     "schools": {
       "title": "Wszystkie kampusy na Wat2Do",
-      "description": "Wydarzenia klubów, darmowe jedzenie, imprezy i otwarte role w klubach na uczelniach w Kanadzie i USA. Wybierz swój kampus i zobacz, co się dzieje."
+      "description": "Wydarzenia klubów, darmowe jedzenie, imprezy i otwarte stanowiska w klubach na uczelniach w Kanadzie i USA. Wybierz swój kampus i zobacz, co się dzieje."
     }
   },
   "landing": {
@@ -569,9 +566,9 @@
       "titleLeadBefore": "Każde",
       "titleWords": {
         "event": "wydarzenie na kampusie",
-        "networking": "wydarzenie na kampusie",
-        "social": "wydarzenie na kampusie",
-        "position": "wydarzenie na kampusie"
+        "networking": "spotkanie z firmami",
+        "social": "spotkanie towarzyskie",
+        "position": "stanowisko w klubie"
       },
       "primaryAction": "Przeglądaj wydarzenia",
       "secondaryAction": "O nas"
@@ -582,10 +579,10 @@
       "points": {
         "buried": {
           "title": "Giną w feedzie",
-          "description": "To, że obserwujesz organizację, nie znaczy, że zobaczysz jej posty. Instagram wybiera, co do Ciebie dociera, a plakaty wydarzeń rzadko wygrywają z całą resztą Twojego feedu."
+          "description": "To, że obserwujesz klub, nie znaczy, że zobaczysz jego posty. Instagram wybiera, co do Ciebie dociera, a plakaty wydarzeń rzadko wygrywają z całą resztą Twojego feedu."
         },
         "scattered": {
-          "title": "Setki organizacji, zero wspólnego feedu",
+          "title": "Setki klubów, zero wspólnego feedu",
           "description": "Kluby, koła i drużyny publikują każde na własnym koncie. Nie dasz rady obserwować setek z nich, więc dowiadujesz się o tym, co akurat udostępnią znajomi."
         },
         "late": {
@@ -600,13 +597,13 @@
     },
     "solution": {
       "title": "Wat2Do zbiera wszystko na jednej stronie i dba, żeby była aktualna.",
-      "description": "Wat2Do czyta posty klubów na {{school}} i wypisuje znalezione wydarzenia i wolne stanowiska w klubach, zwykle w ciągu doby od publikacji. Możesz je przeszukiwać, filtrować i zapisywać te, które chcesz.",
+      "description": "Wat2Do czyta posty klubów na {{school}} i wypisuje znalezione wydarzenia i otwarte stanowiska w klubach, zwykle w ciągu doby od publikacji. Możesz je przeszukiwać, filtrować i zapisywać te, które chcesz.",
       "stats": {
-        "clubsLabel": "organizacja śledzona na {{school}}",
-        "clubsLabel_one": "organizacja śledzona na {{school}}",
-        "clubsLabel_few": "organizacje śledzone na {{school}}",
-        "clubsLabel_many": "organizacji śledzonych na {{school}}",
-        "clubsLabel_other": "organizacji śledzonej na {{school}}",
+        "clubsLabel": "klub śledzony na {{school}}",
+        "clubsLabel_one": "klub śledzony na {{school}}",
+        "clubsLabel_few": "kluby śledzone na {{school}}",
+        "clubsLabel_many": "klubów śledzonych na {{school}}",
+        "clubsLabel_other": "klubu śledzonego na {{school}}",
         "upcomingLabel": "nadchodzące wydarzenie w tej chwili",
         "upcomingLabel_one": "nadchodzące wydarzenie w tej chwili",
         "upcomingLabel_few": "nadchodzące wydarzenia w tej chwili",
@@ -640,8 +637,8 @@
         "description": "Włącz Darmowe jedzenie, a feed pokaże tylko darmowe wydarzenia z jedzeniem. Zawęź dalej według dnia, ceny, klubu i miejsca."
       },
       "clubs": {
-        "title": "Odkryj organizacje, o których istnieniu nie wiesz",
-        "description": "Przeglądaj organizacje na {{school}} i obserwuj te, które Ci się podobają. Gdy zechcesz się zaangażować, znajdziesz tam też ich wolne stanowiska."
+        "title": "Odkryj kluby, o których istnieniu nie wiesz",
+        "description": "Przeglądaj kluby na {{school}} i obserwuj te, które Ci się podobają. Gdy zechcesz się zaangażować, znajdziesz tam też ich otwarte stanowiska."
       }
     },
     "faq": {
@@ -649,19 +646,19 @@
       "items": {
         "free": {
           "question": "Czy Wat2Do jest darmowe?",
-          "answer": "Tak. Wat2Do jest darmowe dla studentów, a wszystkie wydarzenia możesz przeglądać bez konta. Zaloguj się, aby oznaczać wydarzenia jako Idę i dostawać przypomnienia."
+          "answer": "Tak. Wat2Do jest darmowe dla studentów, a wszystkie wydarzenia możesz przeglądać bez konta. Zaloguj się, aby oznaczać wydarzenia jako „Idę” i dostawać przypomnienia."
         },
         "clubs": {
-          "question": "Czy moja organizacja musi się rejestrować?",
-          "answer": "Nie. Jeśli Twoja organizacja publikuje wydarzenia na publicznym koncie na Instagramie, Wat2Do samo je wyłapie. Możesz też przejąć stronę swojej organizacji, żeby nią zarządzać."
+          "question": "Czy mój klub musi się rejestrować?",
+          "answer": "Nie. Jeśli Twój klub publikuje wydarzenia na publicznym koncie na Instagramie, Wat2Do samo je wyłapie. Możesz też przejąć stronę swojego klubu, żeby nią zarządzać."
         },
         "speed": {
           "question": "Jak szybko pojawiają się nowe wydarzenia?",
-          "answer": "Większość nowych wydarzeń pojawia się w ciągu 19 godzin od publikacji przez organizację."
+          "answer": "Większość nowych wydarzeń pojawia się w ciągu 19 godzin od publikacji przez klub."
         },
         "submit": {
           "question": "Czy mogę dodać wydarzenie samodzielnie?",
-          "answer": "Tak. Prześlij je ze strony wydarzeń. Wgraj plakat, a Wat2Do uzupełni szczegóły za Ciebie."
+          "answer": "Tak. Dodaj je na stronie wydarzeń. Wgraj plakat, a Wat2Do uzupełni szczegóły za Ciebie."
         },
         "schools": {
           "question": "Na jakich uczelniach jest Wat2Do?",

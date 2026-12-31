@@ -23,10 +23,10 @@ function TicketRow({ ticket }: { ticket: ApiTicketResponse }) {
     <Item variant="outline" asChild>
       <NextLink href={ticketPath(ticket.code)}>
         <ItemContent>
-          <ItemTitle>{ticket.event_title}</ItemTitle>
+          <ItemTitle dir="auto">{ticket.event_title}</ItemTitle>
           <ItemDescription>
             {formatOccurrence(ticket, getSchoolTimezone(ticket.school), i18n.language)}
-            {ticket.location ? ` · ${ticket.location}` : ""}
+            {ticket.location ? <> · <span dir="auto">{ticket.location}</span></> : null}
           </ItemDescription>
         </ItemContent>
         <ItemActions>

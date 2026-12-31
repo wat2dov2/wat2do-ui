@@ -4,45 +4,45 @@
     "downloadPdf": "PDF",
     "downloadPng": "PNG",
     "promote": {
-      "title": "Amenez Wat2Do à {{school}}",
-      "description": "Placez des posters officiels sur le campus et gagnez {{rate}} pour chaque nouveau visiteur éligible qu'ils apportent.",
+      "title": "Amenez Wat2Do sur votre campus ({{school}})",
+      "description": "Posez des affiches officielles sur le campus et gagnez {{rate}} pour chaque nouveau visiteur admissible qu'elles attirent.",
       "stepsTitle": "Comment ça fonctionne",
       "stepsDescription": "Commencez en quelques minutes avec un design officiel prêt à imprimer.",
-      "step1Title": "Choisir un poster officiel",
+      "step1Title": "Choisissez une affiche officielle",
       "step1Description": "Choisissez parmi les designs approuvés de Wat2Do.",
-      "step2Title": "Placez-le et activez-le",
-      "step2Description": "Placez chaque exemplaire dans un emplacement du campus, puis scannez-le pour établir ce placement.",
-      "step3Title": "Gagnez pour les nouveaux visiteurs",
-      "step3Description": "Gagnez {{rate}} lorsqu'un nouveau visiteur confirmé et qualifié arrive.",
-      "coverageTitle": "Couverture du campus à {{school}}",
-      "coverageDescription": "Les cellules approximatives montrent où les affiches actives aident les étudiants à découvrir des événements sans exposer aucun promoteur."
+      "step2Title": "Posez-la et activez-la",
+      "step2Description": "Posez chaque copie à un endroit du campus, puis scannez-la pour enregistrer son emplacement.",
+      "step3Title": "Gagnez à chaque nouveau visiteur",
+      "step3Description": "Gagnez {{rate}} pour chaque nouveau visiteur confirmé et admissible.",
+      "coverageTitle": "Couverture du campus ({{school}})",
+      "coverageDescription": "Les zones approximatives montrent où les affiches actives aident les étudiants à découvrir des événements, sans révéler qui les a posées."
     },
     "enrollment": {
       "pausedTitle": "Le programme de promotion est en pause",
       "pausedDescription": "Les affiches et les gains existants restent disponibles, mais les nouvelles inscriptions et la création d'affiches sont temporairement suspendues.",
-      "pausedMaintenanceDescription": "La création de nouvelles affiches est suspendue, mais vous pouvez toujours mettre à jour votre e-mail de paiement.",
+      "pausedMaintenanceDescription": "La création de nouvelles affiches est suspendue, mais vous pouvez toujours changer votre courriel de paiement.",
       "readyTitle": "Prêt à aider votre campus ?",
-      "readyDescription": "Vérifiez votre e-mail scolaire pour rejoindre. Ce sera votre première adresse de virement électronique Interac, et vous pourrez la mettre à jour plus tard.",
+      "readyDescription": "Confirmez votre courriel étudiant pour participer. Vos virements Interac y seront d'abord envoyés, et vous pourrez changer d'adresse plus tard.",
       "schoolRequiredTitle": "Ajoutez d'abord votre école",
-      "schoolRequiredDescription": "Une école sur votre profil est requise pour que vos affiches mènent au bon flux d'événements du campus.",
-      "completeProfile": "Complétez mon profil",
-      "enrolledTitle": "Vous êtes dans le programme",
+      "schoolRequiredDescription": "Votre profil doit indiquer une école pour que vos affiches mènent au bon fil d'événements.",
+      "completeProfile": "Compléter mon profil",
+      "enrolledTitle": "Vous participez au programme",
       "enrolled": "Inscrit",
       "enrolledDescription": "Votre tableau de bord de promoteur est prêt.",
-      "settingsTitle": "Programme de promoteur",
-      "settingsDescription": "Vérifiez votre statut et maintenez votre email de virement électronique Interac à jour.",
-      "joinTitle": "Rejoindre le programme de promoteur",
-      "joinDescription": "L'inscription est instantanée. Vous avez seulement besoin d'un email de paiement et de l'acceptation des conditions du promoteur.",
-      "payoutEmail": "E-mail du paiement",
+      "settingsTitle": "Programme de promotion",
+      "settingsDescription": "Vérifiez votre statut et gardez à jour le courriel qui reçoit vos virements Interac.",
+      "joinTitle": "Rejoindre le programme de promotion",
+      "joinDescription": "L'inscription est immédiate. Il suffit de donner un courriel de paiement et d'accepter les conditions des promoteurs.",
+      "payoutEmail": "Courriel de paiement",
       "payoutEmailPlaceholder": "you@example.com",
-      "payoutEmailDescription": "Les virements électroniques mensuels Interac seront envoyés à cette adresse.",
+      "payoutEmailDescription": "Vos virements Interac mensuels seront envoyés à cette adresse.",
       "acceptTermsPrefix": "Lisez les conditions complètes avant d'accepter.",
-      "termsAccepted": "Vous avez accepté les conditions du promoteur.",
+      "termsAccepted": "Vous avez accepté les conditions des promoteurs.",
       "termsLink": "Conditions d'utilisation des promoteurs",
-      "error": "Nous n'avons pas pu mettre à jour votre inscription de promoteur.",
-      "trustMonthly": "Les paiements sont envoyés le premier de chaque mois par virement électronique Interac.",
-      "trustActivation": "Le scan d'activation établit le placement et rapporte 0 $.",
-      "trustTraffic": "Le trafic dupliqué, non confirmé, automatisé et frauduleux est exclu.",
+      "error": "Nous n'avons pas pu mettre à jour votre inscription au programme.",
+      "trustMonthly": "Les paiements sont envoyés le premier de chaque mois par virement Interac.",
+      "trustActivation": "Le scan d'activation enregistre l'emplacement et rapporte 0 $.",
+      "trustTraffic": "Les visites en double, non confirmées, automatisées ou frauduleuses ne comptent pas.",
       "trustPrivacy": "Wat2Do ne stocke pas les adresses IP brutes.",
       "join": "Rejoindre le programme",
       "save": "Enregistrer les paramètres de paiement",
@@ -50,131 +50,131 @@
     },
     "dashboard": {
       "title": "Mes affiches",
-      "description": "Créer, placer et suivre vos affiches officielles Wat2Do.",
+      "description": "Créez, posez et suivez vos affiches officielles Wat2Do.",
       "discordHelp": "Besoin d'aide ? Rejoignez le Discord.",
-      "enrollmentRequired": "Rejoignez le programme des promoteurs pour créer et gérer des affiches officielles.",
+      "enrollmentRequired": "Rejoignez le programme de promotion pour créer et gérer des affiches officielles.",
       "loadErrorTitle": "Votre tableau de bord n'a pas pu être chargé",
       "loadErrorDescription": "Réessayez dans un instant. Vos affiches et vos gains n'ont pas été modifiés.",
       "pendingEarnings": "En attente ce mois-ci",
-      "creditableVisitors": "Visiteurs qualifiés ce mois-ci",
-      "unqualifiedScans": "Scans non qualifiés ce mois-ci",
-      "lifetimePaid": "Total payé à vie",
-      "activeSlots": "Emplacements d'affiches actifs",
+      "creditableVisitors": "Visiteurs admissibles ce mois-ci",
+      "unqualifiedScans": "Scans non admissibles ce mois-ci",
+      "lifetimePaid": "Total reçu à ce jour",
+      "activeSlots": "Affiches actives",
       "slotValue": "{{used}} sur {{limit}}",
       "updatedDaily": "Mis à jour quotidiennement",
       "mapTitle": "Carte des affiches sur le campus",
-      "mapDescription": "Vos affiches placées sont précises et sélectionnables. Les autres couvertures du campus sont approximatives et privées.",
+      "mapDescription": "Vos affiches sont à leur endroit exact et vous pouvez les sélectionner. Les autres affiches du campus restent approximatives et privées.",
       "pausedTitle": "La création d'affiches est suspendue",
       "pausedDescription": "Votre tableau de bord, vos téléchargements, vos gains et vos paiements restent disponibles."
     },
     "create": {
       "open": "Créer des affiches",
       "title": "Créer des affiches officielles",
-      "description": "Choisissez un design approuvé et créez un QR suivi séparément pour chaque copie physique.",
+      "description": "Choisissez un design approuvé et créez un code QR différent pour chaque copie imprimée, suivie séparément.",
       "chooseTemplate": "Choisir un design d'affiche",
-      "chooseTemplateDescription": "Le modèle sélectionné possède son emplacement QR fixe et son format d'impression.",
+      "chooseTemplateDescription": "L'emplacement du code QR et le format d'impression dépendent du modèle choisi.",
       "selectTemplate": "Sélectionner le design",
       "customTitle": "Vous avez votre propre design d'affiche ?",
       "customDescription": "Rejoignez notre Discord et partagez-le avec nous. Nous examinons les soumissions et ajoutons les designs approuvés à la collection officielle.",
       "discord": "Partagez-le sur Discord",
       "copies": "Copies",
-      "slotsRemaining": "{{count}} emplacements actifs restants",
+      "slotsRemaining": "Affiches encore possibles : {{count}}",
       "submit": "Créer des affiches",
       "error": "Le lot d'affiches n'a pas pu être créé.",
       "createdTitle": "Vos affiches uniques sont prêtes",
-      "createdDescription": "{{count}} copies suivies séparément ont été créées. Téléchargez-les avant de placer chaque copie.",
+      "createdDescription": "Copies créées, chacune suivie séparément : {{count}}. Téléchargez-les avant de les poser.",
       "downloadError": "Les fichiers d'affiches n'ont pas pu être générés. Veuillez réessayer."
     },
     "inventory": {
       "title": "Inventaire des affiches",
-      "description": "Les affiches placées deviennent silencieuses après {{days}} jours sans balayage accepté.",
+      "description": "Une affiche posée devient inactive après {{days}} jours sans scan valide.",
       "emptyTitle": "Créez votre première affiche officielle Wat2Do",
-      "emptyDescription": "Téléchargez-la, placez-la sur le campus et scannez-la vous-même pour activer le placement. Le balayage d'activation rapporte 0 $.",
-      "lastScanned": "Dernier balayage {{time}}",
+      "emptyDescription": "Téléchargez-la, posez-la sur le campus et scannez-la vous-même pour l'activer. Le scan d'activation rapporte 0 $.",
+      "lastScanned": "Dernier scan {{time}}",
       "totalVisitors": "Total des visiteurs confirmés",
-      "periodVisitors": "Qualifiant ce mois-ci",
+      "periodVisitors": "Admissibles ce mois-ci",
       "periodEarnings": "En attente ce mois-ci",
-      "activationInstruction": "Placez cette copie, scannez son QR, et autorisez l'accès à la localisation pour établir le placement.",
-      "downloadError": "Ce poster n'a pas pu être généré pour le téléchargement.",
-      "templateUnavailable": "Ce poster hérité n'a pas de modèle régénérable."
+      "activationInstruction": "Posez cette copie, scannez son code QR et autorisez l'accès à votre position pour enregistrer son emplacement.",
+      "downloadError": "Impossible de préparer le téléchargement de cette affiche.",
+      "templateUnavailable": "Cette ancienne affiche n'a pas de modèle, elle ne peut donc pas être recréée."
     },
     "lifecycle": {
-      "not-placed": "Non installé",
-      "quiet": "Inactif"
+      "not-placed": "Non posée",
+      "quiet": "Inactive"
     },
     "map": {
       "loading": "Chargement de la couverture du campus...",
       "loadErrorTitle": "La couverture n'est pas disponible",
-      "loadErrorDescription": "L'opportunité est toujours ouverte. Réessayez la carte plus tard.",
-      "coverageMarker": "Cellule approximative du campus avec {{count}} posters",
+      "loadErrorDescription": "Vous pouvez quand même participer. Réessayez la carte plus tard.",
+      "coverageMarker": "Zone approximative du campus, affiches : {{count}}",
       "campusCoverage": "Couverture approximative du campus",
-      "coverageSummary": "{{count}} posters, {{recent}} scannés récemment",
-      "ownedMarker": "Votre poster : {{name}}",
+      "coverageSummary": "Affiches : {{count}} (scannées récemment : {{recent}})",
+      "ownedMarker": "Votre affiche : {{name}}",
       "managedMarker": "Affiche gérée : {{name}}",
-      "visitorCount": "{{count}} visiteurs confirmés",
+      "visitorCount": "Visiteurs confirmés : {{count}}",
       "yourPosters": "Vos affiches",
       "managedPosters": "Affiches gérées",
-      "otherCoverage": "Autre couverture du campus",
-      "noCoverageTitle": "Aucune affiche placée ici pour le moment",
-      "noCoverageDescription": "Soyez l’un des premiers promoteurs à ajouter une couverture du campus."
+      "otherCoverage": "Autres affiches du campus",
+      "noCoverageTitle": "Aucune affiche posée ici pour le moment",
+      "noCoverageDescription": "Soyez parmi les premiers à poser des affiches sur ce campus."
     },
     "payouts": {
       "title": "Historique des paiements",
-      "description": "Enregistrements mensuels de virement électronique Interac. Les paiements en attente sont examinés plutôt que supprimés.",
-      "loading": "Chargement de l’historique des paiements...",
+      "description": "Vos virements Interac, mois par mois. Les paiements retenus sont vérifiés, pas annulés.",
+      "loading": "Chargement de l'historique des paiements...",
       "loadErrorTitle": "Historique des paiements non disponible",
-      "loadErrorDescription": "Réessayez plus tard. Vos enregistrements de paiement n’ont pas été modifiés.",
+      "loadErrorDescription": "Réessayez plus tard. Votre historique de paiements n'a pas changé.",
       "empty": "Aucune période de paiement terminée pour le moment.",
       "period": "Période",
-      "visitors": "Visiteurs qualifiés",
-      "rate": "Taux",
+      "visitors": "Visiteurs admissibles",
+      "rate": "Tarif",
       "amount": "Montant",
       "status": "Statut",
       "paidDate": "Date de paiement",
       "statuses": {
         "pending": "En attente",
-        "held": "Mis en attente pour révision",
+        "held": "Retenu pour vérification",
         "paid": "Payé",
         "voided": "Annulé"
       }
     },
     "terms": {
       "title": "Conditions d'utilisation des promoteurs",
-      "description": "Veuillez examiner les conditions du programme pour les promoteurs.",
-      "scrollToAccept": "Faites défiler tous les termes pour activer l'acceptation.",
-      "accept": "Accepter les termes",
+      "description": "Veuillez lire les conditions du programme de promotion.",
+      "scrollToAccept": "Faites défiler toutes les conditions pour pouvoir les accepter.",
+      "accept": "Accepter les conditions",
       "eligibility": {
         "title": "Admissibilité et inscription",
-        "body": "Vous devez utiliser votre propre compte Wat2Do, indiquer une école sur votre profil, fournir un e-mail pouvant recevoir des e-Transferts Interac, et accepter les conditions du programme pour les promoteurs lors de votre inscription. L'inscription ne garantit pas la disponibilité future des affiches."
+        "body": "Vous devez utiliser votre propre compte Wat2Do, garder une école dans votre profil, donner un courriel qui peut recevoir des virements Interac et accepter les conditions des promoteurs au moment de l'inscription. L'inscription ne garantit pas que des affiches seront toujours disponibles."
       },
       "posters": {
         "title": "Affiches officielles et emplacements",
-        "body": "Utilisez uniquement les fichiers approuvés générés par Wat2Do. Chaque QR unique appartient à un emplacement physique. Ne dupliquez pas un QR à travers plusieurs emplacements, ne le déplacez pas vers un autre emplacement, et ne le réutilisez pas pour une autre affiche."
+        "body": "Utilisez uniquement les fichiers approuvés que Wat2Do génère. Chaque code QR unique correspond à un seul emplacement physique. Ne copiez pas un code QR à plusieurs endroits, ne le déplacez pas vers un autre emplacement et ne le réutilisez pas pour une autre affiche."
       },
       "scans": {
-        "title": "Activation et scans qualifiants",
-        "body": "Le premier scan établit le placement de l'affiche comme le scan d'Activation et n'est pas rémunéré. Un visiteur doit rester sur Wat2Do pendant au moins {{seconds}} secondes avant qu'un scan puisse être qualifié. Les scans en double, non confirmés, automatisés, manipulés et frauduleux ne sont pas éligibles. Wat2Do peut examiner le trafic inhabituel avant de procéder à un paiement."
+        "title": "Activation et scans admissibles",
+        "body": "Le premier scan, appelé scan d'activation, enregistre l'emplacement de l'affiche et n'est pas payé. Un visiteur doit rester sur Wat2Do au moins {{seconds}} secondes pour que son scan soit admissible. Les scans en double, non confirmés, automatisés, manipulés ou frauduleux ne sont pas admissibles. Wat2Do peut vérifier un trafic inhabituel avant d'envoyer un paiement."
       },
       "payments": {
         "title": "Paiements",
-        "body": "Chaque scan qualifié rapporte {{rate}}. Le solde éligible pour le mois calendaire précédent de UTC est payé par virement e-Transfer de Interac le {{payoutDay}} du mois suivant. Les montants retenus restent en cours de révision. Les taxes et les détails précis des paiements restent de votre responsabilité."
+        "body": "Chaque scan admissible rapporte {{rate}}. Le solde admissible du mois civil précédent (heure UTC) est payé par virement Interac le {{payoutDay}} du mois suivant. Les montants retenus restent en cours de vérification. Vous êtes responsable de vos impôts et taxes, et de l'exactitude de vos coordonnées de paiement."
       },
       "disputes": {
-        "title": "Litiges sur les paiements et les scans",
-        "body": "Si vous pensez qu'un scan ou un paiement a été mesuré incorrectement, contactez Wat2Do via le promoteur Discord et incluez l'affiche, la période de paiement et les détails pertinents. Wat2Do examinera les enregistrements du programme et expliquera le résultat.",
-        "contact": "Contacter le support des promoteurs"
+        "title": "Contester un paiement ou un scan",
+        "body": "Si vous pensez qu'un scan ou un paiement a été mal calculé, écrivez à Wat2Do sur le Discord des promoteurs en indiquant l'affiche, la période de paiement et les détails utiles. Wat2Do vérifiera les données du programme et vous expliquera le résultat.",
+        "contact": "Contacter l'aide aux promoteurs"
       },
       "conduct": {
-        "title": "Placement sûr et respectueux",
-        "body": "Placez les affiches uniquement là où vous avez la permission. Ne couvrez pas les avis obligatoires, n'endommagez pas la propriété, ne déformez pas Wat2Do et ne placez pas de matériel là où les règles du campus ou locales l'interdisent."
+        "title": "Un affichage sûr et respectueux",
+        "body": "Posez des affiches seulement là où vous en avez la permission. Ne couvrez pas les avis obligatoires, n'abîmez rien, ne donnez pas une fausse image de Wat2Do et ne posez rien là où les règles du campus ou les règles locales l'interdisent."
       },
       "privacy": {
         "title": "Confidentialité et mesure",
-        "body": "Les zones d'affichage publiques ne sont représentées que par des cellules de carte approximatives. Wat2Do utilise des identifiants de visiteur hachés, ne stocke pas les adresses IP brutes et garde privées les identités des promoteurs, les détails de paiement et les emplacements exacts. La mesure se limite à confirmer les visites uniques et valides et à protéger le programme contre les abus."
+        "body": "Sur la carte publique, les affiches n'apparaissent que par zones approximatives. Wat2Do utilise des identifiants de visiteur hachés, ne stocke pas les adresses IP brutes et garde privés l'identité des promoteurs, les détails de paiement et les emplacements exacts. La mesure se limite à confirmer que les visites sont uniques et valides et à protéger le programme contre les abus."
       },
       "changes": {
         "title": "Modifications et suspension du programme",
-        "body": "Wat2Do peut suspendre les nouvelles inscriptions ou la création de posters, retirer des designs, mettre à jour ces conditions ou suspendre la participation en cas d'abus. Les redirections QR existantes et les enregistrements de paiements acquis restent disponibles selon les règles du programme."
+        "body": "Wat2Do peut suspendre les nouvelles inscriptions ou la création d'affiches, retirer des designs, mettre à jour ces conditions ou suspendre votre participation en cas d'abus. Les redirections des codes QR existants et l'historique des paiements acquis restent disponibles selon les règles du programme."
       }
     }
   }

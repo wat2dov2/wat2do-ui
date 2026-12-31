@@ -54,7 +54,7 @@ export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMe
             // answer, also while a keyboard makes the panel shorter; the first one has it under the greeting.
             <div key={index} ref={newest ? newestMessage : undefined} className={cn(newest && index > 0 && "min-h-108")}>
               <Stack>
-                <p dir="auto" className="max-w-[85%] self-end rounded-2xl bg-secondary px-3.5 py-2 whitespace-pre-wrap wrap-anywhere text-secondary-foreground">{body}</p>
+                <p dir="auto" className="max-w-[85%] text-start self-end rounded-2xl bg-secondary px-3.5 py-2 whitespace-pre-wrap wrap-anywhere text-secondary-foreground">{body}</p>
                 <div ref={newest ? newestAnswer : undefined}>
                   <MessageAnswer answer={answer} labelled={index === firstByAi} onFollow={onFollow} />
                 </div>

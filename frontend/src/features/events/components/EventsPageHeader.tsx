@@ -19,7 +19,7 @@ import { Button } from "@/shared/ui/button";
 import { HostScopeSelect } from "@/shared/ui/host-scope-select";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
-import { PageCountHeading, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
+import { PageCountHeading, PLACEHOLDER_COUNT, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import type { Event, EventBrowseView } from "@/shared/types";
 
 // Exam de-stress leaves the season group to sit with the other one-off chips, after the campus seasons.
@@ -121,7 +121,7 @@ export function EventsPageHeader({
           case "hostScope":
             return <HostScopeSelect key={config.id} value={filters.hostScope} onChange={filters.setHostScope} />;
           case "minGoing":
-            return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={`>${t("events.goingCount", { count: filters.minGoing })}`} inputLabel={t("events.minimumGoing")} />;
+            return <IntegerFilter key={config.id} disabled={!eventStatsReady} value={filters.minGoing} active={filters.minGoing > 0} onChange={value => filters.setMinGoing(Number(value))} label={t("events.goingCount", { count: filters.minGoing })} inputLabel={t("events.minimumGoing")} />;
           default:
             return <Button activation="click" key={config.id} disabled={config.id === "going" && goingPending} variant={filters[config.value] ? "primary" : "outline"} size="sm" onClick={() => {
               const toggle = () => filters[config.action](!filters[config.value]);
@@ -152,7 +152,7 @@ export function EventsPageHeader({
     <PageHeader variant="listing" overlaysContent={view === "map" && hasCampusWorld(school)} placeholder={placeholder} {...intro}>
       <PageCountHeading
         count={count}
-        label={t(filters.startFrom === START_FROM_NOW ? "events.upcomingEventCount" : "events.eventCount", { count: count ?? 2 })}
+        label={t(filters.startFrom === START_FROM_NOW ? "events.upcomingEventCount" : "events.eventCount", { count: count ?? PLACEHOLDER_COUNT })}
         latest={latest}
         currentTimeMs={currentTimeMs}
       />

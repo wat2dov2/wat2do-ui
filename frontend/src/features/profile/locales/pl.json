@@ -1,26 +1,26 @@
 {
   "profile": {
     "settings": "Ustawienia",
-    "backToClubs": "Powrót do Twoich organizacji",
+    "backToClubs": "Powrót do Twoich klubów",
     "backToProfile": "Powrót do profilu",
     "events": {
       "saved": "Zapisane wydarzenia",
       "savedEmpty": "Tutaj pojawią się wydarzenia, które zapiszesz.",
       "past": "Twoje minione wydarzenia",
-      "pastEmpty": "Wydarzenia, przy których zaznaczyłeś Idę lub na które miałeś bilety, pojawią się tutaj po ich zakończeniu.",
+      "pastEmpty": "Wydarzenia, które oznaczysz jako „Idę” lub na które masz bilety, pojawią się tutaj po ich zakończeniu.",
       "upcoming": "Idę",
-      "upcomingEmpty": "Tutaj pojawią się wydarzenia, przy których zaznaczysz Idę lub na które zdobędziesz bilety.",
+      "upcomingEmpty": "Tutaj pojawią się wydarzenia, które oznaczysz jako „Idę” lub na które masz bilety.",
       "ticket": "Bilet",
-      "submitted": "Wydarzenia, które zgłosiłeś",
-      "submittedEmpty": "Tutaj pojawią się wydarzenia, które zgłosisz, gdy je sprawdzamy. Po publikacji możesz je otworzyć."
+      "submitted": "Zgłoszone wydarzenia",
+      "submittedEmpty": "Zgłoszone wydarzenia będą tu widoczne, dopóki je sprawdzamy. Po publikacji możesz je otworzyć."
     },
     "clubs": {
-      "following": "Organizacje, które obserwujesz",
-      "empty": "Tutaj pojawią się organizacje, które obserwujesz.",
-      "member": "Organizacje, do których należysz",
-      "memberEmpty": "Tutaj pojawią się organizacje, w których zespole jesteś. Dotknij jednej, aby otworzyć jej panel.",
-      "submitted": "Organizacje, które zgłosiłeś",
-      "submittedEmpty": "Tutaj pojawią się organizacje, które zgłosisz, gdy je sprawdzamy."
+      "following": "Kluby, które obserwujesz",
+      "empty": "Tutaj pojawią się kluby, które obserwujesz.",
+      "member": "Kluby, do których należysz",
+      "memberEmpty": "Tutaj pojawią się kluby, w których zespole jesteś. Dotknij jednego, aby otworzyć jego panel.",
+      "submitted": "Zgłoszone kluby",
+      "submittedEmpty": "Zgłoszone kluby będą tu widoczne, dopóki je sprawdzamy."
     },
     "submissions": {
       "status": {
@@ -35,8 +35,8 @@
     "positions": {
       "saved": "Zapisane stanowiska",
       "deadline": "Aplikuj do {{date}}",
-      "submitted": "Stanowiska, które zgłosiłeś",
-      "submittedEmpty": "Tutaj pojawią się stanowiska, które zgłosisz, gdy je sprawdzamy."
+      "submitted": "Zgłoszone stanowiska",
+      "submittedEmpty": "Zgłoszone stanowiska będą tu widoczne, dopóki je sprawdzamy."
     }
   }
 }

@@ -114,7 +114,7 @@ function EventCardMetadataLine({
       className={cn(METADATA_LINE_CLASS, textClassName)}
     >
       <Icon aria-hidden="true" className="size-3 shrink-0" />
-      <span className="truncate">{text}</span>
+      <span dir="auto" className="truncate">{text}</span>
     </span>
   );
 }
@@ -211,7 +211,7 @@ export function EventCardContent({
     >
       <div className={CONTENT_STACK_CLASS}>
         <div className="min-w-0" data-skeleton-key="card-title">
-          <h3 className={cn(TITLE_CLASS, reserveTitleLines && "min-h-[calc(2lh+0.125rem)]", textClassName)}>
+          <h3 dir="auto" className={cn(TITLE_CLASS, reserveTitleLines && "min-h-[calc(2lh+0.125rem)]", textClassName)}>
             {titleHref ? (
               <Link variant="navigation" href={titleHref} prefetch={false}>
                 {title}
@@ -231,7 +231,7 @@ export function EventCardContent({
             </span>
           ) : null}
           {description ? (
-            <p className={cn(DESCRIPTION_CLASS, secondaryTextClassName)}>
+            <p dir="auto" className={cn(DESCRIPTION_CLASS, secondaryTextClassName)}>
               {description}
             </p>
           ) : null}

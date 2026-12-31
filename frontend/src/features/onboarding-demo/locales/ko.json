@@ -23,56 +23,56 @@
     },
     "source": {
       "eyebrow": "데모 미리보기",
-      "title": "환영합니다 Wat2Do",
-      "question": "저희에 대해 어디서 들으셨나요?",
-      "groupLabel": "어떻게 Wat2Do에 대해 들으셨나요?",
+      "title": "Wat2Do에 오신 걸 환영해요",
+      "question": "Wat2Do를 어떻게 알게 되셨나요?",
+      "groupLabel": "Wat2Do를 알게 된 경로",
       "previewLabel": "미리 보기 - 샘플 캠퍼스 이벤트"
     },
     "intent": {
       "title": "보통 무엇을 찾고 계신가요?",
-      "description": "몇 가지를 선택하세요. 이를 통해 첫 번째 피드를 구성할 것입니다.",
+      "description": "몇 가지만 골라 주세요. 첫 피드를 맞춰 드릴게요.",
       "groupLabel": "캠퍼스 관심사",
-      "previewReady": "피드 구성 시작",
-      "previewEmpty": "캠퍼스 전체의 향후 이벤트도 계속 찾아드립니다."
+      "previewReady": "피드를 맞추는 중이에요",
+      "previewEmpty": "캠퍼스 전체의 다가오는 이벤트도 계속 찾아 드려요."
     },
     "availability": {
       "title": "보통 언제 시간이 있으신가요?",
-      "description": "이는 실제로 참여할 수 있는 이벤트를 찾는 데 도움이 됩니다.",
+      "description": "실제로 갈 수 있는 이벤트를 찾는 데 도움이 돼요.",
       "groupLabel": "가능 시간",
-      "socialTitle": "보통 어떻게 이동하시나요?",
-      "socialGroupLabel": "소셜 모드",
+      "socialTitle": "보통 누구와 함께 가시나요?",
+      "socialGroupLabel": "함께 가는 사람",
       "weekPreviewTitle": "이번 주 한눈에 보기",
-      "emptyWeek": "이번 주를 미리 보기 위해 자유 시간을 선택하세요"
+      "emptyWeek": "시간 되는 때를 고르면 이번 주를 미리 볼 수 있어요"
     },
     "eventMatch": {
       "eyebrow": "데모 미리 보기 - 샘플 이벤트",
       "title": "실제로 갈 수 있는 이벤트를 찾았어요",
-      "description": "마음을 끄는 몇 가지를 선택하세요.",
+      "description": "마음에 드는 이벤트를 몇 개 골라 주세요.",
       "pickedStatus": "{{count}}/3 선택됨 - 계속하려면 최소 2개 필요",
       "reactionGroup": "{{title}}에 대한 반응",
       "reactions": {
         "interested": "참석",
-        "maybe": "그럴 수도 있음",
-        "notForMe": "나에게는 해당 없음"
+        "maybe": "고민 중",
+        "notForMe": "관심 없음"
       }
     },
     "payoff": {
-      "title": "좋아요. 캠퍼스 레이더가 준비되었습니다.",
-      "matched": "이번 주에 {{count}}개의 이벤트와 매치되었습니다.",
-      "strongestVibe": "당신의 가장 강한 분위기: {{vibe}}.",
-      "bestNight": "목요일 저녁이 가장 좋은 외출 시간으로 보입니다.",
-      "fallback": "첫 번째 캠퍼스 피드가 준비되었습니다.",
+      "title": "좋아요. 캠퍼스 레이더가 준비됐어요.",
+      "matched": "이번 주에 잘 맞는 이벤트가 {{count}}개 있어요.",
+      "strongestVibe": "가장 잘 맞는 분위기: {{vibe}}.",
+      "bestNight": "목요일 저녁이 놀러 가기 가장 좋아 보여요.",
+      "fallback": "첫 캠퍼스 피드가 준비됐어요.",
       "vibeAndMore": "{{vibes}} 외"
     },
     "buildWeek": {
-      "title": "당신의 첫 번째 Wat2Do 주를 만들었습니다.",
-      "descriptionWithPicks": "참석할 이벤트, 매칭된 클럽, 최고의 외출 밤이 준비되었습니다.",
-      "descriptionWithoutPicks": "대신 스타터 피드를 만들었어요. 둘러보면서 조정할 수 있습니다.",
+      "title": "첫 Wat2Do 일주일을 만들었어요",
+      "descriptionWithPicks": "참석할 이벤트, 잘 맞는 동아리, 놀기 좋은 저녁까지 준비됐어요.",
+      "descriptionWithoutPicks": "대신 기본 피드를 만들었어요. 둘러보면서 바꿀 수 있어요.",
       "tonight": "오늘 밤",
-      "tonightWithPick": "확인할 가치가 있는 1개의 이벤트",
+      "tonightWithPick": "가 볼 만한 이벤트 1개",
       "tonightWithoutPick": "곧 다시 확인하세요",
       "thisWeek": "이번 주",
-      "weekMatches": "Waterloo 주변 클럽에서 {{count}} 경기",
+      "weekMatches": "Waterloo 주변 동아리의 잘 맞는 이벤트 {{count}}개",
       "clubsToFollow": "팔로우할 동아리",
       "clubSuggestions": "3가지 추천",
       "freeFoodAlerts": "무료 음식 알림",
@@ -81,23 +81,23 @@
     },
     "proUnlock": {
       "badge": "2주 Pro 체험",
-      "title": "귀하는 Wat2Do Pro로 업그레이드되었습니다",
-      "description": "14일 동안 맞춤형 캠퍼스 탐색을 즐기세요. 결제 필요 없음.",
+      "title": "Wat2Do Pro로 업그레이드됐어요",
+      "description": "14일 동안 나에게 맞는 캠퍼스 소식을 즐겨 보세요. 결제는 필요 없어요.",
       "brand": "Wat2Do Pro",
       "visualTitle": "캠퍼스 레이더 잠금 해제",
       "visualDescription": "맞춤 알림, 참석할 이벤트, 주간 계획 모두 한 곳에서 확인하세요.",
       "benefits": {
         "save": "이벤트에서 '참석' 누르기",
-        "follow": "클럽 팔로우",
-        "alerts": "즉시 매칭 알림 받기",
+        "follow": "동아리 팔로우",
+        "alerts": "맞는 이벤트 알림 바로 받기",
         "calendar": "일정을 캘린더와 동기화",
-        "food": "무료 음식과 RSVP 알림 받기",
+        "food": "무료 음식과 참석 알림 받기",
         "profile": "캠퍼스 취향 프로필 잠금 해제"
       }
     },
     "challenge": {
-      "title": "이번 주에 Wat2Do를 사용하여 Pro 유지",
-      "description": "이번 주에 이벤트 3개에서 '참석'을 누르면 Pro가 7일 연장됩니다.",
+      "title": "이번 주에 Wat2Do를 쓰고 Pro를 이어 가세요",
+      "description": "이번 주에 이벤트 3개에서 '참석'을 누르면 Pro가 7일 연장돼요.",
       "label": "캠퍼스 탐험가 챌린지",
       "progress": "{{count}} / {{total}}개 이벤트",
       "reward": "보상: Pro +7일",
@@ -107,23 +107,23 @@
     },
     "home": {
       "badge": "데모 완료",
-      "title": "안녕하세요, 이번 주에 확인할 만한 것은 다음과 같습니다.",
-      "description": "개인화된 홈 미리보기입니다 - 데이터는 저장되지 않았습니다.",
+      "title": "안녕하세요, 이번 주에 가 볼 만한 것들이에요.",
+      "description": "나만의 홈 미리보기예요. 데이터는 저장되지 않았어요.",
       "recommended": "추천",
       "proTrialBadge": "Pro 체험 - 14일",
       "saved": "이번 주 참석 예정",
       "freeFood": "주변 무료 음식",
-      "freeFoodPreview": "SLC 그레이트 홀에서 피자 나이트 - 목요일 오후 6:00",
+      "freeFoodPreview": "SLC Great Hall에서 피자 나이트 - 목요일 오후 6:00",
       "trialEnds": "체험 기간 종료까지 14일",
       "clubs": "추천 동아리",
-      "clubsPreview": "EngSoc, CS 클럽, Velocity",
+      "clubsPreview": "EngSoc, CS Club, Velocity",
       "remaining": "14일 남음"
     },
     "options": {
       "sources": {
         "instagram": "Instagram",
         "friend": "친구",
-        "clubExec": "조직 임원",
+        "clubExec": "동아리 임원",
         "orientation": "오리엔테이션",
         "reddit": "Reddit",
         "discord": "Discord",

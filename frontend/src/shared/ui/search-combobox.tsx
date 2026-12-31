@@ -65,7 +65,7 @@ const VARIANT_TRIGGER_STYLES: Record<SearchComboboxVariant, string> = {
   nav: "flex h-8 min-w-0 items-center gap-1.5 overflow-hidden rounded-xl bg-transparent px-3 text-sm text-foreground transition-colors hover:bg-surface-hover",
   field: cn(
     OUTLINE_CONTROL_STYLES,
-    "flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-base transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-muted disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+    "flex h-9 w-full min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2 text-start text-base transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:bg-muted disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
   ),
 };
 
@@ -230,7 +230,7 @@ export function SearchCombobox<T>({
         })}
         onPointerMove={() => setActiveIndex(index)}
         className={cn(
-          "w-full flex items-center gap-2 px-2 py-2 text-sm rounded-xl text-left transition-colors",
+          "w-full flex items-center gap-2 px-2 py-2 text-sm rounded-xl text-start transition-colors",
           // Room for the group's heading, which stays over the results scrolling under it.
           getGroupLabel && "scroll-mt-7",
           selected
@@ -247,7 +247,7 @@ export function SearchCombobox<T>({
           />
         ) : null}
         {renderItemIcon?.(item)}
-        <span className="truncate">{getLabel(item)}</span>
+        <span dir="auto" className="truncate">{getLabel(item)}</span>
       </button>
     );
   };
@@ -266,6 +266,7 @@ export function SearchCombobox<T>({
     renderTriggerLabel(displayValue)
   ) : (
     <span
+      dir="auto"
       className={cn(
         "min-w-0 flex-1 truncate",
         isPlaceholder && "text-muted-foreground",

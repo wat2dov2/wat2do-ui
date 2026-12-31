@@ -5,128 +5,128 @@
     "downloadPng": "PNG",
     "promote": {
       "title": "Porta Wat2Do a {{school}}",
-      "description": "Posiziona manifesti ufficiali in tutto il campus e guadagna {{rate}} per ogni nuovo visitatore idoneo che attirano.",
+      "description": "Appendi poster ufficiali nel campus e guadagna {{rate}} per ogni nuovo visitatore valido che portano.",
       "stepsTitle": "Come funziona",
       "stepsDescription": "Inizia in pochi minuti con un design ufficiale pronto per la stampa.",
-      "step1Title": "Scegli un manifesto ufficiale",
+      "step1Title": "Scegli un poster ufficiale",
       "step1Description": "Scegli tra i design approvati di Wat2Do.",
-      "step2Title": "Posizionalo e attivalo",
-      "step2Description": "Metti ogni copia in una posizione del campus, quindi scansionala per verificarne la collocazione.",
+      "step2Title": "Appendilo e attivalo",
+      "step2Description": "Metti ogni copia in un solo punto del campus, poi scansionala per confermare dove si trova.",
       "step3Title": "Guadagna per i nuovi visitatori",
-      "step3Description": "Guadagna {{rate}} quando arriva un nuovo visitatore confermato e qualificato.",
-      "coverageTitle": "Copertura del campus presso {{school}}",
-      "coverageDescription": "Le celle approssimative mostrano dove i manifesti attivi aiutano gli studenti a scoprire eventi senza esporre alcun promotore."
+      "step3Description": "Guadagna {{rate}} per ogni nuovo visitatore valido e confermato.",
+      "coverageTitle": "Copertura del campus di {{school}}",
+      "coverageDescription": "Le zone approssimative mostrano dove i poster attivi aiutano gli studenti a scoprire eventi, senza rivelare chi li ha appesi."
     },
     "enrollment": {
-      "pausedTitle": "Il programma dei promotori è in pausa",
+      "pausedTitle": "Il programma promotori è in pausa",
       "pausedDescription": "I poster e i guadagni esistenti rimangono disponibili, ma l'iscrizione e la creazione di nuovi poster sono temporaneamente sospese.",
-      "pausedMaintenanceDescription": "La creazione di nuovi poster è sospesa, ma puoi comunque aggiornare la tua email per il pagamento.",
-      "readyTitle": "Pronto ad aiutare il tuo campus?",
-      "readyDescription": "Verifica la tua email scolastica per partecipare. Sarà il tuo indirizzo di e-Transfer iniziale Interac, e potrai aggiornarlo in seguito.",
-      "schoolRequiredTitle": "Aggiungi prima la tua scuola",
-      "schoolRequiredDescription": "È richiesta una scuola nel tuo profilo affinché i tuoi poster indirizzino al feed degli eventi del campus corretto.",
+      "pausedMaintenanceDescription": "La creazione di nuovi poster è sospesa, ma puoi comunque aggiornare la tua email per i pagamenti.",
+      "readyTitle": "Vuoi aiutare il tuo campus?",
+      "readyDescription": "Verifica la tua email universitaria per partecipare. All'inizio riceverai lì gli Interac e-Transfer, poi potrai cambiare indirizzo.",
+      "schoolRequiredTitle": "Aggiungi prima la tua università",
+      "schoolRequiredDescription": "Serve un'università nel tuo profilo, così i tuoi poster portano al feed di eventi del campus giusto.",
       "completeProfile": "Completa il mio profilo",
       "enrolledTitle": "Sei nel programma",
       "enrolled": "Iscritto",
-      "enrolledDescription": "La tua dashboard del promotore è pronta.",
-      "settingsTitle": "Programma promotore",
-      "settingsDescription": "Rivedi il tuo stato e mantieni aggiornato il tuo Interac indirizzo e-mail per e-Transfer.",
-      "joinTitle": "Unisciti al programma promotore",
-      "joinDescription": "L'iscrizione è immediata. Ti serve solo un'email per il pagamento e l'accettazione dei termini del promotore.",
-      "payoutEmail": "Email del pagamento",
+      "enrolledDescription": "La tua dashboard da promotore è pronta.",
+      "settingsTitle": "Programma promotori",
+      "settingsDescription": "Controlla il tuo stato e tieni aggiornata la tua email per gli Interac e-Transfer.",
+      "joinTitle": "Unisciti al programma promotori",
+      "joinDescription": "L'iscrizione è immediata. Basta indicare un'email per i pagamenti e accettare i termini per i promotori.",
+      "payoutEmail": "Email per i pagamenti",
       "payoutEmailPlaceholder": "you@example.com",
-      "payoutEmailDescription": "Gli e-Transfer mensili Interac saranno inviati a questo indirizzo.",
+      "payoutEmailDescription": "Riceverai gli Interac e-Transfer mensili a questo indirizzo.",
       "acceptTermsPrefix": "Leggi i termini completi prima di accettare.",
-      "termsAccepted": "Hai accettato i termini del promotore.",
+      "termsAccepted": "Hai accettato i termini per i promotori.",
       "termsLink": "Termini di servizio per promotori",
       "error": "Non siamo riusciti ad aggiornare la tua iscrizione come promotore.",
-      "trustMonthly": "I pagamenti vengono inviati il primo di ogni mese tramite e-Transfer di Interac.",
-      "trustActivation": "La scansione di attivazione stabilisce la posizione e guadagna $0.",
+      "trustMonthly": "I pagamenti vengono inviati il primo di ogni mese tramite Interac e-Transfer.",
+      "trustActivation": "La scansione di attivazione conferma dove si trova il poster e vale 0 $.",
       "trustTraffic": "Il traffico duplicato, non confermato, automatizzato e fraudolento è escluso.",
-      "trustPrivacy": "Wat2Do non memorizza gli indirizzi IP grezzi.",
+      "trustPrivacy": "Wat2Do non salva gli indirizzi IP in chiaro.",
       "join": "Unisciti al programma",
       "save": "Salva le impostazioni di pagamento",
       "discord": "Ottieni aiuto su Discord"
     },
     "dashboard": {
       "title": "I miei poster",
-      "description": "Crea, posiziona e traccia i tuoi poster ufficiali di Wat2Do.",
-      "discordHelp": "Hai bisogno di aiuto? Unisciti a Discord.",
-      "enrollmentRequired": "Unisciti al programma promotore per creare e gestire manifesti ufficiali.",
+      "description": "Crea, appendi e monitora i tuoi poster ufficiali di Wat2Do.",
+      "discordHelp": "Hai bisogno di aiuto? Entra nel nostro Discord.",
+      "enrollmentRequired": "Unisciti al programma promotori per creare e gestire poster ufficiali.",
       "loadErrorTitle": "Impossibile caricare la dashboard",
-      "loadErrorDescription": "Riprova tra un momento. I tuoi manifesti e guadagni non sono stati modificati.",
+      "loadErrorDescription": "Riprova tra un momento. I tuoi poster e i tuoi guadagni non sono stati modificati.",
       "pendingEarnings": "In sospeso questo mese",
-      "creditableVisitors": "Visitatori qualificati questo mese",
-      "unqualifiedScans": "Scansioni non qualificate questo mese",
-      "lifetimePaid": "Pagato a vita",
-      "activeSlots": "Slot manifesti attivi",
+      "creditableVisitors": "Visitatori validi questo mese",
+      "unqualifiedScans": "Scansioni non valide questo mese",
+      "lifetimePaid": "Totale pagato",
+      "activeSlots": "Poster attivi",
       "slotValue": "{{used}} su {{limit}}",
       "updatedDaily": "Aggiornato quotidianamente",
-      "mapTitle": "Mappa dei manifesti del campus",
-      "mapDescription": "I tuoi manifesti posizionati sono precisi e selezionabili. Altri coperture del campus sono approssimative e private.",
+      "mapTitle": "Mappa dei poster nel campus",
+      "mapDescription": "I poster che hai appeso sono precisi e selezionabili. Il resto della copertura del campus è approssimativo e privato.",
       "pausedTitle": "La creazione di poster è sospesa",
       "pausedDescription": "La tua dashboard, i download, i guadagni e i pagamenti rimangono disponibili."
     },
     "create": {
       "open": "Crea poster",
       "title": "Crea poster ufficiali",
-      "description": "Scegli un design approvato e crea un QR tracciato separatamente per ogni copia fisica.",
-      "chooseTemplate": "Scegli un design per poster",
-      "chooseTemplateDescription": "Il modello selezionato ha una posizione e un formato di stampa fissi per QR.",
+      "description": "Scegli un design approvato e crea un codice QR diverso, monitorato a parte, per ogni copia stampata.",
+      "chooseTemplate": "Scegli il design del poster",
+      "chooseTemplateDescription": "Nel modello che scegli, la posizione del QR e il formato di stampa sono fissi.",
       "selectTemplate": "Seleziona design",
-      "customTitle": "Hai un design per poster tuo?",
+      "customTitle": "Hai un design tutto tuo?",
       "customDescription": "Unisciti al nostro Discord e condividilo con noi. Verifichiamo le proposte e aggiungiamo i design approvati alla collezione ufficiale.",
       "discord": "Condividilo su Discord",
       "copies": "Copie",
-      "slotsRemaining": "{{count}} slot attivi rimanenti",
+      "slotsRemaining": "Puoi attivare ancora {{count}} poster",
       "submit": "Crea poster",
-      "error": "Il lotto di poster non può essere creato.",
+      "error": "Non siamo riusciti a creare i poster.",
       "createdTitle": "I tuoi poster unici sono pronti",
-      "createdDescription": "{{count}} copie tracciate separatamente sono state create. Scaricale prima di posizionare ogni copia.",
-      "downloadError": "I file dei poster non possono essere generati. Per favore riprova."
+      "createdDescription": "Copie create: {{count}}, ognuna con il suo codice QR. Scaricale prima di appenderle.",
+      "downloadError": "Non siamo riusciti a generare i file dei poster. Riprova."
     },
     "inventory": {
-      "title": "Inventario dei poster",
-      "description": "I poster posizionati diventano silenziosi dopo {{days}} giorni senza una scansione accettata.",
+      "title": "Elenco dei poster",
+      "description": "I poster appesi diventano inattivi dopo {{days}} giorni senza una scansione valida.",
       "emptyTitle": "Crea il tuo primo poster ufficiale Wat2Do",
-      "emptyDescription": "Scaricalo, posizionalo sul campus e scansionarlo tu stesso per attivare il posizionamento. La scansione di attivazione guadagna $0.",
+      "emptyDescription": "Scaricalo, appendilo nel campus e scansionalo tu per attivarlo. La scansione di attivazione vale 0 $.",
       "lastScanned": "Ultima scansione {{time}}",
       "totalVisitors": "Totale visitatori confermati",
-      "periodVisitors": "Idonei questo mese",
+      "periodVisitors": "Validi questo mese",
       "periodEarnings": "In sospeso questo mese",
-      "activationInstruction": "Posiziona questa copia, scansiona il suo QR, e permetti l'accesso alla posizione per stabilire il posizionamento.",
-      "downloadError": "Questo poster non può essere generato per il download.",
-      "templateUnavailable": "Questo poster legacy non ha un modello rigenerabile."
+      "activationInstruction": "Appendi questa copia, scansiona il suo QR e consenti l'accesso alla posizione per confermare dove si trova.",
+      "downloadError": "Non siamo riusciti a generare questo poster per il download.",
+      "templateUnavailable": "Questo poster è di una vecchia versione e non si può più rigenerare."
     },
     "lifecycle": {
-      "not-placed": "Non posizionato",
+      "not-placed": "Non appeso",
       "quiet": "Inattivo"
     },
     "map": {
       "loading": "Caricamento copertura del campus...",
       "loadErrorTitle": "Copertura non disponibile",
-      "loadErrorDescription": "L'opportunità è ancora aperta. Riprova la mappa più tardi.",
-      "coverageMarker": "Cellula approssimativa del campus con {{count}} poster",
+      "loadErrorDescription": "Puoi ancora partecipare. Riprova ad aprire la mappa più tardi.",
+      "coverageMarker": "Zona approssimativa del campus con {{count}} poster",
       "campusCoverage": "Copertura approssimativa del campus",
-      "coverageSummary": "{{count}} poster, {{recent}} recentemente scansionati",
+      "coverageSummary": "{{count}} poster, {{recent}} scansionati di recente",
       "ownedMarker": "Il tuo poster: {{name}}",
       "managedMarker": "Poster gestito: {{name}}",
       "visitorCount": "{{count}} visitatori confermati",
       "yourPosters": "I tuoi poster",
       "managedPosters": "Poster gestiti",
       "otherCoverage": "Altra copertura del campus",
-      "noCoverageTitle": "Nessun poster posizionato qui ancora",
-      "noCoverageDescription": "Sii uno dei primi promotori a aggiungere la copertura del campus."
+      "noCoverageTitle": "Qui non c'è ancora nessun poster",
+      "noCoverageDescription": "Puoi essere tra i primi a portare i poster in questo campus."
     },
     "payouts": {
       "title": "Storico dei pagamenti",
-      "description": "Registri mensili di pagamenti e-Transfer Interac. I pagamenti trattenuti vengono riesaminati invece di essere rimossi.",
+      "description": "I pagamenti mensili inviati con Interac e-Transfer. Quelli trattenuti vengono controllati, non cancellati.",
       "loading": "Caricamento dello storico dei pagamenti...",
       "loadErrorTitle": "Lo storico dei pagamenti non è disponibile",
       "loadErrorDescription": "Riprova più tardi. I tuoi registri di pagamento non sono stati modificati.",
       "empty": "Nessun periodo di pagamento completato finora.",
       "period": "Periodo",
-      "visitors": "Visitatori idonei",
+      "visitors": "Visitatori validi",
       "rate": "Tariffa",
       "amount": "Importo",
       "status": "Stato",
@@ -140,41 +140,41 @@
     },
     "terms": {
       "title": "Termini di servizio per promotori",
-      "description": "Si prega di leggere i termini del programma promotore.",
-      "scrollToAccept": "Scorri tutti i termini per consentire l'accettazione.",
+      "description": "Leggi i termini del programma promotori.",
+      "scrollToAccept": "Scorri tutti i termini per poterli accettare.",
       "accept": "Accetta i termini",
       "eligibility": {
-        "title": "Idoneità e registrazione",
-        "body": "Devi utilizzare il tuo account Wat2Do, mantenere una scuola sul tuo profilo, fornire un'email in grado di ricevere trasferimenti elettronici Interac, e accettare i termini del promotore al momento della registrazione. La registrazione non garantisce la disponibilità futura dei poster."
+        "title": "Requisiti e iscrizione",
+        "body": "Devi usare il tuo account Wat2Do, avere un'università nel tuo profilo, fornire un'email che possa ricevere Interac e-Transfer e accettare i termini per i promotori quando ti iscrivi. L'iscrizione non garantisce la disponibilità futura dei poster."
       },
       "posters": {
-        "title": "Poster e posizionamenti ufficiali",
-        "body": "Usa solo i file approvati generati da Wat2Do. Ogni QR unico appartiene a un posizionamento fisico. Non duplicare un QR in più sedi, spostarlo in un altro posizionamento, o riutilizzarlo per un altro poster."
+        "title": "Poster ufficiali e dove appenderli",
+        "body": "Usa solo i file approvati generati da Wat2Do. Ogni QR unico appartiene a un solo punto fisico. Non duplicare un QR in più luoghi, non spostarlo in un altro punto e non riutilizzarlo per un altro poster."
       },
       "scans": {
-        "title": "Attivazione e scansioni qualificate",
-        "body": "La prima scansione stabilisce il posizionamento del poster come scansione di Attivazione e non è pagabile. Un visitatore deve rimanere su Wat2Do per almeno {{seconds}} secondi prima che una scansione possa qualificarsi. Scansioni duplicate, non confermate, automatizzate, manipolate e fraudolente non si qualificano. Wat2Do può esaminare il traffico insolito prima di rilasciare un pagamento."
+        "title": "Attivazione e scansioni valide",
+        "body": "La prima scansione è quella di attivazione: conferma dove si trova il poster e non viene pagata. Un visitatore deve restare su Wat2Do per almeno {{seconds}} secondi perché la scansione possa essere valida. Le scansioni duplicate, non confermate, automatizzate, manipolate e fraudolente non sono valide. Wat2Do può esaminare il traffico insolito prima di effettuare un pagamento."
       },
       "payments": {
         "title": "Pagamenti",
-        "body": "Ogni scansione qualificante guadagna {{rate}}. Il saldo idoneo per il mese di calendario precedente di UTC viene pagato tramite e-Transfer da Interac il {{payoutDay}} del mese successivo. Gli importi trattenuti restano sotto revisione. Tasse e dettagli accurati del pagamento restano di tua responsabilità."
+        "body": "Ogni scansione valida fa guadagnare {{rate}}. Il saldo valido di un mese solare (ora UTC) viene pagato tramite Interac e-Transfer il giorno {{payoutDay}} del mese successivo. Gli importi trattenuti restano in verifica. Le tasse e la correttezza dei dati di pagamento restano una tua responsabilità."
       },
       "disputes": {
         "title": "Controversie sui pagamenti e sulle scansioni",
-        "body": "Se ritieni che una scansione o un pagamento sia stato misurato in modo errato, contatta Wat2Do tramite il promotore Discord e includi il poster, il periodo di pagamento e i dettagli rilevanti. Wat2Do esaminerà i registri del programma e spiegherà l'esito.",
-        "contact": "Contatta il supporto del promotore"
+        "body": "Se ritieni che una scansione o un pagamento sia stato calcolato male, contatta Wat2Do sul Discord dei promotori e indica il poster, il periodo di pagamento e i dettagli utili. Wat2Do controllerà i registri del programma e ti spiegherà l'esito.",
+        "contact": "Contatta l'assistenza promotori"
       },
       "conduct": {
-        "title": "Posizionamento sicuro e rispettoso",
-        "body": "Posiziona i poster solo dove hai il permesso. Non coprire avvisi obbligatori, non danneggiare proprietà, non rappresentare in modo errato Wat2Do e non posizionare materiali dove le regole del campus o locali lo vietano."
+        "title": "Appendere in modo sicuro e rispettoso",
+        "body": "Appendi i poster solo dove hai il permesso. Non coprire avvisi obbligatori, non danneggiare nulla, non dare un'immagine falsa di Wat2Do e non mettere materiali dove le regole del campus o quelle locali lo vietano."
       },
       "privacy": {
         "title": "Privacy e misurazione",
-        "body": "Le aree pubbliche dei poster appaiono solo come celle approssimative sulla mappa. Wat2Do utilizza identificatori di visitatori hashati, non memorizza indirizzi IP grezzi e mantiene private le identità dei promotori, i dettagli dei pagamenti e le posizioni esatte. La misurazione è limitata a confermare visite uniche e valide e a proteggere il programma da abusi."
+        "body": "Le zone pubbliche dei poster appaiono sulla mappa solo in modo approssimativo. Wat2Do usa identificatori dei visitatori offuscati (hash), non salva gli indirizzi IP in chiaro e mantiene private l'identità dei promotori, i dati di pagamento e le posizioni esatte. Misuriamo solo ciò che serve a confermare visite uniche e valide e a proteggere il programma dagli abusi."
       },
       "changes": {
         "title": "Modifiche e sospensione del programma",
-        "body": "Wat2Do può sospendere nuove iscrizioni o la creazione di poster, ritirare design, aggiornare questi termini o sospendere la partecipazione per abuso. I redirect QR esistenti e i record dei pagamenti guadagnati rimangono disponibili secondo le regole del programma."
+        "body": "Wat2Do può sospendere le nuove iscrizioni o la creazione di poster, ritirare design, aggiornare questi termini o sospendere la partecipazione in caso di abuso. I link dei QR esistenti e i registri dei pagamenti già maturati restano disponibili secondo le regole del programma."
       }
     }
   }

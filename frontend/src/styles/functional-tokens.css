@@ -118,6 +118,11 @@
   --font-family-mono: "JetBrains Mono", "Fira Code", "Consolas", monospace;
 }
 
+/* Satoshi lacks most Vietnamese letters, and one borrowed from another font stands out inside a word: the device's own font has them all. */
+:root:lang(vi) {
+  --font-family-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
 .dark {
   color-scheme: dark;
 

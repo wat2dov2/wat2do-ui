@@ -188,7 +188,7 @@ function ClubBadgeMenu({ clubs, label, children, onNavigate, onMouseDown, onClic
             }}
           >
             <AvatarStack size="sm" decorative avatars={[{ name: club.name, src: club.logoUrl }]} />
-            <span className="min-w-0 truncate">{club.name}</span>
+            <span dir="auto" className="min-w-0 truncate">{club.name}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

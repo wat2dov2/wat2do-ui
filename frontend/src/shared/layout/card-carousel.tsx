@@ -2,6 +2,7 @@
 
 import { Children, isValidElement, useCallback, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Direction } from "radix-ui";
 import { useTranslation } from "react-i18next";
 import { Section } from "@/shared/layout/section";
 import { Button } from "@/shared/ui/button";
@@ -67,6 +68,7 @@ function readEdges(row: HTMLElement): RowEdges {
  */
 export function CardCarousel({ title, sticker, busy = false, size = "cards", children }: CardCarouselProps) {
   const { t } = useTranslation();
+  const forward = Direction.useDirection() === "rtl" ? -1 : 1;
   const rowRef = useRef<HTMLDivElement>(null);
   // The server cannot measure the row, so it draws the arrows a full row has.
   const [edges, setEdges] = useState<RowEdges>({ atStart: true, atEnd: false });
@@ -91,7 +93,6 @@ export function CardCarousel({ title, sticker, busy = false, size = "cards", chi
   const scrollByPage = (direction: 1 | -1) => {
     const row = rowRef.current;
     if (!row) return;
-    const forward = getComputedStyle(row).direction === "rtl" ? -1 : 1;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     row.scrollBy({ left: direction * forward * row.clientWidth * PAGE_FRACTION, behavior: reducedMotion ? "auto" : "smooth" });
   };
@@ -111,10 +112,10 @@ export function CardCarousel({ title, sticker, busy = false, size = "cards", chi
         {/* Touch screens swipe the row, so only a mouse gets arrows. */}
         {fits ? null : <>
           <Button variant="outline" size="icon-sm" className="hidden pointer-fine:inline-flex" aria-label={t("common.scrollBack")} disabled={edges.atStart} onClick={() => scrollByPage(-1)}>
-            <ChevronLeft className="rtl:rotate-180" />
+            <ChevronLeft />
           </Button>
           <Button variant="outline" size="icon-sm" className="hidden pointer-fine:inline-flex" aria-label={t("common.scrollForward")} disabled={edges.atEnd} onClick={() => scrollByPage(1)}>
-            <ChevronRight className="rtl:rotate-180" />
+            <ChevronRight />
           </Button>
         </>}
       </>}

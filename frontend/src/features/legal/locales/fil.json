@@ -7,153 +7,153 @@
       "translationNotice": "Ibinibigay namin ang salin na ito para sa iyong kaginhawahan. Kung may pagkakaiba ito sa bersyong Ingles, ang bersyong Ingles ang masusunod."
     },
     "clubPayoutTerms": {
-      "title": "Mga Tuntunin sa Bayad sa Organisasyon",
-      "intro": "Ipinapaliwanag ng mga tuntuning ito kung paano binabayaran ng Wat2Do ang mga organisasyon ng estudyante para sa mga taong chine-check in nila sa kanilang mga kaganapan gamit ang libreng QR na tiket ng Wat2Do. Kasunduan ito sa pagitan ng organisasyon mo at ng Wat2Do, kaya basahin ito nang buo bago umasa rito ang organisasyon mo. Kung may hindi malinaw, mag-email sa amin sa <email>{{email}}</email>.",
+      "title": "Mga Tuntunin sa Payout ng Club",
+      "intro": "Ipinapaliwanag ng mga tuntuning ito kung paano binabayaran ng Wat2Do ang mga club ng estudyante para sa mga taong chine-check in nila sa kanilang mga event gamit ang libreng QR na tiket ng Wat2Do. Kasunduan ito sa pagitan ng club mo at ng Wat2Do, kaya basahin ito nang buo bago umasa rito ang club mo. Kung may hindi malinaw, mag-email sa amin sa <email>{{email}}</email>.",
       "summary": {
-        "rate": "Binabayaran ng Wat2Do ang organisasyon mo ng {{rate}} para sa bawat kwalipikadong dadalo na chine-check in mo sa pasukan gamit ang QR na tiket ng Wat2Do.",
-        "who": "Kailangang may na-claim na Wat2Do page ang organisasyon mo sa isa sa mga paaralang ito: {{schools}}. Kailangang nakalista ang kaganapan sa Wat2Do at naka-on ang mga tiket ng Wat2Do para dito.",
-        "attendees": "Isang beses lang binibilang ang bawat dadalo sa bawat petsa ng kaganapan, at dapat ay gamit niya ang sarili niyang Wat2Do account at personal siyang nasa kaganapan.",
-        "limits": "Hanggang {{maxPerEventDate}} ang ibinabayad namin para sa isang petsa ng kaganapan, at hanggang {{monthlyCap}} sa isang organisasyon para sa isang buwan ng kalendaryo.",
+        "rate": "Binabayaran ng Wat2Do ang club mo ng {{rate}} para sa bawat kwalipikadong dadalo na chine-check in mo sa pasukan gamit ang QR na tiket ng Wat2Do.",
+        "who": "Kailangang may na-claim na Wat2Do page ang club mo sa isa sa mga paaralang ito: {{schools}}. Kailangang nakalista ang event sa Wat2Do at naka-on ang mga tiket ng Wat2Do para dito.",
+        "attendees": "Isang beses lang binibilang ang bawat dadalo sa bawat petsa ng event, at dapat ay gamit niya ang sarili niyang Wat2Do account at personal siyang nasa event.",
+        "limits": "Hanggang {{maxPerEventDate}} ang ibinabayad namin para sa isang petsa ng event, at hanggang {{monthlyCap}} sa isang club para sa isang buwan ng kalendaryo.",
         "payment": "Ipinapadala namin ang mga payout ng bawat buwan sa pamamagitan ng Interac e-Transfer, hindi lalampas sa ika-{{payoutDay}} ng susunod na buwan.",
         "fraud": "Hindi kami nagbabayad para sa mga check-in na hindi tunay na dadalo. Puwede naming i-hold ang isang payout habang sinusuri namin ito, at bawiin ang mga payout para sa mga check-in na lumabas na hindi pala dapat bilangin.",
-        "leave": "Puwedeng umalis ang organisasyon mo anumang oras, at mababayaran pa rin ito para sa mga kwalipikadong check-in nito bago ito umalis.",
+        "leave": "Puwedeng umalis ang club mo anumang oras, at mababayaran pa rin ito para sa mga kwalipikadong check-in nito bago ito umalis.",
         "full": "May mga detalyeng hindi kasama sa buod na ito. Ang buong tuntunin sa ibaba ang masusunod."
       },
       "sections": {
         "about": {
           "title": "Sino ang saklaw ng mga tuntuning ito",
-          "p1": "Pinapatakbo ng Wat2Do (“kami”) ang wat2do.io, kung saan nalalaman ng mga estudyante kung ano ang nangyayari sa kanilang paaralan. Sa mga tuntuning ito, ang “organisasyon mo” (o “ikaw”) ay tumutukoy sa isang organisasyon, samahan, team o grupo ng mga estudyante na na-claim na ang Wat2Do page, at kumikilos sa pamamagitan ng mga taong namamahala sa page na iyon sa Wat2Do (ang mga “tagapamahala ng organisasyon”).",
-          "p2": "Ang tagapamahala ng organisasyon na nag-on ng mga tiket ng Wat2Do para sa isang kaganapan, o nagpadala sa amin ng mga detalye ng payout, ay tumatanggap sa mga tuntuning ito para sa organisasyon, at kinukumpirma niyang siya ay hindi bababa sa 18 taong gulang at may pahintulot na gumawa ng desisyong iyon para dito. Kung hindi ito totoo para sa iyo, huwag munang sumali hangga't hindi pumapayag ang isang taong may ganoong kakayahan.",
-          "p3": "Mga payout sa organisasyon lang ang saklaw ng mga tuntuning ito. Ipinapaliwanag ng aming <dataPolicy>Patakaran sa Data</dataPolicy> kung paano namin pinangangasiwaan ang personal na impormasyon."
+          "p1": "Pinapatakbo ng Wat2Do (“kami”) ang wat2do.io, kung saan nalalaman ng mga estudyante kung ano ang nangyayari sa kanilang paaralan. Sa mga tuntuning ito, ang “club mo” (o “ikaw”) ay tumutukoy sa isang club, samahan, team o grupo ng mga estudyante na na-claim na ang Wat2Do page, at kumikilos sa pamamagitan ng mga taong namamahala sa page na iyon sa Wat2Do (ang mga “club manager”).",
+          "p2": "Ang club manager na nag-on ng mga tiket ng Wat2Do para sa isang event, o nagpadala sa amin ng mga detalye ng payout, ay tumatanggap sa mga tuntuning ito para sa club, at kinukumpirma niyang siya ay hindi bababa sa 18 taong gulang at may pahintulot na gumawa ng desisyong iyon para dito. Kung hindi ito totoo para sa iyo, huwag munang sumali hangga't hindi pumapayag ang isang taong may ganoong kakayahan.",
+          "p3": "Mga payout ng club lang ang saklaw ng mga tuntuning ito. Ipinapaliwanag ng aming <dataPolicy>Patakaran sa Data</dataPolicy> kung paano namin pinangangasiwaan ang personal na impormasyon."
         },
         "eligibility": {
-          "title": "Aling mga organisasyon ang puwedeng sumali",
-          "p1": "Puwedeng sumali ang organisasyon mo habang totoo ang lahat ng ito:",
+          "title": "Aling mga club ang puwedeng sumali",
+          "p1": "Puwedeng sumali ang club mo habang totoo ang lahat ng ito:",
           "conditions": {
-            "school": "Isa itong organisasyon, samahan, team o grupo na pinapatakbo ng mga estudyante sa isa sa mga paaralang ito: {{schools}}.",
-            "claimed": "Na-claim na ng isang tagapamahala ng organisasyon ang page nito sa Wat2Do.",
-            "rules": "Ito mismo ang nagpapatakbo ng sarili nitong mga kaganapan, at sinusunod nito ang mga patakaran ng paaralan at ng student union nito para sa mga organisasyon, kasama ang mga patakaran nila tungkol sa pera ng organisasyon.",
+            "school": "Isa itong club, samahan, team o grupo na pinapatakbo ng mga estudyante sa isa sa mga paaralang ito: {{schools}}.",
+            "claimed": "Na-claim na ng isang club manager ang page nito sa Wat2Do.",
+            "rules": "Ito mismo ang nagpapatakbo ng sarili nitong mga event, at sinusunod nito ang mga patakaran ng paaralan at ng student union nito para sa mga club, kasama ang mga patakaran nila tungkol sa pera ng club.",
             "transfer": "Kaya nitong tumanggap ng Interac e-Transfer sa Canadian dollar."
           },
-          "p2": "Hindi puwedeng sumali ang mga departamento, opisina at serbisyo ng unibersidad, mga negosyo, at mga tao o kumpanyang nagpapatakbo ng mga kaganapan para kumita. Puwede kaming magdagdag ng mga paaralan sa hinaharap sa pamamagitan ng pag-update ng mga tuntuning ito."
+          "p2": "Hindi puwedeng sumali ang mga departamento, opisina at serbisyo ng unibersidad, mga negosyo, at mga tao o kumpanyang nagpapatakbo ng mga event para kumita. Puwede kaming magdagdag ng mga paaralan sa hinaharap sa pamamagitan ng pag-update ng mga tuntuning ito."
         },
         "events": {
-          "title": "Aling mga kaganapan ang binibilang",
-          "p1": "Kumikita ng payout ang isang kaganapan kapag totoo ang lahat ng ito:",
+          "title": "Aling mga event ang binibilang",
+          "p1": "Kumikita ng payout ang isang event kapag totoo ang lahat ng ito:",
           "conditions": {
-            "listed": "Ang organisasyon mo ang nagpapatakbo nito, at nakalista ito sa Wat2Do page ng organisasyon mo kasama ang tunay nitong pamagat, petsa, oras at lugar.",
+            "listed": "Ang club mo ang nagpapatakbo nito, at nakalista ito sa Wat2Do page ng club mo kasama ang tunay nitong pamagat, petsa, oras at lugar.",
             "tickets": "Naka-on ang mga tiket ng Wat2Do para dito bago ito magsimula, at chine-check in mo ang mga tao gamit ang check-in scanner ng Wat2Do.",
             "inPerson": "Personal itong ginaganap, sa lugar at oras na nakalista, at puwedeng pumunta ang mga estudyante ng paaralan mo.",
             "rules": "Legal ito at sumusunod sa mga patakaran ng paaralan mo at ng student union."
           },
-          "p2": "Hindi kumikita ng payout ang mga kaganapang ito, kahit mag-scan ka ng mga tiket dito:",
+          "p2": "Hindi kumikita ng payout ang mga event na ito, kahit mag-scan ka ng mga tiket dito:",
           "excluded": {
             "meetings": "Anumang uri ng pulong, kasama ang mga general, executive at taunang pulong, mga eleksyon at mga info session.",
             "practices": "Mga practice, training, aralin, klase, tutoring, study session at office hours.",
-            "recruiting": "Mga kaganapan para sa recruitment, interview at audition.",
+            "recruiting": "Mga event para sa recruitment, interview at audition.",
             "sales": "Mga mesa para sa pagbebenta at fundraising.",
             "religious": "Mga serbisyong panrelihiyon.",
-            "private": "Mga kaganapang para lang sa executive team mo o sa isang listahan ng mga imbitado.",
-            "notHeld": "Mga kaganapang hindi naganap ayon sa nakalista sa Wat2Do."
+            "private": "Mga event na para lang sa executive team mo o sa isang listahan ng mga imbitado.",
+            "notHeld": "Mga event na hindi naganap ayon sa nakalista sa Wat2Do."
           }
         },
         "scans": {
           "title": "Aling mga check-in ang binibilang",
           "p1": "Itinuturing lang na kwalipikadong scan ang isang check-in, at kumikita lang ito ng payout, kapag totoo ang lahat ng ito:",
           "conditions": {
-            "ticket": "Ang tiket ay valid na tiket ng Wat2Do para sa petsang iyon ng kaganapan, at nasa sariling Wat2Do account ng dadalo.",
-            "present": "Personal na nasa kaganapan ang dadalo kapag ini-scan mo siya.",
-            "scanner": "Chine-check in ito ng isang tagapamahala ng organisasyon gamit ang check-in ng Wat2Do, sa pag-scan o pag-type ng code nito, habang bukas ang check-in para sa petsang iyon: mula {{opensHours}} bago ang simula hanggang {{closesHours}} pagkatapos ng pagtatapos.",
-            "first": "Ito ang unang check-in ng account na iyon para sa petsang iyon ng kaganapan. Kapag na-scan muli ang parehong tao, isang beses lang ito bibilangin.",
-            "notManager": "Hindi namamahala sa organisasyon mo sa Wat2Do ang dadalo."
+            "ticket": "Ang tiket ay valid na tiket ng Wat2Do para sa petsang iyon ng event, at nasa sariling Wat2Do account ng dadalo.",
+            "present": "Personal na nasa event ang dadalo kapag ini-scan mo siya.",
+            "scanner": "Chine-check in ito ng isang club manager gamit ang check-in ng Wat2Do, sa pag-scan o pag-type ng code nito, habang bukas ang check-in para sa petsang iyon: mula {{opensHours}} bago ang simula hanggang {{closesHours}} pagkatapos ng pagtatapos.",
+            "first": "Ito ang unang check-in ng account na iyon para sa petsang iyon ng event. Kapag na-scan muli ang parehong tao, isang beses lang ito bibilangin.",
+            "notManager": "Hindi namamahala sa club mo sa Wat2Do ang dadalo."
           },
           "p2": "Hindi kailanman binibilang ang mga ito:",
           "excluded": {
             "absent": "Mga tiket na na-scan nang wala roon ang dadalo, gaya ng mga screenshot o code na ipinadala nang maaga.",
-            "fakeAccounts": "Mga account na ginawa, binili o kontrolado ng organisasyon mo o ng mga miyembro nito para magdagdag ng check-in, at mga account na hindi pag-aari ng isang tunay na tao.",
-            "paid": "Mga check-in ng mga taong binayaran o ginantimpalaan para magpa-check in, sa halip na pumunta para sa kaganapan.",
+            "fakeAccounts": "Mga account na ginawa, binili o kontrolado ng club mo o ng mga miyembro nito para magdagdag ng check-in, at mga account na hindi pag-aari ng isang tunay na tao.",
+            "paid": "Mga check-in ng mga taong binayaran o ginantimpalaan para magpa-check in, sa halip na pumunta para sa event.",
             "undone": "Mga check-in na in-undo, at mga tiket na na-refund o kinansela.",
             "tests": "Mga check-in na ginawa para subukan ang scanner.",
             "otherTools": "Mga check-in na ginawa sa labas ng sariling scanner ng Wat2Do, o sa anumang awtomatikong paraan."
           },
-          "p3": "Ipinapakita ng panel ng organisasyon mo ang mga check-in para sa bawat petsa ng kaganapan. Binabayaran namin ang mga kwalipikadong scan sa aming mga rekord kapag tapos na ang mga pagsusuring inilarawan sa “Pagsusuri at pandaraya”."
+          "p3": "Ipinapakita ng club panel mo ang mga check-in para sa bawat petsa ng event. Binabayaran namin ang mga kwalipikadong scan sa aming mga rekord kapag tapos na ang mga pagsusuring inilarawan sa “Pagsusuri at pandaraya”."
         },
         "amount": {
           "title": "Magkano ang ibinabayad namin",
           "p1": "Nagbabayad kami ng {{rate}} para sa bawat kwalipikadong scan.",
-          "p2": "Hanggang {{maxPerEventDate}} lang ang ibinabayad namin para sa alinmang isang petsa ng kaganapan, at hanggang {{monthlyCap}} lang sa organisasyon mo para sa lahat ng petsa ng kaganapan nito sa isang buwan ng kalendaryo. Hindi kumikita ng payout ang mga kwalipikadong scan na lampas sa alinmang limit.",
-          "p3": "Ang rate at mga limit na naaangkop sa isang petsa ng kaganapan ay ang mga nasa tuntuning ito sa petsang iyon.",
-          "p4": "Ang mga payout ay pampromosyong bayad mula sa Wat2Do sa organisasyon mo. Hindi ito sahod o bayad para sa serbisyo, at hindi nito ginagawang organizer, host o sponsor ng kaganapan mo ang Wat2Do. Hiwalay ito sa pera mula sa mga bayad na tiket, na diretsong napupunta sa sariling Stripe account ng organisasyon mo."
+          "p2": "Hanggang {{maxPerEventDate}} lang ang ibinabayad namin para sa alinmang isang petsa ng event, at hanggang {{monthlyCap}} lang sa club mo para sa lahat ng petsa ng event nito sa isang buwan ng kalendaryo. Hindi kumikita ng payout ang mga kwalipikadong scan na lampas sa alinmang limit.",
+          "p3": "Ang rate at mga limit na naaangkop sa isang petsa ng event ay ang mga nasa tuntuning ito sa petsang iyon.",
+          "p4": "Ang mga payout ay pampromosyong bayad mula sa Wat2Do sa club mo. Hindi ito sahod o bayad para sa serbisyo, at hindi nito ginagawang organizer, host o sponsor ng event mo ang Wat2Do. Hiwalay ito sa pera mula sa mga bayad na tiket, na diretsong napupunta sa sariling Stripe account ng club mo."
         },
         "payment": {
           "title": "Paano at kailan kami nagbabayad",
-          "p1": "Pagkatapos ng bawat buwan ng kalendaryo, binibilang namin ang mga kwalipikadong scan ng organisasyon mo para sa mga petsa ng kaganapan sa buwang iyon, at nag-e-email kami ng buod sa mga tagapamahala ng organisasyon mo.",
-          "p2": "Hindi lalampas sa ika-{{payoutDay}} ng susunod na buwan, ipinapadala namin ang payout sa pamamagitan ng Interac e-Transfer, sa Canadian dollar, sa payout email ng organisasyon mo, at kami ang nagbabayad ng anumang singil ng aming bangko sa pagpapadala nito. Kung hindi business day sa Ontario ang araw na iyon, ipinapadala namin ito nang hindi lalampas sa susunod na business day.",
-          "p3": "Isang payout email ang ibinibigay sa amin ng organisasyon mo. Dapat itong makatanggap ng Interac e-Transfer at pag-aari ng organisasyon mo, o ng sinumang humahawak ng pera ng organisasyon mo ayon sa mga patakaran ng student union mo, gaya ng opisina ng union para sa mga organisasyon o ng treasurer ng organisasyon mo. Kung wala kaming payout email, hihingin namin ito sa mga tagapamahala ng organisasyon mo. Kapag na-deposit na ang isang payout, hindi na ito mababawi, kaya sabihan kami agad kapag nagbago ang payout email mo.",
-          "expired": "Kung mag-expire ang isang e-Transfer bago may mag-deposit nito, ipapadala namin ito muli kapag nakumpirma ng organisasyon mo ang payout email nito.",
-          "p4": "Kung hindi pa nagbibigay sa amin ang organisasyon mo ng paraan para mabayaran ito sa loob ng {{deadlineDays}} pagkatapos ng isang petsa ng kaganapan, mapapaso na ang payout para sa petsang iyon at hindi na namin ito utang.",
-          "p5": "Dapat pangasiwaan ng organisasyon mo ang mga payout ayon sa mga patakaran ng paaralan at ng student union nito, halimbawa sa pagdeposito ng mga ito sa sariling account ng organisasyon. Kung kailangang aprubahan ng union mo ang pera o sponsorship mula sa labas, kunin muna ang pag-aprubang iyon bago tumanggap ng mga payout ang organisasyon mo."
+          "p1": "Pagkatapos ng bawat buwan ng kalendaryo, binibilang namin ang mga kwalipikadong scan ng club mo para sa mga petsa ng event sa buwang iyon, at nag-e-email kami ng buod sa mga club manager mo.",
+          "p2": "Hindi lalampas sa ika-{{payoutDay}} ng susunod na buwan, ipinapadala namin ang payout sa pamamagitan ng Interac e-Transfer, sa Canadian dollar, sa payout email ng club mo, at kami ang nagbabayad ng anumang singil ng aming bangko sa pagpapadala nito. Kung hindi business day sa Ontario ang araw na iyon, ipinapadala namin ito nang hindi lalampas sa susunod na business day.",
+          "p3": "Isang payout email ang ibinibigay sa amin ng club mo. Dapat itong makatanggap ng Interac e-Transfer at pag-aari ng club mo, o ng sinumang humahawak ng pera ng club mo ayon sa mga patakaran ng student union mo, gaya ng opisina ng union para sa mga club o ng treasurer ng club mo. Kung wala kaming payout email, hihingin namin ito sa mga club manager mo. Kapag na-deposit na ang isang payout, hindi na ito mababawi, kaya sabihan kami agad kapag nagbago ang payout email mo.",
+          "expired": "Kung mag-expire ang isang e-Transfer bago may mag-deposit nito, ipapadala namin ito muli kapag nakumpirma ng club mo ang payout email nito.",
+          "p4": "Kung hindi pa nagbibigay sa amin ang club mo ng paraan para mabayaran ito sa loob ng {{deadlineDays}} pagkatapos ng isang petsa ng event, mapapaso na ang payout para sa petsang iyon at hindi na namin ito utang.",
+          "p5": "Dapat pangasiwaan ng club mo ang mga payout ayon sa mga patakaran ng paaralan at ng student union nito, halimbawa sa pagdeposito ng mga ito sa sariling account ng club. Kung kailangang aprubahan ng union mo ang pera o sponsorship mula sa labas, kunin muna ang pag-aprubang iyon bago tumanggap ng mga payout ang club mo."
         },
         "taxes": {
           "title": "Mga buwis",
-          "p1": "Responsibilidad ng organisasyon mo ang anumang buwis sa mga payout nito, at kasama na sa bawat payout ang anumang GST o HST na naaangkop dito. Hindi kami nagkakaltas ng buwis maliban kung iniaatas ito sa amin ng batas.",
-          "p2": "Kung iniaatas ng batas na i-report namin ang mga payout sa isang awtoridad sa buwis, halimbawa sa isang T4A slip, puwede naming hingin sa organisasyon mo ang impormasyong kailangan namin, kasama ang Social Insurance Number kung iniaatas lang ito ng batas, at i-hold ang mga payout nito hangga't wala pa sa amin ang impormasyong iyon."
+          "p1": "Responsibilidad ng club mo ang anumang buwis sa mga payout nito, at kasama na sa bawat payout ang anumang GST o HST na naaangkop dito. Hindi kami nagkakaltas ng buwis maliban kung iniaatas ito sa amin ng batas.",
+          "p2": "Kung iniaatas ng batas na i-report namin ang mga payout sa isang awtoridad sa buwis, halimbawa sa isang T4A slip, puwede naming hingin sa club mo ang impormasyong kailangan namin, kasama ang Social Insurance Number kung iniaatas lang ito ng batas, at i-hold ang mga payout nito hangga't wala pa sa amin ang impormasyong iyon."
         },
         "reviews": {
           "title": "Pagsusuri at pandaraya",
           "p1": "Sinusuri namin ang mga check-in bago kami magbayad, at puwede naming suriin muli ang mga ito sa ibang pagkakataon.",
-          "p2": "Puwede naming hingan ang organisasyon mo ng makatwirang patunay na naganap ang isang kaganapan ayon sa nakalista at tunay ang mga check-in nito, gaya ng mga larawan, mga post tungkol sa kaganapan o bilang ng mga dumalo. Kung hindi ito ipadala ng organisasyon mo sa loob ng {{proofDays}} mula sa aming hiling, puwede naming ituring na hindi kwalipikado ang mga check-in na iyon.",
+          "p2": "Puwede naming hingan ang club mo ng makatwirang patunay na naganap ang isang event ayon sa nakalista at tunay ang mga check-in nito, gaya ng mga larawan, mga post tungkol sa event o bilang ng mga dumalo. Kung hindi ito ipadala ng club mo sa loob ng {{proofDays}} mula sa aming hiling, puwede naming ituring na hindi kwalipikado ang mga check-in na iyon.",
           "p3": "Puwede naming i-hold ang payout para sa mga check-in na sinusuri namin nang hanggang {{holdDays}} pagkatapos ng petsa ng payout nito, at pagkatapos ay bayaran ang mga makikita naming kwalipikado. Hindi kami nagbabayad para sa mga check-in na makatwiran naming pinaniniwalaang hindi kwalipikadong scan.",
-          "clawback": "Kung, sa loob ng {{clawbackDays}} pagkatapos magbayad, matuklasan namin na may kasamang mga check-in na hindi kwalipikadong scan ang isang payout, may utang sa amin ang organisasyon mo na katumbas ng halagang iyon. Ibabawas muna namin ito sa mga susunod na payout ng organisasyon mo, at hihilingin naming bayaran ng organisasyon mo ang anumang matitira. Babayaran pa rin ang mga payout para sa iba pa nitong kwalipikadong check-in.",
-          "p4": "Kung sadyang lumabag ang isang organisasyon sa mga tuntuning ito o lumabag nang higit sa isang beses, halimbawa sa pag-scan ng mga pekeng account o ng mga tiket na walang dadalo, puwede namin itong alisin sa programa, kanselahin ang mga payout na utang pa para sa mga kaganapang sangkot, at limitahan ang paggamit nito ng Wat2Do.",
-          "p5": "Ginagawa namin ang mga desisyong ito nang makatwiran at may mabuting loob, at sinasabi namin sa organisasyon mo ang dahilan."
+          "clawback": "Kung, sa loob ng {{clawbackDays}} pagkatapos magbayad, matuklasan namin na may kasamang mga check-in na hindi kwalipikadong scan ang isang payout, may utang sa amin ang club mo na katumbas ng halagang iyon. Ibabawas muna namin ito sa mga susunod na payout ng club mo, at hihilingin naming bayaran ng club mo ang anumang matitira. Babayaran pa rin ang mga payout para sa iba pa nitong kwalipikadong check-in.",
+          "p4": "Kung sadyang lumabag ang isang club sa mga tuntuning ito o lumabag nang higit sa isang beses, halimbawa sa pag-scan ng mga pekeng account o ng mga tiket na walang dadalo, puwede namin itong alisin sa programa, kanselahin ang mga payout na utang pa para sa mga event na sangkot, at limitahan ang paggamit nito ng Wat2Do.",
+          "p5": "Ginagawa namin ang mga desisyong ito nang makatwiran at may mabuting loob, at sinasabi namin sa club mo ang dahilan."
         },
         "disputes": {
           "title": "Mga tanong at hindi pagkakasundo",
-          "p1": "Kung sa tingin mo ay mali ang isang payout, mag-email sa <email>{{email}}</email> sa loob ng {{disputeDays}} pagkatapos namin itong ipadala, o pagkatapos ng petsa ng payout nito kung hindi ito kailanman dumating. Banggitin ang kaganapan at sabihin sa amin kung ano sa tingin mo ang mali.",
-          "p2": "Sinisiyasat namin ito, kasama ang isang taong hindi gumawa ng unang desisyon kung posible, at sumasagot kami ng aming desisyon sa loob ng {{replyDays}}. Kung may utang pa kami sa organisasyon mo, babayaran namin ito kasabay ng susunod na payout o mas maaga pa.",
+          "p1": "Kung sa tingin mo ay mali ang isang payout, mag-email sa <email>{{email}}</email> sa loob ng {{disputeDays}} pagkatapos namin itong ipadala, o pagkatapos ng petsa ng payout nito kung hindi ito kailanman dumating. Banggitin ang event at sabihin sa amin kung ano sa tingin mo ang mali.",
+          "p2": "Sinisiyasat namin ito, kasama ang isang taong hindi gumawa ng unang desisyon kung posible, at sumasagot kami ng aming desisyon sa loob ng {{replyDays}}. Kung may utang pa kami sa club mo, babayaran namin ito kasabay ng susunod na payout o mas maaga pa.",
           "talkFirst": "Bago dumulog sa korte ang alinmang panig tungkol sa mga tuntuning ito, susubukan muna nating dalawa nang may mabuting loob na ayusin ang usapin sa pamamagitan ng email sa loob ng 30 araw."
         },
         "responsibilities": {
-          "title": "Mga responsibilidad ng organisasyon mo",
-          "p1": "Responsable ang organisasyon mo sa mga kaganapan nito, kasama ang pagpaplano, kaligtasan, accessibility, pagkain, alak, kapasidad, insurance at mga refund, at sa pagsunod sa batas at sa mga patakaran ng paaralan mo.",
-          "p2": "Panatilihing tama ang mga listing ng kaganapan mo, at sabihin sa mga dadalo na ii-scan mo ang kanilang mga tiket ng Wat2Do sa pasukan.",
-          "p3": "Gamitin lang ang mga detalye ng dadalo na nakikita mo sa Wat2Do para patakbuhin ang kaganapan mo. Huwag itong kopyahin, ibenta o ibahagi.",
-          "p4": "Panatilihing ligtas ang login mo sa Wat2Do, at sabihan kami sa <email>{{email}}</email> kung sa tingin mo ay may gumamit nang mali sa page ng organisasyon mo.",
-          "describe": "Ilarawan nang tama ang mga payout: napupunta ang mga ito sa organisasyon mo, hindi sa mga taong chine-check in mo. Huwag ipahiwatig na ang paaralan mo o ang student union ang nagpapatakbo o nag-eendorso sa Wat2Do o sa mga payout na ito."
+          "title": "Mga responsibilidad ng club mo",
+          "p1": "Responsable ang club mo sa mga event nito, kasama ang pagpaplano, kaligtasan, accessibility, pagkain, alak, kapasidad, insurance at mga refund, at sa pagsunod sa batas at sa mga patakaran ng paaralan mo.",
+          "p2": "Panatilihing tama ang mga listing ng event mo, at sabihin sa mga dadalo na ii-scan mo ang kanilang mga tiket ng Wat2Do sa pasukan.",
+          "p3": "Gamitin lang ang mga detalye ng dadalo na nakikita mo sa Wat2Do para patakbuhin ang event mo. Huwag itong kopyahin, ibenta o ibahagi.",
+          "p4": "Panatilihing ligtas ang login mo sa Wat2Do, at sabihan kami sa <email>{{email}}</email> kung sa tingin mo ay may gumamit nang mali sa page ng club mo.",
+          "describe": "Ilarawan nang tama ang mga payout: napupunta ang mga ito sa club mo, hindi sa mga taong chine-check in mo. Huwag ipahiwatig na ang paaralan mo o ang student union ang nagpapatakbo o nag-eendorso sa Wat2Do o sa mga payout na ito."
         },
         "names": {
           "title": "Mga pangalan at logo",
-          "p1": "Puwede naming sabihin sa publiko na kasali ang organisasyon mo, gamit ang pangalan at logo sa Wat2Do page nito. Puwede mong sabihin sa mga tao na gumagamit ng mga tiket ng Wat2Do ang kaganapan mo, pero huwag gamitin ang pangalan o logo ng Wat2Do sa paraang nagpapahiwatig na kami ang nagpapatakbo o nag-i-sponsor ng kaganapan mo."
+          "p1": "Puwede naming sabihin sa publiko na kasali ang club mo, gamit ang pangalan at logo sa Wat2Do page nito. Puwede mong sabihin sa mga tao na gumagamit ng mga tiket ng Wat2Do ang event mo, pero huwag gamitin ang pangalan o logo ng Wat2Do sa paraang nagpapahiwatig na kami ang nagpapatakbo o nag-i-sponsor ng event mo."
         },
         "privacy": {
           "title": "Personal na impormasyon",
-          "p1": "Para patakbuhin ang mga payout, ginagamit namin ang mga rekord ng check-in ng organisasyon mo, ang mga account na may hawak ng mga tiket na ini-scan mo, ang mga pangalan at email address ng mga tagapamahala ng organisasyon mo, at ang payout email ng organisasyon mo. Ginagamit namin ang mga ito para bilangin at suriin ang mga scan, magpadala ng mga payout, pigilan ang pandaraya at itago ang mga rekord na iniaatas ng batas.",
+          "p1": "Para patakbuhin ang mga payout, ginagamit namin ang mga rekord ng check-in ng club mo, ang mga account na may hawak ng mga tiket na ini-scan mo, ang mga pangalan at email address ng mga club manager mo, at ang payout email ng club mo. Ginagamit namin ang mga ito para bilangin at suriin ang mga scan, magpadala ng mga payout, pigilan ang pandaraya at itago ang mga rekord na iniaatas ng batas.",
           "p2": "Ipinapaliwanag ng aming <dataPolicy>Patakaran sa Data</dataPolicy> kung paano namin pinangangasiwaan ang personal na impormasyon, kasama ang sa mga dadalo, at ang mga pagpipilian ng mga tao tungkol dito."
         },
         "changes": {
           "title": "Mga pagbabago at pag-alis",
           "p1": "Puwede naming baguhin ang mga tuntuning ito, kasama ang rate at mga limit, o tuluyang itigil ang mga payout. Ipinopost namin ang bawat pagbabago sa pahinang ito na may bagong petsa ng pagkabisa.",
-          "p2": "Ang pagbabagong magpapababa sa ibinabayad sa mga organisasyon, o ang pagtigil ng mga payout, ay naaangkop lang sa mga petsa ng kaganapan na hindi bababa sa {{noticeDays}} pagkatapos namin itong i-post, at nag-e-email kami sa mga tagapamahala ng organisasyon kapag ipinost namin ito. Naaangkop ang iba pang pagbabago sa mga petsa ng kaganapan pagkatapos namin itong i-post.",
-          "p3": "Walang pagbabagong magpapababa sa mga payout para sa mga petsa ng kaganapan bago ito magkabisa.",
-          "p4": "Puwedeng umalis ang organisasyon mo anumang oras sa pamamagitan ng pag-email sa <email>{{email}}</email> o pag-off ng mga tiket ng Wat2Do para sa mga kaganapan nito. Babayaran pa rin namin ang mga kwalipikadong scan mula bago ito umalis.",
-          "survival": "Kung umalis ang organisasyon mo o matigil ang mga payout, patuloy na naaangkop ang mga bahagi ng mga tuntuning ito tungkol sa mga payout na nakuha na, mga buwis, pagsusuri, pagbawi ng mga payout, at ang bahaging legal.",
+          "p2": "Ang pagbabagong magpapababa sa ibinabayad sa mga club, o ang pagtigil ng mga payout, ay naaangkop lang sa mga petsa ng event na hindi bababa sa {{noticeDays}} pagkatapos namin itong i-post, at nag-e-email kami sa mga club manager kapag ipinost namin ito. Naaangkop ang iba pang pagbabago sa mga petsa ng event pagkatapos namin itong i-post.",
+          "p3": "Walang pagbabagong magpapababa sa mga payout para sa mga petsa ng event bago ito magkabisa.",
+          "p4": "Puwedeng umalis ang club mo anumang oras sa pamamagitan ng pag-email sa <email>{{email}}</email> o pag-off ng mga tiket ng Wat2Do para sa mga event nito. Babayaran pa rin namin ang mga kwalipikadong scan mula bago ito umalis.",
+          "survival": "Kung umalis ang club mo o matigil ang mga payout, patuloy na naaangkop ang mga bahagi ng mga tuntuning ito tungkol sa mga payout na nakuha na, mga buwis, pagsusuri, pagbawi ng mga payout, at ang bahaging legal.",
           "archive": "Itinatago namin ang mga nakaraang bersyon ng mga tuntuning ito, at padadalhan ka namin ng kopya kung mag-email ka sa amin."
         },
         "legal": {
           "title": "Ang bahaging legal",
-          "p1": "Independiyente sa isa't isa ang organisasyon mo at ang Wat2Do. Walang anuman sa mga tuntuning ito ang gumagawa sa alinman sa dalawa na partner, employer, empleyado o ahente ng isa pa.",
-          "p2": "Ibinibigay namin ang check-in scanner ng Wat2Do at ang iba pang bahagi ng site kung ano ang mga ito. Sinisikap naming panatilihing gumagana ang check-in pero hindi namin maipapangakong hindi ito kailanman papalya. Kung pumalya ito habang nagaganap ang kaganapan mo, puwede naming bilangin ang mga check-in na maipapakita sa amin ng organisasyon mo sa ibang paraan, pero hindi namin ito obligasyon.",
-          "p3": "Hangga't pinapayagan ng batas, ang kabuuang pananagutan ng bawat panig sa isa't isa sa ilalim ng mga tuntuning ito ay limitado sa mas malaki sa pagitan ng {{liabilityFloor}} at ng mga payout na ibinayad o inutang namin sa organisasyon mo sa loob ng 12 buwan bago ang paghahabol, at walang panig na mananagot sa mga hindi direktang pagkalugi, gaya ng nawalang kita o gastos ng isang kaganapan. Hindi naaangkop ang mga limitasyong ito sa mga payout na utang namin, o sa pandaraya o sadyang maling gawain.",
+          "p1": "Independiyente sa isa't isa ang club mo at ang Wat2Do. Walang anuman sa mga tuntuning ito ang gumagawa sa alinman sa dalawa na partner, employer, empleyado o ahente ng isa pa.",
+          "p2": "Ibinibigay namin ang check-in scanner ng Wat2Do at ang iba pang bahagi ng site kung ano ang mga ito. Sinisikap naming panatilihing gumagana ang check-in pero hindi namin maipapangakong hindi ito kailanman papalya. Kung pumalya ito habang nagaganap ang event mo, puwede naming bilangin ang mga check-in na maipapakita sa amin ng club mo sa ibang paraan, pero hindi namin ito obligasyon.",
+          "p3": "Hangga't pinapayagan ng batas, ang kabuuang pananagutan ng bawat panig sa isa't isa sa ilalim ng mga tuntuning ito ay limitado sa mas malaki sa pagitan ng {{liabilityFloor}} at ng mga payout na ibinayad o inutang namin sa club mo sa loob ng 12 buwan bago ang paghahabol, at walang panig na mananagot sa mga hindi direktang pagkalugi, gaya ng nawalang kita o gastos ng isang event. Hindi naaangkop ang mga limitasyong ito sa mga payout na utang namin, o sa pandaraya o sadyang maling gawain.",
           "p4": "Ang batas ng Ontario at ang mga pederal na batas ng Canada na naaangkop sa Ontario ang namamahala sa mga tuntuning ito, at ang mga korte ng Ontario ang magpapasya sa anumang hindi pagkakasundo tungkol dito.",
           "delays": "Walang panig na mananagot sa mga pagkaantalang dulot ng mga pangyayaring labas sa makatwiran nitong kontrol, gaya ng mga outage sa aming mga provider o bangko, pero hindi kinakansela ng mga pangyayaring iyon ang mga payout na nakuha na.",
-          "p5": "Kung matuklasan ng korte na hindi maipapatupad ang isang bahagi ng mga tuntuning ito, patuloy na naaangkop ang iba pa. Kung hindi namin agad ipatupad ang isang tuntunin, puwede pa rin namin itong ipatupad sa ibang pagkakataon. Hindi puwedeng ilipat ng organisasyon mo sa iba ang mga karapatan nito sa ilalim ng mga tuntuning ito.",
-          "notices": "Ipinapadala namin ang mga abiso tungkol sa mga tuntuning ito sa mga Wat2Do email address ng mga tagapamahala ng organisasyon mo, at ipinapadala mo naman ang sa iyo sa <email>{{email}}</email>.",
-          "p6": "Ang mga tuntuning ito ang buong kasunduan sa pagitan ng organisasyon mo at ng Wat2Do tungkol sa mga payout. Isinulat namin ang mga ito sa Ingles; kung may pagkakaiba ang isang salin, ang bersyong Ingles ang masusunod."
+          "p5": "Kung matuklasan ng korte na hindi maipapatupad ang isang bahagi ng mga tuntuning ito, patuloy na naaangkop ang iba pa. Kung hindi namin agad ipatupad ang isang tuntunin, puwede pa rin namin itong ipatupad sa ibang pagkakataon. Hindi puwedeng ilipat ng club mo sa iba ang mga karapatan nito sa ilalim ng mga tuntuning ito.",
+          "notices": "Ipinapadala namin ang mga abiso tungkol sa mga tuntuning ito sa mga Wat2Do email address ng mga club manager mo, at ipinapadala mo naman ang sa iyo sa <email>{{email}}</email>.",
+          "p6": "Ang mga tuntuning ito ang buong kasunduan sa pagitan ng club mo at ng Wat2Do tungkol sa mga payout. Isinulat namin ang mga ito sa Ingles; kung may pagkakaiba ang isang salin, ang bersyong Ingles ang masusunod."
         },
         "contact": {
           "title": "Makipag-ugnayan",
-          "p1": "Ipadala ang mga tanong tungkol sa mga tuntuning ito o sa isang payout sa <email>{{email}}</email>, kasama ang pangalan ng organisasyon mo.",
+          "p1": "Ipadala ang mga tanong tungkol sa mga tuntuning ito o sa isang payout sa <email>{{email}}</email>, kasama ang pangalan ng club mo.",
           "formats": "Kung kailangan mo ang mga tuntuning ito sa ibang format, gaya ng malalaking letra, mag-email sa amin at ibibigay namin ito."
         }
       }
@@ -162,11 +162,11 @@
       "title": "Patakaran sa Data",
       "intro": "Ipinapaliwanag ng patakarang ito kung anong personal na impormasyon ang kinokolekta ng Wat2Do, kung bakit, kung kanino namin ito ibinabahagi, kung gaano katagal namin ito itinatago at ang mga pagpipilian mo. Saklaw nito ang wat2do.io at ang bawat school site dito (gaya ng uwaterloo.wat2do.io), ang mga email na ipinapadala namin at ang mga Instagram account na pinapatakbo namin para sa bawat paaralan. Kung may tanong ka, mag-email sa amin sa <email>{{email}}</email>.",
       "summary": {
-        "collect": "Kinokolekta namin ang ibinibigay mo sa amin (ang email, paaralan, kolehiyo at mga interes mo), ang ginagawa mo sa Wat2Do (mga kaganapang sine-save mo o minamarkahan mong Pupunta, mga tiket, mga organisasyong sinusundan mo) at ilang teknikal na detalye, gaya ng naka-scramble na anyo ng IP address mo.",
+        "collect": "Kinokolekta namin ang ibinibigay mo sa amin (ang email, paaralan, faculty at mga interes mo), ang ginagawa mo sa Wat2Do (mga event na sine-save mo o minamarkahan mong Pupunta, mga tiket, mga club na fina-follow mo) at ilang teknikal na detalye, gaya ng naka-scramble na anyo ng IP address mo.",
         "noSale": "Hindi namin ibinebenta ang personal na impormasyon mo, at hindi kami nagpapakita ng mga ad.",
-        "share": "Kapag minarkahan mong Pupunta ang isang kaganapan, makikita ng mga tumitingin dito ang larawan mo sa profile (kung naglagay ka) sa listahan ng mga pupunta, pero hindi kailanman ang pangalan mo. Makikita ng mga organisasyon ang pangalan at email address mo kapag may tiket ka sa kanilang kaganapan. Pinapatakbo para sa amin ng mga kumpanya gaya ng Amazon Web Services, Cloudflare at Google ang ilang bahagi ng Wat2Do, at ang ilan sa kanila ay nasa labas ng Canada.",
+        "share": "Kapag minarkahan mong Pupunta ang isang event, makikita ng mga tumitingin dito ang larawan mo sa profile (kung naglagay ka) sa listahan ng mga pupunta, pero hindi kailanman ang pangalan mo. Makikita ng mga club ang pangalan at email address mo kapag may tiket ka sa kanilang event. Pinapatakbo para sa amin ng mga kumpanya gaya ng Amazon Web Services, Cloudflare at Google ang ilang bahagi ng Wat2Do, at ang ilan sa kanila ay nasa labas ng Canada.",
         "analytics": "Kung tatanggapin mo ang mga opsyonal na cookie, gumagamit kami ng Google Analytics para bilangin ang mga pagbisita. Inaalis namin ang mga code at email address sa mga address ng page na natatanggap nito.",
-        "public": "Gumagamit din kami ng pampublikong impormasyon: mga kaganapan ng organisasyon mula sa mga pampublikong post sa Instagram, at ang mga contact email na inilalathala ng mga organisasyon online.",
+        "public": "Gumagamit din kami ng pampublikong impormasyon: mga event ng club mula sa mga pampublikong post sa Instagram, at ang mga contact email na inilalathala ng mga club online.",
         "choices": "Puwede mong i-off ang aming mga email anumang oras, baguhin ang profile mo sa Settings, at hilingin sa amin na ipakita sa iyo, itama o burahin ang impormasyon mo.",
         "contact": "Ipadala ang mga tanong at kahilingan sa <email>{{email}}</email>."
       },
@@ -179,7 +179,7 @@
         },
         "collect": {
           "title": "Ano ang kinokolekta namin",
-          "p1": "Nakadepende ang kinokolekta namin sa kung paano mo ginagamit ang Wat2Do. Puwede kang mag-browse ng mga kaganapan, organisasyon at posisyon nang walang account, at email address mo lang ang kailangan para sa isang account; ikaw ang bahala kung ano pa ang idaragdag mo. Kinokolekta namin ang impormasyong ito mula sa iyo:",
+          "p1": "Nakadepende ang kinokolekta namin sa kung paano mo ginagamit ang Wat2Do. Puwede kang mag-browse ng mga event, club at posisyon nang walang account, at email address mo lang ang kailangan para sa isang account; ikaw ang bahala kung ano pa ang idaragdag mo. Kinokolekta namin ang impormasyong ito mula sa iyo:",
           "fromYou": {
             "account": {
               "term": "Ang account mo.",
@@ -187,19 +187,19 @@
             },
             "profile": {
               "term": "Ang profile mo.",
-              "text": "Ang paaralan mo, na kinukuha namin mula sa school site kung saan ka nag-sign up, at anumang idinagdag mo: larawan, ang kolehiyo mo, ang mga interes mo, kung nasa unang taon ka at ang wika mo."
+              "text": "Ang paaralan mo, na kinukuha namin mula sa school site kung saan ka nag-sign up, at anumang idinagdag mo: larawan, ang faculty mo, ang mga interes mo, kung nasa unang taon ka at ang wika mo."
             },
             "activity": {
               "term": "Ang ginagawa mo sa Wat2Do.",
-              "text": "Mga kaganapang sine-save mo o minamarkahan mong Pupunta, mga posisyong sine-save mo, mga filter ng kaganapang sine-save mo, mga organisasyong sinusundan mo, mga tiket na nakukuha mo, kung kailan ka chine-check in ng isang organisasyon at mga kahilingan sa refund na ipinapadala mo."
+              "text": "Mga event na sine-save mo o minamarkahan mong Pupunta, mga posisyong sine-save mo, mga filter ng event na sine-save mo, mga club na fina-follow mo, mga tiket na nakukuha mo, kung kailan ka chine-check in ng isang club at mga kahilingan sa refund na ipinapadala mo."
             },
             "submissions": {
               "term": "Ang ipinapadala mo sa amin.",
-              "text": "Mga kaganapan, posisyon at organisasyong isinusumite mo, kasama ang email address mo para masabi namin sa iyo ang aming desisyon, mga poster na ipinapabasa mo sa amin at mga kaganapang iniuulat mo."
+              "text": "Mga event, posisyon at club na isinusumite mo, kasama ang email address mo para masabi namin sa iyo ang aming desisyon, mga poster na ipinapabasa mo sa amin at mga event na iniuulat mo."
             },
             "clubs": {
-              "term": "Kung nagpapatakbo ka ng organisasyon.",
-              "text": "Ang organisasyong pinamamahalaan mo at ang tungkulin mo rito, ang mga email address ng mga taong iniimbitahan mo, ang patunay na ina-upload mo kapag nag-claim ka ng organisasyon, at ang payout email ng organisasyon mo kung kasali ito sa mga payout sa organisasyon."
+              "term": "Kung nagpapatakbo ka ng club.",
+              "text": "Ang club na pinamamahalaan mo at ang tungkulin mo rito, ang mga email address ng mga taong iniimbitahan mo, ang patunay na ina-upload mo kapag nag-claim ka ng club, at ang payout email ng club mo kung kasali ito sa mga payout ng club."
             },
             "promoters": {
               "term": "Kung nagpo-promote ka ng Wat2Do.",
@@ -207,14 +207,14 @@
             },
             "messages": {
               "term": "Mga mensahe.",
-              "text": "Ang isinusulat mo sa aming contact form at sa form para magmungkahi ng negosyo, na dumarating sa aming mga email inbox, at mga mensaheng ipinapadala mo sa aming mga Instagram account."
+              "text": "Ang isinusulat mo sa aming contact form at sa form para magmungkahi ng negosyo, na dumarating sa aming mga email inbox, at mga mensaheng ipinapadala mo sa aming mga Instagram account. Kapag sumulat ka sa amin gamit ang message button sa aming mga page, itinatago namin ang mensahe mo, ang page kung nasaan ka nang ipadala mo ito at alinman sa account mo o sa email address na ibinigay mo sa amin."
             }
           },
           "p2": "Awtomatiko naming kinokolekta ang ilang impormasyon:",
           "automatic": {
             "usage": {
               "term": "Kung paano mo ginagamit ang site.",
-              "text": "Mga click, view at share ng kaganapan, na naka-link sa account mo kapag naka-sign in ka, at kung hindi, sa isang random na ID na tumatagal lang sa isang browser tab. Itinatago rin namin ang mga salitang hinahanap mo at ang mga filter na ginagamit mo, nang hindi ini-link ang mga ito sa iyo. Kung hindi mo tinanggap ang mga opsyonal na cookie, tumatagal lang ang random na ID hanggang i-reload mo o iwan ang page."
+              "text": "Mga click, view at share ng event, na naka-link sa account mo kapag naka-sign in ka, at kung hindi, sa isang random na ID na tumatagal lang sa isang browser tab. Itinatago rin namin ang mga salitang hinahanap mo at ang mga filter na ginagamit mo, nang hindi ini-link ang mga ito sa iyo. Kung hindi mo tinanggap ang mga opsyonal na cookie, tumatagal lang ang random na ID hanggang i-reload mo o iwan ang page."
             },
             "network": {
               "term": "Device at network.",
@@ -228,16 +228,16 @@
           "p3": "Kinokolekta rin namin ang impormasyon mula sa mga pampublikong mapagkukunan:",
           "public": {
             "posts": {
-              "term": "Mga post ng organisasyon.",
-              "text": "Binabasa namin ang mga pampublikong post sa Instagram ng mga organisasyon ng estudyante para ilista ang kanilang mga kaganapan at posisyon. Itinatago namin ang text, mga larawan at video ng bawat post, ang account na nag-post nito at ang mga username na naka-tag dito, at kinokopya namin ang mga profile picture ng mga organisasyon para gamitin bilang kanilang logo."
+              "term": "Mga post ng club.",
+              "text": "Binabasa namin ang mga pampublikong post sa Instagram ng mga club ng estudyante para ilista ang kanilang mga event at posisyon. Itinatago namin ang text, mga larawan at video ng bawat post, ang account na nag-post nito at ang mga username na naka-tag dito, at kinokopya namin ang mga profile picture ng mga club para gamitin bilang kanilang logo."
             },
             "contacts": {
-              "term": "Mga contact detail ng organisasyon.",
-              "text": "Kinokolekta namin ang mga email address na inilalathala ng mga organisasyon sa sarili nilang mga page at sa mga direktoryo ng paaralan, para maimbitahan namin silang i-claim ang kanilang Wat2Do page."
+              "term": "Mga contact detail ng club.",
+              "text": "Kinokolekta namin ang mga email address na inilalathala ng mga club sa sarili nilang mga page at sa mga direktoryo ng paaralan, para maimbitahan namin silang i-claim ang kanilang Wat2Do page."
             },
             "instagram": {
               "term": "Mga Instagram account.",
-              "text": "Nakakatanggap ang aming mga school account ng mga notification at mensahe, at binabasa namin ang mga listahan ng mga account na sinusundan ng mga organisasyon para makahanap ng iba pang organisasyon. Itinatago namin ang mga handle at pangalan ng mga pampublikong account na baka sundan namin."
+              "text": "Nakakatanggap ang aming mga school account ng mga notification at mensahe, at binabasa namin ang mga listahan ng mga account na fina-follow ng mga club para makahanap ng iba pang club. Itinatago namin ang mga handle at pangalan ng mga pampublikong account na baka i-follow namin."
             },
             "feedback": {
               "term": "Mga pampublikong post tungkol sa mga app para sa estudyante.",
@@ -250,34 +250,34 @@
           "p1": "Ginagamit lang namin ang personal na impormasyon para sa mga layuning ito:",
           "purposes": {
             "account": "Para patakbuhin ang account mo, i-sign in ka at panatilihin kang naka-sign in.",
-            "show": "Para ipakita sa iyo kung ano ang nangyayari sa paaralan mo, at ang mga kaganapang na-save mo, minarkahan mong Pupunta o may hawak kang tiket.",
-            "emails": "Para ipadala ang mga email na kontrolado mo: ang pang-umagang email ng mga kaganapan, mga paalala bago ang mga kaganapang minarkahan mong Pupunta at mga alerto kapag may nagbago sa isa sa mga ito. Nagpapadala rin kami ng mga email na kailangan mo, gaya ng mga sign-in code, tiket at ang aming mga desisyon sa mga isinumite mo.",
-            "tickets": "Para mag-isyu ng mga tiket at hayaan ang mga organisasyon na i-check in ka.",
-            "payouts": "Para bayaran ang mga promoter at organisasyong kasali sa aming mga payout program, at para itago ang mga rekord na iniaatas ng batas.",
+            "show": "Para ipakita sa iyo kung ano ang nangyayari sa paaralan mo, at ang mga event na na-save mo, minarkahan mong Pupunta o may hawak kang tiket.",
+            "emails": "Para ipadala ang mga email na kontrolado mo: ang morning email ng mga event, mga paalala bago ang mga event na minarkahan mong Pupunta at mga alerto kapag may nagbago sa isa sa mga ito. Nagpapadala rin kami ng mga email na kailangan mo, gaya ng mga sign-in code, tiket at ang aming mga desisyon sa mga isinumite mo.",
+            "tickets": "Para mag-isyu ng mga tiket at hayaan ang mga club na i-check in ka.",
+            "payouts": "Para bayaran ang mga promoter at club na kasali sa aming mga payout program, at para itago ang mga rekord na iniaatas ng batas.",
             "safety": "Para panatilihing ligtas ang Wat2Do: para limitahan ang pang-aabuso, matukoy ang mga pekeng account, click at scan, at imbestigahan ang mga problema.",
             "improve": "Para bilangin ang mga pagbisita at makita kung aling mga page at feature ang ginagamit ng mga tao, gamit ang Google Analytics at ang sarili naming mga rekord ng click, para maayos at mapahusay namin ang mga ito.",
-            "clubs": "Para ilista ang mga kaganapan ng organisasyon, imbitahan ang mga organisasyon na i-claim ang kanilang mga page at sagutin ang mga mensahe sa aming mga Instagram account.",
+            "clubs": "Para ilista ang mga event ng club, imbitahan ang mga club na i-claim ang kanilang mga page at sagutin ang mga mensahe sa aming mga Instagram account.",
             "law": "Para sumunod sa batas at sagutin ang mga legal na kahilingan."
           },
-          "p2": "Gumagamit ng AI ang ilan sa gawaing ito. Binabasa ng Claude, isang model na gawa ng Anthropic, ang mga pampublikong post ng organisasyon at ang mga mensaheng natatanggap ng aming mga Instagram account, para ilista ang mga kaganapan at tumulong na magpasya kung paano sasagot. Binabasa ng mga model ng OpenAI ang mga poster na ipinapabasa mo sa amin. Wala sa mga ito ang nagpapasya ng anuman tungkol sa iyo na may legal o katulad na malaking epekto.",
+          "p2": "Gumagamit ng AI ang ilan sa gawaing ito. Binabasa ng Claude, isang model na gawa ng Anthropic, ang mga pampublikong post ng club at ang mga mensaheng natatanggap ng aming mga Instagram account, para ilista ang mga event at tumulong na magpasya kung paano sasagot. Binabasa ng mga model ng OpenAI ang mga poster na ipinapabasa mo sa amin. Wala sa mga ito ang nagpapasya ng anuman tungkol sa iyo na may legal o katulad na malaking epekto.",
           "messageButton": "Kapag sumulat ka sa amin gamit ang message button sa aming mga page, isang AI ang sasagot sa iyo: ang Claude, na gawa ng Anthropic. Itinatago namin ang mensahe mo at ang sagot ng AI, at maaaring basahin ng isang tao sa aming team ang dalawa. Huwag maglagay ng pribadong impormasyon sa mga mensaheng ito.",
           "training": "Hindi namin ginagamit ang personal na impormasyon mo para mag-train ng mga AI model.",
           "p3": "Hindi namin ibinebenta o pinauupahan ang personal na impormasyon, at hindi namin ito ginagamit para sa advertising."
         },
         "emails": {
           "title": "Mga email",
-          "p1": "Dalawang uri ng email ang ipinapadala namin. Laging dumarating ang mga email na kailangan mo, gaya ng mga sign-in code, tiket, mga desisyon sa mga isinumite mo at mga sagot sa iyo. Naka-on na pagka-sign up mo ang mga notification email tungkol sa mga kaganapan (ang pang-umagang email, mga paalala at mga alerto sa pagbabago), at puwede mong i-off ang bawat isa sa Settings o gamit ang unsubscribe link sa email mismo. Humihinto kami sa loob ng 10 business day, at kadalasan ay agad-agad.",
-          "inbox": "Nagtatago rin kami ng maikling kopya ng mga email na ito, at ng mga email tungkol sa mga ticket, isinumite, at imbitasyon sa organisasyon mo, sa iyong Mga Abiso sa Wat2Do (sa likod ng icon ng kampana), at binubura namin ang bawat kopya pagkalipas ng {{inboxDays}}.",
-          "p2": "Nag-e-email din kami sa mga organisasyon sa mga address na inilalathala nila, tungkol sa sarili nilang Wat2Do page. Puwedeng hilingin ng isang organisasyon na tumigil kami anumang oras."
+          "p1": "Dalawang uri ng email ang ipinapadala namin. Laging dumarating ang mga email na kailangan mo, gaya ng mga sign-in code, tiket, mga desisyon sa mga isinumite mo at mga sagot sa iyo. Naka-on na pagka-sign up mo ang mga notification email tungkol sa mga event (ang morning email, mga paalala at mga alerto sa pagbabago), at puwede mong i-off ang bawat isa sa Settings o gamit ang unsubscribe link sa email mismo. Humihinto kami sa loob ng 10 business day, at kadalasan ay agad-agad.",
+          "inbox": "Nagtatago rin kami ng maikling kopya ng mga email na ito, at ng mga email tungkol sa mga tiket, isinumite at imbitasyon mo sa club, sa mga notification mo sa Wat2Do (sa likod ng icon ng kampana), at binubura namin ang bawat kopya pagkalipas ng {{inboxDays}}.",
+          "p2": "Nag-e-email din kami sa mga club sa mga address na inilalathala nila, tungkol sa sarili nilang Wat2Do page. Puwedeng hilingin ng isang club na tumigil kami anumang oras."
         },
         "sharing": {
           "title": "Sino ang nakakakita nito, at kanino namin ito ibinabahagi",
           "p1": "Nakikita ng iba ang ilan sa mga ginagawa mo sa Wat2Do:",
           "visible": {
-            "going": "Kapag minarkahan mong Pupunta ang isang kaganapan, makikita ng mga tumitingin dito ang larawan mo sa profile sa listahan ng mga pupunta, maliban kung may tiket ka rito. Kung wala kang inilagay na larawan, isang simpleng silweta ang ipapakita para sa iyo. Hindi nila kailanman makikita ang pangalan o email address mo. Makikita ng lahat kung ilang tao ang pupunta.",
-            "tickets": "Kapag may tiket ka, makikita ng organisasyong nagpapatakbo ng kaganapan ang pangalan mo (o ang simula ng email address mo), ang email address mo, ang code ng tiket mo, kung kailan ka na-check in at anumang kahilingan sa refund.",
-            "teams": "Nakikita ng mga taong namamahala sa iisang organisasyon ang mga pangalan, email address at larawan ng isa't isa.",
-            "submissions": "Pampubliko ang mga kaganapan, posisyon at organisasyong inilalathala namin mula sa mga isinumite mo, pero hindi ang email address mo."
+            "going": "Kapag minarkahan mong Pupunta ang isang event, makikita ng mga tumitingin dito ang larawan mo sa profile sa listahan ng mga pupunta, maliban kung may tiket ka rito. Kung wala kang inilagay na larawan, isang simpleng silweta ang ipapakita para sa iyo. Hindi nila kailanman makikita ang pangalan o email address mo. Makikita ng lahat kung ilang tao ang pupunta.",
+            "tickets": "Kapag may tiket ka, makikita ng club na nagpapatakbo ng event ang pangalan mo (o ang simula ng email address mo), ang email address mo, ang code ng tiket mo, kung kailan ka na-check in at anumang kahilingan sa refund.",
+            "teams": "Nakikita ng mga taong namamahala sa iisang club ang mga pangalan, email address at larawan ng isa't isa.",
+            "submissions": "Pampubliko ang mga event, posisyon at club na inilalathala namin mula sa mga isinumite mo, pero hindi ang email address mo."
           },
           "p2": "Ibinabahagi namin ang personal na impormasyon sa mga kumpanyang nagpapatakbo ng ilang bahagi ng Wat2Do para sa amin, at ang kailangan lang ng bawat isa para sa gawaing iyon ang ibinabahagi namin:",
           "providers": {
@@ -291,7 +291,7 @@
             },
             "google": {
               "term": "Google:",
-              "text": "Google sign-in, Google Analytics at ang mga mapa sa mga page ng kaganapan."
+              "text": "Google sign-in, Google Analytics at ang mga mapa sa mga page ng event."
             },
             "ai": {
               "term": "Anthropic at OpenAI:",
@@ -299,7 +299,7 @@
             },
             "stripe": {
               "term": "Stripe:",
-              "text": "tumatanggap ng bayad kapag nagbebenta ng tiket ang isang organisasyon. Natatanggap ng Stripe ang email address at mga detalye ng card ng mamimili at ginagamit din nito ang mga ito sa ilalim ng sarili nitong privacy policy; hindi namin kailanman nakikita o iniimbak ang mga card number."
+              "text": "tumatanggap ng bayad kapag nagbebenta ng tiket ang isang club. Natatanggap ng Stripe ang email address at mga detalye ng card ng mamimili at ginagamit din nito ang mga ito sa ilalim ng sarili nitong privacy policy; hindi namin kailanman nakikita o iniimbak ang mga card number."
             },
             "github": {
               "term": "GitHub:",
@@ -311,7 +311,7 @@
             },
             "maps": {
               "term": "Mga serbisyo ng OpenStreetMap:",
-              "text": "nagbibigay ng mga larawan ng mapa at hinahanap sa mapa ang mga address ng kaganapan."
+              "text": "nagbibigay ng mga larawan ng mapa at hinahanap sa mapa ang mga address ng event."
             },
             "bank": {
               "term": "Ang aming bangko:",
@@ -380,7 +380,7 @@
               "text": "nag-e-expire ang mga code pagkalipas ng {{codeMinutes}}, at nagtatapos ang isang session {{sessionDays}} pagkatapos mo itong huling gamitin."
             },
             "activity": {
-              "term": "Pupunta, na-save na kaganapan at posisyon, sinusundan at tiket:",
+              "term": "Pupunta, mga na-save na event at posisyon, mga fina-follow at mga tiket:",
               "text": "hanggang alisin mo ang mga ito o burahin ang account mo."
             },
             "usage": {
@@ -396,8 +396,8 @@
               "text": "anim na taon pagkatapos ng payout, gaya ng iniaatas ng batas sa buwis ng Canada."
             },
             "outreach": {
-              "term": "Mga contact detail ng organisasyon:",
-              "text": "kasama ang aming mga tala kung nakipag-ugnayan kami sa organisasyon. Kung hihilingin ng isang organisasyon, titigil kami sa pakikipag-ugnayan dito at buburahin namin ang mga contact detail nito."
+              "term": "Mga contact detail ng club:",
+              "text": "kasama ang aming mga tala kung nakipag-ugnayan kami sa club. Kung hihilingin ng isang club, titigil kami sa pakikipag-ugnayan dito at buburahin namin ang mga contact detail nito."
             },
             "messages": {
               "term": "Mga mensahe:",
@@ -418,9 +418,9 @@
           "title": "Ang mga pagpipilian at karapatan mo",
           "p1": "Nang mag-isa, puwede mong:",
           "choices": {
-            "emails": "I-off ang pang-umagang email, mga paalala at mga alerto sa pagbabago sa Settings, o gamit ang unsubscribe link sa alinman sa mga ito. Darating pa rin ang mga sign-in code at tiket, dahil kailangan mo ang mga ito.",
-            "profile": "Baguhin ang larawan, paaralan, kolehiyo, mga interes at wika mo sa Settings.",
-            "activity": "Alisin ang markang Pupunta, alisin ang mga na-save na kaganapan at i-unfollow ang mga organisasyon kahit kailan mo gusto.",
+            "emails": "I-off ang morning email, mga paalala at mga alerto sa pagbabago sa Settings, o gamit ang unsubscribe link sa alinman sa mga ito. Darating pa rin ang mga sign-in code at tiket, dahil kailangan mo ang mga ito.",
+            "profile": "Baguhin ang larawan, paaralan, faculty, mga interes at wika mo sa Settings.",
+            "activity": "Alisin ang markang Pupunta, alisin ang mga na-save na event at i-unfollow ang mga club kahit kailan mo gusto.",
             "analytics": "I-block ang mga Google Analytics cookie sa browser mo."
           },
           "p2": "Puwede mo ring hilingin sa amin na:",
@@ -437,9 +437,9 @@
         },
         "others": {
           "title": "Kung hindi ka gumagamit ng Wat2Do",
-          "p1": "Ang ilang impormasyong hawak namin ay tungkol sa mga taong hindi gumagamit ng Wat2Do: mga username na naka-tag sa pampublikong post ng isang organisasyon, mga mensaheng ipinadala sa aming mga Instagram account at mga email address ng organisasyon na inilathala online.",
-          "p2": "Kapag nag-message ka sa isa sa aming mga Instagram account, binabasa namin ang mensahe mo at anumang post na ibinahagi mo para masagot ito, at tumutulong ang AI na magpasya kung paano. Nagtatago kami ng maikling rekord ng bawat usapan (ang pangalan ng account at ang pinakabagong mensahe) para malaman namin kung alin ang nasagot na namin, at ang mga salita ng isang organisasyon kapag hiniling nito na ayusin namin ang isa sa mga listing nito. Hindi namin kailanman isinusulat ang text ng mensahe sa aming mga log.",
-          "p3": "Pareho ang mga karapatan mo sa iba: puwede mong itanong kung ano ang hawak namin tungkol sa iyo at hilingin sa aming alisin ito. Puwede ring hilingin ng isang organisasyon na huwag itong isama sa aming mga Instagram post, o na tumigil kami sa pakikipag-ugnayan dito."
+          "p1": "Ang ilang impormasyong hawak namin ay tungkol sa mga taong hindi gumagamit ng Wat2Do: mga username na naka-tag sa pampublikong post ng isang club, mga mensaheng ipinadala sa aming mga Instagram account at mga email address ng club na inilathala online.",
+          "p2": "Kapag nag-message ka sa isa sa aming mga Instagram account, binabasa namin ang mensahe mo at anumang post na ibinahagi mo para masagot ito, at tumutulong ang AI na magpasya kung paano. Nagtatago kami ng maikling rekord ng bawat usapan (ang pangalan ng account at ang pinakabagong mensahe) para malaman namin kung alin ang nasagot na namin, at ang mga salita ng isang club kapag hiniling nito na ayusin namin ang isa sa mga listing nito. Hindi namin kailanman isinusulat ang text ng mensahe sa aming mga log.",
+          "p3": "Pareho ang mga karapatan mo sa iba: puwede mong itanong kung ano ang hawak namin tungkol sa iyo at hilingin sa aming alisin ito. Puwede ring hilingin ng isang club na huwag itong isama sa aming mga Instagram post, o na tumigil kami sa pakikipag-ugnayan dito."
         },
         "children": {
           "title": "Mga bata",

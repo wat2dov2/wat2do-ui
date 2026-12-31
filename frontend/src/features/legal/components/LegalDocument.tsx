@@ -87,7 +87,7 @@ export function LegalDocument({ name, values, controls }: LegalDocumentProps) {
 
         <nav aria-label={t("legal.common.contents")}>
           <Section variant="divided" title={t("legal.common.contents")}>
-            <ol className="list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
+            <ol className="list-decimal space-y-1.5 ps-5 text-sm text-muted-foreground">
               {sections.map(([id]) => (
                 <li key={id}>
                   <Link variant="muted" href={`#${id}`}>
@@ -152,7 +152,7 @@ function LegalParagraph({ children }: { children: ReactNode }) {
 
 function LegalList({ children }: { children: ReactNode }) {
   return (
-    <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+    <ul className="list-disc space-y-2 ps-5 text-sm leading-relaxed text-muted-foreground">
       {children}
     </ul>
   );

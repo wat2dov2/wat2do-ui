@@ -30,16 +30,16 @@ export function ProfileHeader({ avatar, identity, controls }: ProfileHeaderProps
       <Stack direction="horizontal" gap={5} align="center">
         {avatar}
         <Stack gap={1} className="min-w-0 flex-1">
-          <h1 className="truncate text-2xl font-semibold text-foreground">
+          <h1 dir="auto" className="truncate text-2xl font-semibold text-foreground">
             {identity ? identity.name : <SkeletonLine className="w-48" />}
           </h1>
-          <p className="truncate text-sm text-muted-foreground">
+          <p dir="auto" className="truncate text-sm text-muted-foreground">
             {identity ? identity.email : <SkeletonLine className="w-56" />}
           </p>
           {identity?.schoolName !== null ? (
             <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
               <GraduationCap aria-hidden="true" className="size-4 shrink-0" />
-              <span className="min-w-0 flex-1 truncate">
+              <span dir="auto" className="min-w-0 flex-1 truncate">
                 {identity ? identity.schoolName : <SkeletonLine className="w-40" />}
               </span>
             </p>

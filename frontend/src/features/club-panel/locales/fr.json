@@ -1,12 +1,12 @@
 {
   "clubPanel": {
-    "backToPanel": "Retour au panneau de l'organisation",
-    "title": "Panneau de l'organisation",
-    "description": "Gérez les événements, les postes et les membres de votre organisation",
-    "eventsDesc": "Les événements de votre organisation et leurs billets",
-    "positionsDesc": "Les postes ouverts de votre organisation",
-    "members": "Équipe de direction",
-    "membersDesc": "Gérer les membres de l'organisation",
+    "backToPanel": "Retour au panneau du club",
+    "title": "Panneau du club",
+    "description": "Gérez les événements, les postes et les membres de votre club",
+    "eventsDesc": "Les événements de votre club et leurs billets",
+    "positionsDesc": "Les postes ouverts de votre club",
+    "members": "Équipe de gestion",
+    "membersDesc": "Gérer les membres du club",
     "counts": {
       "upcomingEvents": "Événements à venir",
       "openPositions": "Postes ouverts",
@@ -15,54 +15,54 @@
     "preview": {
       "open": "Aperçu",
       "badge": "Aperçu",
-      "title": "Votre organisation vue par les visiteurs",
+      "title": "Votre club vu par les visiteurs",
       "description": "Les boutons ne fonctionnent pas dans l'aperçu."
     },
     "memberColumns": {
       "name": "Nom",
-      "email": "Email",
+      "email": "Courriel",
       "role": "Rôle",
-      "joined": "Rejoint",
-      "requested": "Demandé"
+      "joined": "Ajouté le",
+      "requested": "Demandé le"
     },
     "noMembersYet": "Aucun membre pour le moment",
-    "noMembersDesc": "Ajoutez des membres à votre organisation pour les voir ici",
-    "enterEmail": "Entrer l'adresse e-mail",
-    "removeMemberConfirm": "Êtes-vous sûr de vouloir supprimer ce membre ? Il perdra l'accès en tant que gestionnaire de cette organisation.\n\nCourriel : {{email}}",
-    "addSuccess": "Membre ajouté avec succès !",
-    "removeSuccess": "Membre supprimé avec succès !",
-    "noActiveClubSelected": "Aucune organisation active sélectionnée",
-    "noActiveClubSelectedDesc": "Vous n'avez actuellement aucun profil d'organisation actif configuré. Veuillez d'abord sélectionner ou rejoindre une organisation.",
-    "inviteOrAddManager": "Inviter ou Ajouter un Gestionnaire",
-    "inviteOrAddManagerDesc": "Invitez n'importe quelle adresse e-mail pour aider à gérer votre organisation. Elle sera ajoutée automatiquement si elle s'inscrit ou se connecte.",
+    "noMembersDesc": "Ajoutez des membres à votre club pour les voir ici",
+    "enterEmail": "Entrez un courriel",
+    "removeMemberConfirm": "Voulez-vous vraiment retirer ce membre ? Il ne pourra plus gérer ce club.\n\nCourriel : {{email}}",
+    "addSuccess": "Membre ajouté !",
+    "removeSuccess": "Membre retiré !",
+    "noActiveClubSelected": "Aucun club choisi",
+    "noActiveClubSelectedDesc": "Vous ne gérez aucun club pour le moment. Choisissez ou rejoignez d'abord un club.",
+    "inviteOrAddManager": "Inviter ou ajouter un gestionnaire",
+    "inviteOrAddManagerDesc": "Invitez une personne par courriel pour vous aider à gérer votre club. Elle sera ajoutée automatiquement quand elle s'inscrira ou se connectera.",
     "sending": "Envoi en cours...",
-    "inviteAddManagerButton": "Inviter / Ajouter un Gestionnaire",
-    "currentlyAuthorizedManagers": "Gestionnaires autorisés actuellement pour",
-    "searchManagersPlaceholder": "Rechercher des gestionnaires par nom ou e-mail...",
-    "loadingClubMembers": "Chargement des membres de l'organisation...",
+    "inviteAddManagerButton": "Inviter ou ajouter",
+    "currentlyAuthorizedManagers": "Gestionnaires actuels",
+    "searchManagersPlaceholder": "Rechercher par nom ou courriel...",
+    "loadingClubMembers": "Chargement des membres du club...",
     "pendingInvitations": "Invitations en attente ({{count}})",
-    "pendingInvitationsDesc": "Utilisateurs qui ont été invités à gérer cette organisation mais ne se sont pas encore inscrits ou connectés.",
-    "emailAddress": "Adresse e-mail",
+    "pendingInvitationsDesc": "Les personnes invitées à gérer ce club qui ne se sont pas encore inscrites ou connectées.",
+    "emailAddress": "Adresse courriel",
     "invitedAt": "Invité le",
     "expiresAt": "Expire le",
     "revokeInvitationTitle": "Révoquer l'invitation",
     "roleOwner": "Propriétaire",
-    "roleOfficer": "Officier",
+    "roleOfficer": "Responsable",
     "roleMember": "Membre",
-    "remove": "Supprimer",
+    "remove": "Retirer",
     "joinDiscord": "Rejoindre le serveur Discord",
     "invitationSentSuccess": "Invitation envoyée à {{email}} !",
-    "revokeInvitationConfirm": "Êtes-vous sûr de vouloir révoquer l'invitation pour {{email}} ?",
-    "addManagerFailed": "Échec de l'ajout du responsable ou de l'envoi de l'invitation.",
-    "invitationRevokedSuccess": "Invitation révoquée avec succès !",
-    "revokeInvitationFailed": "Échec de la révocation de l'invitation.",
-    "loadManagementFailed": "Échec du chargement des détails de gestion.",
+    "revokeInvitationConfirm": "Voulez-vous vraiment révoquer l'invitation de {{email}} ?",
+    "addManagerFailed": "Impossible d'ajouter le gestionnaire ou d'envoyer l'invitation.",
+    "invitationRevokedSuccess": "Invitation révoquée !",
+    "revokeInvitationFailed": "Impossible de révoquer l'invitation.",
+    "loadManagementFailed": "Impossible de charger l'équipe de gestion.",
     "payoutsDesc": "Recevez l'argent des billets via Stripe",
     "payouts": {
       "title": "Versements",
-      "intro": "Quand votre organisation vend des billets, l'argent arrive directement sur son compte bancaire via Stripe.",
-      "fees": "Stripe garde environ 2,9 % + 30 ¢ par commande. Le reste revient à votre organisation.",
-      "timing": "Stripe envoie automatiquement l'argent sur votre compte bancaire, généralement quelques jours ouvrés après chaque vente. Le premier versement peut prendre de 7 à 14 jours.",
+      "intro": "Quand votre club vend des billets, l'argent arrive directement sur son compte bancaire via Stripe.",
+      "fees": "Stripe garde environ 2,9 % + 30 ¢ par commande. Le reste revient à votre club.",
+      "timing": "Stripe envoie automatiquement l'argent sur votre compte bancaire, généralement quelques jours ouvrables après chaque vente. Le premier versement peut prendre de 7 à 14 jours.",
       "currency": "Vos billets sont vendus en {{currency}}.",
       "setUp": "Configurer les versements",
       "continueSetup": "Continuer la configuration",
@@ -71,19 +71,19 @@
       "states": {
         "notConnected": {
           "label": "Non configuré",
-          "description": "Environ 5 minutes sur la page sécurisée de Stripe : le compte bancaire de votre organisation et la pièce d'identité d'un responsable."
+          "description": "Environ 5 minutes sur la page sécurisée de Stripe : le compte bancaire de votre club et la pièce d'identité d'un responsable."
         },
         "inProgress": {
           "label": "Presque fini",
-          "description": "Stripe a besoin de quelques informations de plus avant que votre organisation puisse accepter des paiements."
+          "description": "Stripe a besoin de quelques informations de plus avant que votre club puisse accepter des paiements."
         },
         "payoutsPaused": {
           "label": "Action requise",
-          "description": "Votre organisation peut vendre des billets, mais Stripe a besoin de plus d'informations avant de pouvoir envoyer l'argent sur votre compte bancaire."
+          "description": "Votre club peut vendre des billets, mais Stripe a besoin de plus d'informations avant de pouvoir envoyer l'argent sur votre compte bancaire."
         },
         "ready": {
           "label": "Prêt",
-          "description": "Votre organisation peut vendre des billets. Les versements arrivent automatiquement sur votre compte bancaire."
+          "description": "Votre club peut vendre des billets. Les versements arrivent automatiquement sur votre compte bancaire."
         }
       }
     },

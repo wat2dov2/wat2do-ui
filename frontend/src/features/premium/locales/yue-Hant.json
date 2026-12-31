@@ -2,7 +2,7 @@
   "premium": {
     "name": "Wat's Next",
     "headline": "每個值得去嘅求職活動。",
-    "intro": "你學校嘅求職活動，加埋另外 {{schools}} 間學校嘅網上同開放活動。每月只需 {{price}}。",
+    "intro": "你學校嘅求職活動，加埋另外 {{schools}} 間學校喺網上或者歡迎外校生嘅活動。每月只需 {{price}}。",
     "tag": {
       "hello": "你好",
       "myNameIs": "我叫"
@@ -12,7 +12,7 @@
       "month": "每月 {{price}}",
       "monthNote": "隨時可以取消",
       "term": "每四個月 {{price}}",
-      "termNote": "即係每月 {{price}}",
+      "termNote": "一次過四個月，即係每月 {{price}}",
       "join": "加入，{{plan}}"
     },
     "testMode": {
@@ -29,8 +29,8 @@
     "list": {
       "events": "個求職活動",
       "events_other": "個求職活動",
-      "positions": "個求職職位",
-      "positions_other": "個求職職位",
+      "positions": "個職位",
+      "positions_other": "個職位",
       "searchPlaceholder": "搜尋公司、範疇或學會",
       "fields": "按範疇篩選",
       "allSchools": "所有學校",
@@ -46,10 +46,10 @@
       "mcat": "MCAT 備試",
       "lsat": "LSAT 備試",
       "finance": "金融",
-      "quant": "量化",
+      "quant": "Quant",
       "law": "法律",
       "engineering": "工程",
-      "networking": "人脈",
+      "networking": "職場交流",
       "resume_interview": "履歷同面試",
       "hackathon": "黑客松",
       "general_career": "職業入門"
@@ -84,7 +84,7 @@
     },
     "pointer": {
       "title": "想搵校園以外嘅活動？",
-      "text": "Wat's Next 仲有另外 {{schools}} 間學校嘅網上同開放求職活動。",
+      "text": "Wat's Next 仲有另外 {{schools}} 間學校喺網上或者歡迎外校生嘅求職活動。",
       "action": "去睇下"
     },
     "data": {
@@ -93,7 +93,7 @@
       "getKey": "攞密鑰，{{plan}}",
       "manageKeys": "管理你嘅密鑰",
       "joined": "你已經加入咗。整第一條密鑰就可以開始。",
-      "recordTitle": "一筆記錄",
+      "recordTitle": "一筆紀錄",
       "recordText": "一個真實嘅活動，同 API 傳出嚟嘅一模一樣。只有事實：冇帖文、圖片或者電郵。",
       "tryTitle": "試下",
       "tryText": "呢個請求會搵網上嘅科技活動。將 w2d_your_key 換成你自己嘅密鑰。",
@@ -109,7 +109,7 @@
         "cursor": "上次回應嘅 next_cursor，用嚟攞下一頁"
       },
       "limitsTitle": "限制",
-      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆記錄。"
+      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆紀錄。"
     },
     "billing": {
       "tab": "帳單",

@@ -2,13 +2,13 @@
   "auth": {
     "heading": "Découvrez ce qui se passe sur le campus.",
     "loginRequired": "Connexion requise",
-    "description": "Connectez-vous ou créez un compte pour enregistrer des événements, personnaliser votre fil d'actualités et découvrir ce qui se passe sur le campus.",
-    "emailLabel": "Adresse e-mail",
+    "description": "Connectez-vous ou créez un compte pour enregistrer des événements, personnaliser votre fil et découvrir ce qui se passe sur le campus.",
+    "emailLabel": "Adresse courriel",
     "emailPlaceholder": "vous@{{domain}}",
     "emailHint": {
-      "at": "Ajoutez le @ et votre établissement, comme @{{example}}",
+      "at": "Ajoutez le @ et votre école, comme @{{example}}",
       "oneAt": "Gardez un seul @",
-      "space": "Retirez l’espace",
+      "space": "Retirez l'espace",
       "start": "Ajoutez la partie avant le @",
       "dots": "Vérifiez les points et les virgules",
       "school": "Complétez la partie après le @, comme {{example}}",
@@ -19,10 +19,10 @@
     "googleRedirecting": "Ouverture de Google...",
     "googleCompleting": "Finalisation de la connexion Google...",
     "googleCallbackDescription": "Finalisation sécurisée de votre connexion Google.",
-    "googleError": "La connexion Google n’a pas pu être finalisée. Veuillez réessayer.",
+    "googleError": "La connexion Google n'a pas pu être finalisée. Veuillez réessayer.",
     "googleWindowOpen": "Terminez dans la fenêtre Google...",
-    "googleWindowBlocked": "Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres pop-up pour ce site, ou continuez avec votre e-mail.",
-    "orContinueWithEmail": "ou continuer avec l’adresse courriel",
+    "googleWindowBlocked": "Votre navigateur a bloqué la fenêtre Google. Autorisez les fenêtres contextuelles pour ce site, ou continuez avec votre courriel.",
+    "orContinueWithEmail": "ou par courriel",
     "skipToOnboarding": "Continuer sans se connecter",
     "verifyOtp": "Vérifier le code",
     "resendOtp": "Renvoyer le code",
@@ -40,26 +40,26 @@
     "backToLogin": "Retour à la connexion",
     "callbackDescription": "Confirmer la connexion pour {{email}}.",
     "callbackContinue": "Continuer la connexion",
-    "consentHeading": "Données, sécurité et votre fil d'actualité du campus",
-    "consentDescription": "Comment nous maintenons la découverte des événements sûre et utile pour les étudiants.",
+    "consentHeading": "Données, sécurité et votre fil du campus",
+    "consentDescription": "Ce que nous faisons pour que la recherche d'événements reste sûre et utile aux étudiants.",
     "consentControlData": "Vous contrôlez les données de votre profil et pouvez mettre à jour ou supprimer votre compte à tout moment.",
     "consentNoSell": "Nous ne vendons pas vos données à des tiers ou à des courtiers en données.",
-    "consentAnonymized": "Nous pouvons analyser les modèles d'utilisation anonymisés pour améliorer la découverte des événements.",
+    "consentAnonymized": "Nous pouvons analyser des données d'utilisation anonymisées pour améliorer la recherche d'événements.",
     "consentAgreeTerms": "J'accepte les conditions de la plateforme et la politique d'utilisation acceptable pour la découverte des événements sur le campus.",
-    "consentSubscribeUpdates": "Abonnez-vous pour recevoir occasionnellement des mises à jour sur les nouvelles fonctionnalités et les événements importants du campus.",
+    "consentSubscribeUpdates": "Recevoir de temps en temps les nouveautés du site et les grands événements du campus.",
     "signedInAs": "Connecté en tant que",
     "signedInHeading": "Vous êtes connecté.",
     "signedInDescription": "Vous pouvez fermer cette fenêtre et reprendre là où vous en étiez.",
     "signupPrompt": {
-      "onlyClaim": "Nous sommes la seule plateforme d'événements à parcourir Instagram chaque jour pour {{school}}",
-      "claim": "Nous parcourons Instagram chaque jour pour trouver les événements de {{school}}",
+      "onlyClaim": "Sur votre campus ({{school}}), nous sommes la seule plateforme d'événements à parcourir Instagram chaque jour",
+      "claim": "Nous parcourons Instagram chaque jour pour trouver les événements de votre campus ({{school}})",
       "description": "Inscrivez-vous gratuitement pour enregistrer des événements et recevoir un rappel avant chacun.",
       "upcomingEvents": "Événements à venir",
       "openPositions": "Postes ouverts",
       "story": {
         "title": "Parcourir Instagram chaque jour coûte cher.",
-        "effort": "Nous avons dépensé des milliers de dollars et des milliers d'heures pour réduire ce coût. Nous avons acheté un Mac mini, qui tourne 24 h sur 24, 7 j sur 7.",
-        "reads": "Au cours des dernières 24 heures, il a lu {{profiles}} profils Instagram et {{websites}} sites web de campus.",
+        "effort": "Nous avons dépensé des milliers de dollars et des milliers d'heures pour réduire ce coût. Nous avons acheté un Mac mini, qui tourne 24 heures sur 24, 7 jours sur 7.",
+        "reads": "Au cours des dernières 24 heures, il a lu {{profiles}} profils Instagram et {{websites}} sites Web de campus.",
         "cost": "Avant, cela coûtait 100 $ par mois pour une seule école. Aujourd'hui, cela coûte 10 $ d'électricité par mois pour {{schools}} écoles.",
         "money": "Wat2Do ne nous rapporte pas d'argent. Le fonds SLEF de la WUSA, à Waterloo, et nos propres salaires de stage couvrent le reste."
       }
@@ -67,7 +67,7 @@
   },
   "onboarding": {
     "faculties": {
-      "engineering": "Ingénierie",
+      "engineering": "Génie",
       "mathematics": "Mathématiques",
       "science": "Sciences",
       "arts": "Arts",
@@ -83,28 +83,28 @@
     "doneNextLabel": "Emmenez-moi à Wat2Do !",
     "gooseStep0": "Salut !",
     "gooseStep1": "Bienvenue dans la famille Wat2Do ! Nous sommes un collectif avec un objectif : créer autant de souvenirs que possible pendant notre court passage à l'université",
-    "gooseStep2": "Chacun ici s'intéresse à des choses différentes. Quel type d'événements t'intéresse ?",
-    "gooseStep3WithSchool": "5 autres étudiants ont exactement les mêmes intérêts ! Maintenant, lesquels de ces événements de {{school}} attirent ton attention ?",
-    "gooseStep3Default": "Super, c'est comme ça qu'on trouve les bonnes choses. Lesquels de ces événements attirent ton attention ?",
-    "gooseStep4": "Compris, et dans quelle faculté es-tu ?",
+    "gooseStep2": "Chacun ici a ses propres goûts. Quel type d'événements vous intéresse ?",
+    "gooseStep3WithSchool": "5 autres étudiants ont exactement les mêmes intérêts ! Maintenant, lesquels de ces événements de votre campus ({{school}}) vous tentent ?",
+    "gooseStep3Default": "Super, c'est comme ça qu'on trouve les bons plans. Lesquels de ces événements vous tentent ?",
+    "gooseStep4": "Compris, et dans quelle faculté êtes-vous ?",
     "year": {
-      "yesFirstYear": "Oui, tout nouveau !",
-      "noReturning": "Non, je suis déjà là"
+      "yesFirstYear": "Oui, je viens d'arriver !",
+      "noReturning": "Non, j'étais déjà là"
     },
     "events": {
       "noEvents": "Pas d'événements pour le moment.",
-      "noEventsAvailable": "Pas d'événements pour le moment. Tu peux continuer sans sélectionner.",
-      "selectAriaLabel": "Sélectionne les événements qui attirent ton attention"
+      "noEventsAvailable": "Pas d'événements pour le moment. Vous pouvez continuer sans rien choisir.",
+      "selectAriaLabel": "Choisissez les événements qui vous tentent"
     },
     "emails": {
-      "turnedOn": "C'est fait ! Nous avons activé ces e-mails. Change-les quand tu veux.",
-      "current": "Voici les e-mails que nous envoyons. Change-les quand tu veux.",
+      "turnedOn": "C'est fait ! Nous avons activé ces courriels. Changez-les quand vous voulez.",
+      "current": "Voici les courriels que nous envoyons. Changez-les quand vous voulez.",
       "done": "Voir les événements",
       "morningWhen": "Tous les jours à {{time}}",
-      "morningWhat": "Les nouveaux événements et postes de ton établissement",
+      "morningWhat": "Les nouveaux événements et postes de votre école",
       "reminderWhen": "{{time}} avant",
       "changeWhen": "Si l'heure ou le lieu change",
-      "pickedEvents": "Un e-mail sur les événements que tu choisis"
+      "pickedEvents": "Un courriel sur les événements que vous choisissez"
     }
   }
 }

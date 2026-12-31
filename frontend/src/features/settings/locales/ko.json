@@ -1,19 +1,19 @@
 {
   "settings": {
-    "saveSuccess": "설정이 저장되었습니다.",
-    "saveError": "설정을 저장할 수 없습니다. 변경 내용이 여전히 남아 있습니다.",
+    "saveSuccess": "설정을 저장했어요.",
+    "saveError": "설정을 저장하지 못했어요. 변경한 내용은 그대로 남아 있어요.",
     "tabs": {
       "profile": "프로필",
       "notifications": "알림",
-      "appearance": "외관",
+      "appearance": "화면",
       "promoter": "프로모터 프로그램"
     },
     "profile": {
       "title": "프로필 정보",
       "description": "프로필 세부 정보 및 환경 설정 관리",
       "status": "프로필 상태",
-      "statusComplete": "프로필이 설정되고 완료되었습니다",
-      "statusIncomplete": "캠퍼스 이벤트 환경 설정을 저장하려면 프로필을 완성하세요",
+      "statusComplete": "프로필 설정이 끝났어요",
+      "statusIncomplete": "프로필을 완성하면 내 캠퍼스 이벤트 취향을 저장할 수 있어요",
       "email": "이메일",
       "editProfile": "프로필 편집",
       "completeProfile": "프로필 완성",
@@ -29,14 +29,14 @@
     },
     "notifications": {
       "title": "알림 설정",
-      "description": "이벤트 및 업데이트에 대한 알림 방법 선택",
+      "description": "이벤트와 업데이트 알림을 어떻게 받을지 고르세요",
       "morningEmail": "아침 이메일",
-      "morningEmailDesc": "오전 9시에 지난 24시간 동안 학교에 추가된 모든 이벤트와 포지션을 받아보세요.",
+      "morningEmailDesc": "매일 오전 9시에 지난 24시간 동안 내 학교에 올라온 이벤트와 포지션을 모두 보내 드려요.",
       "eventReminder": "이벤트 알림",
-      "eventReminderDesc": "선택한 이벤트 약 1시간 전에 이메일을 받으세요.",
+      "eventReminderDesc": "선택한 이벤트가 시작하기 약 1시간 전에 이메일을 보내 드려요.",
       "eventChange": "이벤트 변경 알림",
-      "eventChangeDesc": "선택한 이벤트가 변경될 때 즉시 이메일을 받으세요.",
-      "loadFailed": "알림 환경설정을 로드할 수 없습니다.",
+      "eventChangeDesc": "선택한 이벤트가 바뀌면 바로 이메일을 보내 드려요.",
+      "loadFailed": "알림 설정을 불러오지 못했어요.",
       "retry": "다시 시도"
     },
     "appearance": {

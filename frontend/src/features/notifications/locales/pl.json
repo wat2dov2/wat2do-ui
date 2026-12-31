@@ -27,7 +27,7 @@
       },
       "event_cancelled": {
         "title": "Odwołano: {{name}}",
-        "text": "Organizacja odwołała to wydarzenie."
+        "text": "Klub odwołał to wydarzenie."
       },
       "tickets": {
         "title": "Twój bilet na {{name}}",
@@ -40,7 +40,7 @@
       },
       "refund_requested": {
         "title": "Prośba o zwrot za {{name}}",
-        "text": "Ktoś poprosił Twoją organizację o zwrot."
+        "text": "Ktoś poprosił Twój klub o zwrot."
       },
       "refund_declined": {
         "title": "Odrzucono zwrot za {{name}}",
@@ -48,23 +48,23 @@
       },
       "review_decision": {
         "approved": {
-          "club": "Twoja organizacja {{name}} jest już widoczna",
-          "claim": "Możesz teraz zarządzać {{name}}",
+          "club": "Twój klub {{name}} jest już widoczny",
+          "claim": "Możesz teraz zarządzać klubem {{name}}",
           "event": "Twoje wydarzenie {{name}} jest już widoczne",
           "position": "Twoje stanowisko {{name}} jest już widoczne",
           "text": "Zatwierdzono."
         },
         "rejected": {
-          "club": "Nie zatwierdzono Twojej organizacji {{name}}",
-          "claim": "Nie zatwierdzono Twojej prośby dotyczącej {{name}}",
+          "club": "Nie zatwierdzono Twojego klubu {{name}}",
+          "claim": "Nie zatwierdzono Twojej prośby o przejęcie klubu {{name}}",
           "event": "Nie zatwierdzono Twojego wydarzenia {{name}}",
           "position": "Nie zatwierdzono Twojego stanowiska {{name}}",
           "text": "Odpowiedz na nasz e-mail, jeśli masz pytania."
         }
       },
       "club_invitation": {
-        "title": "Zaproszono Cię do współzarządzania {{name}}",
-        "text": "Zaakceptuj, aby uzyskać dostęp do panelu organizacji."
+        "title": "Zaproszono Cię do współzarządzania klubem {{name}}",
+        "text": "Zaakceptuj, aby uzyskać dostęp do panelu klubu."
       }
     }
   }
