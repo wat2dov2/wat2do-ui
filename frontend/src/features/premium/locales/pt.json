@@ -1,19 +1,115 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Todos os eventos de carreira que valem a ida.",
-    "intro": "Os eventos de carreira da sua universidade, mais os que são online ou abertos em outras {{schools}}. Por só {{price}} por mês.",
+    "name": "Wat2Offer",
+    "see": "Ver o $t(premium.name)",
+    "question": {
+      "title": "Qual emprego você quer conquistar?",
+      "description": "O Wat2Do mostra o que rola na sua universidade. Com o $t(premium.name), você também vê os eventos de carreira de outras {{schools}} que estão abertos para você."
+    },
+    "landing": "Com o $t(premium.name), você também vê os eventos de carreira de outras universidades que estão abertos para você.",
+    "fields": {
+      "tech": {
+        "answer": "Engenheiro(a) de software",
+        "events": "evento de tecnologia a que você pode ir",
+        "events_one": "evento de tecnologia a que você pode ir",
+        "events_many": "de eventos de tecnologia a que você pode ir",
+        "events_other": "eventos de tecnologia a que você pode ir"
+      },
+      "consulting": {
+        "answer": "Consultor(a)",
+        "events": "evento de consultoria a que você pode ir",
+        "events_one": "evento de consultoria a que você pode ir",
+        "events_many": "de eventos de consultoria a que você pode ir",
+        "events_other": "eventos de consultoria a que você pode ir"
+      },
+      "medicine": {
+        "answer": "Médico(a)",
+        "events": "evento de medicina a que você pode ir",
+        "events_one": "evento de medicina a que você pode ir",
+        "events_many": "de eventos de medicina a que você pode ir",
+        "events_other": "eventos de medicina a que você pode ir"
+      },
+      "law": {
+        "answer": "Advogado(a)",
+        "events": "evento de direito a que você pode ir",
+        "events_one": "evento de direito a que você pode ir",
+        "events_many": "de eventos de direito a que você pode ir",
+        "events_other": "eventos de direito a que você pode ir"
+      },
+      "finance": {
+        "answer": "Financista",
+        "events": "evento de finanças a que você pode ir",
+        "events_one": "evento de finanças a que você pode ir",
+        "events_many": "de eventos de finanças a que você pode ir",
+        "events_other": "eventos de finanças a que você pode ir"
+      },
+      "engineering": {
+        "answer": "Engenheiro(a)",
+        "events": "evento de engenharia a que você pode ir",
+        "events_one": "evento de engenharia a que você pode ir",
+        "events_many": "de eventos de engenharia a que você pode ir",
+        "events_other": "eventos de engenharia a que você pode ir"
+      },
+      "all": {
+        "answer": "Ainda não sei",
+        "events": "evento de carreira a que você pode ir",
+        "events_one": "evento de carreira a que você pode ir",
+        "events_many": "de eventos de carreira a que você pode ir",
+        "events_other": "eventos de carreira a que você pode ir"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} na sua universidade",
+      "online": "{{number}} online",
+      "open": "{{number}} em outras universidades, com entrada aberta a qualquer pessoa",
+      "rest": "Mais {{count}} em outra universidade não diz quem pode ir, então pergunte antes ao clube.",
+      "rest_one": "Mais {{count}} em outra universidade não diz quem pode ir, então pergunte antes ao clube.",
+      "rest_many": "Mais {{count}} em outras universidades não dizem quem pode ir, então pergunte antes ao clube.",
+      "rest_other": "Mais {{count}} em outras universidades não dizem quem pode ir, então pergunte antes ao clube."
+    },
     "tag": {
       "hello": "Olá",
       "myNameIs": "meu nome é"
     },
     "plans": {
+      "title": "Entrar no $t(premium.name)",
       "label": "Forma de pagamento",
+      "byMonth": "Por mês",
+      "byTerm": "Por quatro meses",
+      "perMonth": "por mês",
+      "perTerm": "por {{months}} meses",
+      "termSaves": "{{price}} por mês",
       "month": "{{price}} por mês",
-      "monthNote": "Cancele quando quiser",
       "term": "{{price}} por quatro meses",
-      "termNote": "São quatro meses, então dá {{price}} por mês",
-      "join": "Entrar por {{plan}}"
+      "join": "Entrar por {{plan}}",
+      "note": "Cancele quando quiser. O plano continua valendo até o fim do período já pago."
+    },
+    "questions": {
+      "title": "Perguntas",
+      "schools": {
+        "question": "Posso ir a eventos de outras universidades?",
+        "answer": "Sim, aos online e aos abertos a qualquer pessoa. Eles aparecem primeiro. Quando um post não diz quem pode ir, avisamos para você perguntar ao clube antes."
+      },
+      "source": {
+        "question": "De onde vêm esses eventos?",
+        "answer": "Do que os clubes de estudantes postam em {{schools}} universidades. Lemos os posts todos os dias e colocamos o link do original."
+      },
+      "cancel": {
+        "question": "E se eu cancelar?",
+        "answer": "Você continua com o plano até o fim do período já pago, e nada mais será cobrado. O botão fica em Configurações, na parte Cobrança."
+      },
+      "free": {
+        "question": "O que continua grátis?",
+        "answer": "Tudo o que o Wat2Do tem hoje: todos os eventos, clubes e vagas da sua universidade. Isso continua grátis."
+      },
+      "job": {
+        "question": "Vocês me arrumam um emprego?",
+        "answer": "Não. A gente mostra o evento, a conversa é com você."
+      }
+    },
+    "dataLink": {
+      "text": "Está criando algo com eventos do campus?",
+      "action": "Obter os dados"
     },
     "testMode": {
       "label": "Modo de teste",
@@ -22,19 +118,20 @@
     "joined": {
       "title": "Tudo certo, {{name}}.",
       "titleNoName": "Tudo certo.",
-      "text": "Escolha uma área abaixo e veja o que vem por aí.",
+      "text": "Veja o que vem por aí. Vai lá dar um oi.",
       "waiting": "Confirmando seu pagamento. Leva alguns segundos.",
-      "late": "Seu pagamento está demorando mais que o normal. Confira de novo em um minuto."
+      "late": "Seu pagamento está demorando mais que o normal. Confira de novo em um minuto.",
+      "unpaid": "Nada foi cobrado."
     },
     "list": {
       "events": "evento de carreira",
+      "events_one": "evento de carreira",
       "events_many": "eventos de carreira",
       "events_other": "eventos de carreira",
-      "events_one": "evento de carreira",
       "positions": "vaga de carreira",
+      "positions_one": "vaga de carreira",
       "positions_many": "vagas de carreira",
       "positions_other": "vagas de carreira",
-      "positions_one": "vaga de carreira",
       "searchPlaceholder": "Busque uma empresa, área ou clube",
       "fields": "Filtrar por área",
       "allSchools": "Todas as universidades",
@@ -69,36 +166,22 @@
       "title": "Mais {{number}}",
       "text": "Entre para ver o resto."
     },
-    "inside": {
-      "title": "O que você recebe",
-      "eventsTitle": "Eventos em outras universidades a que você pode mesmo ir",
-      "eventsText": "Primeiro vêm os que são online ou abertos a qualquer estudante. Quando uma publicação não diz quem pode ir, o cartão avisa para perguntar ao clube.",
-      "campusTitle": "Tudo o que acontece no seu campus",
-      "campusText": "Conversas com recrutadores, competições de cases, cafés com profissionais e workshops.",
-      "companiesTitle": "Quem vai estar lá",
-      "companiesText": "Quando uma empresa organiza, patrocina ou participa, você vê o nome dela antes de ir.",
-      "fieldsTitle": "Só a sua área",
-      "fieldsText": "Tecnologia, consultoria, medicina, engenharia, direito e mais. Escolha uma e veja só ela.",
-      "note": "Online agora: {{online}} de {{events}}. Abertos a qualquer universidade: {{open}}. Cancele quando quiser e continue usando até o fim do período pago."
-    },
-    "company": {
-      "title": "Contrata estudantes?",
-      "text": "Os mesmos eventos em forma de dados para a sua equipe, por {{price}} por mês.",
-      "action": "Ver os dados para empresas"
-    },
-    "pointer": {
-      "title": "Quer olhar além do campus?",
-      "text": "O Wat's Next traz também os eventos de carreira online e abertos de outras {{schools}} universidades.",
-      "action": "Dar uma olhada"
-    },
     "data": {
-      "title": "Eventos de carreira dos campi, em forma de dados.",
-      "intro": "Todos os próximos eventos de carreira em {{schools}} universidades, em uma API simples. Custa {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Eventos do campus em forma de dados, para o que você estiver criando.",
+      "intro": "Todos os próximos eventos de carreira de {{schools}} universidades em uma API simples, para seu projeto ou negócio. {{price}} por mês.",
       "getKey": "Obter uma chave por {{plan}}",
       "manageKeys": "Gerenciar suas chaves",
       "joined": "Tudo certo. Crie sua primeira chave para começar.",
+      "uses": {
+        "label": "O que você pode criar com isso",
+        "bot": "Um bot para seu servidor do Discord",
+        "newsletter": "Uma newsletter",
+        "app": "Um app ou projeto pessoal",
+        "research": "Pesquisa"
+      },
       "recordTitle": "Um registro",
-      "recordText": "Um evento real, exatamente como a API envia. Só fatos: sem legendas, fotos ou e-mails.",
+      "recordText": "Um evento real, exatamente como a API envia.",
       "tryTitle": "Experimente",
       "tryText": "Isto pede eventos de tecnologia online. Coloque sua própria chave no lugar de w2d_your_key.",
       "filtersTitle": "Filtros",
@@ -113,21 +196,41 @@
         "cursor": "next_cursor da última resposta, para obter a próxima página"
       },
       "limitsTitle": "Limites",
-      "limits": "{{minute}} solicitações por minuto, {{month}} por mês e {{page}} registros por página."
+      "limits": "{{minute}} solicitações por minuto, {{month}} por mês e {{page}} registros por página.",
+      "questions": {
+        "show": {
+          "question": "Posso mostrar aos meus usuários?",
+          "answer": "Sim. Use no seu app, no seu bot, na sua newsletter ou na sua pesquisa."
+        },
+        "resell": {
+          "question": "Posso revender os dados brutos?",
+          "answer": "Não. Crie algo com eles, mas não repasse os dados em si."
+        },
+        "inside": {
+          "question": "O que vem nos dados?",
+          "answer": "Só fatos: o quê, quando, onde, quem pode ir e quais empresas são citadas. Sem legendas, imagens nem e-mails."
+        }
+      }
     },
     "billing": {
       "tab": "Cobrança",
-      "company": "Dados para empresas",
       "active": "Ativo",
       "pastDue": "Pagamento falhou",
-      "ending": "Cancelado",
-      "next": "Próximo pagamento: {{price}} em {{date}}",
-      "ends": "Você tem acesso até {{date}}. Nada mais será cobrado.",
-      "ended": "Terminou em {{date}}.",
-      "pastDueText": "Seu último pagamento não foi aprovado. Troque o cartão para manter seu plano.",
-      "card": "{{brand}} com final {{last4}}",
+      "stopping": "Cancelado",
+      "over": "Encerrado",
+      "renews": "Renova em {{date}}",
+      "ends": "Termina em {{date}}. Nada mais será cobrado.",
+      "ended": "Terminou em {{date}}",
+      "payBy": "Seu último pagamento não foi aprovado. Atualize seu cartão até {{date}} para manter o plano.",
+      "paused": "Seu último pagamento não foi aprovado, então o plano está pausado. Atualize seu cartão para reativar.",
+      "updateCard": "Atualizar cartão",
+      "card": "Cartão",
+      "cardNumber": "{{brand}} com final {{last4}}",
       "cardExpires": "Vence em {{exp}}",
-      "changeCard": "Trocar cartão",
+      "noCard": "Nenhum cartão salvo",
+      "changeCard": "Trocar",
+      "addCard": "Novo cartão",
+      "plan": "Plano",
       "cancel": "Cancelar plano",
       "cancelTitle": "Cancelar {{plan}}?",
       "cancelText": "Você continua com ele até {{date}}. Depois ele termina e nada mais será cobrado.",
@@ -137,10 +240,13 @@
       "joinAgain": "Entrar de novo",
       "emptyTitle": "Nenhum plano ainda",
       "emptyText": "Seu plano, seu cartão e seus recibos vão aparecer aqui.",
-      "emptyAction": "Ver o Wat's Next",
-      "payments": "Pagamentos anteriores",
+      "payments": "Pagamentos",
+      "noPayments": "Nenhum pagamento ainda",
       "open": "Não pago",
+      "refunded": "Reembolsado",
+      "partlyRefunded": "Reembolso de {{price}}",
       "receipt": "Recibo",
+      "pay": "Pagar",
       "loadFailed": "Não foi possível carregar sua cobrança."
     },
     "keys": {

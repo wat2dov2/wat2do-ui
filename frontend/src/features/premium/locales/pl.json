@@ -1,19 +1,123 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Wszystkie wydarzenia zawodowe, na które warto przyjść.",
-    "intro": "Wydarzenia zawodowe na Twojej uczelni oraz te online i otwarte na innych uczelniach ({{schools}}). Za jedyne {{price}} miesięcznie.",
+    "name": "Wat2Offer",
+    "see": "Zobacz $t(premium.name)",
+    "question": {
+      "title": "Jaka oferta pracy Ci się marzy?",
+      "description": "Wat2Do pokazuje, co się dzieje na Twojej uczelni. $t(premium.name) dodaje otwarte dla Ciebie wydarzenia o karierze z {{schools}} innych uczelni."
+    },
+    "landing": "$t(premium.name) dodaje otwarte dla Ciebie wydarzenia o karierze z innych uczelni.",
+    "fields": {
+      "tech": {
+        "answer": "Programista",
+        "events": "wydarzenie technologiczne, na które możesz pójść",
+        "events_one": "wydarzenie technologiczne, na które możesz pójść",
+        "events_few": "wydarzenia technologiczne, na które możesz pójść",
+        "events_many": "wydarzeń technologicznych, na które możesz pójść",
+        "events_other": "wydarzenia technologicznego, na które możesz pójść"
+      },
+      "consulting": {
+        "answer": "Konsultant",
+        "events": "wydarzenie o doradztwie, na które możesz pójść",
+        "events_one": "wydarzenie o doradztwie, na które możesz pójść",
+        "events_few": "wydarzenia o doradztwie, na które możesz pójść",
+        "events_many": "wydarzeń o doradztwie, na które możesz pójść",
+        "events_other": "wydarzenia o doradztwie, na które możesz pójść"
+      },
+      "medicine": {
+        "answer": "Lekarz",
+        "events": "wydarzenie o medycynie, na które możesz pójść",
+        "events_one": "wydarzenie o medycynie, na które możesz pójść",
+        "events_few": "wydarzenia o medycynie, na które możesz pójść",
+        "events_many": "wydarzeń o medycynie, na które możesz pójść",
+        "events_other": "wydarzenia o medycynie, na które możesz pójść"
+      },
+      "law": {
+        "answer": "Prawnik",
+        "events": "wydarzenie o prawie, na które możesz pójść",
+        "events_one": "wydarzenie o prawie, na które możesz pójść",
+        "events_few": "wydarzenia o prawie, na które możesz pójść",
+        "events_many": "wydarzeń o prawie, na które możesz pójść",
+        "events_other": "wydarzenia o prawie, na które możesz pójść"
+      },
+      "finance": {
+        "answer": "Bankier",
+        "events": "wydarzenie o finansach, na które możesz pójść",
+        "events_one": "wydarzenie o finansach, na które możesz pójść",
+        "events_few": "wydarzenia o finansach, na które możesz pójść",
+        "events_many": "wydarzeń o finansach, na które możesz pójść",
+        "events_other": "wydarzenia o finansach, na które możesz pójść"
+      },
+      "engineering": {
+        "answer": "Inżynier",
+        "events": "wydarzenie inżynierskie, na które możesz pójść",
+        "events_one": "wydarzenie inżynierskie, na które możesz pójść",
+        "events_few": "wydarzenia inżynierskie, na które możesz pójść",
+        "events_many": "wydarzeń inżynierskich, na które możesz pójść",
+        "events_other": "wydarzenia inżynierskiego, na które możesz pójść"
+      },
+      "all": {
+        "answer": "Jeszcze nie wiem",
+        "events": "wydarzenie o karierze, na które możesz pójść",
+        "events_one": "wydarzenie o karierze, na które możesz pójść",
+        "events_few": "wydarzenia o karierze, na które możesz pójść",
+        "events_many": "wydarzeń o karierze, na które możesz pójść",
+        "events_other": "wydarzenia o karierze, na które możesz pójść"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} na Twojej uczelni",
+      "online": "{{number}} online",
+      "open": "{{number}} na innych uczelniach, ze wstępem dla każdego",
+      "rest": "Jeszcze {{count}} wydarzenie na innej uczelni: z posta nie wynika, kto może przyjść, więc najpierw zapytaj klub.",
+      "rest_one": "Jeszcze {{count}} wydarzenie na innej uczelni: z posta nie wynika, kto może przyjść, więc najpierw zapytaj klub.",
+      "rest_few": "Jeszcze {{count}} wydarzenia na innych uczelniach: z postów nie wynika, kto może przyjść, więc najpierw zapytaj klub.",
+      "rest_many": "Jeszcze {{count}} wydarzeń na innych uczelniach: z postów nie wynika, kto może przyjść, więc najpierw zapytaj klub.",
+      "rest_other": "Jeszcze {{count}} wydarzenia na innych uczelniach: z postów nie wynika, kto może przyjść, więc najpierw zapytaj klub."
+    },
     "tag": {
       "hello": "Cześć",
       "myNameIs": "nazywam się"
     },
     "plans": {
+      "title": "Dołącz do $t(premium.name)",
       "label": "Sposób płatności",
+      "byMonth": "Co miesiąc",
+      "byTerm": "Za semestr",
+      "perMonth": "miesięcznie",
+      "perTerm": "za {{months}} miesiące",
+      "termSaves": "{{price}} miesięcznie",
       "month": "{{price}} miesięcznie",
-      "monthNote": "Zrezygnujesz, kiedy chcesz",
       "term": "{{price}} za cztery miesiące",
-      "termNote": "Za cztery miesiące, czyli {{price}} miesięcznie",
-      "join": "Dołącz za {{plan}}"
+      "join": "Dołącz za {{plan}}",
+      "note": "Możesz anulować w każdej chwili. Zachowasz dostęp do końca opłaconego okresu."
+    },
+    "questions": {
+      "title": "Pytania",
+      "schools": {
+        "question": "Czy mogę chodzić na wydarzenia na innych uczelniach?",
+        "answer": "Tak, na te online i te otwarte dla każdego. Pokazujemy je jako pierwsze. Gdy z posta nie wynika, kto może przyjść, podpowiadamy, żeby przed wyjściem zapytać klub."
+      },
+      "source": {
+        "question": "Skąd są te wydarzenia?",
+        "answer": "Z postów klubów studenckich z {{schools}} uczelni. Czytamy je codziennie i podajemy link do oryginału."
+      },
+      "cancel": {
+        "question": "Co, jeśli anuluję?",
+        "answer": "Zachowasz dostęp do końca opłaconego okresu i nic więcej nie zostanie pobrane. Przycisk znajdziesz w Ustawieniach, w sekcji Płatności."
+      },
+      "free": {
+        "question": "Co nadal jest za darmo?",
+        "answer": "Wszystko, co jest dziś na Wat2Do: każde wydarzenie, każdy klub i każde stanowisko na Twojej uczelni. To pozostanie bezpłatne."
+      },
+      "job": {
+        "question": "Czy załatwicie mi pracę?",
+        "answer": "Nie. My dajemy wydarzenie, rozmowa należy do Ciebie."
+      }
+    },
+    "dataLink": {
+      "text": "Tworzysz coś na bazie wydarzeń z kampusów?",
+      "action": "Zobacz dane"
     },
     "testMode": {
       "label": "Tryb testowy",
@@ -22,21 +126,22 @@
     "joined": {
       "title": "Udało się, {{name}}.",
       "titleNoName": "Udało się.",
-      "text": "Wybierz dziedzinę poniżej i zobacz, co się szykuje.",
+      "text": "Oto, co się szykuje. Idź i się przywitaj.",
       "waiting": "Potwierdzamy Twoją płatność. To potrwa kilka sekund.",
-      "late": "Płatność trwa dłużej niż zwykle. Sprawdź ponownie za minutę."
+      "late": "Płatność trwa dłużej niż zwykle. Sprawdź ponownie za minutę.",
+      "unpaid": "Nie pobraliśmy żadnej opłaty."
     },
     "list": {
       "events": "wydarzenie zawodowe",
+      "events_one": "wydarzenie zawodowe",
       "events_few": "wydarzenia zawodowe",
       "events_many": "wydarzeń zawodowych",
       "events_other": "wydarzenia zawodowego",
-      "events_one": "wydarzenie zawodowe",
       "positions": "stanowisko zawodowe",
+      "positions_one": "stanowisko zawodowe",
       "positions_few": "stanowiska zawodowe",
       "positions_many": "stanowisk zawodowych",
       "positions_other": "stanowiska zawodowego",
-      "positions_one": "stanowisko zawodowe",
       "searchPlaceholder": "Szukaj firmy, dziedziny lub klubu",
       "fields": "Filtruj według dziedziny",
       "allSchools": "Wszystkie uczelnie",
@@ -71,36 +176,22 @@
       "title": "Jeszcze {{number}}",
       "text": "Dołącz, aby zobaczyć resztę."
     },
-    "inside": {
-      "title": "Co dostajesz",
-      "eventsTitle": "Wydarzenia na innych uczelniach, na które naprawdę możesz pójść",
-      "eventsText": "Najpierw są te online lub otwarte dla każdego studenta. Gdy post nie mówi, kto może przyjść, karta podpowiada, żeby zapytać klub.",
-      "campusTitle": "Wszystko z Twojego kampusu",
-      "campusText": "Spotkania z rekruterami, konkursy studiów przypadku, rozmowy przy kawie i warsztaty.",
-      "companiesTitle": "Kto tam będzie",
-      "companiesText": "Gdy firma organizuje, sponsoruje lub bierze udział, widzisz jej nazwę, zanim pójdziesz.",
-      "fieldsTitle": "Tylko Twoja dziedzina",
-      "fieldsText": "Technologie, doradztwo, medycyna, inżynieria, prawo i więcej. Wybierz jedną i zobacz tylko ją.",
-      "note": "Teraz online: {{online}} z {{events}}. Otwarte dla każdej uczelni: {{open}}. Zrezygnujesz, kiedy chcesz, a dostęp zachowasz do końca opłaconego okresu."
-    },
-    "company": {
-      "title": "Zatrudniasz studentów?",
-      "text": "Te same wydarzenia jako dane dla Twojego zespołu, za {{price}} miesięcznie.",
-      "action": "Zobacz dane dla firm"
-    },
-    "pointer": {
-      "title": "Szukasz czegoś poza kampusem?",
-      "text": "Wat's Next dodaje wydarzenia zawodowe online i otwarte z innych uczelni ({{schools}}).",
-      "action": "Zobacz"
-    },
     "data": {
-      "title": "Wydarzenia zawodowe z kampusów jako dane.",
-      "intro": "Każde nadchodzące wydarzenie zawodowe na {{schools}} uczelniach, przez jedno proste API. Kosztuje {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Wydarzenia z kampusów jako dane do wszystkiego, co tworzysz.",
+      "intro": "Wszystkie nadchodzące wydarzenia o karierze z {{schools}} uczelni w jednym prostym API, do Twojego projektu lub firmy. {{price}} miesięcznie.",
       "getKey": "Kup klucz za {{plan}}",
       "manageKeys": "Zarządzaj kluczami",
       "joined": "Udało się. Utwórz pierwszy klucz i możesz zaczynać.",
+      "uses": {
+        "label": "Co możesz z tym stworzyć",
+        "bot": "Bot na Twój serwer Discord",
+        "newsletter": "Newsletter",
+        "app": "Aplikacja lub własny projekt",
+        "research": "Badania"
+      },
       "recordTitle": "Jeden rekord",
-      "recordText": "Prawdziwe wydarzenie, dokładnie tak, jak wysyła je API. Tylko fakty: bez opisów z postów, zdjęć i adresów e-mail.",
+      "recordText": "Prawdziwe wydarzenie, dokładnie tak, jak wysyła je API.",
       "tryTitle": "Wypróbuj",
       "tryText": "To zapytanie o wydarzenia technologiczne online. W miejsce w2d_your_key wstaw własny klucz.",
       "filtersTitle": "Filtry",
@@ -115,21 +206,41 @@
         "cursor": "next_cursor z ostatniej odpowiedzi, aby pobrać następną stronę"
       },
       "limitsTitle": "Limity",
-      "limits": "{{minute}} zapytań na minutę, {{month}} na miesiąc i {{page}} rekordów na stronę."
+      "limits": "{{minute}} zapytań na minutę, {{month}} na miesiąc i {{page}} rekordów na stronę.",
+      "questions": {
+        "show": {
+          "question": "Czy mogę pokazać dane użytkownikom?",
+          "answer": "Tak. Użyj ich w swojej aplikacji, bocie, newsletterze lub badaniach."
+        },
+        "resell": {
+          "question": "Czy mogę odsprzedawać surowe dane?",
+          "answer": "Nie. Stwórz coś na ich podstawie, ale nie przekazuj dalej samych danych."
+        },
+        "inside": {
+          "question": "Co zawierają dane?",
+          "answer": "Tylko fakty: co, kiedy, gdzie, kto może przyjść i jakie firmy są wymienione. Bez opisów z postów, zdjęć i adresów e-mail."
+        }
+      }
     },
     "billing": {
       "tab": "Płatności",
-      "company": "Dane dla firm",
       "active": "Aktywny",
       "pastDue": "Płatność nieudana",
-      "ending": "Anulowany",
-      "next": "Następna płatność: {{price}}, {{date}}",
-      "ends": "Masz dostęp do {{date}}. Nic więcej nie zostanie pobrane.",
-      "ended": "Dostęp zakończył się {{date}}.",
-      "pastDueText": "Ostatnia płatność nie przeszła. Zmień kartę, aby zachować plan.",
-      "card": "{{brand}} z końcówką {{last4}}",
+      "stopping": "Anulowano",
+      "over": "Zakończony",
+      "renews": "Odnowi się {{date}}",
+      "ends": "Kończy się {{date}}. Nic więcej nie zostanie pobrane.",
+      "ended": "Zakończył się {{date}}",
+      "payBy": "Ostatnia płatność się nie udała. Zaktualizuj kartę do {{date}}, aby zachować plan.",
+      "paused": "Ostatnia płatność się nie udała, więc plan jest wstrzymany. Zaktualizuj kartę, aby go wznowić.",
+      "updateCard": "Aktualizuj kartę",
+      "card": "Karta",
+      "cardNumber": "{{brand}}, końcówka {{last4}}",
       "cardExpires": "Ważna do {{exp}}",
-      "changeCard": "Zmień kartę",
+      "noCard": "Brak zapisanej karty",
+      "changeCard": "Zmień",
+      "addCard": "Dodaj kartę",
+      "plan": "Plan",
       "cancel": "Anuluj plan",
       "cancelTitle": "Anulować {{plan}}?",
       "cancelText": "Zachowasz dostęp do {{date}}. Potem plan się skończy i nic więcej nie zostanie pobrane.",
@@ -139,10 +250,13 @@
       "joinAgain": "Dołącz ponownie",
       "emptyTitle": "Nie masz jeszcze planu",
       "emptyText": "Tu znajdziesz swój plan, kartę i potwierdzenia płatności.",
-      "emptyAction": "Zobacz Wat's Next",
-      "payments": "Poprzednie płatności",
+      "payments": "Płatności",
+      "noPayments": "Jeszcze brak płatności",
       "open": "Nieopłacone",
+      "refunded": "Zwrócono",
+      "partlyRefunded": "Zwrócono {{price}}",
       "receipt": "Potwierdzenie",
+      "pay": "Zapłać",
       "loadFailed": "Nie udało się wczytać płatności."
     },
     "keys": {

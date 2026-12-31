@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Gitmeye değer tüm kariyer etkinlikleri.",
-    "intro": "Okulundaki kariyer etkinlikleri, üstüne diğer {{schools}} okulun online ve herkese açık etkinlikleri. Ayda yalnızca {{price}}.",
+    "name": "Wat2Offer",
+    "see": "Keşfet: $t(premium.name)",
+    "question": {
+      "title": "Hangi iş teklifinin peşindesin?",
+      "description": "Wat2Do sana okulundaki etkinlikleri gösterir. $t(premium.name) bunlara, diğer {{schools}} okulda katılabileceğin kariyer etkinliklerini de ekler."
+    },
+    "landing": "$t(premium.name) ile başka okullarda katılabileceğin kariyer etkinliklerini de görürsün.",
+    "fields": {
+      "tech": {
+        "answer": "Yazılım mühendisi",
+        "events": "katılabileceğin teknoloji etkinliği",
+        "events_one": "katılabileceğin teknoloji etkinliği",
+        "events_other": "katılabileceğin teknoloji etkinliği"
+      },
+      "consulting": {
+        "answer": "Danışman",
+        "events": "katılabileceğin danışmanlık etkinliği",
+        "events_one": "katılabileceğin danışmanlık etkinliği",
+        "events_other": "katılabileceğin danışmanlık etkinliği"
+      },
+      "medicine": {
+        "answer": "Doktor",
+        "events": "katılabileceğin tıp etkinliği",
+        "events_one": "katılabileceğin tıp etkinliği",
+        "events_other": "katılabileceğin tıp etkinliği"
+      },
+      "law": {
+        "answer": "Avukat",
+        "events": "katılabileceğin hukuk etkinliği",
+        "events_one": "katılabileceğin hukuk etkinliği",
+        "events_other": "katılabileceğin hukuk etkinliği"
+      },
+      "finance": {
+        "answer": "Bankacı",
+        "events": "katılabileceğin finans etkinliği",
+        "events_one": "katılabileceğin finans etkinliği",
+        "events_other": "katılabileceğin finans etkinliği"
+      },
+      "engineering": {
+        "answer": "Mühendis",
+        "events": "katılabileceğin mühendislik etkinliği",
+        "events_one": "katılabileceğin mühendislik etkinliği",
+        "events_other": "katılabileceğin mühendislik etkinliği"
+      },
+      "all": {
+        "answer": "Henüz bilmiyorum",
+        "events": "katılabileceğin kariyer etkinliği",
+        "events_one": "katılabileceğin kariyer etkinliği",
+        "events_other": "katılabileceğin kariyer etkinliği"
+      }
+    },
+    "where": {
+      "at_school": "okulunda {{number}}",
+      "online": "online {{number}}",
+      "open": "başka okullarda herkese açık {{number}}",
+      "rest": "Başka bir okulda {{count}} etkinlik daha var ama kimlerin gelebileceği yazmıyor, önce kulübe sor.",
+      "rest_one": "Başka bir okulda {{count}} etkinlik daha var ama kimlerin gelebileceği yazmıyor, önce kulübe sor.",
+      "rest_other": "Başka okullarda {{count}} etkinlik daha var ama kimlerin gelebileceği yazmıyor, önce kulübe sor."
+    },
     "tag": {
       "hello": "Merhaba",
       "myNameIs": "benim adım"
     },
     "plans": {
+      "title": "Abone ol: $t(premium.name)",
       "label": "Ödeme şekli",
+      "byMonth": "Aylık",
+      "byTerm": "Dönemlik",
+      "perMonth": "/ay",
+      "perTerm": "{{months}} ay için",
+      "termSaves": "{{price}}/ay",
       "month": "{{price}}/ay",
-      "monthNote": "İstediğin zaman iptal et",
       "term": "{{price}}/dönem",
-      "termNote": "Dört ay, yani ayda {{price}}",
-      "join": "Abone ol: {{plan}}"
+      "join": "Abone ol: {{plan}}",
+      "note": "İstediğin zaman iptal et. Ödediğin sürenin sonuna kadar kullanmaya devam edersin."
+    },
+    "questions": {
+      "title": "Sorular",
+      "schools": {
+        "question": "Başka okullardaki etkinliklere katılabilir miyim?",
+        "answer": "Evet, online olanlara ve herkese açık olanlara. Önce onları gösteririz. Paylaşımda kimlerin gelebileceği yazmıyorsa, gitmeden önce kulübe sormanı söyleriz."
+      },
+      "source": {
+        "question": "Bu etkinlikler nereden geliyor?",
+        "answer": "{{schools}} okuldaki öğrenci kulüplerinin paylaşımlarından. Paylaşımlarını her gün okuyor ve orijinaline link veriyoruz."
+      },
+      "cancel": {
+        "question": "İptal edersem ne olur?",
+        "answer": "Ödediğin sürenin sonuna kadar kullanmaya devam edersin ve senden bir daha para çekilmez. Buton, Ayarlar'da Faturalandırma bölümünde."
+      },
+      "free": {
+        "question": "Neler hâlâ ücretsiz?",
+        "answer": "Bugün Wat2Do'da olan her şey: okulundaki tüm etkinlikler, kulüpler ve pozisyonlar. Bunlar ücretsiz kalacak."
+      },
+      "job": {
+        "question": "Bana iş buluyor musunuz?",
+        "answer": "Hayır. Etkinliği biz buluruz, konuşmak sana kalır."
+      }
+    },
+    "dataLink": {
+      "text": "Kampüs etkinlikleriyle bir şey mi geliştiriyorsun?",
+      "action": "Verileri al"
     },
     "testMode": {
       "label": "Test modu",
@@ -22,9 +110,10 @@
     "joined": {
       "title": "Aramıza hoş geldin, {{name}}.",
       "titleNoName": "Aramıza hoş geldin.",
-      "text": "Aşağıdan bir alan seç, yaklaşan etkinliklere bak.",
+      "text": "Yaklaşan etkinlikler burada. Git, bir merhaba de.",
       "waiting": "Ödemeni doğruluyoruz. Birkaç saniye sürer.",
-      "late": "Ödemen her zamankinden uzun sürüyor. Bir dakika sonra tekrar bak."
+      "late": "Ödemen her zamankinden uzun sürüyor. Bir dakika sonra tekrar bak.",
+      "unpaid": "Senden para çekilmedi."
     },
     "list": {
       "events": "kariyer etkinliği",
@@ -67,36 +156,22 @@
       "title": "{{number}} tane daha",
       "text": "Gerisini görmek için abone ol."
     },
-    "inside": {
-      "title": "Neler var?",
-      "eventsTitle": "Başka okullarda gerçekten gidebileceğin etkinlikler",
-      "eventsText": "Online olanlar ve her öğrenciye açık olanlar önce gelir. Paylaşımda kimlerin gelebileceği yazmıyorsa kartta kulübe sorman gerektiğini görürsün.",
-      "campusTitle": "Kendi kampüsündeki her şey",
-      "campusText": "İşe alımcılarla söyleşiler, vaka yarışmaları, kahve sohbetleri ve atölyeler.",
-      "companiesTitle": "Kimler orada olacak",
-      "companiesText": "Bir şirket etkinliği düzenliyorsa, sponsorsa ya da katılıyorsa adını gitmeden önce görürsün.",
-      "fieldsTitle": "Yalnızca senin alanın",
-      "fieldsText": "Teknoloji, danışmanlık, tıp, mühendislik, hukuk ve dahası. Birini seç, yalnızca onu gör.",
-      "note": "Şu anda {{events}} etkinliğin {{online}} tanesi online. Her okula açık olanlar: {{open}}. İstediğin zaman iptal edebilirsin, ödediğin sürenin sonuna kadar kullanmaya devam edersin."
-    },
-    "company": {
-      "title": "İşe öğrenci mi alıyorsun?",
-      "text": "Aynı etkinlikleri ekibin için veri olarak al, ayda {{price}}.",
-      "action": "Şirketler için verilere bak"
-    },
-    "pointer": {
-      "title": "Kampüsün dışına da bakmak ister misin?",
-      "text": "Wat's Next ile diğer {{schools}} okulun online ve herkese açık kariyer etkinliklerini de görürsün.",
-      "action": "Göz at"
-    },
     "data": {
-      "title": "Kampüsteki kariyer etkinlikleri, veri olarak.",
-      "intro": "{{schools}} okuldaki tüm yaklaşan kariyer etkinlikleri, tek ve basit bir API ile. Fiyatı: {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Ne geliştirirsen geliştir, kampüs etkinliklerinin verisi burada.",
+      "intro": "{{schools}} okuldaki yaklaşan tüm kariyer etkinlikleri tek ve basit bir API'de, kendi projen ya da işin için. Aylık fiyatı {{price}}.",
       "getKey": "Anahtar al: {{plan}}",
       "manageKeys": "Anahtarlarını yönet",
       "joined": "Aramıza hoş geldin. İlk anahtarını oluştur ve başla.",
+      "uses": {
+        "label": "Bununla neler yapabilirsin",
+        "bot": "Discord sunucun için bir bot",
+        "newsletter": "Bir bülten",
+        "app": "Bir uygulama ya da yan proje",
+        "research": "Araştırma"
+      },
       "recordTitle": "Örnek bir kayıt",
-      "recordText": "Gerçek bir etkinlik, API'nin gönderdiği haliyle. Yalnızca bilgiler var: gönderi metni, görsel ya da mail adresi yok.",
+      "recordText": "Gerçek bir etkinlik, API'nin gönderdiği haliyle.",
       "tryTitle": "Dene",
       "tryText": "Bu istek online teknoloji etkinliklerini getirir. w2d_your_key yerine kendi anahtarını yaz.",
       "filtersTitle": "Filtreler",
@@ -111,21 +186,41 @@
         "cursor": "Sonraki sayfa için son yanıttaki next_cursor"
       },
       "limitsTitle": "Sınırlar",
-      "limits": "Dakikada {{minute}} istek, ayda {{month}} istek ve sayfa başına {{page}} kayıt."
+      "limits": "Dakikada {{minute}} istek, ayda {{month}} istek ve sayfa başına {{page}} kayıt.",
+      "questions": {
+        "show": {
+          "question": "Kullanıcılarıma gösterebilir miyim?",
+          "answer": "Evet. Uygulamanda, botunda, bülteninde ya da araştırmanda kullan."
+        },
+        "resell": {
+          "question": "Ham veriyi yeniden satabilir miyim?",
+          "answer": "Hayır. Onunla bir şey geliştir ama verinin kendisini başkalarına verme."
+        },
+        "inside": {
+          "question": "İçinde neler var?",
+          "answer": "Yalnızca somut bilgiler: ne, ne zaman, nerede, kimler gelebilir ve hangi şirketlerin adı geçiyor. Paylaşım metni, görsel ya da mail adresi yok."
+        }
+      }
     },
     "billing": {
       "tab": "Faturalandırma",
-      "company": "Şirketler için veri",
       "active": "Aktif",
       "pastDue": "Ödeme başarısız",
-      "ending": "İptal edildi",
-      "next": "Sonraki ödeme: {{date}} tarihinde {{price}}",
-      "ends": "{{date}} tarihine kadar kullanabilirsin. Senden bir daha para çekilmeyecek.",
-      "ended": "{{date}} tarihinde sona erdi.",
-      "pastDueText": "Son ödemen gerçekleşmedi. Planını korumak için kartını değiştir.",
-      "card": "{{brand}}, son dört hanesi {{last4}}",
+      "stopping": "İptal edildi",
+      "over": "Sona erdi",
+      "renews": "Yenilenme: {{date}}",
+      "ends": "Bitiş: {{date}}. Senden bir daha para çekilmez.",
+      "ended": "Sona erdi: {{date}}",
+      "payBy": "Son ödemen alınamadı. Planını korumak için kartını {{date}} tarihine kadar güncelle.",
+      "paused": "Son ödemen alınamadı, bu yüzden planın duraklatıldı. Yeniden açmak için kartını güncelle.",
+      "updateCard": "Kartı güncelle",
+      "card": "Kart",
+      "cardNumber": "{{brand}}, son dört hanesi {{last4}}",
       "cardExpires": "Son kullanma: {{exp}}",
-      "changeCard": "Kartı değiştir",
+      "noCard": "Ekli kart yok",
+      "changeCard": "Değiştir",
+      "addCard": "Kart ekle",
+      "plan": "Plan",
       "cancel": "Planı iptal et",
       "cancelTitle": "{{plan}} iptal edilsin mi?",
       "cancelText": "{{date}} tarihine kadar kullanmaya devam edersin. Sonra planın biter ve senden bir daha para çekilmez.",
@@ -135,10 +230,13 @@
       "joinAgain": "Tekrar abone ol",
       "emptyTitle": "Henüz planın yok",
       "emptyText": "Planın, kartın ve makbuzların burada olacak.",
-      "emptyAction": "Wat's Next'e göz at",
-      "payments": "Geçmiş ödemeler",
+      "payments": "Ödemeler",
+      "noPayments": "Henüz ödeme yok",
       "open": "Ödenmedi",
+      "refunded": "İade edildi",
+      "partlyRefunded": "{{price}} iade edildi",
       "receipt": "Makbuz",
+      "pay": "Öde",
       "loadFailed": "Faturalandırma bilgilerin yüklenemedi."
     },
     "keys": {

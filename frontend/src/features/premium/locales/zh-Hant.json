@@ -1,19 +1,99 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "每一場值得去的職涯活動。",
-    "intro": "你學校的職涯活動，加上另外 {{schools}} 所學校的線上活動和開放外校參加的活動。每月只要 {{price}}。",
+    "name": "Wat2Offer",
+    "see": "看看 $t(premium.name)",
+    "question": {
+      "title": "你想拿到什麼工作的 offer？",
+      "description": "Wat2Do 讓你看到自己學校有哪些活動。$t(premium.name) 還會列出其他 {{schools}} 所學校中，你可以參加的職涯活動。"
+    },
+    "landing": "$t(premium.name) 還會列出其他學校中，你可以參加的職涯活動。",
+    "fields": {
+      "tech": {
+        "answer": "軟體工程師",
+        "events": "場你可以參加的科技活動",
+        "events_other": "場你可以參加的科技活動"
+      },
+      "consulting": {
+        "answer": "顧問",
+        "events": "場你可以參加的顧問活動",
+        "events_other": "場你可以參加的顧問活動"
+      },
+      "medicine": {
+        "answer": "醫師",
+        "events": "場你可以參加的醫學活動",
+        "events_other": "場你可以參加的醫學活動"
+      },
+      "law": {
+        "answer": "律師",
+        "events": "場你可以參加的法律活動",
+        "events_other": "場你可以參加的法律活動"
+      },
+      "finance": {
+        "answer": "金融分析師",
+        "events": "場你可以參加的金融活動",
+        "events_other": "場你可以參加的金融活動"
+      },
+      "engineering": {
+        "answer": "工程師",
+        "events": "場你可以參加的工程活動",
+        "events_other": "場你可以參加的工程活動"
+      },
+      "all": {
+        "answer": "還不確定",
+        "events": "場你可以參加的職涯活動",
+        "events_other": "場你可以參加的職涯活動"
+      }
+    },
+    "where": {
+      "at_school": "你的學校 {{number}} 場",
+      "online": "線上 {{number}} 場",
+      "open": "其他學校開放所有人參加的 {{number}} 場",
+      "rest": "其他學校還有 {{count}} 場活動沒寫誰可以參加，先問問社團再去。",
+      "rest_other": "其他學校還有 {{count}} 場活動沒寫誰可以參加，先問問社團再去。"
+    },
     "tag": {
       "hello": "哈囉",
       "myNameIs": "我的名字是"
     },
     "plans": {
+      "title": "加入 $t(premium.name)",
       "label": "付款方式",
+      "byMonth": "按月付費",
+      "byTerm": "按學期付費",
+      "perMonth": "/月",
+      "perTerm": "/{{months}} 個月",
+      "termSaves": "每月 {{price}}",
       "month": "每月 {{price}}",
-      "monthNote": "隨時可以取消",
       "term": "每學期 {{price}}",
-      "termNote": "一次四個月，等於每月 {{price}}",
-      "join": "立即加入，{{plan}}"
+      "join": "立即加入，{{plan}}",
+      "note": "隨時可以取消。已付費的期間內都能繼續使用。"
+    },
+    "questions": {
+      "title": "常見問題",
+      "schools": {
+        "question": "我可以參加其他學校的活動嗎？",
+        "answer": "可以，線上活動和開放所有人參加的活動都行，這些會排在最前面。如果貼文沒寫誰可以參加，我們會提醒你先問過社團再去。"
+      },
+      "source": {
+        "question": "這些活動是從哪裡來的？",
+        "answer": "來自 {{schools}} 所學校的學生社團發布的貼文。我們每天都會讀這些貼文，並附上原文連結。"
+      },
+      "cancel": {
+        "question": "取消的話會怎樣？",
+        "answer": "已付費的期間內都能繼續使用，之後不會再扣款。取消按鈕在「設定」的「帳務」裡。"
+      },
+      "free": {
+        "question": "哪些還是免費的？",
+        "answer": "Wat2Do 現在有的全部都是：你學校的每一場活動、每一個社團和職缺。這些會一直免費。"
+      },
+      "job": {
+        "question": "你們會幫我找到工作嗎？",
+        "answer": "不會。活動我們幫你找，開口聊就靠你自己了。"
+      }
+    },
+    "dataLink": {
+      "text": "想用校園活動做點什麼嗎？",
+      "action": "取得資料"
     },
     "testMode": {
       "label": "測試模式",
@@ -22,9 +102,10 @@
     "joined": {
       "title": "{{name}}，你已經加入了。",
       "titleNoName": "你已經加入了。",
-      "text": "在下面選個領域，看看接下來有什麼活動。",
+      "text": "這些是即將舉行的活動，去打聲招呼吧。",
       "waiting": "正在確認你的付款，需要幾秒鐘。",
-      "late": "這次付款處理得比平常久，過一分鐘再回來看看。"
+      "late": "這次付款處理得比平常久，過一分鐘再回來看看。",
+      "unpaid": "這次沒有扣款。"
     },
     "list": {
       "events": "場職涯活動",
@@ -65,36 +146,22 @@
       "title": "還有 {{number}} 場",
       "text": "加入就能看到其他活動。"
     },
-    "inside": {
-      "title": "加入後有什麼",
-      "eventsTitle": "你真的能去的外校活動",
-      "eventsText": "線上活動和開放所有學生參加的活動會排在前面。如果貼文沒寫誰可以參加，活動卡片會提醒你先問社團。",
-      "campusTitle": "自己校園裡的所有活動",
-      "campusText": "企業徵才講座、個案比賽、Coffee Chat 和工作坊。",
-      "companiesTitle": "誰會到場",
-      "companiesText": "有公司主辦、贊助或到場時，你去之前就能看到公司名稱。",
-      "fieldsTitle": "只看你的領域",
-      "fieldsText": "科技、顧問、醫學、工程、法律等等。選一個，就只看那個領域。",
-      "note": "目前線上活動：{{events}} 場中有 {{online}} 場。開放各校參加：{{open}} 場。隨時可以取消，已付費的期間結束前都能繼續使用。"
-    },
-    "company": {
-      "title": "想找學生人才？",
-      "text": "同樣的活動，以資料形式提供給你的團隊，每月 {{price}}。",
-      "action": "查看企業資料方案"
-    },
-    "pointer": {
-      "title": "想看看校園以外的活動？",
-      "text": "Wat's Next 還有另外 {{schools}} 所學校的線上職涯活動，以及開放外校參加的職涯活動。",
-      "action": "去看看"
-    },
     "data": {
-      "title": "校園職涯活動，整理成資料。",
-      "intro": "{{schools}} 所學校所有即將舉行的職涯活動，用一個簡單的 API 就能取得。{{plan}}。",
+      "name": "Wat2Do data",
+      "title": "校園活動資料，不管你在做什麼專案都能用。",
+      "intro": "用一個簡單的 API，就能取得 {{schools}} 所學校所有即將舉行的職涯活動，用在你自己的專案或事業上。每月 {{price}}。",
       "getKey": "取得金鑰，{{plan}}",
       "manageKeys": "管理金鑰",
       "joined": "你已經加入了。建立第一組金鑰就能開始使用。",
+      "uses": {
+        "label": "你可以用它做什麼",
+        "bot": "Discord 伺服器的機器人",
+        "newsletter": "電子報",
+        "app": "App 或個人專案",
+        "research": "研究"
+      },
       "recordTitle": "一筆資料",
-      "recordText": "一場真實的活動，和 API 傳回的內容一模一樣。只有活動的基本資訊，沒有貼文內容、圖片或 Email 地址。",
+      "recordText": "一場真實的活動，和 API 傳回的內容一模一樣。",
       "tryTitle": "試試看",
       "tryText": "這個請求會查詢線上的科技活動。把 w2d_your_key 換成你自己的金鑰。",
       "filtersTitle": "篩選",
@@ -109,21 +176,41 @@
         "cursor": "上次回應中的 next_cursor，用來取得下一頁"
       },
       "limitsTitle": "使用限制",
-      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆資料。"
+      "limits": "每分鐘 {{minute}} 次請求，每月 {{month}} 次，每頁 {{page}} 筆資料。",
+      "questions": {
+        "show": {
+          "question": "可以顯示給我的使用者看嗎？",
+          "answer": "可以。用在你的 App、機器人、電子報或研究裡都行。"
+        },
+        "resell": {
+          "question": "可以轉賣原始資料嗎？",
+          "answer": "不可以。你可以用這些資料做自己的產品或專案，但不得把資料本身轉給別人。"
+        },
+        "inside": {
+          "question": "裡面有什麼？",
+          "answer": "只有事實：活動內容、時間、地點、誰可以參加，以及提到哪些公司。不含貼文內文、圖片或 Email。"
+        }
+      }
     },
     "billing": {
       "tab": "帳務",
-      "company": "企業資料方案",
       "active": "使用中",
       "pastDue": "付款失敗",
-      "ending": "已取消",
-      "next": "下次付款：{{date}}，{{price}}",
-      "ends": "你可以用到 {{date}}，之後不會再扣款。",
-      "ended": "已於 {{date}} 結束。",
-      "pastDueText": "上次付款沒有成功。更換卡片，就能保留你的方案。",
-      "card": "{{brand}} 末四碼 {{last4}}",
+      "stopping": "已取消",
+      "over": "已結束",
+      "renews": "{{date}} 續訂",
+      "ends": "方案到 {{date}} 結束，之後不會再扣款。",
+      "ended": "已於 {{date}} 結束",
+      "payBy": "上次付款失敗。在 {{date}} 前更新卡片，就能保留方案。",
+      "paused": "上次付款失敗，方案已暫停。更新卡片就能恢復使用。",
+      "updateCard": "更新卡片",
+      "card": "卡片",
+      "cardNumber": "{{brand}} 末四碼 {{last4}}",
       "cardExpires": "有效期限 {{exp}}",
-      "changeCard": "更換卡片",
+      "noCard": "沒有已儲存的卡片",
+      "changeCard": "更換",
+      "addCard": "新增卡片",
+      "plan": "方案",
       "cancel": "取消方案",
       "cancelTitle": "要取消「{{plan}}」嗎？",
       "cancelText": "你可以用到 {{date}}。之後方案就會停止，也不會再扣款。",
@@ -133,10 +220,13 @@
       "joinAgain": "重新加入",
       "emptyTitle": "還沒有方案",
       "emptyText": "你的方案、卡片和收據都會顯示在這裡。",
-      "emptyAction": "查看 Wat's Next",
       "payments": "付款紀錄",
+      "noPayments": "還沒有付款紀錄",
       "open": "未付款",
+      "refunded": "已退款",
+      "partlyRefunded": "已退款 {{price}}",
       "receipt": "收據",
+      "pay": "付款",
       "loadFailed": "帳務資料載入失敗。"
     },
     "keys": {

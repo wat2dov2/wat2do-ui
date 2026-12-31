@@ -1,19 +1,107 @@
 {
   "premium": {
-    "name": "Wat's Next",
-    "headline": "Alle Karriere-Veranstaltungen, für die sich der Weg lohnt.",
-    "intro": "Karriere-Veranstaltungen an deiner Hochschule, dazu die von {{schools}} anderen, die online oder für alle offen sind. Für nur {{price}} im Monat.",
+    "name": "Wat2Offer",
+    "see": "$t(premium.name) ansehen",
+    "question": {
+      "title": "Auf welchen Job arbeitest du hin?",
+      "description": "Wat2Do zeigt dir, was an deiner Hochschule los ist. Mit $t(premium.name) kommen von {{schools}} anderen Hochschulen die Karriere-Veranstaltungen dazu, zu denen du gehen kannst."
+    },
+    "landing": "Mit $t(premium.name) kommen von anderen Hochschulen die Karriere-Veranstaltungen dazu, zu denen du gehen kannst.",
+    "fields": {
+      "tech": {
+        "answer": "Software Engineer",
+        "events": "Tech-Veranstaltung, zu der du kannst",
+        "events_one": "Tech-Veranstaltung, zu der du kannst",
+        "events_other": "Tech-Veranstaltungen, zu denen du kannst"
+      },
+      "consulting": {
+        "answer": "Consultant",
+        "events": "Consulting-Veranstaltung, zu der du kannst",
+        "events_one": "Consulting-Veranstaltung, zu der du kannst",
+        "events_other": "Consulting-Veranstaltungen, zu denen du kannst"
+      },
+      "medicine": {
+        "answer": "Ärzt:in",
+        "events": "Medizin-Veranstaltung, zu der du kannst",
+        "events_one": "Medizin-Veranstaltung, zu der du kannst",
+        "events_other": "Medizin-Veranstaltungen, zu denen du kannst"
+      },
+      "law": {
+        "answer": "Anwält:in",
+        "events": "Jura-Veranstaltung, zu der du kannst",
+        "events_one": "Jura-Veranstaltung, zu der du kannst",
+        "events_other": "Jura-Veranstaltungen, zu denen du kannst"
+      },
+      "finance": {
+        "answer": "Banker:in",
+        "events": "Finanz-Veranstaltung, zu der du kannst",
+        "events_one": "Finanz-Veranstaltung, zu der du kannst",
+        "events_other": "Finanz-Veranstaltungen, zu denen du kannst"
+      },
+      "engineering": {
+        "answer": "Ingenieur:in",
+        "events": "Ingenieur-Veranstaltung, zu der du kannst",
+        "events_one": "Ingenieur-Veranstaltung, zu der du kannst",
+        "events_other": "Ingenieur-Veranstaltungen, zu denen du kannst"
+      },
+      "all": {
+        "answer": "Weiß noch nicht",
+        "events": "Karriere-Veranstaltung, zu der du kannst",
+        "events_one": "Karriere-Veranstaltung, zu der du kannst",
+        "events_other": "Karriere-Veranstaltungen, zu denen du kannst"
+      }
+    },
+    "where": {
+      "at_school": "{{number}} an deiner Hochschule",
+      "online": "{{number}} online",
+      "open": "{{number}} an anderen Hochschulen (offen für alle)",
+      "rest": "Bei {{count}} weiteren Veranstaltung an einer anderen Hochschule steht nicht dabei, wer kommen darf. Frag also vorher den Club.",
+      "rest_one": "Bei {{count}} weiteren Veranstaltung an einer anderen Hochschule steht nicht dabei, wer kommen darf. Frag also vorher den Club.",
+      "rest_other": "Bei {{count}} weiteren Veranstaltungen an anderen Hochschulen steht nicht dabei, wer kommen darf. Frag also vorher den Club."
+    },
     "tag": {
       "hello": "Hallo",
       "myNameIs": "ich heiße"
     },
     "plans": {
+      "title": "$t(premium.name) beitreten",
       "label": "Zahlungsweise",
+      "byMonth": "Monatlich",
+      "byTerm": "Für vier Monate",
+      "perMonth": "im Monat",
+      "perTerm": "für {{months}} Monate",
+      "termSaves": "{{price}} im Monat",
       "month": "{{price}} im Monat",
-      "monthNote": "Jederzeit kündbar",
       "term": "{{price}} für vier Monate",
-      "termNote": "Vier Monate, das sind {{price}} im Monat",
-      "join": "Beitreten für {{plan}}"
+      "join": "Beitreten für {{plan}}",
+      "note": "Du kannst jederzeit kündigen. Du behältst es bis zum Ende der bezahlten Zeit."
+    },
+    "questions": {
+      "title": "Fragen",
+      "schools": {
+        "question": "Kann ich zu Veranstaltungen an anderen Hochschulen gehen?",
+        "answer": "Ja, zu den Online-Veranstaltungen und zu denen, die für alle offen sind. Sie stehen ganz oben. Wenn in einem Post nicht steht, wer kommen darf, sagen wir dir, dass du vorher den Club fragen sollst."
+      },
+      "source": {
+        "question": "Woher kommen diese Veranstaltungen?",
+        "answer": "Aus den Posts von Clubs an {{schools}} Hochschulen. Wir lesen ihre Posts jeden Tag und verlinken das Original."
+      },
+      "cancel": {
+        "question": "Was, wenn ich kündige?",
+        "answer": "Du behältst es bis zum Ende der bezahlten Zeit, und es wird nie wieder etwas abgebucht. Den Button findest du in den Einstellungen unter „Abrechnung“."
+      },
+      "free": {
+        "question": "Was bleibt kostenlos?",
+        "answer": "Alles, was es heute auf Wat2Do gibt: jede Veranstaltung, jeder Club und jede Position an deiner Hochschule. Das bleibt kostenlos."
+      },
+      "job": {
+        "question": "Besorgt ihr mir einen Job?",
+        "answer": "Nein. Wir zeigen dir die Veranstaltung, reden musst du selbst."
+      }
+    },
+    "dataLink": {
+      "text": "Du baust etwas mit Campus-Veranstaltungen?",
+      "action": "Daten holen"
     },
     "testMode": {
       "label": "Testmodus",
@@ -22,17 +110,18 @@
     "joined": {
       "title": "Du bist dabei, {{name}}.",
       "titleNoName": "Du bist dabei.",
-      "text": "Such dir unten ein Fach aus und schau, was ansteht.",
+      "text": "Das steht als Nächstes an. Geh hin und sag Hallo.",
       "waiting": "Deine Zahlung wird bestätigt. Das dauert ein paar Sekunden.",
-      "late": "Deine Zahlung dauert länger als sonst. Schau in einer Minute noch einmal nach."
+      "late": "Deine Zahlung dauert länger als sonst. Schau in einer Minute noch einmal nach.",
+      "unpaid": "Es wurde nichts abgebucht."
     },
     "list": {
       "events": "Karriere-Veranstaltung",
-      "events_other": "Karriere-Veranstaltungen",
       "events_one": "Karriere-Veranstaltung",
+      "events_other": "Karriere-Veranstaltungen",
       "positions": "Karriere-Position",
-      "positions_other": "Karriere-Positionen",
       "positions_one": "Karriere-Position",
+      "positions_other": "Karriere-Positionen",
       "searchPlaceholder": "Firma, Fach oder Club suchen",
       "fields": "Nach Fach filtern",
       "allSchools": "Alle Hochschulen",
@@ -67,36 +156,22 @@
       "title": "{{number}} weitere",
       "text": "Tritt bei, um den Rest zu sehen."
     },
-    "inside": {
-      "title": "Was du bekommst",
-      "eventsTitle": "Veranstaltungen an anderen Hochschulen, zu denen du wirklich kannst",
-      "eventsText": "Zuerst kommt, was online ist oder allen Studierenden offensteht. Sagt ein Post nicht, wer kommen darf, steht auf der Karte, dass du den Club fragen sollst.",
-      "campusTitle": "Alles auf deinem eigenen Campus",
-      "campusText": "Vorträge von Recruitern, Fallstudien-Wettbewerbe, Coffee Chats und Workshops.",
-      "companiesTitle": "Wer da sein wird",
-      "companiesText": "Wenn eine Firma einlädt, sponsert oder dabei ist, siehst du ihren Namen, bevor du hingehst.",
-      "fieldsTitle": "Nur dein Fach",
-      "fieldsText": "Tech, Beratung, Medizin, Ingenieurwesen, Jura und mehr. Wähl eins aus und sieh nur das.",
-      "note": "Gerade online: {{online}} von {{events}}. Offen für alle Hochschulen: {{open}}. Du kannst jederzeit kündigen und behältst alles bis zum Ende der bezahlten Zeit."
-    },
-    "company": {
-      "title": "Stellst du Studierende ein?",
-      "text": "Dieselben Veranstaltungen als Daten für dein Team, für {{price}} im Monat.",
-      "action": "Firmendaten ansehen"
-    },
-    "pointer": {
-      "title": "Lust auf mehr als deinen Campus?",
-      "text": "Wat's Next zeigt dir auch die Karriere-Veranstaltungen von {{schools}} anderen Hochschulen, die online oder für alle offen sind.",
-      "action": "Ansehen"
-    },
     "data": {
-      "title": "Karriere-Veranstaltungen vom Campus, als Daten.",
-      "intro": "Jede kommende Karriere-Veranstaltung an {{schools}} Hochschulen, über eine einfache API. Für {{plan}}.",
+      "name": "Wat2Do data",
+      "title": "Campus-Veranstaltungen als Daten, für alles, was du baust.",
+      "intro": "Alle kommenden Karriere-Veranstaltungen an {{schools}} Hochschulen über eine einfache API, für dein eigenes Projekt oder Unternehmen. {{price}} im Monat.",
       "getKey": "Schlüssel holen für {{plan}}",
       "manageKeys": "Schlüssel verwalten",
       "joined": "Du bist dabei. Erstelle deinen ersten Schlüssel und leg los.",
+      "uses": {
+        "label": "Was du damit bauen könntest",
+        "bot": "Einen Bot für deinen Discord-Server",
+        "newsletter": "Einen Newsletter",
+        "app": "Eine App oder ein Nebenprojekt",
+        "research": "Forschung"
+      },
       "recordTitle": "Ein Datensatz",
-      "recordText": "Eine echte Veranstaltung, genau so, wie die API sie sendet. Nur Fakten: keine Bildtexte, Bilder oder E-Mail-Adressen.",
+      "recordText": "Eine echte Veranstaltung, genau so, wie die API sie sendet.",
       "tryTitle": "Ausprobieren",
       "tryText": "Das fragt nach Tech-Veranstaltungen, die online sind. Setze deinen eigenen Schlüssel anstelle von w2d_your_key ein.",
       "filtersTitle": "Filter",
@@ -111,21 +186,41 @@
         "cursor": "next_cursor aus der letzten Antwort, für die nächste Seite"
       },
       "limitsTitle": "Grenzen",
-      "limits": "{{minute}} Anfragen pro Minute, {{month}} pro Monat und {{page}} Datensätze pro Seite."
+      "limits": "{{minute}} Anfragen pro Minute, {{month}} pro Monat und {{page}} Datensätze pro Seite.",
+      "questions": {
+        "show": {
+          "question": "Darf ich die Daten meinen Nutzern zeigen?",
+          "answer": "Ja. Nutze die Daten in deiner App, deinem Bot, deinem Newsletter oder deiner Forschung."
+        },
+        "resell": {
+          "question": "Darf ich die Rohdaten weiterverkaufen?",
+          "answer": "Nein. Bau etwas damit, aber gib die Daten selbst nicht weiter."
+        },
+        "inside": {
+          "question": "Was ist drin?",
+          "answer": "Nur Fakten: was, wann, wo, wer kommen darf und welche Firmen genannt werden. Keine Post-Texte, Bilder oder E-Mail-Adressen."
+        }
+      }
     },
     "billing": {
       "tab": "Abrechnung",
-      "company": "Firmendaten",
       "active": "Aktiv",
       "pastDue": "Zahlung fehlgeschlagen",
-      "ending": "Gekündigt",
-      "next": "Nächste Zahlung: {{price}} am {{date}}",
-      "ends": "Du hast es noch bis {{date}}. Es wird nichts mehr abgebucht.",
-      "ended": "Es endete am {{date}}.",
-      "pastDueText": "Deine letzte Zahlung hat nicht geklappt. Ändere deine Karte, um dein Abo zu behalten.",
-      "card": "{{brand}} mit der Endung {{last4}}",
+      "stopping": "Gekündigt",
+      "over": "Beendet",
+      "renews": "Verlängert sich am {{date}}",
+      "ends": "Endet am {{date}}. Es wird nichts mehr abgebucht.",
+      "ended": "Beendet am {{date}}",
+      "payBy": "Deine letzte Zahlung hat nicht geklappt. Aktualisiere deine Karte bis {{date}}, um dein Abo zu behalten.",
+      "paused": "Deine letzte Zahlung hat nicht geklappt, deshalb ist dein Abo pausiert. Aktualisiere deine Karte, um es wieder zu aktivieren.",
+      "updateCard": "Karte aktualisieren",
+      "card": "Karte",
+      "cardNumber": "{{brand}} mit der Endung {{last4}}",
       "cardExpires": "Gültig bis {{exp}}",
-      "changeCard": "Karte ändern",
+      "noCard": "Keine Karte hinterlegt",
+      "changeCard": "Ändern",
+      "addCard": "Karte angeben",
+      "plan": "Abo",
       "cancel": "Abo kündigen",
       "cancelTitle": "{{plan}} kündigen?",
       "cancelText": "Du behältst es bis {{date}}. Danach endet es, und es wird nichts mehr abgebucht.",
@@ -135,10 +230,13 @@
       "joinAgain": "Wieder beitreten",
       "emptyTitle": "Noch kein Abo",
       "emptyText": "Hier stehen dann dein Abo, deine Karte und deine Belege.",
-      "emptyAction": "Wat's Next ansehen",
-      "payments": "Bisherige Zahlungen",
+      "payments": "Zahlungen",
+      "noPayments": "Noch keine Zahlungen",
       "open": "Nicht bezahlt",
+      "refunded": "Erstattet",
+      "partlyRefunded": "{{price}} erstattet",
       "receipt": "Beleg",
+      "pay": "Bezahlen",
       "loadFailed": "Deine Abrechnung konnte nicht geladen werden."
     },
     "keys": {
