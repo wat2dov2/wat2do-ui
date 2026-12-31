@@ -17,7 +17,11 @@ export function CareerBand() {
   const { offer, hidden } = usePremiumOffer();
   if (!shown || hidden) return null;
   return (
-    <LandingSection title={t("premium.question.title")} description={t("premium.landing")}>
+    <LandingSection
+      title={t("premium.question.title")}
+      // One sentence, spread over its lines, so no word is left alone on the last.
+      description={<span className="block text-balance">{t("premium.landing")}</span>}
+    >
       <Stack gap={6} align="start">
         <div className="w-full">
           {/* Until the counts are there, every answer there can be. */}

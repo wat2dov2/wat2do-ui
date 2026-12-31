@@ -1,3 +1,4 @@
+import { Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { JoinState } from "@/features/premium/hooks/usePremium";
 import { Alert, AlertDescription } from "@/shared/ui/alert";
@@ -9,8 +10,8 @@ export function JoinAlert({ state }: { state: JoinState }) {
   if (state !== "waiting" && state !== "late") return null;
   return (
     <Alert role="status">
-      {state === "waiting" ? <Spinner /> : null}
-      <AlertDescription>{t(`premium.joined.${state}`)}</AlertDescription>
+      {state === "waiting" ? <Spinner /> : <Clock aria-hidden="true" />}
+      <AlertDescription className="text-balance">{t(`premium.joined.${state}`)}</AlertDescription>
     </Alert>
   );
 }

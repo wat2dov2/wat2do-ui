@@ -1,6 +1,6 @@
 "use client";
 
-import { AppWindow, Bot, FlaskConical, Newspaper, type LucideIcon } from "lucide-react";
+import { AppWindow, Bot, CheckCircle, FlaskConical, Newspaper, type LucideIcon } from "lucide-react";
 import NextLink from "next/link";
 import { useTranslation } from "react-i18next";
 import { LandingHeading } from "@/features/landing/components/LandingSection";
@@ -18,7 +18,7 @@ import { profileTabPath, SETTINGS_TABS } from "@/shared/constants/routes";
 import type { ApiPremiumResponse } from "@/shared/generated";
 import { Container, Stack } from "@/shared/layout";
 import { getBrandCanonicalUrl } from "@/shared/lib/seo";
-import { Alert, AlertTitle } from "@/shared/ui/alert";
+import { Alert, AlertDescription } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { CopyButton } from "@/shared/ui/copy-button";
 import { LoadingButton } from "@/shared/ui/loading-button";
@@ -100,7 +100,8 @@ function DataPageContent({ offer }: { offer: ApiPremiumResponse }) {
         <JoinAlert state={joined} />
         {joined === "joined" ? (
           <Alert variant="success" role="status">
-            <AlertTitle>{t("premium.data.joined")}</AlertTitle>
+            <CheckCircle aria-hidden="true" />
+            <AlertDescription className="text-balance">{t("premium.data.joined")}</AlertDescription>
           </Alert>
         ) : null}
         <Stack gap={12} className="pb-8 sm:gap-20">
