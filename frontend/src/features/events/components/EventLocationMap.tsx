@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MapPin } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/utils";
 import { isVirtualLocation } from "@/shared/utils/event";
 import { useIntersectionObserver } from "@/shared/hooks/useIntersectionObserver";
@@ -11,6 +12,8 @@ import { useQuickUi } from "@/shared/store/quickUi.store";
 /** The embed is about 460 KB of Google Maps code, so it loads only as it nears the screen. */
 const MAP_LOAD_MARGIN = "300px";
 const MAP_HEIGHT_PX = 256;
+/** Google's name for a site language, where it is not the site's own. */
+const GOOGLE_LANGUAGES: Record<string, string> = { "pa-Guru": "pa", pt: "pt-BR", "yue-Hant": "zh-HK", zh: "zh-CN" };
 
 interface EventLocationMapProps {
   location?: string | null;
@@ -48,6 +51,7 @@ export function EventLocationMap({ location, school }: EventLocationMapProps) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
   const physicalLocation = location?.trim();
   const { getSchoolName } = useSchoolDirectory();
+  const { i18n } = useTranslation();
   const { ref, hasIntersected } = useIntersectionObserver<HTMLDivElement>({
     rootMargin: MAP_LOAD_MARGIN,
     enabled: Boolean(physicalLocation && apiKey),
@@ -63,7 +67,7 @@ export function EventLocationMap({ location, school }: EventLocationMapProps) {
   const query = schoolName
     ? `${physicalLocation}, ${schoolName}`
     : physicalLocation;
-  const src = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(query)}`;
+  const src = `https://www.google.com/maps/embed/v1/place?key=${apiKey}&q=${encodeURIComponent(query)}&language=${GOOGLE_LANGUAGES[i18n.language] ?? i18n.language}`;
   const loaded = loadedSrc === src;
 
   // The box is reserved from the first paint, so the page never moves when the map arrives.
