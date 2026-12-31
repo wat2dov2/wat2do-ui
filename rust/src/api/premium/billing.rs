@@ -15,7 +15,7 @@ use super::model::{
     PremiumBillingResponse, PremiumCard, PremiumInvoice, PremiumPlan, PremiumPrices,
 };
 use crate::api::AppState;
-use crate::api::auth::User;
+use crate::api::auth::{User, sha256_hex};
 use crate::api::errors::ApiError;
 use crate::api::messages::{
     PREMIUM_NO_BILLING, PREMIUM_PAYMENTS_OFF, PREMIUM_PLAN_NOT_RUNNING, PREMIUM_PLAN_RUNNING,
@@ -24,6 +24,7 @@ use crate::api::rate_limit::RateLimiter;
 use crate::api::secrets::token_urlsafe;
 use crate::api::stripe::Stripe;
 use crate::controlbox::{PREMIUM, TICKETING};
+use crate::schools;
 
 static LIMITER: LazyLock<RateLimiter> =
     LazyLock::new(|| RateLimiter::new(PREMIUM.billing_rate_limit));
@@ -258,9 +259,47 @@ pub async fn portal_url(
         .ok_or_else(|| ApiError::validation(PREMIUM_NO_BILLING))?;
     let stripe = stripe(state, user)?;
     let site = access::site(state, headers, user).await?;
+    let configuration_id = portal_configuration(&stripe, &state.settings.frontend_url).await?;
+    let return_url = format!("{site}/profile?tab=billing");
     stripe
-        .billing_portal(&customer_id, &format!("{site}/profile?tab=billing"))
+        .billing_portal(&customer_id, &configuration_id, &return_url)
         .await
+}
+
+/// What the portal lets somebody do: change their card, see their invoices,
+/// and stop a plan at the end of the time paid for. A plan is changed on our
+/// own page, which knows which of them go together.
+fn portal_settings(frontend_url: &str) -> Value {
+    json!({
+        "business_profile": {"privacy_policy_url": format!("{frontend_url}/data-policy")},
+        "features": {
+            "payment_method_update": {"enabled": true},
+            "invoice_history": {"enabled": true},
+            "subscription_cancel": {"enabled": true, "mode": "at_period_end"},
+            "subscription_update": {"enabled": false},
+            "customer_update": {"enabled": false},
+        },
+    })
+}
+
+/// The id of Stripe's copy of `portal_settings`, made on first use. Its
+/// metadata carries their hash, so changed settings make a copy of their own.
+async fn portal_configuration(stripe: &Stripe<'_>, frontend_url: &str) -> Result<String, ApiError> {
+    let mut params = portal_settings(&schools::frontend_url(frontend_url, None)?);
+    let hash = sha256_hex(&params.to_string());
+    let metadata = json!({"wat2do": "career-tier", "settings": hash});
+    let made = stripe.portal_configurations().await?;
+    let ours = made
+        .iter()
+        .find(|configuration| configuration["metadata"] == metadata)
+        .and_then(|configuration| configuration["id"].as_str());
+    if let Some(id) = ours {
+        return Ok(id.to_owned());
+    }
+    params["metadata"] = metadata;
+    // The same key for two first clicks at once, so Stripe makes one.
+    let key = format!("portal-configuration-{hash}");
+    stripe.create_portal_configuration(&params, &key).await
 }
 
 /// Stop a plan at the end of the time paid for, or take that back while it runs.
