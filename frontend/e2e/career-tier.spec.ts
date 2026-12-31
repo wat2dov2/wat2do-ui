@@ -57,6 +57,11 @@ async function open(page: Page, next: NextFixture, path: string, set: Partial<Ca
   const tier = Object.assign(new CareerTier(), set);
   await asPreviewAccount(page, STUDENT.email);
   await visit(page, next, STUDENT, tier);
+  // Renewing the sign-in takes a while on a real page load, longer than recognising the account.
+  await page.route("**/api/auth/refresh", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.fallback();
+  });
   await page.goto(`${BASE}${path}`);
   return tier;
 }

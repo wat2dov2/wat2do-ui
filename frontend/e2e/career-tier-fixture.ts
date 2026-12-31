@@ -166,7 +166,8 @@ export class CareerTier {
     const url = new URL(request.url);
     const path = url.pathname.replace(/^\/api/, "");
     this.asked.push(`${request.method} ${path}`);
-    if (!this.offered) return { status: 404, json: { detail: "Not found" } };
+    // Without a sign-in there is nothing to see either, whoever asks.
+    if (!this.offered || !request.headers.has("authorization")) return { status: 404, json: { detail: "Not found" } };
     const site = request.headers.get("origin") ?? "http://127.0.0.1:3000";
     switch (`${request.method} ${path}`) {
       case "GET /premium": return { json: this.offer() };

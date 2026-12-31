@@ -81,7 +81,8 @@ The app canvas and UI structure by default:
 | `--border` | `hsl(0 0% 12%)` | Dividers |
 | `--primary` | `#0052FF` | Same brand action blue |
 
-Menus, filters and outlined buttons are thin and soft in both themes, so event names, titles and posters are what stands out (Tony, 2026-12-27 for dark, 2026-12-30 for light).
+Menus, filters and outlined buttons are soft in colour in both themes, so event names, titles and posters are what stands out (Tony, 2026-12-27 for dark, 2026-12-30 for light).
+Their weight stays medium: Satoshi is hard to read any thinner at these sizes (Tony, 2026-12-31).
 The page a menu is on, and what someone types into a box, stay strong: bright in the dark, near black in light.
 
 Dark mode should feel crisp and functional. Use high-contrast reward screens
@@ -142,7 +143,7 @@ Current patterns:
 - Event card title: semibold, `text-base`, tight line-height, two-line clamp.
 - Secondary event details: `11px`, truncated where needed.
 - Badge text: `9px` to `11px`, bold.
-- Buttons: `text-sm`, normal weight.
+- Buttons: `text-sm`, medium weight.
 
 Do not use giant marketing typography inside operational surfaces like event
 feeds, filters, forms, or dashboards. Save large display type for onboarding

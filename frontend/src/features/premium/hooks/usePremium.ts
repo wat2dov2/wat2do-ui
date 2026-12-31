@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { skipToken, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import { useAuthReady } from "@/app/client-providers";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { usePreviewAccount } from "@/features/auth/hooks/usePreviewAccount";
 import {
@@ -44,14 +45,17 @@ function useErrorToast() {
 /**
  * The career tier as this account sees it. Only the preview account's browser
  * ever asks for it, and the server answers 404 to every other account too.
+ * It asks once the sign-in is renewed: a page load starts without a token, and
+ * to a request without one the server says 404 as well.
  * `hidden` is true once it is certain the visitor has none.
  */
 export function usePremiumOffer({ poll = false }: { poll?: boolean } = {}) {
   const preview = usePreviewAccount();
+  const authReady = useAuthReady();
   const { userId } = useAuthState();
   const query = useQuery({
     queryKey: queryKeys.premium.offer(userId ?? ""),
-    queryFn: preview ? fetchPremiumOffer : skipToken,
+    queryFn: preview && authReady ? fetchPremiumOffer : skipToken,
     retry: retryUnlessMissing,
     refetchInterval: poll ? JOIN_POLL_MS : false,
   });
