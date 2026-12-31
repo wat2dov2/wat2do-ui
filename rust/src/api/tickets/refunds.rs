@@ -8,7 +8,6 @@ use uuid::Uuid;
 
 use super::door::attendee;
 use super::model::{OrderRow, TicketAttendee, TicketResponse, TicketRow};
-use super::stripe::Stripe;
 use super::ticketing::{managed_event, manages};
 use super::{codes, emails, holders, store};
 use crate::api::AppState;
@@ -21,6 +20,7 @@ use crate::api::messages::{
     TICKET_NOT_FOUND, TICKET_REFUND_ALREADY_DECLINED, TICKET_REFUND_NOT_REQUESTED,
     TICKET_REFUNDS_NEED_CANCELLATION,
 };
+use crate::api::stripe::Stripe;
 
 /// The event's ticket, refundable: paid and not refunded yet.
 async fn paid_ticket(

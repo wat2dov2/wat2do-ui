@@ -402,6 +402,19 @@ impl ToSchema for EventResponse<'_> {
     }
 }
 
+/// `EventSummaryResponse` in OpenAPI, the same way.
+impl PartialSchema for EventSummaryResponse<'_> {
+    fn schema() -> RefOr<Schema> {
+        Object::new().into()
+    }
+}
+
+impl ToSchema for EventSummaryResponse<'_> {
+    fn name() -> Cow<'static, str> {
+        "EventSummaryResponse".into()
+    }
+}
+
 /// A field that one response model has and its public twin omits.
 #[derive(Debug)]
 pub enum Hidden<T> {

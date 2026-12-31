@@ -9,7 +9,8 @@ use serde_json::{Value, json};
 
 use crate::api::AppState;
 use crate::api::errors::ApiError;
-use crate::api::tickets::{admission, stripe};
+use crate::api::stripe;
+use crate::api::tickets::admission;
 
 #[utoipa::path(
     post,

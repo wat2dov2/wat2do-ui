@@ -27,7 +27,6 @@ pub mod refunds;
 pub mod releases;
 pub mod requests;
 pub mod store;
-pub mod stripe;
 pub mod ticketing;
 
 #[cfg(test)]

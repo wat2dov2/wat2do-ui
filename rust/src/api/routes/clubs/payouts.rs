@@ -8,9 +8,8 @@ use super::{club_id_into, managed_club};
 use crate::api::AppState;
 use crate::api::auth::DbUser;
 use crate::api::errors::ApiError;
-use crate::api::tickets::model::{
-    ClubEventTicketSummary, ClubPayoutStatus, StripeRedirectResponse,
-};
+use crate::api::stripe::StripeRedirectResponse;
+use crate::api::tickets::model::{ClubEventTicketSummary, ClubPayoutStatus};
 use crate::api::tickets::{door, payouts};
 use crate::api::validation::{PathParams, Validator};
 
