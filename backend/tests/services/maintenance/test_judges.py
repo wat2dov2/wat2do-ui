@@ -220,6 +220,37 @@ def test_a_wall_that_ended_hours_ago_is_yellow_however_many_reads_it_refused():
     assert stalled.status == "red"
 
 
+def test_a_login_wall_the_agent_waits_for_is_yellow_only_while_it_stands():
+    walled = {
+        "reads_hour": 0,
+        "due_now": 5000,
+        "refusals_day": CONTROL.post_sweep_refusals_red,
+        "refusals_recent": CONTROL.post_sweep_refusals_yellow,
+        "refusal_age_hours": 0.2,
+    }
+    assert _post_sweep(**walled).status == "red"
+    waiting = _post_sweep(**walled, wall_waiting="up since 20:35")
+    assert waiting.status == "yellow"
+    assert "while 5000 are due, waiting: up since 20:35" in waiting.summary
+    # Nothing refused for a while and still no reads: the sweep itself is stuck.
+    stuck = _post_sweep(**{**walled, "refusal_age_hours": 0.6}, wall_waiting="up since 20:35")
+    assert stuck.status == "red"
+    assert stuck.problems[0] == "post sweep read 0 profiles in the last hour while 5000 are due"
+    # Reading again: the ended wall's refusals do not start the agent either.
+    reading = {**walled, "reads_hour": 420, "refusal_age_hours": 0.6}
+    assert _post_sweep(**reading, wall_waiting="up since 20:35").status == "yellow"
+
+
+def test_the_silence_a_login_wall_causes_is_yellow_only_while_it_stands():
+    walled = {"last_item_minutes": 180, "wall_waiting": "up since 20:35"}
+    check = _ingestion(**walled, refusal_age_hours=0.2)
+    assert check.status == "yellow"
+    assert "no Instagram item for 180 min, waiting: up since 20:35" in check.summary
+    assert _ingestion(**walled, refusal_age_hours=0.6).status == "red"
+    assert _ingestion(last_item_minutes=180, refusal_age_hours=0.2).status == "red"
+    assert _ingestion(**walled, refusal_age_hours=0.2, day_now=700).status == "red"
+
+
 def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
     tmp_path, monkeypatch
 ):
@@ -237,6 +268,10 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
             }
         )
     )
+    waits = tmp_path / "account_waits.json"
+    until = (NOW + timedelta(hours=1)).isoformat()
+    waits.write_text(json.dumps({"login wall": {"reason": "up since 20:35", "until": until}}))
+    monkeypatch.setattr(readings, "ACCOUNT_WAITS", waits)
     context = SimpleNamespace(now=NOW, control=CONTROL)
     monkeypatch.setattr(readings, "NIGHT_SWEEP_LOG", tmp_path / "none.jsonl")
     reading = readings.post_sweep({"post_sweep": {"reads_hour": 5}}, context)
@@ -251,6 +286,7 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         "refusals_day": 2,
         "refusals_recent": 1,
         "refusal_age_hours": pytest.approx(1),
+        "wall_waiting": "up since 20:35",
         "digests_off": controlbox.instagram_digest.sweep_replaces_digests,
     }
 

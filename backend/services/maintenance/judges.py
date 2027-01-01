@@ -57,6 +57,19 @@ def _median(values: list[float]) -> float:
     return statistics.median(values) if values else 0.0
 
 
+# A walled sweep tries again about every 12 minutes, so a refusal this recent means the
+# wall still stands.
+_WALL_STANDS_HOURS = 0.5
+
+
+def _standing_wall(reading: dict[str, Any]) -> str | None:
+    """Why the agent waits for a login wall, while Instagram still refuses reads."""
+    age = reading.get("refusal_age_hours")
+    if age is None or age > _WALL_STANDS_HOURS:
+        return None
+    return reading.get("wall_waiting")
+
+
 def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """Instagram posts reaching `ingestion_items` over a day, against earlier days.
 
@@ -68,12 +81,15 @@ def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     if day_baseline and reading["day_now"] < control.ingestion_day_min_ratio * day_baseline:
         red.append(f"{reading['day_now']} items in the last 24 h, median {day_baseline:g}")
     silence = reading["last_item_minutes"]
-    if silence is None or silence > control.ingestion_silence_minutes:
-        red.append(
-            "no Instagram item ever"
-            if silence is None
-            else f"no Instagram item for {silence:.0f} min"
-        )
+    wall = _standing_wall(reading)
+    if silence is None:
+        red.append("no Instagram item ever")
+    elif silence > control.ingestion_silence_minutes:
+        line = f"no Instagram item for {silence:.0f} min"
+        if wall:
+            yellow.append(f"{line}, waiting: {wall}")
+        else:
+            red.append(line)
     # 2026-11-26: uwaterloo got 2 items in a day against its usual 60-96.
     dark: list[str] = []
     uncovered: list[str] = []
@@ -167,7 +183,9 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     handles, and how often Instagram refused logged-out reads in the last day. A day over
     the red line is yellow once fewer than `post_sweep_refusals_yellow` of them fell in the
     last `post_sweep_refusals_calm_hours`: the wall is over, and its old count would spend
-    the agent's extra runs for a day, again after every stray blank page."""
+    the agent's extra runs for a day, again after every stray blank page. A wall the agent
+    waits for is yellow too, but a sweep that reads nothing stays red once Instagram has
+    stopped refusing it."""
     red: list[str] = []
     yellow: list[str] = []
     reads, due = reading["reads_hour"], reading["due_now"]
@@ -175,7 +193,11 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         reads < control.post_sweep_min_reads_per_hour
         and due >= control.post_sweep_min_reads_per_hour
     ):
-        red.append(f"post sweep read {reads} profiles in the last hour while {due} are due")
+        line = f"post sweep read {reads} profiles in the last hour while {due} are due"
+        if wall := _standing_wall(reading):
+            yellow.append(f"{line}, waiting: {wall}")
+        else:
+            red.append(line)
     overdue = reading["overdue"]
     backlog = (
         f"{overdue} followed handles overdue by {control.post_sweep_overdue_hours} h "
@@ -196,7 +218,11 @@ def post_sweep(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         refusals >= control.post_sweep_refusals_red
         and reading["refusals_recent"] >= control.post_sweep_refusals_yellow
     ):
-        red.append(f"{refusals} refused logged-out reads in 24 h (now {pace})")
+        line = f"{refusals} refused logged-out reads in 24 h (now {pace})"
+        if wall := reading.get("wall_waiting"):
+            yellow.append(f"{line}, waiting: {wall}")
+        else:
+            red.append(line)
     elif refusals >= control.post_sweep_refusals_yellow:
         yellow.append(
             f"{refusals} refused logged-out reads in 24 h, the last "

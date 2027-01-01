@@ -303,7 +303,8 @@ def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     """Items per hour and per school. A school the agent diagnosed as quiet on its own (an
     exam-season drop while the sweep reads all its handles) is in ``ACCOUNT_WAITS`` as
     "<school> ingestion": its low-volume line turns yellow, so it stays listed without
-    starting the agent again every debounce window. A nearly dark school stays red."""
+    starting the agent again every debounce window. A nearly dark school stays red. So does
+    a silence, unless "login wall" waits there and Instagram is still refusing reads."""
     control = context.control
     waits = account_waits(context)
     hours = {int(hour): count for hour, count in rows["hours"].items()}
@@ -332,6 +333,8 @@ def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
             for slug in rows["schools"]
             if f"{slug} ingestion" in waits
         },
+        "wall_waiting": waits.get(LOGIN_WALL),
+        "refusal_age_hours": _refusal_age_hours(_sweep_state(), context),
     }
 
 
@@ -425,18 +428,29 @@ def follows(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     return reading
 
 
+def _sweep_state() -> dict[str, Any] | None:
+    """The processor's step on the ramp and its logged-out refusals (`post_sweep.json`)."""
+    try:
+        state = json.loads((STATE / "ingestion/post_sweep.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    # Without a step, a processor from before the step ramp wrote it.
+    return state if "step" in state else None
+
+
+def _refusal_age_hours(state: dict[str, Any] | None, context: Context) -> float | None:
+    if state is None or not state["refusals"]:
+        return None
+    return (context.now.timestamp() - max(state["refusals"])) / 3600
+
+
 def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     """The sweep's reads, backlog and coverage of notified posts from the database, its
     step on the ramp (`controlbox/post_sweep.json` `steps`) and the logged-out refusals of
     the last day from the processor's `post_sweep.json`, and the digest off switch."""
     reading = dict(rows["post_sweep"])
-    try:
-        state = json.loads((STATE / "ingestion/post_sweep.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        state = None
+    state = _sweep_state()
     since = context.now.timestamp() - 24 * 3600
-    if state is not None and "step" not in state:
-        state = None  # written by a processor from before the step ramp
     steps = controlbox.post_sweep.steps
     night = (state or {}).get("night")
     night_control = controlbox.post_sweep.night
@@ -457,11 +471,8 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     reading["refusals_recent"] = (
         sum(1 for at in state["refusals"] if at > recent) if state is not None else None
     )
-    reading["refusal_age_hours"] = (
-        (context.now.timestamp() - max(state["refusals"])) / 3600
-        if state is not None and state["refusals"]
-        else None
-    )
+    reading["refusal_age_hours"] = _refusal_age_hours(state, context)
+    reading["wall_waiting"] = account_waits(context).get(LOGIN_WALL)
     reading["digests_off"] = controlbox.instagram_digest.sweep_replaces_digests
     return reading
 
@@ -713,7 +724,10 @@ def recorder(context: Context) -> dict[str, Any]:
 # "<school> carousel" for a failed carousel the carousels check lists, and
 # "<school> carousel <date>" for a posted carousel no longer on Instagram, and
 # "android user <u>" for an Android user the recorder check finds quiet but clean.
+# "login wall" does it for the post sweep and the silence it causes while Instagram shows
+# its login page to logged-out reads, which nobody here can lift.
 ACCOUNT_WAITS = STATE / "maintenance/account_waits.json"
+LOGIN_WALL = "login wall"
 
 
 def account_waits(context: Context) -> dict[str, str]:
