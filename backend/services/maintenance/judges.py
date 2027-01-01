@@ -675,6 +675,24 @@ def follows(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     return verdict("follows", red, yellow, "every approved club is queued and followed")
 
 
+def discord(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """The clubs' Discord announcements (`rust/src/ingestion/discord.rs`): every server our
+    channels follow has a club, since the messages of one without wait unread, and the
+    reader looked lately."""
+    red: list[str] = []
+    if reading["without_club"]:
+        red.append(
+            "no club is set in public.discord_servers, so the announcements wait, for "
+            + ", ".join(reading["without_club"])
+        )
+    minutes = reading["minutes"]
+    if reading["servers"] and minutes is None:
+        red.append("the clubs' Discord announcements were never read")
+    elif reading["servers"] and minutes > control.discord_silence_minutes:
+        red.append(f"the clubs' Discord announcements were last read {minutes:.0f} min ago")
+    return verdict("discord", red, ok=f"{reading['servers']} clubs' announcements read")
+
+
 def graph_tokens(reading: dict[str, Any], _control: MaintenanceControl) -> Check:
     """Graph posting tokens: only Tony can make a new one, so this never starts the agent."""
     red = [f"{row['account']}: {row['problem']}" for row in reading["token_problems"]]
@@ -752,6 +770,7 @@ JUDGES = {
     "carousels": carousels,
     "posted_carousels": posted_carousels,
     "follows": follows,
+    "discord": discord,
     "graph_tokens": graph_tokens,
     "account_status": account_status,
     "claude_logins": claude_logins,

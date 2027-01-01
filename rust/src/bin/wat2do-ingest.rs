@@ -5,7 +5,8 @@
 //! adds one by hand. `process` is the Mac's always-on processor, and
 //! `scrape-directories` runs the Haiku directory agents; `install-schedule`
 //! installs both as macOS LaunchAgents. `directory-dry-run` prints what one
-//! directory source's agent would queue without writing anything. `label-dry-run` shows what the Sonnet
+//! directory source's agent would queue without writing anything; `read-discord` reads the
+//! clubs' Discord announcements once. `label-dry-run` shows what the Sonnet
 //! labeler would decide for recent (or chosen) events, and where it would put them on the map,
 //! without writing anything. `career-labels` reads what the career tier has not labelled yet.
 
@@ -13,7 +14,7 @@ use clap::{Parser, Subcommand};
 use serde::Serialize;
 use wat2do::ingestion::processor::process_queue;
 use wat2do::ingestion::stop::Stop;
-use wat2do::ingestion::{career_labels, directories, items, labels, post_sweep, schedule};
+use wat2do::ingestion::{career_labels, directories, discord, items, labels, post_sweep, schedule};
 
 #[derive(Parser)]
 #[command(about = "Turn queued sources into events and positions")]
@@ -50,6 +51,13 @@ enum Command {
         columns: String,
         #[arg(long)]
         out: std::path::PathBuf,
+    },
+    /// Read the clubs' Discord announcements our server follows once, as the processor does
+    /// every few minutes, and queue what is new or changed
+    ReadDiscord {
+        /// Print what it would queue, writing nothing
+        #[arg(long)]
+        dry_run: bool,
     },
     /// Queue Instagram post URLs for one school
     Enqueue {
@@ -144,6 +152,18 @@ async fn main() -> anyhow::Result<()> {
                 serde_json::to_string_pretty(&directories::dry_run(&pool, source, &out).await?)?
             );
             Ok(())
+        }
+        Command::ReadDiscord { dry_run: true } => {
+            let pool = wat2do::db::connect_read_only(1).await?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&discord::dry_run(&pool).await?)?
+            );
+            Ok(())
+        }
+        Command::ReadDiscord { dry_run: false } => {
+            let pool = wat2do::db::connect(1).await?;
+            print_json(&discord::read_announcements(&pool).await?)
         }
         Command::Enqueue { school, urls } => {
             let pool = wat2do::db::connect(2).await?;

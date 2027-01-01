@@ -1294,6 +1294,9 @@ class MaintenanceControl(_ControlModel):
     title_svg_yellow_minutes: int = Field(ge=5, le=1440)
     title_svg_red_minutes: int = Field(ge=10, le=2880)
     title_svg_red_count: int = Field(ge=1, le=1000)
+    # The clubs' Discord announcements are read every few minutes
+    # (`discord_announcements.json`); not for this long turns the discord check red.
+    discord_silence_minutes: int = Field(ge=10, le=1440)
 
     @model_validator(mode="after")
     def validate_thresholds(self) -> "MaintenanceControl":
@@ -1699,6 +1702,33 @@ class IngestionControl(_ControlModel):
         names = [directory.name for directory in self.club_directories]
         if len(set(names)) != len(names):
             raise ValueError("Club directory names must be unique")
+        return self
+
+
+class DiscordAnnouncementsControl(_ControlModel):
+    """Clubs' announcements, published by Discord into channels of our own server that
+    follow the clubs' (rust/src/ingestion/discord.rs)."""
+
+    # Our channels that follow clubs' announcement channels, as Discord's IDs; none turns
+    # the reader off. A channel can follow only so many, so add one when a follow is refused.
+    channel_ids: list[Annotated[str, Field(pattern=r"^[0-9]{17,20}$")]] = Field(max_length=50)
+    read_interval_seconds: int = Field(ge=60, le=86400)
+    request_timeout_seconds: float = Field(gt=0, le=120, allow_inf_nan=False)
+    # How far back every read goes, so that an announcement edited since is read again.
+    reread_days: int = Field(ge=1, le=90)
+    # The tournament pages announcements link (start.gg), asked for this far apart.
+    link_max_bytes: int = Field(ge=100_000, le=20_000_000)
+    link_delay_seconds: float = Field(ge=1, le=60, allow_inf_nan=False)
+    # A message whose page does not answer waits up to this long for it, then goes without.
+    link_retry_hours: float = Field(ge=0, le=72, allow_inf_nan=False)
+    # A short link leads to whichever tournament is newest, so one that came without a
+    # preview naming its tournament counts only while the message is this new.
+    short_link_hours: float = Field(ge=0, le=168, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_channel_ids(self) -> "DiscordAnnouncementsControl":
+        if len(set(self.channel_ids)) != len(self.channel_ids):
+            raise ValueError("Discord channel IDs must be unique")
         return self
 
 
@@ -2728,6 +2758,7 @@ class ControlBox(_ControlModel):
     rate_limits: RateLimitsControl
     scraping: ScrapingControl
     ingestion: IngestionControl
+    discord_announcements: DiscordAnnouncementsControl
     post_sweep: PostSweepControl
     reel_transcription: ReelTranscriptionControl
     email_delivery: EmailDeliveryControl

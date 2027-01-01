@@ -2,8 +2,9 @@
 //!
 //! Instagram rows start at `fetch` and become `ready` once the logged-out
 //! fetcher fills in the post (or end `not_event` when the caption presort finds
-//! nothing in it). Directory and `dm` rows arrive `ready`. A ready
-//! row ends `done` or `not_event` and is kept, so a URL is never queued twice;
+//! nothing in it). Directory, `dm` and `discord` rows arrive `ready`. A ready
+//! row ends `done` or `not_event` and is kept, so a URL is never queued twice; an
+//! announcement its club edits goes back to `ready` (`read_again`);
 //! deleted posts end `gone`, rows that keep failing `failed`. A row that failed
 //! because Claude was unavailable is put back without spending an attempt.
 //! `enqueue` and `status` (`services/ingestion/items.py`) add posts by hand and
@@ -41,6 +42,9 @@ pub struct Item {
     pub attempts: i16,
     /// A club asked us in our DMs to feature this post in a carousel.
     pub carousel_requested: bool,
+    /// The club whose Discord server announced it, and its Instagram handle.
+    pub club_id: Option<i32>,
+    pub club_ig: Option<String>,
 }
 
 /// Lease the oldest row waiting at `stage`; two claimers never get the same row.
@@ -48,9 +52,12 @@ pub async fn claim(pool: &PgPool, stage: Stage) -> Result<Option<Item>> {
     Ok(sqlx::query_as(
         "SELECT item.source_url, coalesce(school.slug, '') AS school, item.source, item.post, \
                 item.directory_source_id, item.attempts, \
-                item.carousel_requested_at IS NOT NULL AS carousel_requested \
+                item.carousel_requested_at IS NOT NULL AS carousel_requested, \
+                club.id AS club_id, NULLIF(public.club_handle_key(club.ig), '') AS club_ig \
          FROM public.claim_ingestion_item($1, $2) AS item \
-         LEFT JOIN public.schools AS school ON school.id = item.school_id",
+         LEFT JOIN public.schools AS school ON school.id = item.school_id \
+         LEFT JOIN public.discord_servers AS server ON server.id = item.discord_server_id \
+         LEFT JOIN public.clubs AS club ON club.id = server.club_id",
     )
     .bind(stage.as_str())
     .bind(INGESTION.claim_lease_seconds)
@@ -126,6 +133,34 @@ pub async fn put_back(pool: &PgPool, item: &Item, stage: Stage) -> Result<()> {
     )
     .bind(&item.source_url)
     .bind(stage.as_str())
+    .execute(pool)
+    .await?;
+    Ok(())
+}
+
+/// What `read_again` left on the post: that it was read before, and the words of its own it
+/// was read with.
+pub fn read_before(post: &serde_json::Value) -> Option<&str> {
+    post.get("read_before")
+        .map(|words| words.as_str().unwrap_or_default())
+}
+
+/// Have a message that changed read again, unless its agent is reading it now. One still
+/// waiting takes the new text as if it had always read so; one already read keeps the
+/// words it was read with (`read_before`).
+pub async fn read_again(pool: &PgPool, source_url: &str, post: &serde_json::Value) -> Result<()> {
+    sqlx::query(
+        "UPDATE public.ingestion_items SET status = 'ready', attempts = 0, claimed_until = NULL, \
+           updated_at = now(), post = $2 || CASE \
+             WHEN status <> 'ready' \
+               THEN jsonb_build_object('read_before', post -> 'details' -> 'description') \
+             WHEN post ? 'read_before' \
+               THEN jsonb_build_object('read_before', post -> 'read_before') \
+             ELSE '{}' END \
+         WHERE source_url = $1 AND status <> 'working'",
+    )
+    .bind(source_url)
+    .bind(post)
     .execute(pool)
     .await?;
     Ok(())
