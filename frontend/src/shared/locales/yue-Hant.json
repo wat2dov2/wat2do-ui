@@ -132,15 +132,33 @@
     "change": "更改 Cookie 選擇"
   },
   "siteMessage": {
-    "open": "問 Wat2Do",
-    "title": "問 Wat2Do",
-    "prompt": "你好！想知有咩活動，或者關於學會、Wat2Do 嘅嘢，都可以問我。我係 AI，團隊都會睇埋訊息。",
+    "open": "問 Minnie",
+    "title": "問 Minnie",
+    "name": "Minnie",
+    "prompt": "你好，我係 Minnie！想知有咩活動，或者關於學會、Wat2Do 嘅嘢，都可以問我。我係 AI，團隊都會睇埋訊息。",
     "placeholder": "問咩都得",
     "send": "傳送",
     "received": "多謝，我哋收到喇！會有真人睇。",
     "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
-    "aiHelper": "AI 助手",
-    "writing": "AI 助手輸入緊"
+    "writing": "Minnie 寫緊答案",
+    "steps": {
+      "sending": "傳送緊",
+      "reading": "睇緊你嘅訊息",
+      "searchingEvents": "搵緊活動",
+      "searchingEventsFor": "搵緊活動：{{about}}",
+      "searchingClubs": "搵緊學會",
+      "searchingClubsFor": "搵緊學會：{{about}}",
+      "searchingPositions": "搵緊職位",
+      "searchingPositionsFor": "搵緊職位：{{about}}",
+      "foundEvents": "搵到 {{count}} 個活動",
+      "foundEvents_other": "搵到 {{count}} 個活動",
+      "foundClubs": "搵到 {{count}} 個學會",
+      "foundClubs_other": "搵到 {{count}} 個學會",
+      "foundPositions": "搵到 {{count}} 個職位",
+      "foundPositions_other": "搵到 {{count}} 個職位",
+      "foundNothing": "搵唔到",
+      "writing": "寫緊答案"
+    }
   },
   "modals": {
     "welcome": {

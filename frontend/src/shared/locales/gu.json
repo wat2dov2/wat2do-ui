@@ -135,15 +135,36 @@
     "change": "કૂકીની પસંદગી બદલો"
   },
   "siteMessage": {
-    "open": "Wat2Do ને પૂછો",
-    "title": "Wat2Do ને પૂછો",
-    "prompt": "હાય! શું ચાલી રહ્યું છે, કોઈ ક્લબ કે Wat2Do વિશે મને પૂછો. હું AI છું, અને ટીમ પણ સંદેશા વાંચે છે.",
+    "open": "Minnie ને પૂછો",
+    "title": "Minnie ને પૂછો",
+    "name": "Minnie",
+    "prompt": "હાય, હું Minnie છું! શું ચાલી રહ્યું છે, કોઈ ક્લબ કે Wat2Do વિશે મને પૂછો. હું AI છું, અને ટીમ પણ સંદેશા વાંચે છે.",
     "placeholder": "કંઈ પણ પૂછો",
     "send": "મોકલો",
     "received": "આભાર, અમને મળી ગયું! કોઈ વ્યક્તિ તે જોશે.",
     "leaveEmail": "જવાબ જોઈતો હોય તો તમારો ઇમેઇલ અહીં લખો.",
-    "aiHelper": "AI સહાયક",
-    "writing": "AI સહાયક લખી રહ્યો છે"
+    "writing": "Minnie જવાબ લખી રહી છે",
+    "steps": {
+      "sending": "મોકલી રહ્યા છીએ",
+      "reading": "તમારો સંદેશો વાંચી રહી છું",
+      "searchingEvents": "ઇવેન્ટ્સ શોધી રહી છું",
+      "searchingEventsFor": "ઇવેન્ટ્સ શોધી રહી છું: {{about}}",
+      "searchingClubs": "ક્લબ્સ શોધી રહી છું",
+      "searchingClubsFor": "ક્લબ્સ શોધી રહી છું: {{about}}",
+      "searchingPositions": "હોદ્દાઓ શોધી રહી છું",
+      "searchingPositionsFor": "હોદ્દાઓ શોધી રહી છું: {{about}}",
+      "foundEvents": "{{count}} ઇવેન્ટ મળી",
+      "foundEvents_one": "{{count}} ઇવેન્ટ મળી",
+      "foundEvents_other": "{{count}} ઇવેન્ટ્સ મળી",
+      "foundClubs": "{{count}} ક્લબ મળી",
+      "foundClubs_one": "{{count}} ક્લબ મળી",
+      "foundClubs_other": "{{count}} ક્લબ્સ મળી",
+      "foundPositions": "{{count}} હોદ્દો મળ્યો",
+      "foundPositions_one": "{{count}} હોદ્દો મળ્યો",
+      "foundPositions_other": "{{count}} હોદ્દા મળ્યા",
+      "foundNothing": "કંઈ મળ્યું નહીં",
+      "writing": "લખી રહી છું"
+    }
   },
   "modals": {
     "welcome": {

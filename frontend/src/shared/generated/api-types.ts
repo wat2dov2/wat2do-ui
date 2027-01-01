@@ -2429,7 +2429,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit Site Message */
+        /**
+         * Submit Site Message
+         * @description Keeps the message, then tells how it is answered as server-sent events, the answer last.
+         */
         post: operations["submit_site_message_site_messages__post"];
         delete?: never;
         options?: never;
@@ -6061,23 +6064,46 @@ export interface components {
             body: string;
             /** @description The path of the page it was sent from, without its query. */
             page_path: string;
-            /** @description The school whose site it was sent from; none on wat2do.io itself. */
-            school?: string | null;
+            /** @description The school the page shows: the site's own, or the default one on wat2do.io itself. */
+            school: string;
         };
-        /** @description An open role the answer names. */
-        SiteMessagePosition: {
-            /** Format: int64 */
-            id: number;
-            title: string;
-            club: string | null;
-        };
+        SiteMessageEvent: {
+            /** @enum {string} */
+            type: "reading";
+        } | {
+            /** @enum {string} */
+            listing: "events" | "clubs" | "roles";
+            /** @description What it searches for: plain text on one short line. */
+            words: string | null;
+            /**
+             * Format: date
+             * @description The days it asks for, from the first to the last.
+             */
+            from: string | null;
+            /** Format: date */
+            to: string | null;
+            /** @enum {string} */
+            type: "searching";
+        } | {
+            /** @enum {string} */
+            listing: "events" | "clubs" | "roles";
+            count: number;
+            /** @enum {string} */
+            type: "found";
+        } | {
+            /** @enum {string} */
+            type: "writing";
+        } | (components["schemas"]["SiteMessageResponse"] & {
+            /** @enum {string} */
+            type: "answer";
+        });
         SiteMessageResponse: {
             /** @description The AI's answer; none when only a person will answer. */
             reply: string | null;
             /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
             events: components["schemas"]["EventPublicResponse"][];
-            /** @description The open roles the answer names, best first. */
-            positions: components["schemas"]["SiteMessagePosition"][];
+            /** @description The roles the answer names, best first, as `GET /positions/{position_id}` gives them. */
+            positions: components["schemas"]["PositionResponse"][];
             /** @description Whether the team has an address for this conversation: the account's, or one typed into it. */
             can_write_back: boolean;
         };
@@ -11427,7 +11453,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SiteMessageResponse"];
+                    "text/event-stream": components["schemas"]["SiteMessageEvent"];
                 };
             };
             /** @description Validation Error */

@@ -135,15 +135,36 @@
     "change": "कुकीजची निवड बदला"
   },
   "siteMessage": {
-    "open": "Wat2Do ला विचारा",
-    "title": "Wat2Do ला विचारा",
-    "prompt": "हाय! कॅम्पसवर काय चाललंय, एखादा क्लब किंवा Wat2Do याबद्दल मला काहीही विचारा. मी AI आहे, आणि आमची टीमही हे मेसेज वाचते.",
+    "open": "Minnie ला विचारा",
+    "title": "Minnie ला विचारा",
+    "name": "Minnie",
+    "prompt": "हाय, मी Minnie! कॅम्पसवर काय चाललंय, एखादा क्लब किंवा Wat2Do याबद्दल मला काहीही विचारा. मी AI आहे, आणि आमची टीमही हे मेसेज वाचते.",
     "placeholder": "काहीही विचारा",
     "send": "पाठवा",
     "received": "थँक्स, तुमचा मेसेज मिळाला! आमच्या टीममधलं कोणीतरी तो बघेल.",
     "leaveEmail": "रिप्लाय हवा असेल तर तुमचा ईमेल ॲड्रेस इथे लिहा.",
-    "aiHelper": "AI मदतनीस",
-    "writing": "AI मदतनीस लिहीत आहे"
+    "writing": "Minnie उत्तर लिहीत आहे",
+    "steps": {
+      "sending": "पाठवत आहोत",
+      "reading": "तुमचा मेसेज वाचत आहे",
+      "searchingEvents": "इव्हेंट शोधत आहे",
+      "searchingEventsFor": "इव्हेंट शोधत आहे: {{about}}",
+      "searchingClubs": "क्लब शोधत आहे",
+      "searchingClubsFor": "क्लब शोधत आहे: {{about}}",
+      "searchingPositions": "पदं शोधत आहे",
+      "searchingPositionsFor": "पदं शोधत आहे: {{about}}",
+      "foundEvents": "सापडलेले इव्हेंट: {{count}}",
+      "foundEvents_one": "सापडलेले इव्हेंट: {{count}}",
+      "foundEvents_other": "सापडलेले इव्हेंट: {{count}}",
+      "foundClubs": "सापडलेले क्लब: {{count}}",
+      "foundClubs_one": "सापडलेले क्लब: {{count}}",
+      "foundClubs_other": "सापडलेले क्लब: {{count}}",
+      "foundPositions": "सापडलेली पदं: {{count}}",
+      "foundPositions_one": "सापडलेली पदं: {{count}}",
+      "foundPositions_other": "सापडलेली पदं: {{count}}",
+      "foundNothing": "काही सापडलं नाही",
+      "writing": "उत्तर लिहीत आहे"
+    }
   },
   "modals": {
     "welcome": {

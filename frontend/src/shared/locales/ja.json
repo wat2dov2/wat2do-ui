@@ -132,15 +132,33 @@
     "change": "Cookieの選択を変更"
   },
   "siteMessage": {
-    "open": "Wat2Doに聞く",
-    "title": "Wat2Doに聞く",
-    "prompt": "こんにちは！イベントのこと、サークルのこと、Wat2Doのこと、気軽に聞いてください。私はAIで、チームもやりとりを読んでいます。",
+    "open": "Minnieに聞く",
+    "title": "Minnieに聞く",
+    "name": "Minnie",
+    "prompt": "こんにちは、Minnieです！イベントのこと、サークルのこと、Wat2Doのこと、気軽に聞いてください。私はAIで、チームもやりとりを読んでいます。",
     "placeholder": "何でも聞いてください",
     "send": "送信",
     "received": "ありがとうございます、受け取りました！Wat2Doのスタッフが確認します。",
     "leaveEmail": "返信がほしいときは、ここにメールアドレスを入力してください。",
-    "aiHelper": "AIアシスタント",
-    "writing": "AIアシスタントが入力中"
+    "writing": "Minnieが回答を書いています",
+    "steps": {
+      "sending": "送信中",
+      "reading": "メッセージを読んでいます",
+      "searchingEvents": "イベントを検索中",
+      "searchingEventsFor": "イベントを検索中：{{about}}",
+      "searchingClubs": "サークルを検索中",
+      "searchingClubsFor": "サークルを検索中：{{about}}",
+      "searchingPositions": "ポジションを検索中",
+      "searchingPositionsFor": "ポジションを検索中：{{about}}",
+      "foundEvents": "イベントが{{count}}件見つかりました",
+      "foundEvents_other": "イベントが{{count}}件見つかりました",
+      "foundClubs": "サークルが{{count}}件見つかりました",
+      "foundClubs_other": "サークルが{{count}}件見つかりました",
+      "foundPositions": "ポジションが{{count}}件見つかりました",
+      "foundPositions_other": "ポジションが{{count}}件見つかりました",
+      "foundNothing": "見つかりませんでした",
+      "writing": "回答を書いています"
+    }
   },
   "modals": {
     "welcome": {

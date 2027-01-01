@@ -132,15 +132,33 @@
     "change": "쿠키 선택 변경"
   },
   "siteMessage": {
-    "open": "Wat2Do에 물어보세요",
-    "title": "Wat2Do에 물어보세요",
-    "prompt": "안녕하세요! 어떤 이벤트가 있는지, 동아리나 Wat2Do에 대해 물어보세요. 저는 AI이고, 팀도 메시지를 함께 읽어요.",
+    "open": "Minnie에게 물어보세요",
+    "title": "Minnie에게 물어보세요",
+    "name": "Minnie",
+    "prompt": "안녕하세요, 저는 Minnie예요! 어떤 이벤트가 있는지, 동아리나 Wat2Do에 대해 물어보세요. 저는 AI이고, 팀도 메시지를 함께 읽어요.",
     "placeholder": "무엇이든 물어보세요",
     "send": "보내기",
     "received": "감사합니다, 잘 받았어요! 담당자가 직접 확인할게요.",
     "leaveEmail": "답변을 원하시면 여기에 이메일을 적어 주세요.",
-    "aiHelper": "AI 도우미",
-    "writing": "AI 도우미가 답변을 쓰고 있어요"
+    "writing": "Minnie가 답변을 쓰고 있어요",
+    "steps": {
+      "sending": "보내는 중",
+      "reading": "메시지를 읽는 중",
+      "searchingEvents": "이벤트를 찾는 중",
+      "searchingEventsFor": "이벤트를 찾는 중: {{about}}",
+      "searchingClubs": "동아리를 찾는 중",
+      "searchingClubsFor": "동아리를 찾는 중: {{about}}",
+      "searchingPositions": "포지션을 찾는 중",
+      "searchingPositionsFor": "포지션을 찾는 중: {{about}}",
+      "foundEvents": "이벤트 {{count}}개 찾음",
+      "foundEvents_other": "이벤트 {{count}}개 찾음",
+      "foundClubs": "동아리 {{count}}개 찾음",
+      "foundClubs_other": "동아리 {{count}}개 찾음",
+      "foundPositions": "포지션 {{count}}개 찾음",
+      "foundPositions_other": "포지션 {{count}}개 찾음",
+      "foundNothing": "찾은 결과가 없어요",
+      "writing": "답변을 쓰는 중"
+    }
   },
   "modals": {
     "welcome": {

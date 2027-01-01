@@ -135,15 +135,36 @@
     "change": "Chanje chwa cookies"
   },
   "siteMessage": {
-    "open": "Mande Wat2Do",
-    "title": "Mande Wat2Do",
-    "prompt": "Bonjou! Mande m sa k ap fèt, poze m kesyon sou yon klib oswa sou Wat2Do. Mwen se yon entèlijans atifisyèl (IA), epi ekip la li mesaj yo tou.",
+    "open": "Mande Minnie",
+    "title": "Mande Minnie",
+    "name": "Minnie",
+    "prompt": "Bonjou, mwen se Minnie! Mande m sa k ap fèt, poze m kesyon sou yon klib oswa sou Wat2Do. Mwen se yon entèlijans atifisyèl (IA), epi ekip la li mesaj yo tou.",
     "placeholder": "Poze kesyon ou",
     "send": "Voye",
     "received": "Mèsi, nou resevwa l! Yon moun nan ekip la ap gade l.",
     "leaveEmail": "Ekri imèl ou isit la si w vle yon repons.",
-    "aiHelper": "Asistan IA",
-    "writing": "Asistan IA a ap ekri"
+    "writing": "Minnie ap ekri yon repons",
+    "steps": {
+      "sending": "N ap voye l",
+      "reading": "M ap li mesaj ou a",
+      "searchingEvents": "M ap chèche evènman",
+      "searchingEventsFor": "M ap chèche evènman: {{about}}",
+      "searchingClubs": "M ap chèche klib",
+      "searchingClubsFor": "M ap chèche klib: {{about}}",
+      "searchingPositions": "M ap chèche pòs",
+      "searchingPositionsFor": "M ap chèche pòs: {{about}}",
+      "foundEvents": "Mwen jwenn {{count}} evènman",
+      "foundEvents_one": "Mwen jwenn {{count}} evènman",
+      "foundEvents_other": "Mwen jwenn {{count}} evènman",
+      "foundClubs": "Mwen jwenn {{count}} klib",
+      "foundClubs_one": "Mwen jwenn {{count}} klib",
+      "foundClubs_other": "Mwen jwenn {{count}} klib",
+      "foundPositions": "Mwen jwenn {{count}} pòs",
+      "foundPositions_one": "Mwen jwenn {{count}} pòs",
+      "foundPositions_other": "Mwen jwenn {{count}} pòs",
+      "foundNothing": "Mwen pa jwenn anyen",
+      "writing": "M ap ekri"
+    }
   },
   "modals": {
     "welcome": {

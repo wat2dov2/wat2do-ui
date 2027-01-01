@@ -138,15 +138,39 @@
     "change": "Modifier mon choix de cookies"
   },
   "siteMessage": {
-    "open": "Demandez à Wat2Do",
-    "title": "Demandez à Wat2Do",
-    "prompt": "Bonjour ! Demandez-moi ce qu'il y a à faire, des infos sur un club ou sur Wat2Do. Je suis une IA, et l'équipe lit aussi les messages.",
+    "open": "Demandez à Minnie",
+    "title": "Demandez à Minnie",
+    "name": "Minnie",
+    "prompt": "Bonjour, je suis Minnie ! Demandez-moi ce qu'il y a à faire, des infos sur un club ou sur Wat2Do. Je suis une IA, et l'équipe lit aussi les messages.",
     "placeholder": "Posez votre question",
     "send": "Envoyer",
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
     "leaveEmail": "Écrivez votre courriel ici si vous voulez une réponse.",
-    "aiHelper": "Assistant IA",
-    "writing": "L'assistant IA est en train d'écrire"
+    "writing": "Minnie est en train d'écrire une réponse",
+    "steps": {
+      "sending": "Envoi en cours",
+      "reading": "Lecture de votre message",
+      "searchingEvents": "Recherche d'événements",
+      "searchingEventsFor": "Recherche d'événements : {{about}}",
+      "searchingClubs": "Recherche de clubs",
+      "searchingClubsFor": "Recherche de clubs : {{about}}",
+      "searchingPositions": "Recherche de postes",
+      "searchingPositionsFor": "Recherche de postes : {{about}}",
+      "foundEvents": "{{count}} événement trouvé",
+      "foundEvents_one": "{{count}} événement trouvé",
+      "foundEvents_many": "{{count}} événements trouvés",
+      "foundEvents_other": "{{count}} événements trouvés",
+      "foundClubs": "{{count}} club trouvé",
+      "foundClubs_one": "{{count}} club trouvé",
+      "foundClubs_many": "{{count}} clubs trouvés",
+      "foundClubs_other": "{{count}} clubs trouvés",
+      "foundPositions": "{{count}} poste trouvé",
+      "foundPositions_one": "{{count}} poste trouvé",
+      "foundPositions_many": "{{count}} postes trouvés",
+      "foundPositions_other": "{{count}} postes trouvés",
+      "foundNothing": "Aucun résultat",
+      "writing": "Rédaction de la réponse"
+    }
   },
   "modals": {
     "welcome": {

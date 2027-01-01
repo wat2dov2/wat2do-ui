@@ -138,15 +138,39 @@
     "change": "Promeni izbor kolačića"
   },
   "siteMessage": {
-    "open": "Pitaj Wat2Do",
-    "title": "Pitaj Wat2Do",
-    "prompt": "Ćao! Pitaj me šta ima na kampusu ili bilo šta o klubovima i sajtu Wat2Do. Ja sam AI, a poruke čita i naš tim.",
+    "open": "Pitaj Minnie",
+    "title": "Pitaj Minnie",
+    "name": "Minnie",
+    "prompt": "Ćao, ja sam Minnie! Pitaj me šta ima na kampusu ili bilo šta o klubovima i sajtu Wat2Do. Ja sam AI, a poruke čita i naš tim.",
     "placeholder": "Pitaj bilo šta",
     "send": "Pošalji",
     "received": "Hvala, stiglo je! Neko iz tima će pogledati.",
     "leaveEmail": "Ako želiš odgovor, upiši ovde svoju mejl adresu.",
-    "aiHelper": "AI pomoćnik",
-    "writing": "AI pomoćnik piše"
+    "writing": "Minnie piše odgovor",
+    "steps": {
+      "sending": "Šaljemo",
+      "reading": "Čitam tvoju poruku",
+      "searchingEvents": "Tražim događaje",
+      "searchingEventsFor": "Tražim događaje: {{about}}",
+      "searchingClubs": "Tražim klubove",
+      "searchingClubsFor": "Tražim klubove: {{about}}",
+      "searchingPositions": "Tražim pozicije",
+      "searchingPositionsFor": "Tražim pozicije: {{about}}",
+      "foundEvents": "Pronađeni događaji: {{count}}",
+      "foundEvents_one": "Pronađeni događaji: {{count}}",
+      "foundEvents_few": "Pronađeni događaji: {{count}}",
+      "foundEvents_other": "Pronađeni događaji: {{count}}",
+      "foundClubs": "Pronađeno klubova: {{count}}",
+      "foundClubs_one": "Pronađeno klubova: {{count}}",
+      "foundClubs_few": "Pronađeno klubova: {{count}}",
+      "foundClubs_other": "Pronađeno klubova: {{count}}",
+      "foundPositions": "Pronađene pozicije: {{count}}",
+      "foundPositions_one": "Pronađene pozicije: {{count}}",
+      "foundPositions_few": "Pronađene pozicije: {{count}}",
+      "foundPositions_other": "Pronađene pozicije: {{count}}",
+      "foundNothing": "Ništa nije pronađeno",
+      "writing": "Pišem odgovor"
+    }
   },
   "modals": {
     "welcome": {

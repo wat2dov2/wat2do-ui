@@ -141,15 +141,42 @@
     "change": "Изменить выбор файлов cookie"
   },
   "siteMessage": {
-    "open": "Спросите Wat2Do",
-    "title": "Спросите Wat2Do",
-    "prompt": "Привет! Спросите меня о событиях, о клубе или о Wat2Do. Я ИИ, а команда тоже читает переписку.",
+    "open": "Спросите Minnie",
+    "title": "Спросите Minnie",
+    "name": "Minnie",
+    "prompt": "Привет, я Minnie! Спросите меня о событиях, о клубе или о Wat2Do. Я ИИ, а команда тоже читает переписку.",
     "placeholder": "Спросите о чём угодно",
     "send": "Отправить",
     "received": "Спасибо, получили! Кто-нибудь из команды посмотрит.",
     "leaveEmail": "Напишите здесь свою почту, если нужен ответ.",
-    "aiHelper": "ИИ-помощник",
-    "writing": "ИИ-помощник пишет"
+    "writing": "Minnie пишет ответ",
+    "steps": {
+      "sending": "Отправляем",
+      "reading": "Читаю ваше сообщение",
+      "searchingEvents": "Ищу события",
+      "searchingEventsFor": "Ищу события: {{about}}",
+      "searchingClubs": "Ищу клубы",
+      "searchingClubsFor": "Ищу клубы: {{about}}",
+      "searchingPositions": "Ищу вакансии",
+      "searchingPositionsFor": "Ищу вакансии: {{about}}",
+      "foundEvents": "Найдено событий: {{count}}",
+      "foundEvents_one": "Найдено событий: {{count}}",
+      "foundEvents_few": "Найдено событий: {{count}}",
+      "foundEvents_many": "Найдено событий: {{count}}",
+      "foundEvents_other": "Найдено событий: {{count}}",
+      "foundClubs": "Найдено клубов: {{count}}",
+      "foundClubs_one": "Найдено клубов: {{count}}",
+      "foundClubs_few": "Найдено клубов: {{count}}",
+      "foundClubs_many": "Найдено клубов: {{count}}",
+      "foundClubs_other": "Найдено клубов: {{count}}",
+      "foundPositions": "Найдено вакансий: {{count}}",
+      "foundPositions_one": "Найдено вакансий: {{count}}",
+      "foundPositions_few": "Найдено вакансий: {{count}}",
+      "foundPositions_many": "Найдено вакансий: {{count}}",
+      "foundPositions_other": "Найдено вакансий: {{count}}",
+      "foundNothing": "Ничего не найдено",
+      "writing": "Пишу ответ"
+    }
   },
   "modals": {
     "welcome": {

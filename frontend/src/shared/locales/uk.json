@@ -141,15 +141,42 @@
     "change": "Змінити вибір файлів cookie"
   },
   "siteMessage": {
-    "open": "Запитати Wat2Do",
-    "title": "Запитати Wat2Do",
-    "prompt": "Привіт! Запитай мене про події, про клуб або про Wat2Do. Я ШІ, а команда теж читає цей чат.",
+    "open": "Запитати Minnie",
+    "title": "Запитати Minnie",
+    "name": "Minnie",
+    "prompt": "Привіт, я Minnie! Запитай мене про події, про клуб або про Wat2Do. Я ШІ, а команда теж читає цей чат.",
     "placeholder": "Запитай що завгодно",
     "send": "Надіслати",
     "received": "Дякуємо, отримали! Хтось із команди подивиться.",
     "leaveEmail": "Напиши тут свою пошту, якщо хочеш отримати відповідь.",
-    "aiHelper": "ШІ-помічник",
-    "writing": "ШІ-помічник пише"
+    "writing": "Minnie пише відповідь",
+    "steps": {
+      "sending": "Надсилаємо",
+      "reading": "Читаю твоє повідомлення",
+      "searchingEvents": "Шукаю події",
+      "searchingEventsFor": "Шукаю події: {{about}}",
+      "searchingClubs": "Шукаю клуби",
+      "searchingClubsFor": "Шукаю клуби: {{about}}",
+      "searchingPositions": "Шукаю вакансії",
+      "searchingPositionsFor": "Шукаю вакансії: {{about}}",
+      "foundEvents": "Знайдено подій: {{count}}",
+      "foundEvents_one": "Знайдено подій: {{count}}",
+      "foundEvents_few": "Знайдено подій: {{count}}",
+      "foundEvents_many": "Знайдено подій: {{count}}",
+      "foundEvents_other": "Знайдено подій: {{count}}",
+      "foundClubs": "Знайдено клубів: {{count}}",
+      "foundClubs_one": "Знайдено клубів: {{count}}",
+      "foundClubs_few": "Знайдено клубів: {{count}}",
+      "foundClubs_many": "Знайдено клубів: {{count}}",
+      "foundClubs_other": "Знайдено клубів: {{count}}",
+      "foundPositions": "Знайдено вакансій: {{count}}",
+      "foundPositions_one": "Знайдено вакансій: {{count}}",
+      "foundPositions_few": "Знайдено вакансій: {{count}}",
+      "foundPositions_many": "Знайдено вакансій: {{count}}",
+      "foundPositions_other": "Знайдено вакансій: {{count}}",
+      "foundNothing": "Нічого не знайдено",
+      "writing": "Пишу відповідь"
+    }
   },
   "modals": {
     "welcome": {

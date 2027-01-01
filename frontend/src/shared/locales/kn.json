@@ -135,15 +135,36 @@
     "change": "ಕುಕೀ ಆಯ್ಕೆ ಬದಲಿಸಿ"
   },
   "siteMessage": {
-    "open": "Wat2Do ಅನ್ನು ಕೇಳಿ",
-    "title": "Wat2Do ಅನ್ನು ಕೇಳಿ",
-    "prompt": "ನಮಸ್ಕಾರ! ಯಾವ ಈವೆಂಟ್‌ಗಳಿವೆ ಎಂದು ಕೇಳಿ, ಅಥವಾ ಯಾವುದಾದರೂ ಕ್ಲಬ್ ಬಗ್ಗೆ, Wat2Do ಬಗ್ಗೆ ಕೇಳಿ. ನಾನು AI, ನಮ್ಮ ಟೀಮ್ ಕೂಡ ಮೆಸೇಜ್‌ಗಳನ್ನು ಓದುತ್ತದೆ.",
+    "open": "Minnie ಅನ್ನು ಕೇಳಿ",
+    "title": "Minnie ಅನ್ನು ಕೇಳಿ",
+    "name": "Minnie",
+    "prompt": "ನಮಸ್ಕಾರ, ನಾನು Minnie! ಯಾವ ಈವೆಂಟ್‌ಗಳಿವೆ ಎಂದು ಕೇಳಿ, ಅಥವಾ ಯಾವುದಾದರೂ ಕ್ಲಬ್ ಬಗ್ಗೆ, Wat2Do ಬಗ್ಗೆ ಕೇಳಿ. ನಾನು AI, ನಮ್ಮ ಟೀಮ್ ಕೂಡ ಮೆಸೇಜ್‌ಗಳನ್ನು ಓದುತ್ತದೆ.",
     "placeholder": "ಏನು ಬೇಕಾದರೂ ಕೇಳಿ",
     "send": "ಕಳುಹಿಸಿ",
     "received": "ಥ್ಯಾಂಕ್ಸ್, ನಮಗೆ ಸಿಕ್ಕಿದೆ! ನಮ್ಮ ಟೀಮ್‌ನವರು ಒಬ್ಬರು ನೋಡುತ್ತಾರೆ.",
     "leaveEmail": "ರಿಪ್ಲೈ ಬೇಕಿದ್ದರೆ ನಿಮ್ಮ ಇಮೇಲ್ ಅನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ.",
-    "aiHelper": "AI ಹೆಲ್ಪರ್",
-    "writing": "AI ಹೆಲ್ಪರ್ ಟೈಪ್ ಮಾಡುತ್ತಿದೆ"
+    "writing": "Minnie ಉತ್ತರ ಬರೆಯುತ್ತಿದ್ದಾಳೆ",
+    "steps": {
+      "sending": "ಕಳುಹಿಸುತ್ತಿದ್ದೇವೆ",
+      "reading": "ನಿಮ್ಮ ಮೆಸೇಜ್ ಓದುತ್ತಿದ್ದೇನೆ",
+      "searchingEvents": "ಈವೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ",
+      "searchingEventsFor": "ಈವೆಂಟ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ: {{about}}",
+      "searchingClubs": "ಕ್ಲಬ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ",
+      "searchingClubsFor": "ಕ್ಲಬ್‌ಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ: {{about}}",
+      "searchingPositions": "ಹುದ್ದೆಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ",
+      "searchingPositionsFor": "ಹುದ್ದೆಗಳನ್ನು ಹುಡುಕುತ್ತಿದ್ದೇನೆ: {{about}}",
+      "foundEvents": "ಸಿಕ್ಕ ಈವೆಂಟ್‌ಗಳು: {{count}}",
+      "foundEvents_one": "ಸಿಕ್ಕ ಈವೆಂಟ್‌ಗಳು: {{count}}",
+      "foundEvents_other": "ಸಿಕ್ಕ ಈವೆಂಟ್‌ಗಳು: {{count}}",
+      "foundClubs": "ಸಿಕ್ಕ ಕ್ಲಬ್‌ಗಳು: {{count}}",
+      "foundClubs_one": "ಸಿಕ್ಕ ಕ್ಲಬ್‌ಗಳು: {{count}}",
+      "foundClubs_other": "ಸಿಕ್ಕ ಕ್ಲಬ್‌ಗಳು: {{count}}",
+      "foundPositions": "ಸಿಕ್ಕ ಹುದ್ದೆಗಳು: {{count}}",
+      "foundPositions_one": "ಸಿಕ್ಕ ಹುದ್ದೆಗಳು: {{count}}",
+      "foundPositions_other": "ಸಿಕ್ಕ ಹುದ್ದೆಗಳು: {{count}}",
+      "foundNothing": "ಏನೂ ಸಿಗಲಿಲ್ಲ",
+      "writing": "ಉತ್ತರ ಬರೆಯುತ್ತಿದ್ದೇನೆ"
+    }
   },
   "modals": {
     "welcome": {

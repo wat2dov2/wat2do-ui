@@ -135,15 +135,36 @@
     "change": "Çerez tercihini değiştir"
   },
   "siteMessage": {
-    "open": "Wat2Do'ya sor",
-    "title": "Wat2Do'ya sor",
-    "prompt": "Selam! Neler olduğunu, bir kulübü ya da Wat2Do'yu bana sorabilirsin. Ben bir yapay zekâyım, yazışmaları ekip de okuyor.",
+    "open": "Minnie'ye sor",
+    "title": "Minnie'ye sor",
+    "name": "Minnie",
+    "prompt": "Selam, ben Minnie! Neler olduğunu, bir kulübü ya da Wat2Do'yu bana sorabilirsin. Ben bir yapay zekâyım, yazışmaları ekip de okuyor.",
     "placeholder": "Ne istersen sor",
     "send": "Gönder",
     "received": "Teşekkürler, bize ulaştı! Ekipten biri bakacak.",
     "leaveEmail": "Yanıt istersen mail adresini buraya yaz.",
-    "aiHelper": "Yapay zekâ",
-    "writing": "Yapay zekâ yazıyor"
+    "writing": "Minnie cevap yazıyor",
+    "steps": {
+      "sending": "Gönderiliyor",
+      "reading": "Mesajını okuyorum",
+      "searchingEvents": "Etkinlik arıyorum",
+      "searchingEventsFor": "Etkinlik arıyorum: {{about}}",
+      "searchingClubs": "Kulüp arıyorum",
+      "searchingClubsFor": "Kulüp arıyorum: {{about}}",
+      "searchingPositions": "Pozisyon arıyorum",
+      "searchingPositionsFor": "Pozisyon arıyorum: {{about}}",
+      "foundEvents": "{{count}} etkinlik bulundu",
+      "foundEvents_one": "{{count}} etkinlik bulundu",
+      "foundEvents_other": "{{count}} etkinlik bulundu",
+      "foundClubs": "{{count}} kulüp bulundu",
+      "foundClubs_one": "{{count}} kulüp bulundu",
+      "foundClubs_other": "{{count}} kulüp bulundu",
+      "foundPositions": "{{count}} pozisyon bulundu",
+      "foundPositions_one": "{{count}} pozisyon bulundu",
+      "foundPositions_other": "{{count}} pozisyon bulundu",
+      "foundNothing": "Bir şey bulunamadı",
+      "writing": "Cevap yazıyorum"
+    }
   },
   "modals": {
     "welcome": {

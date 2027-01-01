@@ -5,7 +5,9 @@
 //! an instruction. It has no tools. It can ask for searches in its answer; we run
 //! them on the page's own school ([`super::search`]) and ask again with what they
 //! found. Its answer is untrusted too, and nobody sees it before `checked`: it
-//! names only what its own searches found. Anything that goes wrong leaves the
+//! names only what its own searches found. What the visitor is told meanwhile
+//! ([`super::steps`]) is that it reads, searches, finds and writes, and the words
+//! it searches for, checked alike. Anything that goes wrong leaves the
 //! message to a person, and the log says why without quoting the visitor, the
 //! answer or the API.
 
@@ -13,10 +15,10 @@ use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use anthropic::types::messages::{
-    CacheControl, EffortLevel, MessageCreateParams, MessageParam, OutputConfig, OutputError,
-    TextBlockParam, Usage,
+    CacheControl, EffortLevel, JsonOutputFormat, Message, MessageCreateParams, MessageParam,
+    OutputConfig, OutputError, TextBlockParam, Usage,
 };
-use anthropic::{CallError, Client, ClientBuilder};
+use anthropic::{CallError, Client, ClientBuilder, StreamError};
 use anyhow::{Result, anyhow, bail, ensure};
 use chrono::{DateTime, NaiveDate, Utc};
 use regex::Regex;
@@ -26,14 +28,15 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
 
-use super::search::{self, Found, Search, SiteMessagePosition};
+use super::search::{self, Found, Search};
+use super::steps::{Listener, SiteMessageEvent};
 use super::{SavedMessage, address, prompt};
 use crate::api::AppState;
 use crate::api::events::model::Event;
 use crate::api::events::store::events_by_ids;
+use crate::api::routes::positions::{PositionResponse, positions_by_ids};
 use crate::controlbox::SITE_MESSAGES;
 use crate::schools::School;
-use crate::time_zones::Tz;
 
 /// Listings of one kind that an answer shows.
 const MAXIMUM_LISTINGS: usize = 5;
@@ -53,6 +56,13 @@ static DOTTED: LazyLock<Regex> = LazyLock::new(|| {
 /// The team's address and Instagram handles, which have dots too.
 static CONTACT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\bteam@wat2do\.io\b|\B@[a-z0-9_.]+").expect("a valid regex"));
+
+/// An answer, as far as it is written, that looks nothing up.
+static NO_SEARCHES: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#""searches"\s*:\s*\[\s*\]"#).expect("a valid regex"));
+/// An answer, as far as it is written, whose reply has begun.
+static REPLY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#""reply"\s*:\s*"[^"]"#).expect("a valid regex"));
 
 // What the AI says each time it is asked: what to look up, or its reply. The one
 // kept beside the message holds every search made for it. (The API would be sent
@@ -114,17 +124,12 @@ struct Turn {
 pub struct Shown {
     pub reply: Option<String>,
     pub events: Vec<Event>,
-    pub positions: Vec<SiteMessagePosition>,
+    pub positions: Vec<PositionResponse>,
 }
 
-/// One request, one attempt: a slow or failed one is a person's to answer.
+/// One request, one attempt: a failed one is a person's to answer.
 fn builder(api_key: &str) -> ClientBuilder {
-    Client::builder()
-        .api_key(api_key)
-        .timeout(Duration::from_secs(
-            SITE_MESSAGES.ai.request_timeout_seconds,
-        ))
-        .max_retries(0)
+    Client::builder().api_key(api_key).max_retries(0)
 }
 
 /// The Claude API with our own key, or `None` without one. Only this key is
@@ -141,16 +146,12 @@ pub fn client(api_key: &str) -> Option<Client> {
 }
 
 /// The answer the visitor reads, now kept beside their message, or an empty one
-/// when they are only told that a person will look.
-pub async fn answer(
-    state: &AppState,
-    message: &SavedMessage<'_>,
-    school: Option<&School>,
-) -> Shown {
+/// when they are only told that a person will look. `listener` hears each step.
+pub async fn answer(state: &AppState, message: &SavedMessage, listener: &Listener) -> Shown {
     let Some(claude) = state.claude.as_ref() else {
         return Shown::default();
     };
-    match answer_with(claude, &state.db, message, school, Utc::now()).await {
+    match answer_with(claude, &state.db, message, listener, Utc::now()).await {
         Ok(shown) => shown,
         Err(reason) => {
             tracing::warn!("Site message {} is left to a person: {reason}", message.id);
@@ -162,8 +163,8 @@ pub async fn answer(
 async fn answer_with(
     claude: &Client,
     db: &PgPool,
-    message: &SavedMessage<'_>,
-    school: Option<&School>,
+    message: &SavedMessage,
+    listener: &Listener,
     now: DateTime<Utc>,
 ) -> Result<Shown> {
     let earlier = earlier_turns(db, message).await?;
@@ -171,23 +172,25 @@ async fn answer_with(
         earlier.len() < SITE_MESSAGES.ai.maximum_turns,
         "its conversation had all its answers"
     );
-    let system = prompt::system(db, school, message.can_write_back).await?;
+    let system = prompt::system(db, &message.school, message.can_write_back).await?;
     ensure!(
         claim_answer(db, now.date_naive()).await?,
         "today's answers are used up"
     );
+    let ai = &SITE_MESSAGES.ai;
     let conversation = Conversation {
         claude,
         db,
-        school,
+        listener,
+        school: &message.school,
         system,
         earlier,
-        body: message.body,
+        body: &message.body,
         now,
+        request_limit: Duration::from_secs(ai.request_timeout_seconds),
+        answer_limit: Duration::from_secs(ai.answer_timeout_seconds),
     };
-    let answered = conversation
-        .answer(Duration::from_secs(SITE_MESSAGES.ai.answer_timeout_seconds))
-        .await?;
+    let answered = conversation.answer().await?;
     sqlx::query("UPDATE public.site_messages SET ai_answer = $2 WHERE id = $1")
         .bind(message.id)
         .bind(Json(&answered.answer))
@@ -198,7 +201,7 @@ async fn answer_with(
 }
 
 /// What the same sender wrote before in this conversation, oldest first.
-async fn earlier_turns(db: &PgPool, message: &SavedMessage<'_>) -> sqlx::Result<Vec<Turn>> {
+async fn earlier_turns(db: &PgPool, message: &SavedMessage) -> sqlx::Result<Vec<Turn>> {
     sqlx::query_as(
         "SELECT body, ai_answer ->> 'reply' AS reply FROM public.site_messages \
          WHERE conversation_id = $1 AND user_id IS NOT DISTINCT FROM $2 AND id <> $3 \
@@ -276,17 +279,21 @@ struct Answered {
 struct Conversation<'a> {
     claude: &'a Client,
     db: &'a PgPool,
-    school: Option<&'a School>,
+    listener: &'a Listener,
+    school: &'a School,
     system: String,
     earlier: Vec<Turn>,
     body: &'a str,
     now: DateTime<Utc>,
+    /// How long one request to the Claude API may take, and how long all of it.
+    request_limit: Duration,
+    answer_limit: Duration,
 }
 
 impl Conversation<'_> {
-    /// The checked answer, or an error past `limit`.
-    async fn answer(&self, limit: Duration) -> Result<Answered> {
-        tokio::time::timeout(limit, self.search_and_reply())
+    /// The checked answer, or an error past its limit.
+    async fn answer(&self) -> Result<Answered> {
+        tokio::time::timeout(self.answer_limit, self.search_and_reply())
             .await
             .map_err(|_| anyhow!("the answer took too long"))?
     }
@@ -296,6 +303,7 @@ impl Conversation<'_> {
     async fn search_and_reply(&self) -> Result<Answered> {
         let ai = &SITE_MESSAGES.ai;
         let started = Instant::now();
+        self.listener.tell(&SiteMessageEvent::Reading);
         let mut cost = Cost::default();
         let mut searched: Vec<(Search, Found)> = Vec::new();
         for round in 0..=ai.maximum_search_rounds {
@@ -308,16 +316,33 @@ impl Conversation<'_> {
                 return self.finish(answer, searched, cost).await;
             }
             for search in answer.searches.into_iter().take(left) {
-                let found = match self.school {
-                    Some(school) => search::run(self.db, school, &search, self.now).await?,
-                    None => {
-                        Found::nothing("No school is picked on this page, so nothing was searched.")
-                    }
-                };
-                searched.push((search, found));
+                searched.push(self.look_up(search).await?);
             }
         }
         bail!("the AI never replied")
+    }
+
+    /// Runs one search at the page's school, and nowhere else.
+    async fn look_up(&self, search: Search) -> Result<(Search, Found)> {
+        let words = Some(search.words())
+            .filter(|words| check_plain(words, &self.said().join("\n").to_lowercase()).is_ok());
+        self.listener
+            .tell(&SiteMessageEvent::searching(&search, words));
+        let found = search::run(self.db, self.school, &search, self.now).await?;
+        self.listener.tell(&SiteMessageEvent::Found {
+            listing: search.listing(),
+            count: found.count,
+        });
+        Ok((search, found))
+    }
+
+    /// Everything said in the conversation so far.
+    fn said(&self) -> Vec<&str> {
+        let earlier = self.earlier.iter().flat_map(|turn| {
+            let reply = turn.reply.as_deref().unwrap_or_default();
+            [turn.body.as_str(), reply]
+        });
+        earlier.chain([self.body]).collect()
     }
 
     /// One request, whose usage is added to `cost`.
@@ -338,21 +363,50 @@ impl Conversation<'_> {
             .system([
                 TextBlockParam::new(self.system.as_str()).cache_control(CacheControl::ephemeral())
             ])
-            .output_config(OutputConfig::new().effort(EffortLevel::Low));
-        let reply = self
+            .output_config(
+                OutputConfig::new()
+                    .effort(EffortLevel::Low)
+                    .format(JsonOutputFormat::for_type::<Answer>()),
+            );
+        let message = tokio::time::timeout(self.request_limit, self.read(request, is_last))
+            .await
+            .map_err(|_| anyhow!("the Claude API took too long"))??;
+        cost.add(&message.usage);
+        message.parse_output().map_err(unfinished)
+    }
+
+    /// The whole message Claude sends. It is streamed only to tell the visitor
+    /// when the reply begins, as the thinking before it can take as long.
+    async fn read(&self, request: MessageCreateParams, is_last: bool) -> Result<Message> {
+        let mut stream = self
             .claude
             .messages()
-            .parse::<Answer>(request)
+            .create_stream(request)
+            .accumulate()
             .await
             .map_err(|error| unreachable_api(&error))?;
-        cost.add(&reply.message.usage);
-        reply.parsed_output.map_err(unfinished)
+        let mut written = String::new();
+        let mut is_writing = false;
+        while let Some(event) = stream.try_next().await.map_err(|error| cut_off(&error))? {
+            if let Some(text) = event.text_delta().filter(|_| !is_writing) {
+                written += text;
+                // A reply beside searches is not the one that is shown.
+                is_writing =
+                    REPLY.is_match(&written) && (is_last || NO_SEARCHES.is_match(&written));
+                if is_writing {
+                    self.listener.tell(&SiteMessageEvent::Writing);
+                }
+            }
+        }
+        stream
+            .final_message()
+            .await
+            .map_err(|error| cut_off(&error))
     }
 
     /// The new message with the time at the school, then what the searches found.
     fn newest_turn(&self, searched: &[(Search, Found)], is_last: bool) -> String {
-        let zone = self.school.map_or(Tz::AMERICA_TORONTO, School::tz);
-        let now = self.now.with_timezone(&zone);
+        let now = self.now.with_timezone(&self.school.tz());
         let mut turn = format!(
             "It is {}.\n\nThe visitor's message:\n{}",
             now.format("%A, %B %-d, %Y, %-I:%M %p"),
@@ -378,28 +432,27 @@ impl Conversation<'_> {
         cost: Cost,
     ) -> Result<Answered> {
         let (searches, found): (Vec<Search>, Vec<Found>) = searched.into_iter().unzip();
-        let said = self.earlier.iter().flat_map(|turn| {
-            let reply = turn.reply.as_deref().unwrap_or_default();
-            [turn.body.as_str(), reply]
-        });
-        let names = found.iter().flat_map(|found| &found.names);
-        let known: Vec<&str> = said
-            .chain([self.body])
-            .chain(names.map(String::as_str))
-            .collect();
+        let mut known = self.said();
+        known.extend(
+            found
+                .iter()
+                .flat_map(|found| &found.names)
+                .map(String::as_str),
+        );
         let mut answer = checked(answer, &known.join("\n").to_lowercase())?;
         answer.searches = searches;
         answer.event_ids = only_found(&answer.event_ids, |id| {
             found.iter().any(|found| found.events.contains(id))
         });
-        let role = |id: &i64| {
-            let mut roles = found.iter().flat_map(|found| &found.positions);
-            roles.find(|role| role.id == *id).cloned()
-        };
-        answer.position_ids = only_found(&answer.position_ids, |id| role(id).is_some());
+        answer.position_ids = only_found(&answer.position_ids, |id| {
+            found.iter().any(|found| found.positions.contains(id))
+        });
         let mut events = events_by_ids(self.db, &answer.event_ids)
             .await
             .map_err(|error| anyhow!("its events could not be read: {error:?}"))?;
+        let mut positions = positions_by_ids(self.db, &answer.position_ids)
+            .await
+            .map_err(|error| anyhow!("its roles could not be read: {error:?}"))?;
         let shown = Shown {
             reply: Some(answer.reply.clone()),
             events: answer
@@ -407,7 +460,11 @@ impl Conversation<'_> {
                 .iter()
                 .filter_map(|id| events.remove(id))
                 .collect(),
-            positions: answer.position_ids.iter().filter_map(role).collect(),
+            positions: answer
+                .position_ids
+                .iter()
+                .filter_map(|id| positions.remove(id))
+                .collect(),
         };
         Ok(Answered {
             answer,
@@ -447,6 +504,15 @@ fn unreachable_api(error: &CallError) -> anyhow::Error {
     }
 }
 
+/// Why the API's message never arrived whole, without its own words.
+fn cut_off(error: &StreamError) -> anyhow::Error {
+    match error {
+        StreamError::Timeout(_) => anyhow!("the Claude API took too long"),
+        StreamError::Event(_) => anyhow!("the Claude API broke off with an error"),
+        _ => anyhow!("the Claude API's message was cut off"),
+    }
+}
+
 /// Why the model's message holds no answer, without its text.
 fn unfinished(error: OutputError) -> anyhow::Error {
     match error {
@@ -466,6 +532,16 @@ fn has_link(reply: &str, known: &str) -> bool {
             .any(|word| !known.contains(&word.as_str().to_lowercase()))
 }
 
+/// Refuses `text` of the AI's with a link or markup in it.
+fn check_plain(text: &str, known: &str) -> Result<()> {
+    ensure!(!has_link(text, known), "the AI's reply had a link");
+    ensure!(
+        !text.contains(['<', '>']) && !text.contains(address::THEIRS),
+        "the AI's reply had markup"
+    );
+    Ok(())
+}
+
 /// `answer`, when its reply is short plain text without a link.
 fn checked(mut answer: Answer, known: &str) -> Result<Answer> {
     let ai = &SITE_MESSAGES.ai;
@@ -474,11 +550,7 @@ fn checked(mut answer: Answer, known: &str) -> Result<Answer> {
     if answer.reply.is_empty() || answer.reply.chars().count() > ai.maximum_reply_length {
         bail!("the AI's reply was empty or too long");
     }
-    ensure!(!has_link(&answer.reply, known), "the AI's reply had a link");
-    ensure!(
-        !answer.reply.contains(['<', '>']) && !answer.reply.contains(address::THEIRS),
-        "the AI's reply had markup"
-    );
+    check_plain(&answer.reply, known)?;
     let EventDetails {
         name,
         date,
@@ -576,29 +648,24 @@ pub mod tests {
     }
 
     impl MockClaude {
-        pub async fn start(status: u16, answer: Value) -> Self {
-            Self::slow(
-                status,
-                vec![answer],
-                Duration::ZERO,
-                Duration::from_secs(10),
-            )
-            .await
-        }
-
         pub async fn says(answers: &[Value]) -> Self {
             let answers = answers
                 .iter()
                 .map(|answer| says(&answer.to_string(), "end_turn"))
                 .collect();
-            Self::slow(200, answers, Duration::ZERO, Duration::from_secs(10)).await
+            Self::slow(answers, Duration::ZERO).await
         }
 
-        pub async fn slow(
+        /// Each answer comes `delay` after it was asked for.
+        pub async fn slow(answers: Vec<String>, delay: Duration) -> Self {
+            Self::start(200, "text/event-stream", answers, delay).await
+        }
+
+        async fn start(
             status: u16,
-            answers: Vec<Value>,
+            content_type: &'static str,
+            answers: Vec<String>,
             delay: Duration,
-            timeout: Duration,
         ) -> Self {
             crate::install_tls();
             let requests = Arc::new(Mutex::new(Vec::new()));
@@ -607,19 +674,19 @@ pub mod tests {
                 let answer = {
                     let mut seen = seen.lock().unwrap();
                     seen.push((headers, serde_json::from_slice(&body).unwrap()));
-                    answers[(seen.len() - 1).min(answers.len() - 1)].to_string()
+                    answers[(seen.len() - 1).min(answers.len() - 1)].clone()
                 };
                 tokio::time::sleep(delay).await;
                 (
                     StatusCode::from_u16(status).unwrap(),
-                    [(header::CONTENT_TYPE, "application/json")],
+                    [(header::CONTENT_TYPE, content_type)],
                     answer,
                 )
             });
             let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
             let url = format!("http://{}", listener.local_addr().unwrap());
             tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
-            let client = builder(KEY).base_url(url).timeout(timeout).build().unwrap();
+            let client = builder(KEY).base_url(url).build().unwrap();
             Self { client, requests }
         }
 
@@ -636,46 +703,100 @@ pub mod tests {
                 .collect()
         }
 
-        /// The answer to `body` after `earlier`, on a page without a school,
-        /// where nothing is read from the database.
+        /// The answer to `body` after `earlier`, without a database: no search
+        /// here gets as far as to read it.
         async fn answer(&self, earlier: Vec<Turn>, body: &str) -> Result<Answered> {
-            self.answer_within(earlier, body, Duration::from_secs(10))
-                .await
+            let limit = Duration::from_secs(10);
+            self.follow(earlier, body, limit, limit).await.0
         }
 
-        async fn answer_within(
+        /// The same, within limits of its own, with the steps told meanwhile.
+        async fn follow(
             &self,
             earlier: Vec<Turn>,
             body: &str,
-            limit: Duration,
-        ) -> Result<Answered> {
+            request_limit: Duration,
+            answer_limit: Duration,
+        ) -> (Result<Answered>, Vec<Value>) {
+            let (sender, mut told) = tokio::sync::mpsc::unbounded_channel();
+            let school = School {
+                id: 1,
+                slug: "test".into(),
+                name: "Test University".into(),
+                timezone: "America/Toronto".into(),
+                semester_start: None,
+                semester_end: None,
+                recipient_id: None,
+            };
             let conversation = Conversation {
                 claude: &self.client,
                 db: &PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap(),
-                school: None,
+                listener: &Listener(sender),
+                school: &school,
                 system: "Be brief.".into(),
                 earlier,
                 body,
                 now: "2026-12-30T22:40:00Z".parse().unwrap(),
+                request_limit,
+                answer_limit,
             };
-            conversation.answer(limit).await
+            let answered = conversation.answer().await;
+            let mut steps = Vec::new();
+            while let Ok(step) = told.try_recv() {
+                steps.push(serde_json::from_str(&step).unwrap());
+            }
+            (answered, steps)
         }
     }
 
-    /// A finished message from the API, after the thinking the model does first.
-    pub fn says(text: &str, stop_reason: &str) -> Value {
-        json!({
-            "id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6",
-            "content": [
-                {"type": "thinking", "thinking": "", "signature": "c2ln"},
-                {"type": "text", "text": text},
-            ],
-            "stop_reason": stop_reason, "stop_sequence": null,
-            "usage": {
-                "input_tokens": 700, "output_tokens": 60,
-                "cache_read_input_tokens": 4000, "cache_creation_input_tokens": 0,
-            },
-        })
+    /// A search that fails on its dates, before it reads the database.
+    fn undated(words: &str) -> Value {
+        json!({"words": words, "from": "soon"})
+    }
+
+    /// The events of one message from the API, its text in pieces after the
+    /// thinking the model does first.
+    pub fn says(text: &str, stop_reason: &str) -> String {
+        let mut events = vec![
+            json!({"type": "message_start", "message": {
+                "id": "msg_1", "type": "message", "role": "assistant",
+                "model": "claude-sonnet-5-6", "content": [],
+                "stop_reason": null, "stop_sequence": null,
+                "usage": {
+                    "input_tokens": 700, "output_tokens": 1,
+                    "cache_read_input_tokens": 4000, "cache_creation_input_tokens": 0,
+                },
+            }}),
+            json!({"type": "content_block_start", "index": 0,
+                "content_block": {"type": "thinking", "thinking": "", "signature": ""}}),
+            json!({"type": "content_block_delta", "index": 0,
+                "delta": {"type": "signature_delta", "signature": "c2ln"}}),
+            json!({"type": "content_block_stop", "index": 0}),
+            json!({"type": "content_block_start", "index": 1,
+                "content_block": {"type": "text", "text": ""}}),
+        ];
+        let characters: Vec<char> = text.chars().collect();
+        events.extend(characters.chunks(7).map(|piece| {
+            let piece: String = piece.iter().collect();
+            json!({"type": "content_block_delta", "index": 1,
+                "delta": {"type": "text_delta", "text": piece}})
+        }));
+        events.extend([
+            json!({"type": "content_block_stop", "index": 1}),
+            json!({"type": "message_delta",
+                "delta": {"stop_reason": stop_reason, "stop_sequence": null},
+                "usage": {"output_tokens": 60}}),
+            json!({"type": "message_stop"}),
+        ]);
+        events.iter().map(event).collect()
+    }
+
+    /// One server-sent event of the API.
+    fn event(data: &Value) -> String {
+        format!(
+            "event: {}\ndata: {data}\n\n",
+            data["type"].as_str().unwrap()
+        )
     }
 
     pub fn answer_json(reply: &str) -> Value {
@@ -706,16 +827,27 @@ pub mod tests {
         json!({"type": "error", "error": {"type": kind, "message": message}, "request_id": "req_1"})
     }
 
-    /// Why nobody sees the answer `response` holds.
-    async fn left_to_a_person(status: u16, response: Value) -> String {
-        let claude = MockClaude::start(status, response).await;
+    /// Why nobody sees an answer of `claude`'s.
+    async fn reason_left(claude: MockClaude) -> String {
         let reason = claude.answer(Vec::new(), "My secret").await.unwrap_err();
         assert_eq!(claude.requests.lock().unwrap().len(), 1, "never retried");
         format!("{reason:?}")
     }
 
+    /// Why nobody sees the message these `events` make.
+    async fn left_to_a_person(events: String) -> String {
+        reason_left(MockClaude::slow(vec![events], Duration::ZERO).await).await
+    }
+
+    /// Why nobody sees what the API says with an error `status`.
+    async fn left_for_an_error(status: u16, error: Value) -> String {
+        let answers = vec![error.to_string()];
+        reason_left(MockClaude::start(status, "application/json", answers, Duration::ZERO).await)
+            .await
+    }
+
     async fn left_for_its_reply(reply: &str) -> String {
-        left_to_a_person(200, says(&answer_json(reply).to_string(), "end_turn")).await
+        left_to_a_person(says(&answer_json(reply).to_string(), "end_turn")).await
     }
 
     #[tokio::test]
@@ -786,6 +918,7 @@ pub mod tests {
                         "schema": serde_json::from_str::<Value>(SCHEMA).unwrap(),
                     },
                 },
+                "stream": true,
             })
         );
         // What to look up comes before the reply, as it was tested.
@@ -815,15 +948,12 @@ pub mod tests {
     #[tokio::test]
     async fn searches_are_answered_and_asked_about_again() {
         let claude = MockClaude::says(&[
-            searches_json(&[json!({"words": "chess", "past": true})]),
-            answer_json("Pick your school first."),
+            searches_json(&[undated("chess")]),
+            answer_json("Which day?"),
         ])
         .await;
         let answered = claude.answer(Vec::new(), "chess?").await.unwrap();
-        assert_eq!(
-            answered.shown.reply.as_deref(),
-            Some("Pick your school first.")
-        );
+        assert_eq!(answered.shown.reply.as_deref(), Some("Which day?"));
         assert_eq!(answered.answer.searches.len(), 1, "kept beside the message");
         let turns = claude.newest_turns();
         assert_eq!(turns.len(), 2);
@@ -831,8 +961,8 @@ pub mod tests {
             turns[1],
             format!(
                 "{}\n\n# Your searches and what they returned\n\n\
-                 Search 1: {{\"words\": \"chess\", \"past\": true}} in events\n\
-                 No school is picked on this page, so nothing was searched.",
+                 Search 1: {{\"words\": \"chess\", \"from\": \"soon\"}} in events\n\
+                 That search did not work: check the dates.",
                 turns[0]
             )
         );
@@ -840,7 +970,7 @@ pub mod tests {
 
     #[tokio::test]
     async fn an_answer_gets_two_rounds_and_five_searches() {
-        let search = json!({"words": "chess"});
+        let search = undated("chess");
         // It keeps asking: the third request is the last, and it has no reply.
         let claude = MockClaude::says(&[searches_json(std::slice::from_ref(&search))]).await;
         let reason = claude.answer(Vec::new(), "chess?").await.unwrap_err();
@@ -862,6 +992,68 @@ pub mod tests {
         assert!(turns[1].ends_with(last), "all five searches are used up");
     }
 
+    /// The steps told while `claude` answers `body`.
+    async fn steps(claude: MockClaude, body: &str) -> Vec<Value> {
+        let limit = Duration::from_secs(10);
+        claude.follow(Vec::new(), body, limit, limit).await.1
+    }
+
+    #[tokio::test]
+    async fn each_step_is_told_once_it_happens_and_only_then() {
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let quick = steps(claude, "Thanks").await;
+        assert_eq!(
+            quick,
+            [json!({"type": "reading"}), json!({"type": "writing"})]
+        );
+
+        // What it says beside its searches is not the reply, so it is not writing yet.
+        let mut searches =
+            searches_json(&[undated("chess"), json!({"from": "2027-01-02", "to": "x"})]);
+        searches["reply"] = json!("Let me look.");
+        let claude = MockClaude::says(&[searches, answer_json("Which day?")]).await;
+        let searched = |words: Value, from: Value| {
+            json!({
+                "type": "searching", "listing": "events", "words": words, "from": from, "to": null,
+            })
+        };
+        let found = json!({"type": "found", "listing": "events", "count": 0});
+        assert_eq!(
+            steps(claude, "chess?").await,
+            [
+                json!({"type": "reading"}),
+                searched(json!("chess"), Value::Null),
+                found.clone(),
+                searched(Value::Null, json!("2027-01-02")),
+                found,
+                json!({"type": "writing"}),
+            ]
+        );
+
+        // An answer that never comes has no step of its own.
+        let refusal = MockClaude::slow(vec![says("", "refusal")], Duration::ZERO).await;
+        assert_eq!(steps(refusal, "?").await, [json!({"type": "reading"})]);
+    }
+
+    #[tokio::test]
+    async fn a_step_shows_no_words_that_an_answer_could_not() {
+        for (words, body, shown) in [
+            ("evil.example", "pizza?", None),
+            ("<b>pizza</b>", "pizza?", None),
+            ("https://wat.ai", "Who runs https://wat.ai?", None),
+            ("WAT.ai", "Who runs wat.ai?", Some("WAT.ai")),
+        ] {
+            let claude =
+                MockClaude::says(&[searches_json(&[undated(words)]), answer_json("Which day?")])
+                    .await;
+            assert_eq!(
+                steps(claude, body).await[1]["words"],
+                json!(shown),
+                "{words}"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn an_answer_out_of_form_is_left_to_a_person() {
         let mut extra = answer_json("Thanks!");
@@ -875,16 +1067,16 @@ pub mod tests {
             unknown.to_string(),
         ] {
             assert_eq!(
-                left_to_a_person(200, says(&text, "end_turn")).await,
+                left_to_a_person(says(&text, "end_turn")).await,
                 "the AI's answer was not in the agreed form"
             );
         }
         for stop_reason in ["max_tokens", "schema_enforcement_failed"] {
             let cut = says(r#"{"reply": "Th"#, stop_reason);
-            assert_eq!(left_to_a_person(200, cut).await, "the AI stopped early");
+            assert_eq!(left_to_a_person(cut).await, "the AI stopped early");
         }
         let refusal = says("", "refusal");
-        assert_eq!(left_to_a_person(200, refusal).await, "the AI refused");
+        assert_eq!(left_to_a_person(refusal).await, "the AI refused");
     }
 
     #[tokio::test]
@@ -919,7 +1111,7 @@ pub mod tests {
         let mut event = answer_json("Thanks!");
         event["event"]["name"] = json!("a".repeat(1001));
         assert_eq!(
-            left_to_a_person(200, says(&event.to_string(), "end_turn")).await,
+            left_to_a_person(says(&event.to_string(), "end_turn")).await,
             "the AI's event details were too long"
         );
     }
@@ -950,7 +1142,7 @@ pub mod tests {
     async fn a_failing_api_is_left_to_a_person_without_quoting_it() {
         let limited = api_error("rate_limit_error", "My secret");
         assert_eq!(
-            left_to_a_person(429, limited).await,
+            left_for_an_error(429, limited).await,
             "the Claude API answered 429 Too Many Requests"
         );
         let unpaid = api_error(
@@ -958,32 +1150,54 @@ pub mod tests {
             "Your credit balance is too low to access the Claude API.",
         );
         assert_eq!(
-            left_to_a_person(400, unpaid).await,
+            left_for_an_error(400, unpaid).await,
             "the Claude API answered 400 Bad Request"
         );
         let unavailable = api_error("overloaded_error", "Overloaded");
         assert_eq!(
-            left_to_a_person(529, unavailable).await,
+            left_for_an_error(529, unavailable).await,
             "the Claude API answered 529 <unknown status code>"
+        );
+
+        // An error can also come, or the line go dead, when the message has begun.
+        let whole = says(&answer_json("Thanks!").to_string(), "end_turn");
+        let begun = &whole[..whole.find("event: content_block_stop").unwrap()];
+        let broken = format!(
+            "{begun}{}",
+            event(&api_error("overloaded_error", "My secret"))
+        );
+        assert_eq!(
+            left_to_a_person(broken).await,
+            "the Claude API broke off with an error"
+        );
+        assert_eq!(
+            left_to_a_person(begun.to_owned()).await,
+            "the Claude API's message was cut off"
         );
     }
 
     #[tokio::test]
     async fn a_slow_request_and_a_slow_answer_are_left_to_a_person() {
         let answers = || {
-            let search = searches_json(&[json!({"words": "chess"})]);
+            let search = searches_json(&[undated("chess")]);
             vec![says(&search.to_string(), "end_turn")]
         };
         let delay = Duration::from_millis(300);
-        let claude = MockClaude::slow(200, answers(), delay * 10, delay).await;
-        let reason = claude.answer(Vec::new(), "My secret").await.unwrap_err();
-        assert_eq!(format!("{reason:?}"), "the Claude API took too long");
+        let claude = MockClaude::slow(answers(), delay * 10).await;
+        let (reason, _) = claude
+            .follow(Vec::new(), "My secret", delay, delay * 20)
+            .await;
+        assert_eq!(
+            format!("{:?}", reason.unwrap_err()),
+            "the Claude API took too long"
+        );
         assert_eq!(claude.requests.lock().unwrap().len(), 1, "never retried");
 
         // Each request is in time, but together they are not.
-        let claude = MockClaude::slow(200, answers(), delay, delay * 10).await;
-        let limit = delay * 2;
-        let reason = claude.answer_within(Vec::new(), "My secret", limit).await;
+        let claude = MockClaude::slow(answers(), delay).await;
+        let (reason, _) = claude
+            .follow(Vec::new(), "My secret", delay * 10, delay * 2)
+            .await;
         assert_eq!(
             format!("{:?}", reason.unwrap_err()),
             "the answer took too long"

@@ -138,15 +138,39 @@
     "change": "Schimbă setările cookie-urilor"
   },
   "siteMessage": {
-    "open": "Întreabă Wat2Do",
-    "title": "Întreabă Wat2Do",
-    "prompt": "Salut! Întreabă-mă ce evenimente sunt, despre un club sau despre Wat2Do. Sunt un AI, iar mesajele le citește și echipa.",
+    "open": "Întreab-o pe Minnie",
+    "title": "Întreab-o pe Minnie",
+    "name": "Minnie",
+    "prompt": "Salut, sunt Minnie! Întreabă-mă ce evenimente sunt, despre un club sau despre Wat2Do. Sunt un AI, iar mesajele le citește și echipa.",
     "placeholder": "Întreabă orice",
     "send": "Trimite",
     "received": "Mulțumim, am primit mesajul! Se va uita cineva peste el.",
     "leaveEmail": "Scrie-ți aici adresa de e-mail dacă vrei un răspuns.",
-    "aiHelper": "Asistent AI",
-    "writing": "Asistentul AI scrie"
+    "writing": "Minnie scrie un răspuns",
+    "steps": {
+      "sending": "Se trimite",
+      "reading": "Citesc mesajul tău",
+      "searchingEvents": "Caut evenimente",
+      "searchingEventsFor": "Caut evenimente: {{about}}",
+      "searchingClubs": "Caut cluburi",
+      "searchingClubsFor": "Caut cluburi: {{about}}",
+      "searchingPositions": "Caut posturi",
+      "searchingPositionsFor": "Caut posturi: {{about}}",
+      "foundEvents": "Evenimente găsite: {{count}}",
+      "foundEvents_one": "Evenimente găsite: {{count}}",
+      "foundEvents_few": "Evenimente găsite: {{count}}",
+      "foundEvents_other": "Evenimente găsite: {{count}}",
+      "foundClubs": "Cluburi găsite: {{count}}",
+      "foundClubs_one": "Cluburi găsite: {{count}}",
+      "foundClubs_few": "Cluburi găsite: {{count}}",
+      "foundClubs_other": "Cluburi găsite: {{count}}",
+      "foundPositions": "Posturi găsite: {{count}}",
+      "foundPositions_one": "Posturi găsite: {{count}}",
+      "foundPositions_few": "Posturi găsite: {{count}}",
+      "foundPositions_other": "Posturi găsite: {{count}}",
+      "foundNothing": "Nu am găsit nimic",
+      "writing": "Scriu răspunsul"
+    }
   },
   "modals": {
     "welcome": {

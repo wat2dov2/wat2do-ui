@@ -241,7 +241,7 @@ export interface MessageAnswer {
   /** The AI's words; without them only a person will answer. */
   reply?: string;
   events?: typeof EVENTS;
-  positions?: { id: number; title: string; club: string | null }[];
+  positions?: typeof POSITIONS;
   canWriteBack?: boolean;
   /** Held until it opens, for the wait to be seen. */
   gate?: Gate;
@@ -292,7 +292,9 @@ export async function installMocks(
     if (path === "/site-messages") {
       const { reply = null, events = [], positions = [], canWriteBack = false, gate, refusal } = messageAnswer;
       await gate?.opened;
-      return refusal ? json({ detail: refusal }, 429) : json({ reply, events, positions, can_write_back: canWriteBack }, 201);
+      if (refusal) return json({ detail: refusal }, 429);
+      const answer = { type: "answer", reply, events, positions, can_write_back: canWriteBack };
+      return { status: 201, contentType: "text/event-stream", body: `data: ${JSON.stringify(answer)}\n\n` };
     }
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {

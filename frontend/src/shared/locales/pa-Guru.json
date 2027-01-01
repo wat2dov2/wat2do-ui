@@ -135,15 +135,36 @@
     "change": "ਕੁਕੀ ਦੀ ਚੋਣ ਬਦਲੋ"
   },
   "siteMessage": {
-    "open": "Wat2Do ਨੂੰ ਪੁੱਛੋ",
-    "title": "Wat2Do ਨੂੰ ਪੁੱਛੋ",
-    "prompt": "ਹੈਲੋ! ਮੈਨੂੰ ਪੁੱਛੋ ਕਿ ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ, ਕਿਸੇ ਕਲੱਬ ਬਾਰੇ ਜਾਂ Wat2Do ਬਾਰੇ। ਮੈਂ AI ਹਾਂ, ਅਤੇ ਟੀਮ ਵੀ ਸੁਨੇਹੇ ਪੜ੍ਹਦੀ ਹੈ।",
+    "open": "Minnie ਨੂੰ ਪੁੱਛੋ",
+    "title": "Minnie ਨੂੰ ਪੁੱਛੋ",
+    "name": "Minnie",
+    "prompt": "ਹੈਲੋ, ਮੈਂ Minnie ਹਾਂ! ਮੈਨੂੰ ਪੁੱਛੋ ਕਿ ਕੀ ਚੱਲ ਰਿਹਾ ਹੈ, ਕਿਸੇ ਕਲੱਬ ਬਾਰੇ ਜਾਂ Wat2Do ਬਾਰੇ। ਮੈਂ AI ਹਾਂ, ਅਤੇ ਟੀਮ ਵੀ ਸੁਨੇਹੇ ਪੜ੍ਹਦੀ ਹੈ।",
     "placeholder": "ਕੁਝ ਵੀ ਪੁੱਛੋ",
     "send": "ਭੇਜੋ",
     "received": "ਧੰਨਵਾਦ, ਸਾਨੂੰ ਮਿਲ ਗਿਆ! ਕੋਈ ਵਿਅਕਤੀ ਇਸਨੂੰ ਦੇਖੇਗਾ।",
     "leaveEmail": "ਜੇ ਜਵਾਬ ਚਾਹੀਦਾ ਹੈ ਤਾਂ ਆਪਣੀ ਈਮੇਲ ਇੱਥੇ ਲਿਖੋ।",
-    "aiHelper": "AI ਸਹਾਇਕ",
-    "writing": "AI ਸਹਾਇਕ ਲਿਖ ਰਿਹਾ ਹੈ"
+    "writing": "Minnie ਜਵਾਬ ਲਿਖ ਰਹੀ ਹੈ",
+    "steps": {
+      "sending": "ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
+      "reading": "ਤੁਹਾਡਾ ਸੁਨੇਹਾ ਪੜ੍ਹ ਰਹੀ ਹਾਂ",
+      "searchingEvents": "ਇਵੈਂਟ ਲੱਭ ਰਹੀ ਹਾਂ",
+      "searchingEventsFor": "ਇਵੈਂਟ ਲੱਭ ਰਹੀ ਹਾਂ: {{about}}",
+      "searchingClubs": "ਕਲੱਬ ਲੱਭ ਰਹੀ ਹਾਂ",
+      "searchingClubsFor": "ਕਲੱਬ ਲੱਭ ਰਹੀ ਹਾਂ: {{about}}",
+      "searchingPositions": "ਅਹੁਦੇ ਲੱਭ ਰਹੀ ਹਾਂ",
+      "searchingPositionsFor": "ਅਹੁਦੇ ਲੱਭ ਰਹੀ ਹਾਂ: {{about}}",
+      "foundEvents": "{{count}} ਇਵੈਂਟ ਮਿਲਿਆ",
+      "foundEvents_one": "{{count}} ਇਵੈਂਟ ਮਿਲਿਆ",
+      "foundEvents_other": "{{count}} ਇਵੈਂਟ ਮਿਲੇ",
+      "foundClubs": "{{count}} ਕਲੱਬ ਮਿਲਿਆ",
+      "foundClubs_one": "{{count}} ਕਲੱਬ ਮਿਲਿਆ",
+      "foundClubs_other": "{{count}} ਕਲੱਬ ਮਿਲੇ",
+      "foundPositions": "{{count}} ਅਹੁਦਾ ਮਿਲਿਆ",
+      "foundPositions_one": "{{count}} ਅਹੁਦਾ ਮਿਲਿਆ",
+      "foundPositions_other": "{{count}} ਅਹੁਦੇ ਮਿਲੇ",
+      "foundNothing": "ਕੁਝ ਨਹੀਂ ਮਿਲਿਆ",
+      "writing": "ਲਿਖ ਰਹੀ ਹਾਂ"
+    }
   },
   "modals": {
     "welcome": {

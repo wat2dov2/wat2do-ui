@@ -135,15 +135,36 @@
     "change": "Cookiekeuze wijzigen"
   },
   "siteMessage": {
-    "open": "Vraag het aan Wat2Do",
-    "title": "Vraag het aan Wat2Do",
-    "prompt": "Hoi! Vraag me wat er te doen is, of stel een vraag over een club of over Wat2Do. Ik ben een AI, en het team leest mee.",
+    "open": "Vraag het aan Minnie",
+    "title": "Vraag het aan Minnie",
+    "name": "Minnie",
+    "prompt": "Hoi, ik ben Minnie! Vraag me wat er te doen is, of stel een vraag over een club of over Wat2Do. Ik ben een AI, en het team leest mee.",
     "placeholder": "Vraag maar raak",
     "send": "Versturen",
     "received": "Bedankt, we hebben het ontvangen! Iemand van ons kijkt ernaar.",
     "leaveEmail": "Typ hier je e-mailadres als je antwoord wilt.",
-    "aiHelper": "AI-hulp",
-    "writing": "De AI-hulp is aan het typen"
+    "writing": "Minnie schrijft een antwoord",
+    "steps": {
+      "sending": "Versturen",
+      "reading": "Leest je bericht",
+      "searchingEvents": "Zoekt events",
+      "searchingEventsFor": "Zoekt events: {{about}}",
+      "searchingClubs": "Zoekt clubs",
+      "searchingClubsFor": "Zoekt clubs: {{about}}",
+      "searchingPositions": "Zoekt vacatures",
+      "searchingPositionsFor": "Zoekt vacatures: {{about}}",
+      "foundEvents": "{{count}} event gevonden",
+      "foundEvents_one": "{{count}} event gevonden",
+      "foundEvents_other": "{{count}} events gevonden",
+      "foundClubs": "{{count}} club gevonden",
+      "foundClubs_one": "{{count}} club gevonden",
+      "foundClubs_other": "{{count}} clubs gevonden",
+      "foundPositions": "{{count}} vacature gevonden",
+      "foundPositions_one": "{{count}} vacature gevonden",
+      "foundPositions_other": "{{count}} vacatures gevonden",
+      "foundNothing": "Niets gevonden",
+      "writing": "Schrijft een antwoord"
+    }
   },
   "modals": {
     "welcome": {

@@ -132,15 +132,33 @@
     "change": "更改 Cookie 选择"
   },
   "siteMessage": {
-    "open": "问问 Wat2Do",
-    "title": "问问 Wat2Do",
-    "prompt": "你好！想知道有什么活动，或想了解社团和 Wat2Do，都可以问我。我是 AI，团队也会看消息。",
+    "open": "问问 Minnie",
+    "title": "问问 Minnie",
+    "name": "Minnie",
+    "prompt": "你好，我是 Minnie！想知道有什么活动，或想了解社团和 Wat2Do，都可以问我。我是 AI，团队也会看消息。",
     "placeholder": "有问题，尽管问",
     "send": "发送",
     "received": "谢谢，我们收到了！会有真人查看。",
     "leaveEmail": "如需回复，请在这里输入你的邮箱。",
-    "aiHelper": "AI 助手",
-    "writing": "AI 助手正在输入"
+    "writing": "Minnie 正在写回复",
+    "steps": {
+      "sending": "正在发送",
+      "reading": "正在看你的消息",
+      "searchingEvents": "正在搜索活动",
+      "searchingEventsFor": "正在搜索活动：{{about}}",
+      "searchingClubs": "正在搜索社团",
+      "searchingClubsFor": "正在搜索社团：{{about}}",
+      "searchingPositions": "正在搜索职位",
+      "searchingPositionsFor": "正在搜索职位：{{about}}",
+      "foundEvents": "找到 {{count}} 个活动",
+      "foundEvents_other": "找到 {{count}} 个活动",
+      "foundClubs": "找到 {{count}} 个社团",
+      "foundClubs_other": "找到 {{count}} 个社团",
+      "foundPositions": "找到 {{count}} 个职位",
+      "foundPositions_other": "找到 {{count}} 个职位",
+      "foundNothing": "没有找到",
+      "writing": "正在写回复"
+    }
   },
   "modals": {
     "welcome": {

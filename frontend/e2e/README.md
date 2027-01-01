@@ -21,7 +21,7 @@ Use Node 22, matching CI.
 
 - `events-map.spec.ts` opens a school's 3D campus map and another school's flat map, at phone and desktop size, takes the first out over the city and the world and back to campus, and checks that its pins hold every event with a place all the way and no two of their names touch, the cards of places on and off campus, the filters and the line about events with no place.
   CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
-- `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, shows the fixed line or the AI helper's answer, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map, and that only the preview account has it.
+- `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, shows the fixed line, or Minnie's steps and answer, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each state.
 - `search-suggestions.spec.ts` types in the search box of the events, positions and clubs pages, at phone and desktop size, light and dark, and checks what the list under it shows before and after the first letter, its keys, what a pick opens, that nothing under it moves, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each list.

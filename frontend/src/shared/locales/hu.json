@@ -135,15 +135,36 @@
     "change": "Sütibeállítás módosítása"
   },
   "siteMessage": {
-    "open": "Kérdezd a Wat2Do-t",
-    "title": "Kérdezd a Wat2Do-t",
-    "prompt": "Szia! Kérdezz arról, hogy mi lesz a kampuszon, egy klubról vagy a Wat2Do-ról. AI vagyok, és a csapat is olvassa az üzeneteket.",
+    "open": "Kérdezd Minnie-t",
+    "title": "Kérdezd Minnie-t",
+    "name": "Minnie",
+    "prompt": "Szia, Minnie vagyok! Kérdezz arról, hogy mi lesz a kampuszon, egy klubról vagy a Wat2Do-ról. AI vagyok, és a csapat is olvassa az üzeneteket.",
     "placeholder": "Kérdezz bármit",
     "send": "Küldés",
     "received": "Köszi, megkaptuk! Valaki a csapatból megnézi.",
     "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
-    "aiHelper": "AI-segítő",
-    "writing": "Az AI-segítő éppen ír"
+    "writing": "Minnie éppen válaszol",
+    "steps": {
+      "sending": "Küldés",
+      "reading": "Olvasom az üzeneted",
+      "searchingEvents": "Eseményeket keresek",
+      "searchingEventsFor": "Eseményeket keresek: {{about}}",
+      "searchingClubs": "Klubokat keresek",
+      "searchingClubsFor": "Klubokat keresek: {{about}}",
+      "searchingPositions": "Pozíciókat keresek",
+      "searchingPositionsFor": "Pozíciókat keresek: {{about}}",
+      "foundEvents": "{{count}} esemény található",
+      "foundEvents_one": "{{count}} esemény található",
+      "foundEvents_other": "{{count}} esemény található",
+      "foundClubs": "{{count}} klub található",
+      "foundClubs_one": "{{count}} klub található",
+      "foundClubs_other": "{{count}} klub található",
+      "foundPositions": "{{count}} pozíció található",
+      "foundPositions_one": "{{count}} pozíció található",
+      "foundPositions_other": "{{count}} pozíció található",
+      "foundNothing": "Nincs találat",
+      "writing": "Írom a választ"
+    }
   },
   "modals": {
     "welcome": {

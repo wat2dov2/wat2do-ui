@@ -135,15 +135,36 @@
     "change": "Badilisha chaguo la vidakuzi"
   },
   "siteMessage": {
-    "open": "Uliza Wat2Do",
-    "title": "Uliza Wat2Do",
-    "prompt": "Habari! Niulize kuhusu matukio yaliyopo, klabu fulani au Wat2Do. Mimi ni AI, na timu yetu pia husoma ujumbe huu.",
+    "open": "Muulize Minnie",
+    "title": "Muulize Minnie",
+    "name": "Minnie",
+    "prompt": "Habari, mimi ni Minnie! Niulize kuhusu matukio yaliyopo, klabu fulani au Wat2Do. Mimi ni AI, na timu yetu pia husoma ujumbe huu.",
     "placeholder": "Uliza chochote",
     "send": "Tuma",
     "received": "Asante, tumeupata! Mtu wa timu yetu atauangalia.",
     "leaveEmail": "Andika barua pepe yako hapa ukitaka jibu.",
-    "aiHelper": "Msaidizi wa AI",
-    "writing": "Msaidizi wa AI anaandika"
+    "writing": "Minnie anaandika jibu",
+    "steps": {
+      "sending": "Inatuma",
+      "reading": "Ninasoma ujumbe wako",
+      "searchingEvents": "Ninatafuta matukio",
+      "searchingEventsFor": "Ninatafuta matukio: {{about}}",
+      "searchingClubs": "Ninatafuta klabu",
+      "searchingClubsFor": "Ninatafuta klabu: {{about}}",
+      "searchingPositions": "Ninatafuta nafasi",
+      "searchingPositionsFor": "Ninatafuta nafasi: {{about}}",
+      "foundEvents": "Matukio yaliyopatikana: {{count}}",
+      "foundEvents_one": "Matukio yaliyopatikana: {{count}}",
+      "foundEvents_other": "Matukio yaliyopatikana: {{count}}",
+      "foundClubs": "Klabu zilizopatikana: {{count}}",
+      "foundClubs_one": "Klabu zilizopatikana: {{count}}",
+      "foundClubs_other": "Klabu zilizopatikana: {{count}}",
+      "foundPositions": "Nafasi zilizopatikana: {{count}}",
+      "foundPositions_one": "Nafasi zilizopatikana: {{count}}",
+      "foundPositions_other": "Nafasi zilizopatikana: {{count}}",
+      "foundNothing": "Hakuna kilichopatikana",
+      "writing": "Ninaandika jibu"
+    }
   },
   "modals": {
     "welcome": {

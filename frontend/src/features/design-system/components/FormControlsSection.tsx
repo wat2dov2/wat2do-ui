@@ -19,10 +19,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
+import { StepLine } from "@/shared/ui/step";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { Textarea } from "@/shared/ui/textarea";
-import { TypingDots } from "@/shared/ui/typing-dots";
 import { ShowcaseBlock } from "./ShowcaseBlock";
 
 export function FormControlsSection() {
@@ -64,9 +64,9 @@ export function FormControlsSection() {
           <Textarea placeholder="Add event details..." rows={3} />
         </ShowcaseBlock>
 
-        <ShowcaseBlock label="Message box, under the dots that stand for an answer on its way">
+        <ShowcaseBlock label="Message box, under the step line that says what an answer on its way is waiting for (it changes in place)">
           <Stack gap={4} className="max-w-sm">
-            <TypingDots label="Writing" />
+            <StepLine state={message ? "done" : "now"} label={message ? "Found 6 events" : "Searching events for pizza"} />
             <MessageBox
               value={message}
               onChange={setMessage}

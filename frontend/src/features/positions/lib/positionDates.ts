@@ -19,7 +19,7 @@ function positionDeadline(position: Pick<Position, "deadline_at" | "deadline_dat
 }
 
 export function formatPositionDeadlineBadge(
-  position: Position,
+  position: Pick<Position, "deadline_at" | "deadline_date">,
   locale: string,
   timeZone: string,
 ): string | null {
@@ -98,7 +98,10 @@ interface DeadlineLabelOptions {
  * closed (with the day, unless it closed before its deadline). Null for an
  * open position without one.
  */
-export function positionDeadlineLabel(position: Position, { t, locale, timeZone, now, inWords }: DeadlineLabelOptions): string | null {
+export function positionDeadlineLabel(
+  position: Pick<Position, "is_active" | "deadline_at" | "deadline_date" | "added_at">,
+  { t, locale, timeZone, now, inWords }: DeadlineLabelOptions,
+): string | null {
   const urgency = positionUrgencyKey(position, timeZone, now);
   const date = formatPositionDeadlineBadge(position, locale, timeZone);
   if (urgency === "positions.closed") return t("positions.closedOn", { date });
