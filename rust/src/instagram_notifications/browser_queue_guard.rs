@@ -13,6 +13,10 @@
 //! - each account reads at most a day's and an hour's share, smaller for accounts with
 //!   few followers and for new accounts (follower counts in `account_guard_sizes`,
 //!   refreshed from the daily stats runs by the worker);
+//! - Brave reads as one account for a visit of `brave_visit_minutes`, then as the saved
+//!   account that read longest ago, so the allowance of every account Brave holds is
+//!   used (2026-12-22 to 2027-01-01 it only ever read as the account it happened to
+//!   show, and waited a day once that account's share was spent);
 //! - a login wall, an ended login, a security check or `breaker_refusal_streak`
 //!   refusals in a row open the account's breaker: no automated traffic at all for it
 //!   (no Following read, digest, like, Lightpanda session or login) until a person
@@ -22,7 +26,10 @@
 use rusqlite::Connection;
 use serde_json::{Map, Value, json};
 
-use super::{BrowserJobQueue, storage, stored_setting, write_setting};
+use super::{
+    AVAILABLE_ACCOUNT_SQL, BRAVE_ACCOUNT_IDS, BrowserJobQueue, recent_timestamps, storage,
+    stored_setting, write_setting,
+};
 use crate::controlbox::{InstagramAccountGuard, instagram_account_guard};
 use crate::instagram_notifications::browser_following::{
     FOLLOWING_HTTP_429, FOLLOWING_INVALID_JSON, FOLLOWING_LOGIN_WALL, FOLLOWING_REFUSED,
@@ -42,6 +49,9 @@ pub(super) const BRAVE_READER: &str = "following_reader";
 /// The Brave Following read whose claim was counted, and the account it was counted
 /// against: `{"job": <id>, "account": <account>}`.
 pub(super) const BRAVE_CHARGE: &str = "following_charge";
+/// Brave's last visit: the account its Following reads went out as, and since when:
+/// `{"account": <account>, "since": <time>}`.
+pub(super) const BRAVE_VISIT: &str = "following_visit";
 const DAY: f64 = 86_400.0;
 const HOUR: f64 = 3_600.0;
 
@@ -85,7 +95,7 @@ impl Outcome {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Gate {
     Open,
-    /// Too soon after its last read for its hourly share.
+    /// Too soon after its last read, or its hour's share is spent.
     Paced,
     /// Its day's share is spent until then.
     Capped(f64),
@@ -132,6 +142,8 @@ pub struct Guard {
     pub refusal_times: Vec<f64>,
     pub reason: Option<String>,
     pub last_read_at: f64,
+    /// When each read of the last hour was counted.
+    pub hour_reads: Vec<f64>,
     /// The current day's window and its reads.
     pub day_start: f64,
     pub day_reads: u32,
@@ -143,16 +155,18 @@ impl Guard {
     fn from_value(value: &Value) -> Self {
         let number = |key: &str| value.get(key).and_then(pyjson::number).unwrap_or(0.0);
         let text = |key: &str| value.get(key).and_then(Value::as_str).map(str::to_owned);
+        let numbers = |key: &str| match value.get(key) {
+            Some(Value::Array(times)) => times.iter().filter_map(pyjson::number).collect(),
+            _ => Vec::new(),
+        };
         Self {
             refusals: number("refusals") as u32,
             held_until: number("held_until"),
             last_refusal_at: number("last_refusal_at"),
-            refusal_times: match value.get("refusal_times") {
-                Some(Value::Array(times)) => times.iter().filter_map(pyjson::number).collect(),
-                _ => Vec::new(),
-            },
+            refusal_times: numbers("refusal_times"),
             reason: text("reason"),
             last_read_at: number("last_read_at"),
+            hour_reads: numbers("hour_reads"),
             day_start: number("day_start"),
             day_reads: number("day_reads") as u32,
             tripped_at: value.get("tripped_at").and_then(pyjson::number),
@@ -168,6 +182,7 @@ impl Guard {
             "refusal_times": self.refusal_times,
             "reason": self.reason,
             "last_read_at": self.last_read_at,
+            "hour_reads": self.hour_reads,
             "day_start": self.day_start,
             "day_reads": self.day_reads,
             "tripped_at": self.tripped_at,
@@ -184,18 +199,25 @@ impl Guard {
     }
 
     /// Whether the account may read a Following list at `now`, with its day's and
-    /// hour's share (`allowance`).
-    pub fn gate(&self, (daily, hourly): (f64, f64), now: f64) -> Gate {
+    /// hour's share (`allowance`), `spacing` seconds after its last read at the earliest.
+    pub fn gate(&self, (daily, hourly): (f64, f64), spacing: f64, now: f64) -> Gate {
         if let Some(reason) = self.tripped() {
             return Gate::Tripped(reason);
         }
         if now < self.held_until {
             return Gate::Held(self.held_until);
         }
-        if self.day_start + DAY > now && f64::from(self.day_reads) >= daily {
-            return Gate::Capped(self.day_start + DAY);
+        let (day_start, day_reads) = if now < self.day_start + DAY {
+            (self.day_start, self.day_reads)
+        } else {
+            (now, 0)
+        };
+        // A share of 0 never reads, a new day's first read included.
+        if f64::from(day_reads) >= daily {
+            return Gate::Capped(day_start + DAY);
         }
-        if now < self.last_read_at + HOUR / hourly {
+        let hour_reads = self.hour_reads.iter().filter(|at| now - **at < HOUR);
+        if now < self.last_read_at + spacing || hour_reads.count() as f64 >= hourly {
             return Gate::Paced;
         }
         Gate::Open
@@ -215,6 +237,8 @@ impl Guard {
         }
         self.day_reads += 1;
         self.last_read_at = now;
+        self.hour_reads.retain(|at| now - at < HOUR);
+        self.hour_reads.push(now);
     }
 
     /// Give back a read counted against this account that it never sent (it was
@@ -222,6 +246,7 @@ impl Guard {
     /// is left as it is, so the account only ever waits longer.
     pub fn refund_read(&mut self) {
         self.day_reads = self.day_reads.saturating_sub(1);
+        self.hour_reads.pop();
     }
 
     /// Take a request's outcome in; true when it opened the breaker.
@@ -323,11 +348,12 @@ pub(super) fn size(db: &Connection, account: &str) -> BrowserResult<Option<Size>
         }))
 }
 
-/// Whether `account` may read a Following list at `now`.
+/// Whether `account` may read a Following list at `now` in its Lightpanda session, its
+/// hour's share spread evenly over the hour.
 pub(super) fn gate(db: &Connection, account: &str, now: f64) -> BrowserResult<Gate> {
     let control = instagram_account_guard();
     let allowance = allowance(&control, account, size(db, account)?, now);
-    Ok(Guard::read(db, account)?.gate(allowance, now))
+    Ok(Guard::read(db, account)?.gate(allowance, HOUR / allowance.1, now))
 }
 
 /// Count a Following read `account` was given at `now`.
@@ -337,14 +363,145 @@ pub(super) fn count_read(db: &Connection, account: &str, now: f64) -> BrowserRes
     guard.write(db, account)
 }
 
+/// Which account Brave's next Following read goes out as.
+pub(super) enum BraveReader {
+    /// None may read now.
+    Waits,
+    /// Whichever Brave shows: no read or other job has told yet.
+    Shown,
+    Account(String),
+}
+
+/// The account Brave's next Following read goes out as: the one it shows while that one
+/// may read, then, once its visit is over, the next saved account, which the worker
+/// switches Brave to (`TabPool::prepare`). So Brave switches for these reads at most once
+/// per `brave_visit_minutes`, even when a switch fails or the visited account may not
+/// read on.
+pub(super) fn next_brave_reader(db: &Connection, now: f64) -> BrowserResult<BraveReader> {
+    let Some(shown) = brave_reader(db)? else {
+        return Ok(BraveReader::Shown);
+    };
+    if brave_gate(db, &shown, now)? == Gate::Open {
+        return Ok(BraveReader::Account(shown));
+    }
+    if visited(db, now)?.is_some() || !may_switch(db, now)? {
+        return Ok(BraveReader::Waits);
+    }
+    Ok(match next_saved_reader(db, now)? {
+        Some(account) => BraveReader::Account(account),
+        None => BraveReader::Waits,
+    })
+}
+
+/// The account Brave last read a Following list or finished another job as.
+pub(super) fn brave_reader(db: &Connection) -> BrowserResult<Option<String>> {
+    Ok(stored_setting(db, BRAVE_READER)?
+        .as_str()
+        .map(str::to_owned))
+}
+
+/// Whether Brave may read as `account` at `now`. Within the account's visit its hour's
+/// share is spread over the visit; a visit starts only once the account has not read
+/// for an hour.
+fn brave_gate(db: &Connection, account: &str, now: f64) -> BrowserResult<Gate> {
+    let control = instagram_account_guard();
+    let allowance = allowance(&control, account, size(db, account)?, now);
+    let spacing = if visited(db, now)?.as_deref() == Some(account) {
+        control.brave_visit_minutes * 60.0 / allowance.1
+    } else {
+        HOUR
+    };
+    Ok(Guard::read(db, account)?.gate(allowance, spacing, now))
+}
+
+/// The account whose Brave visit is under way at `now`.
+fn visited(db: &Connection, now: f64) -> BrowserResult<Option<String>> {
+    let visit = stored_setting(db, BRAVE_VISIT)?;
+    let length = instagram_account_guard().brave_visit_minutes * 60.0;
+    let since = visit.get("since").and_then(pyjson::number);
+    Ok(since
+        .filter(|since| now < since + length)
+        .and_then(|_| visit.get("account")?.as_str().map(str::to_owned)))
+}
+
+/// Whether Brave may switch accounts for a Following read: never within a day of a
+/// logout it was logged back in from. Instagram has ended every account's login during
+/// bursts of switches, so reads then stay with the account Brave shows.
+fn may_switch(db: &Connection, now: f64) -> BrowserResult<bool> {
+    Ok(recent_timestamps(&stored_setting(db, "login_recovery_attempts")?, now).is_empty())
+}
+
+/// The account saved in Brave that read longest ago among those that may start a visit.
+/// None while any of them is held after a refusal: Instagram may be refusing the browser,
+/// and moving on would only spend the next account (2026-11-26).
+fn next_saved_reader(db: &Connection, now: f64) -> BrowserResult<Option<String>> {
+    let saved: Vec<String> = db
+        .prepare(&format!(
+            "SELECT account_username FROM (SELECT key AS account_username FROM json_each(\
+             COALESCE((SELECT value FROM settings WHERE key=?),'{{}}'))) \
+             WHERE {AVAILABLE_ACCOUNT_SQL} ORDER BY account_username"
+        ))
+        .and_then(|mut statement| {
+            statement
+                .query_map([BRAVE_ACCOUNT_IDS], |row| row.get(0))?
+                .collect()
+        })
+        .map_err(storage)?;
+    let mut next: Option<(f64, String)> = None;
+    for account in saved {
+        match brave_gate(db, &account, now)? {
+            Gate::Held(_) => return Ok(None),
+            Gate::Open => {
+                let read_at = Guard::read(db, &account)?.last_read_at;
+                if next
+                    .as_ref()
+                    .is_none_or(|(earliest, _)| read_at < *earliest)
+                {
+                    next = Some((read_at, account));
+                }
+            }
+            _ => {}
+        }
+    }
+    Ok(next.map(|(_, account)| account))
+}
+
+/// Count Brave's Following read `job_id`, claimed at `now`, against the account it goes
+/// out as, starting that account's visit when it is not under way.
+pub(super) fn charge_brave_read(
+    db: &Connection,
+    job_id: &str,
+    account: &str,
+    now: f64,
+) -> BrowserResult<()> {
+    if visited(db, now)?.as_deref() != Some(account) {
+        write_setting(db, BRAVE_VISIT, &json!({"account": account, "since": now}))?;
+    }
+    count_read(db, account, now)?;
+    write_setting(
+        db,
+        BRAVE_CHARGE,
+        &json!({"job": job_id, "account": account}),
+    )
+}
+
+/// The account Brave's Following read `job_id` was counted against.
+fn charged_account(db: &Connection, job_id: &str) -> BrowserResult<Option<String>> {
+    let charge = stored_setting(db, BRAVE_CHARGE)?;
+    Ok((charge.get("job").and_then(Value::as_str) == Some(job_id))
+        .then(|| charge.get("account").and_then(Value::as_str))
+        .flatten()
+        .map(str::to_owned))
+}
+
 /// Bind Brave's Following read `job_id` to `account`, the account Brave verifiably
 /// shows in the tab that will send it, just before it is sent.
 ///
-/// The claim counted the read against the account Brave last read as, a guess:
-/// 12-07, after the morning's likes Brave showed wat2do.guelph while the reads were
-/// counted against wat2do.ubc. When the guess was right this changes nothing. When it
-/// was wrong the guessed account gets its read back, and `account` must pass its own
-/// gate (day and hour shares, holds, breaker) and is counted, or the read waits; from
+/// The claim counted the read against the account it was to go out as, which Brave may
+/// not show after all: 12-07, after the morning's likes Brave showed wat2do.guelph while
+/// the reads were counted against wat2do.ubc. When Brave shows that account this changes
+/// nothing. Otherwise the counted account gets its read back, and `account` must pass its
+/// own gate (day and hour shares, holds, breaker) and is counted, or the read waits; from
 /// then on claims are gated as `account`. Open is the only answer that lets it send.
 pub(super) fn bind_brave_reader(
     db: &Connection,
@@ -352,28 +509,19 @@ pub(super) fn bind_brave_reader(
     account: &str,
     now: f64,
 ) -> BrowserResult<Gate> {
-    let charge = stored_setting(db, BRAVE_CHARGE)?;
-    let charged = (charge.get("job").and_then(Value::as_str) == Some(job_id))
-        .then(|| charge.get("account").and_then(Value::as_str))
-        .flatten()
-        .map(str::to_owned);
+    let charged = charged_account(db, job_id)?;
     write_setting(db, BRAVE_READER, &json!(account))?;
     if charged.as_deref() == Some(account) {
         return Ok(Gate::Open);
     }
-    if let Some(guessed) = &charged {
-        let mut guard = Guard::read(db, guessed)?;
+    if let Some(counted) = &charged {
+        let mut guard = Guard::read(db, counted)?;
         guard.refund_read();
-        guard.write(db, guessed)?;
+        guard.write(db, counted)?;
     }
-    let gate = gate(db, account, now)?;
+    let gate = brave_gate(db, account, now)?;
     if gate == Gate::Open {
-        count_read(db, account, now)?;
-        write_setting(
-            db,
-            BRAVE_CHARGE,
-            &json!({"job": job_id, "account": account}),
-        )?;
+        charge_brave_read(db, job_id, account, now)?;
     } else {
         write_setting(db, BRAVE_CHARGE, &Value::Null)?;
     }
@@ -415,6 +563,19 @@ impl BrowserJobQueue {
         self.retry_storage(|| gate(&self.connect()?, account, now))
     }
 
+    /// The account Brave should show for its Following read `job_id`: the one its claim
+    /// counted it against, while Brave may switch to it at all.
+    pub fn brave_reader_for(&self, job_id: &str) -> BrowserResult<Option<String>> {
+        let now = self.host.time();
+        self.retry_storage(|| {
+            let db = self.connect()?;
+            if !may_switch(&db, now)? {
+                return Ok(None);
+            }
+            charged_account(&db, job_id)
+        })
+    }
+
     /// Bind Brave's Following read `job_id` to the account Brave verifiably shows; see
     /// [`bind_brave_reader`]. The read may be sent only when this is `Gate::Open`.
     pub fn bind_brave_reader(&self, job_id: &str, account: &str) -> BrowserResult<Gate> {
@@ -441,6 +602,7 @@ impl BrowserJobQueue {
                     day_start: guard.day_start,
                     day_reads: guard.day_reads,
                     last_read_at: guard.last_read_at,
+                    hour_reads: guard.hour_reads,
                     ..Guard::default()
                 }
                 .write(db, account)

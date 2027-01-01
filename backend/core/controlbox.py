@@ -1082,6 +1082,9 @@ class InstagramAccountGuardControl(_ControlModel):
     follower_tiers: list[FollowerTierControl]
     new_account_days: float = Field(ge=0, le=3650)
     new_account_factor: float = Field(gt=0, le=1)
+    # Brave reads as one account this long, spreading the account's hourly share over the
+    # visit, then switches to the saved account that read longest ago.
+    brave_visit_minutes: float = Field(ge=5, le=60)
     # Named accounts' reads a day, in place of the scaled number (0 stops them).
     account_daily_following_reads: dict[str, float]
     size_refresh_hours: float = Field(gt=0, le=168)

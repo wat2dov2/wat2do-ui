@@ -655,6 +655,9 @@ pub struct InstagramAccountGuard {
     /// An account first seen less than this long ago reads this share.
     pub new_account_days: f64,
     pub new_account_factor: f64,
+    /// Brave reads as one account this long, spreading the account's hourly share over
+    /// the visit, then switches to the saved account that read longest ago.
+    pub brave_visit_minutes: f64,
     /// A day's Following reads for named accounts, in place of the scaled number.
     pub account_daily_following_reads: HashMap<String, f64>,
     /// How often the worker reads the accounts' follower counts again.

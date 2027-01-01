@@ -8,7 +8,7 @@ use crate::instagram_notifications::browser_queue::Finish;
 use crate::instagram_notifications::test_support::{FakeHost, queue};
 
 const MUN: &str = "wat2do.mun";
-const SFU: &str = "wat2do.sfu";
+const UTM: &str = "wat2do.utm";
 const UBC: &str = "wat2do.ubc";
 
 fn setup() -> (tempfile::TempDir, Arc<FakeHost>, Arc<BrowserJobQueue>) {
@@ -40,7 +40,7 @@ fn digests_of_the_lanes_accounts_are_read_in_lightpanda_and_the_rest_in_brave() 
     assert_eq!(queue.peek_account_username().unwrap().as_deref(), Some(UBC));
     assert_eq!(queue.claim_next(None, false).unwrap().unwrap().id, ubc.id);
     assert!(queue.claim_next(None, false).unwrap().is_none());
-    assert!(queue.claim_lightpanda(SFU, true, false).unwrap().is_none());
+    assert!(queue.claim_lightpanda(UTM, true, false).unwrap().is_none());
     assert_eq!(
         queue
             .claim_lightpanda(MUN, true, false)
@@ -57,37 +57,33 @@ fn digests_of_the_lanes_accounts_are_read_in_lightpanda_and_the_rest_in_brave() 
 }
 
 #[test]
-fn brave_reads_following_lists_only_while_the_lane_reads_none() {
+fn brave_reads_following_lists_beside_the_lane() {
     let (_directory, host, queue) = setup();
-    let read = following(&queue, "club.one", None);
-    queue
-        .set_lightpanda_lane(&[], &accounts(&[MUN]), 1)
-        .unwrap();
-    assert!(queue.claim_next(None, false).unwrap().is_none());
     assert_eq!(queue.status().unwrap()["following"]["readers"], 1);
-
+    let read = following(&queue, "club.one", None);
+    host.advance(1.0);
+    let beside = following(&queue, "club.two", None);
     queue
-        .set_lightpanda_lane(&[], &accounts(&[MUN, SFU]), 2)
+        .set_lightpanda_lane(&[], &accounts(&[MUN, UTM]), 2)
         .unwrap();
-    assert_eq!(queue.status().unwrap()["following"]["readers"], 2);
+    assert_eq!(queue.status().unwrap()["following"]["readers"], 3);
     // The lane's digests stay Brave's when it reads no digests.
     assert!(queue.claim_lightpanda(MUN, false, false).unwrap().is_none());
     let claimed = queue.claim_lightpanda(MUN, false, true).unwrap().unwrap();
     assert_eq!(claimed.id, read.id);
     assert_eq!(claimed.state, "running");
 
-    queue.set_lightpanda_lane(&[], &[], 0).unwrap();
-    let next = following(&queue, "club.two", None);
-    host.advance(3_600.0);
-    assert_eq!(queue.claim_next(None, false).unwrap().unwrap().id, next.id);
-    assert_eq!(queue.status().unwrap()["following"]["readers"], 1);
+    assert_eq!(
+        queue.claim_next(None, false).unwrap().unwrap().id,
+        beside.id
+    );
 }
 
 #[test]
 fn each_account_reads_at_its_own_pace() {
     let (_directory, host, queue) = setup();
     queue
-        .set_lightpanda_lane(&[], &accounts(&[MUN, SFU]), 2)
+        .set_lightpanda_lane(&[], &accounts(&[MUN, UTM]), 2)
         .unwrap();
     let first = following(&queue, "club.one", None);
     host.advance(1.0);
@@ -102,9 +98,9 @@ fn each_account_reads_at_its_own_pace() {
         )
         .unwrap();
 
-    // MUN waits its spacing; SFU reads at once.
+    // MUN waits its spacing; UTM reads at once.
     assert!(queue.claim_lightpanda(MUN, false, true).unwrap().is_none());
-    assert!(queue.claim_lightpanda(SFU, false, true).unwrap().is_some());
+    assert!(queue.claim_lightpanda(UTM, false, true).unwrap().is_some());
     let pace = queue.lightpanda_pace(MUN).unwrap();
     assert_eq!(pace.reads.len(), 1);
     assert!(pace.next_list_at > host_time(&host));
@@ -149,7 +145,7 @@ fn host_time(host: &FakeHost) -> f64 {
 fn a_hold_stops_only_that_account_and_backs_off() {
     let (_directory, host, queue) = setup();
     queue
-        .set_lightpanda_lane(&[], &accounts(&[MUN, SFU]), 2)
+        .set_lightpanda_lane(&[], &accounts(&[MUN, UTM]), 2)
         .unwrap();
     following(&queue, "club.one", None);
     let claimed = queue.claim_lightpanda(MUN, false, true).unwrap().unwrap();
@@ -162,7 +158,7 @@ fn a_hold_stops_only_that_account_and_backs_off() {
 
     host.advance(control().following_list_delay_max_seconds);
     assert!(queue.claim_lightpanda(MUN, false, true).unwrap().is_none());
-    let retried = queue.claim_lightpanda(SFU, false, true).unwrap().unwrap();
+    let retried = queue.claim_lightpanda(UTM, false, true).unwrap().unwrap();
     assert_eq!(retried.attempts, 1);
 
     // Held again soon after: twice as long.
@@ -196,15 +192,15 @@ fn digest_counts_and_waiting_digests_name_the_accounts() {
     let (_directory, _host, queue) = setup();
     queue.enqueue_digest("101", MUN, "cache-1").unwrap();
     queue.enqueue_digest("101", MUN, "cache-2").unwrap();
-    queue.enqueue_digest("102", SFU, "cache-3").unwrap();
+    queue.enqueue_digest("102", UTM, "cache-3").unwrap();
     assert_eq!(
         queue.digest_counts(0.0).unwrap(),
-        [(MUN.to_owned(), 2), (SFU.to_owned(), 1)]
+        [(MUN.to_owned(), 2), (UTM.to_owned(), 1)]
     );
     assert_eq!(
         queue.lightpanda_pending().unwrap(),
         LanePending {
-            digests: [MUN.to_owned(), SFU.to_owned()].into_iter().collect(),
+            digests: [MUN.to_owned(), UTM.to_owned()].into_iter().collect(),
             following: false,
         }
     );

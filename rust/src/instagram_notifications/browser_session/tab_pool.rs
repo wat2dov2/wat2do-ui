@@ -12,7 +12,7 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::super::account_login;
-use super::super::browser_queue::{BrowserJob, BrowserJobQueue};
+use super::super::browser_queue::{BRAVE_ACCOUNT_IDS, BrowserJob, BrowserJobQueue};
 use super::super::errors::{BrowserError, BrowserResult, SessionKind};
 use super::super::scripts;
 use super::bridge::{Bridge, is_ascii_digits};
@@ -254,10 +254,6 @@ impl BrowserTabPool {
     }
 }
 
-/// Queue setting: the Instagram user ID (`ds_user_id`) each account was seen logged in
-/// with on a freshly loaded page, `{account: id}`.
-pub(super) const ACCOUNT_IDS: &str = "brave_account_ids";
-
 impl BrowserTabPool {
     /// The account Brave is really logged in as, read from the primary tab.
     ///
@@ -294,7 +290,7 @@ impl BrowserTabPool {
     fn account_id(&self, username: &str) -> BrowserResult<Option<String>> {
         Ok(self
             .queue
-            .setting_or(ACCOUNT_IDS, Value::Null)?
+            .setting_or(BRAVE_ACCOUNT_IDS, Value::Null)?
             .get(username)
             .and_then(Value::as_str)
             .map(str::to_owned))
@@ -303,13 +299,52 @@ impl BrowserTabPool {
     /// Record `username`'s ID; an ID belongs to one account, so any other account last
     /// seen with it is forgotten.
     fn remember_account_id(&self, username: &str, id: &str) -> BrowserResult<()> {
-        let mut ids = match self.queue.setting_or(ACCOUNT_IDS, Value::Null)? {
+        let mut ids = match self.queue.setting_or(BRAVE_ACCOUNT_IDS, Value::Null)? {
             Value::Object(ids) => ids,
             _ => serde_json::Map::new(),
         };
         ids.retain(|account, known| account == username || known.as_str() != Some(id));
         ids.insert(username.to_owned(), Value::from(id));
-        self.queue.set_setting(ACCOUNT_IDS, Value::Object(ids))
+        self.queue
+            .set_setting(BRAVE_ACCOUNT_IDS, Value::Object(ids))
+    }
+
+    /// Make Brave show the account Following read `job_id` is to go out as, through
+    /// Switch accounts, and say which account it shows.
+    ///
+    /// Only an account Brave already holds is ever switched to. When Brave does not offer
+    /// it or the switch does not finish, nothing is sent: the read goes back and the
+    /// account waits for its next turn. It is never logged in for a Following read, since
+    /// adding an account by password has ended every account's login (12-22).
+    fn show_reader(
+        &self,
+        primary: &mut BrowserInstagramSession,
+        job_id: &str,
+    ) -> BrowserResult<String> {
+        let shown = self.logged_in_username(primary)?;
+        let Some(reader) = self
+            .queue
+            .brave_reader_for(job_id)?
+            .filter(|reader| *reader != shown)
+        else {
+            return Ok(shown);
+        };
+        let Some(id) = self.account_id(&reader)? else {
+            return Ok(shown);
+        };
+        primary.activate_account(&id, &reader).map_err(|error| {
+            if error.to_string() == ACCOUNT_UNAVAILABLE
+                || error.is(SessionKind::PageUnavailable)
+                || error.is_timeout()
+            {
+                BrowserError::of(
+                    SessionKind::ReaderGuarded,
+                    format!("Following reads wait: Brave did not switch to {reader} ({error})"),
+                )
+            } else {
+                error
+            }
+        })
     }
 
     /// Load `session`'s page again (as `username`'s profile) and read the account the
@@ -812,7 +847,7 @@ impl TabPool for BrowserTabPool {
             self.queue.clear_account_missing(&job.account_username)?;
             username
         } else if job.kind == "following" {
-            self.logged_in_username(primary)?
+            self.show_reader(primary, &job.id)?
         } else {
             Self::ready_username(primary)?
         };

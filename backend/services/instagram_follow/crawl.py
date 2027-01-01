@@ -14,27 +14,28 @@ productive when it turns up an account the school has no row for yet, so an acco
 admin rejected is never offered again. The crawl ends once ``crawl_miss_streak`` seeds
 in a row turn up nothing new, or when no seed is left.
 
-Crawling never stops. A school's first crawl goes before every other school's, then the
-crawls under way, then the school whose last crawl finished longest ago
-(``last_crawl_finished``), so a new school never waits for the others' long crawls to
-end, and a school whose crawl ends is crawled again once the schools that finished
-before it have had their turn. A crawl still reading the school's own list goes before
-the other running crawls, so what the school really follows is recorded as soon as a
-crawl starts. Each crawl starts over from the school's own Following list, so it also
-reads the clubs the school followed since and finds accounts created since, and takes
-the seeds in a new random order, so a crawl the miss streak ends early still reaches
-clubs the last one never did. What the school's own list shows is recorded
-(``candidates.record_following``): an account we rejected that it still follows is
-unfollowed, and one it follows with no row at all goes to the scorer.
+Crawling never stops. First crawls and the other schools' crawls get every other read,
+so a new school never waits for the others' long crawls to end and never stops them.
+Among the others the crawls under way take turns, then comes the school whose last crawl
+finished longest ago (``last_crawl_finished``), so a school whose crawl ends is crawled
+again once the schools that finished before it have had their turn. A crawl still
+reading the school's own list goes before the other running crawls beside it, so what
+the school really follows is recorded as soon as a crawl starts. Each crawl starts over
+from the school's own Following list, so it also reads the clubs the school followed
+since and finds accounts created since, and takes the seeds in a new random order, so a
+crawl the miss streak ends early still reaches clubs the last one never did. What the
+school's own list shows is recorded (``candidates.record_following``): an account we
+rejected that it still follows is unfollowed, and one it follows with no row at all goes
+to the scorer.
 
 The lists are read through the Mac's browser worker (``wat2do-browser following``), one
-page per job: in the school accounts' own Lightpanda sessions, each at its own pace, or
-in Brave as whichever account it shows when no Lightpanda account can read. The worker
-paces the reads, holds only them after a 429, a login wall or any other refusal, and
-stops them alone while ``wat2do-browser pause-following`` is in force; a hold or a
-pause simply keeps the crawl waiting. The crawl keeps one read outstanding per school,
-crawls as many schools at once as the worker has Following readers (its ``status``),
-keeps its place in local state, and checks on a waiting read from ``crawl_poll_seconds`` apart up to
+page per job: in the school accounts' own Lightpanda sessions, each at its own pace, and
+in Brave as one of its saved accounts after another. The worker paces the reads, holds
+only them after a 429, a login wall or any other refusal, and stops them alone while
+``wat2do-browser pause-following`` is in force; a hold or a pause simply keeps the crawl
+waiting. The crawl keeps one read outstanding per school, crawls as many schools at once
+as the worker has Following readers (its ``status``), keeps its place in local state,
+and checks on a waiting read from ``crawl_poll_seconds`` apart up to
 ``crawl_poll_max_seconds`` apart, from its own thread of the emulator worker's process
 (``run_forever``). A page that fails to read is tried again, up to
 ``crawl_seed_attempts`` times, and never counts as a miss; ``failures_before_rest``
@@ -59,6 +60,7 @@ import time
 from collections.abc import Callable
 from contextlib import closing
 from datetime import datetime, timezone
+from itertools import chain, zip_longest
 from pathlib import Path
 from typing import Any
 
@@ -113,8 +115,6 @@ _rested_until: dict[str, float] = {}
 _known: dict[int, set[str]] = {}
 # When each waiting read is next checked, and the gap after that (time.monotonic).
 _next_check: dict[str, tuple[float, float]] = {}
-# When each school's crawl last queued a read (time.monotonic), so running crawls take turns.
-_last_turn: dict[str, float] = {}
 # When each school's newest finished crawl ended (None: none has), once asked.
 _finished_at: dict[str, datetime | None] = {}
 # How many Following reads the worker runs at once, and when it was last asked.
@@ -221,36 +221,51 @@ def advance() -> int:
 
 def next_schools(count: int) -> list[str]:
     """Up to ``count`` schools to crawl now. A crawl still waiting for its read keeps its
-    place. Then come the schools whose first crawl has not finished, under way or not
-    started, since a new school would otherwise wait until fewer crawls run than the
-    worker has readers (2026-12-22: ucf and fiu were never crawled behind 30 running
-    crawls and two readers). Then the other crawls under way take turns a read at a time,
-    the one that queued a read longest ago first, so with fewer readers than crawls every
-    one keeps moving instead of waiting for the others to finish. Then the schools whose
-    last crawl finished longest ago. A crawl still reading the school's own list goes
-    before the other running crawls beside it. A crawl resting after failures waits its
-    turn."""
+    place. The other places go in turn to a school whose first crawl has not finished,
+    under way or not started, and to one of the others, the kind that queued a read
+    longest ago first. With one kind always first, the other stands still while the
+    worker has fewer readers than crawls run (2026-12-22: ucf and fiu were never crawled
+    behind 30 running crawls; once they always went first, those 30 stood still for ten
+    days). Schools of a kind stand as ``_turn`` says. A crawl resting after failures waits
+    its turn."""
     now = time.monotonic()
-    ready = [
-        school for school in EMULATOR.android_user_by_school if _rested_until.get(school, 0) <= now
-    ]
-    return sorted(ready, key=_turn)[:count]
+    states = {
+        school: _running_state(school)
+        for school in EMULATOR.android_user_by_school
+        if _rested_until.get(school, 0) <= now
+    }
+    schools = sorted(states, key=lambda school: _turn(school, states[school]))
+    first = [school for school in schools if last_crawl_finished(school) is None]
+    others = [school for school in schools if last_crawl_finished(school) is not None]
+    kinds = sorted(
+        (first, others),
+        key=lambda kind: max((_queued_at(states[school]) for school in kind), default=0.0),
+    )
+    waiting = [school for school in schools if states[school].get("job") is not None]
+    turns = zip_longest(*([school for school in kind if school not in waiting] for kind in kinds))
+    return [*waiting, *filter(None, chain.from_iterable(turns))][:count]
 
 
-def _turn(school: str) -> tuple[bool, bool, bool, bool, float]:
-    """Where the school stands among those to crawl now, lowest first."""
+def _turn(school: str, state: dict[str, Any]) -> tuple[bool, bool, float]:
+    """Where the school stands among those of its kind, lowest first: the crawls under way
+    a read at a time, those still reading the school's own list before the rest and the
+    one that queued a read longest ago first, then the school whose last crawl finished
+    longest ago."""
+    if state:
+        return (False, bool(state.get("seeded")), _queued_at(state))
     finished = last_crawl_finished(school)
-    running = crawl_running(school)
-    if running:
-        since = _last_turn.get(school, 0.0)
-    else:
-        since = finished.timestamp() if finished else 0.0
-    return (not _read_waiting(school), finished is not None, not running, _seeded(school), since)
+    return (True, False, finished.timestamp() if finished else 0.0)
+
+
+def _queued_at(state: dict[str, Any]) -> float:
+    """When a crawl last queued a read: kept in its state, so a restart of the crawl never
+    sends the turns back to the same first schools."""
+    return state.get("job_queued_at") or 0.0
 
 
 def _readers() -> int:
-    """How many Following reads the worker runs at once (one per Lightpanda account
-    that can read, else Brave's one), asked again every ``_READERS_SECONDS``."""
+    """How many Following reads the worker runs at once (Brave's one, and one per
+    Lightpanda account that can read), asked again every ``_READERS_SECONDS``."""
     now = time.monotonic()
     if now >= _readers_checked["at"] + _READERS_SECONDS:
         following = _browser("status").get("following") or {}
@@ -344,7 +359,6 @@ class _Crawl:
             arguments.append(f"--max-id={reading['max_id']}")
         state["job"] = _browser(*arguments)["job_id"]
         state["job_queued_at"] = time.time()
-        _last_turn[self.school] = time.monotonic()
         _save(self.school, state)
 
     def _absorb(self, page: dict[str, Any]) -> int:
@@ -578,16 +592,6 @@ def _school_id(school: str) -> int:
 
 def _state_path(school: str) -> Path:
     return STATE_DIRECTORY / f"{school}.json"
-
-
-def _read_waiting(school: str) -> bool:
-    """Whether the school's running crawl has a read queued that is not collected yet."""
-    return _running_state(school).get("job") is not None
-
-
-def _seeded(school: str) -> bool:
-    """Whether the school's running crawl has read the school's own list."""
-    return bool(_running_state(school).get("seeded"))
 
 
 def _running_state(school: str) -> dict[str, Any]:

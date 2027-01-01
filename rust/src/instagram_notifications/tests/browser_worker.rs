@@ -4616,3 +4616,29 @@ fn test_a_following_read_waits_unsent_while_the_account_brave_shows_may_not_read
     assert_eq!(job(&env.queue, &read).state, "succeeded");
     assert_eq!(sent.load(Ordering::SeqCst), 1);
 }
+
+#[test]
+fn test_a_following_read_brave_could_not_switch_for_goes_back_without_a_login() {
+    let env = Env::new();
+    let read = following(&env.queue, "club.one");
+    let logins = Arc::new(AtomicUsize::new(0));
+    let counted = logins.clone();
+    let pool = env
+        .pool()
+        .prepare(|_, _| {
+            Err(BrowserError::of(
+                SessionKind::ReaderGuarded,
+                "Following reads wait: Brave did not switch to wat2do.uqam",
+            ))
+        })
+        .add_account(move |_| {
+            counted.fetch_add(1, Ordering::SeqCst);
+            Ok(())
+        });
+    let worker = env.worker(pool, settling(|_, _| panic!("nothing is sent")));
+    assert!(worker.process_next_job(true).unwrap());
+    let stored = job(&env.queue, &read);
+    assert_eq!((stored.state.as_str(), stored.attempts), ("pending", 0));
+    assert_eq!(logins.load(Ordering::SeqCst), 0);
+    assert!(!is_paused(&env.queue));
+}

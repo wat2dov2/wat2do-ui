@@ -31,7 +31,8 @@ pub enum SessionKind {
     /// automatically; it pauses browser work for a person.
     LoginSubmitted,
     /// The account Brave verifiably shows may not read a Following list now (its account
-    /// guard is capped, paced, held or tripped): the read waits, nothing was sent.
+    /// guard is capped, paced, held or tripped), or Brave could not switch to the one that
+    /// may: the read waits, nothing was sent.
     ReaderGuarded,
 }
 

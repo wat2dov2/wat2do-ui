@@ -109,7 +109,7 @@ fn each_refusal_in_a_row_holds_longer_and_a_streak_opens_the_breaker() {
     assert!(guard.record(&CONTROL, &refused(), now));
     assert!(guard.tripped().unwrap().contains("refusals in a row"));
     assert!(matches!(
-        guard.gate((1e9, 1e9), now + 1e7),
+        guard.gate((1e9, 1e9), 0.0, now + 1e7),
         Gate::Tripped(_)
     ));
 }
@@ -497,6 +497,174 @@ fn a_brave_read_never_goes_out_as_an_account_past_its_share() {
         queue.bind_brave_reader("another", YORKU).unwrap(),
         Gate::Tripped(_)
     ));
+}
+
+#[test]
+fn an_account_without_a_share_never_reads() {
+    // 2027-01-01: wat2do.sfu, checkpointed in November and given 0 reads a day, still
+    // read one page each time its day's window had passed.
+    let mut guard = Guard::default();
+    assert!(matches!(guard.gate((0.0, 5.0), 0.0, 1e9), Gate::Capped(_)));
+    guard.count_read(1e9);
+    assert!(matches!(
+        guard.gate((0.0, 5.0), 0.0, 1e9 + 3.0 * 86_400.0),
+        Gate::Capped(_)
+    ));
+}
+
+const UPENN: &str = "wat2do.upenn";
+
+/// Brave shows YORKU and holds `accounts` too, whose logins it was seen with.
+fn saved_in_brave(queue: &BrowserJobQueue, accounts: &[&str]) {
+    let ids: serde_json::Map<String, Value> = accounts
+        .iter()
+        .enumerate()
+        .map(|(index, account)| ((*account).to_owned(), json!(format!("10{index}"))))
+        .collect();
+    queue
+        .set_setting("brave_account_ids", Value::Object(ids))
+        .unwrap();
+    queue.set_setting("following_reader", json!(YORKU)).unwrap();
+}
+
+/// Claim Brave's next read and read it as the account it was counted against, switched
+/// to first; None while no account may read.
+fn brave_read(queue: &BrowserJobQueue, username: &str) -> Option<String> {
+    following(queue, username);
+    let claimed = queue.claim_next(None, false).unwrap()?;
+    let account = queue.brave_reader_for(&claimed.id).unwrap().unwrap();
+    assert_eq!(
+        queue.bind_brave_reader(&claimed.id, &account).unwrap(),
+        Gate::Open
+    );
+    queue
+        .finish(
+            &claimed,
+            Finish::result(json!({"account_username": account, "username": username})),
+        )
+        .unwrap();
+    Some(account)
+}
+
+#[test]
+fn brave_visits_its_accounts_in_turn_and_never_exceeds_a_share() {
+    let (_directory, host, queue) = setup();
+    let saved = [YORKU, UDEM, UPENN];
+    saved_in_brave(&queue, &saved);
+    let (daily, hourly) = allowance(&CONTROL, YORKU, None, host.time());
+    let visit = CONTROL.brave_visit_minutes * 60.0;
+    let started = host.time();
+    let mut reads: Vec<(f64, String)> = Vec::new();
+    while host.time() < started + 2.0 * 86_400.0 {
+        if let Some(account) = brave_read(&queue, &format!("club.{}", reads.len())) {
+            reads.push((host.time(), account));
+        }
+        host.advance(15.0);
+    }
+    for account in saved {
+        let times: Vec<f64> = reads
+            .iter()
+            .filter(|(_, reader)| reader == account)
+            .map(|(at, _)| *at)
+            .collect();
+        for (window, share) in [(HOURS, hourly), (86_400.0, daily)] {
+            for from in &times {
+                let inside = times
+                    .iter()
+                    .filter(|at| (0.0..window).contains(&(**at - from)));
+                assert!(inside.count() as f64 <= share, "{account} past its share");
+            }
+        }
+        // Three accounts are enough for each to spend its whole day's share.
+        assert_eq!(times.len() as f64, 2.0 * daily, "{account}");
+    }
+    let switches: Vec<f64> = reads
+        .windows(2)
+        .filter(|pair| pair[0].1 != pair[1].1)
+        .map(|pair| pair[1].0)
+        .collect();
+    assert!(switches.len() > 10);
+    assert!(switches.windows(2).all(|pair| pair[1] - pair[0] >= visit));
+}
+
+#[test]
+fn a_switch_that_failed_waits_out_the_visit_and_gives_the_turn_to_the_next() {
+    let (_directory, host, queue) = setup();
+    saved_in_brave(&queue, &[UDEM, UPENN]);
+    assert_eq!(brave_read(&queue, "club.one").as_deref(), Some(YORKU));
+    let visit = CONTROL.brave_visit_minutes * 60.0;
+    host.advance(visit);
+    following(&queue, "club.two");
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(
+        queue.brave_reader_for(&claimed.id).unwrap().as_deref(),
+        Some(UDEM)
+    );
+    let unsent = Finish {
+        result: None,
+        error: Some("Following reads wait: Brave did not switch".to_owned()),
+        requeue: true,
+        refund_rate_limit: true,
+    };
+    queue.finish(&claimed, unsent).unwrap();
+    host.advance(visit - 60.0);
+    assert!(queue.claim_next(None, false).unwrap().is_none());
+    host.advance(60.0);
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(
+        queue.brave_reader_for(&claimed.id).unwrap().as_deref(),
+        Some(UPENN)
+    );
+}
+
+#[test]
+fn brave_stays_with_the_account_it_shows_after_a_refusal_or_a_logout() {
+    let (_directory, host, queue) = setup();
+    saved_in_brave(&queue, &[YORKU, UDEM, UPENN]);
+    assert_eq!(brave_read(&queue, "club.one").as_deref(), Some(YORKU));
+    let visit = CONTROL.brave_visit_minutes * 60.0;
+    host.advance(visit);
+
+    // A refusal as one account never sends the reads on to the next one.
+    queue
+        .set_setting(
+            "account_guard:wat2do.udem",
+            json!({"held_until": host.time() + 600.0, "refusals": 1}),
+        )
+        .unwrap();
+    assert_eq!(brave_read(&queue, "club.two"), None);
+    host.advance(600.0);
+    // Nor does Brave switch within a day of a logout; the account it shows reads on.
+    queue
+        .set_setting("login_recovery_attempts", json!([host.time()]))
+        .unwrap();
+    assert!(queue.claim_next(None, false).unwrap().is_none());
+    host.advance(HOURS);
+    let claimed = queue.claim_next(None, false).unwrap().unwrap();
+    assert_eq!(reads_today(&queue, YORKU), 2);
+    assert_eq!(queue.brave_reader_for(&claimed.id).unwrap(), None);
+    queue
+        .finish(&claimed, Finish::result(json!({"account_username": YORKU})))
+        .unwrap();
+    host.advance(86_400.0 - HOURS);
+    following(&queue, "club.three");
+    queue
+        .claim_next(None, false)
+        .unwrap()
+        .expect("YORKU starts another visit");
+    assert_eq!(reads_today(&queue, UDEM), 0);
+}
+
+#[test]
+fn brave_never_visits_an_excluded_account() {
+    let (_directory, host, queue) = setup();
+    saved_in_brave(&queue, &[YORKU, UDEM]);
+    queue
+        .set_setting("excluded_accounts", json!([UDEM]))
+        .unwrap();
+    assert_eq!(brave_read(&queue, "club.one").as_deref(), Some(YORKU));
+    host.advance(CONTROL.brave_visit_minutes * 60.0);
+    assert_eq!(brave_read(&queue, "club.two"), None);
 }
 
 #[test]
