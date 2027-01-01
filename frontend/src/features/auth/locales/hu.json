@@ -51,13 +51,13 @@
     "signedInHeading": "Bejelentkeztél.",
     "signedInDescription": "Bezárhatod ezt az ablakot, és folytathatod ott, ahol abbahagytad.",
     "signupPrompt": {
-      "onlyClaim": "{{school}}: mi vagyunk az egyetlen eseményoldal, amely minden nap átfésüli az Instagramot",
-      "claim": "{{school}}: minden nap átfésüljük az Instagramot az itteni eseményekért",
+      "onlyClaim": "{{school}}: mi vagyunk az egyetlen eseményoldal, amely minden nap átfésüli a közösségi médiát",
+      "claim": "{{school}}: minden nap átfésüljük a közösségi médiát az itteni eseményekért",
       "description": "Regisztrálj ingyen, mentsd el az eseményeket, és mindegyik kezdete előtt küldünk egy emlékeztetőt.",
       "upcomingEvents": "Közelgő események",
       "openPositions": "Nyitott pozíciók",
       "story": {
-        "title": "Drága dolog minden nap átfésülni az Instagramot.",
+        "title": "Drága dolog minden nap átfésülni a közösségi médiát.",
         "effort": "Több ezer dollárunk és több ezer óránk ment rá, hogy olcsó legyen. Vettünk egy Mac minit, ami a hét minden napján éjjel-nappal megy.",
         "reads": "Az elmúlt 24 órában {{profiles}} Instagram-profilt és {{websites}} kampuszos weboldalt olvasott el.",
         "cost": "Régen egyetlen egyetem havi 100 $ volt. Most {{schools}} egyetemre összesen havi 10 $ áramköltség jut.",

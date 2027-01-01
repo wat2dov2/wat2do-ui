@@ -51,13 +51,13 @@
     "signedInHeading": "Zalogowano.",
     "signedInDescription": "Możesz zamknąć to okno i wrócić do poprzedniego.",
     "signupPrompt": {
-      "onlyClaim": "Jesteśmy jedyną platformą, która codziennie szuka na Instagramie wydarzeń z {{school}}",
-      "claim": "Codziennie szukamy na Instagramie wydarzeń z {{school}}",
+      "onlyClaim": "Jesteśmy jedyną platformą, która codziennie szuka w mediach społecznościowych wydarzeń z {{school}}",
+      "claim": "Codziennie szukamy w mediach społecznościowych wydarzeń z {{school}}",
       "description": "Dołącz za darmo, aby zapisywać wydarzenia i dostawać przypomnienie przed każdym z nich.",
       "upcomingEvents": "Nadchodzące wydarzenia",
       "openPositions": "Otwarte stanowiska",
       "story": {
-        "title": "Codzienne przeglądanie Instagrama jest drogie.",
+        "title": "Codzienne przeglądanie mediów społecznościowych jest drogie.",
         "effort": "Wydaliśmy tysiące dolarów i poświęciliśmy tysiące godzin, aby było tanie. Kupiliśmy Maca mini, który działa całą dobę, 7 dni w tygodniu.",
         "reads": "W ciągu ostatnich 24 godzin odczytał {{profiles}} profili na Instagramie i {{websites}} stron uczelnianych.",
         "cost": "Kiedyś kosztowało to 100 $ miesięcznie dla zaledwie jednej uczelni. Teraz kosztuje 10 $ miesięcznie za prąd dla {{schools}} uczelni.",

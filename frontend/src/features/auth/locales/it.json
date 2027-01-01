@@ -51,13 +51,13 @@
     "signedInHeading": "Hai effettuato l'accesso.",
     "signedInDescription": "Puoi chiudere questa finestra e riprendere da dove eri.",
     "signupPrompt": {
-      "onlyClaim": "Siamo l'unica piattaforma di eventi che analizza Instagram ogni giorno per {{school}}",
-      "claim": "Analizziamo Instagram ogni giorno per trovare gli eventi di {{school}}",
+      "onlyClaim": "Siamo l'unica piattaforma di eventi che analizza i social ogni giorno per {{school}}",
+      "claim": "Analizziamo i social ogni giorno per trovare gli eventi di {{school}}",
       "description": "Iscriviti gratis per salvare gli eventi e ricevere un promemoria prima che inizino.",
       "upcomingEvents": "Prossimi eventi",
       "openPositions": "Posizioni aperte",
       "story": {
-        "title": "Analizzare Instagram ogni giorno è costoso.",
+        "title": "Analizzare i social ogni giorno è costoso.",
         "effort": "Abbiamo speso migliaia di dollari e migliaia di ore per renderlo economico. Abbiamo comprato un Mac mini che lavora 24 ore su 24, 7 giorni su 7.",
         "reads": "Nelle ultime 24 ore ha letto {{profiles}} profili Instagram e {{websites}} siti web universitari.",
         "cost": "Prima costava 100 $ al mese per una sola università. Ora costa 10 $ al mese di elettricità per {{schools}} università.",

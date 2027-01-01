@@ -51,13 +51,13 @@
     "signedInHeading": "Logovanje je uspelo.",
     "signedInDescription": "Možeš da zatvoriš ovaj prozor i nastaviš tamo gde je stalo.",
     "signupPrompt": {
-      "onlyClaim": "Mi smo jedina platforma za događaje koja svakog dana pretražuje Instagram profile sa univerziteta {{school}}",
-      "claim": "Svakog dana pretražujemo Instagram da nađemo događaje na univerzitetu {{school}}",
+      "onlyClaim": "Mi smo jedina platforma za događaje koja svakog dana pretražuje društvene mreže na univerzitetu {{school}}",
+      "claim": "Svakog dana pretražujemo društvene mreže da nađemo događaje na univerzitetu {{school}}",
       "description": "Registruj se besplatno, čuvaj događaje i dobij podsetnik pre početka svakog od njih.",
       "upcomingEvents": "Naredni događaji",
       "openPositions": "Otvorene pozicije",
       "story": {
-        "title": "Skupo je pretraživati Instagram svakog dana.",
+        "title": "Skupo je pretraživati društvene mreže svakog dana.",
         "effort": "Potrošili smo hiljade dolara i hiljade sati da to postane jeftino. Kupili smo Mac mini i on radi 24 sata dnevno, 7 dana u nedelji.",
         "reads": "Za poslednja 24 sata pročitao je Instagram profile ({{profiles}}) i sajtove univerziteta ({{websites}}).",
         "cost": "Pretraživanje je ranije koštalo 100 $ mesečno za samo 1 univerzitet. Sada za struju dajemo 10 $ mesečno, a broj univerziteta je porastao na {{schools}}.",

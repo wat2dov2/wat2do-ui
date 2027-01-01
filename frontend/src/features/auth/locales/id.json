@@ -51,13 +51,13 @@
     "signedInHeading": "Kamu sudah masuk.",
     "signedInDescription": "Kamu bisa menutup jendela ini dan melanjutkan yang tadi.",
     "signupPrompt": {
-      "onlyClaim": "Cuma kami platform acara yang menyisir Instagram setiap hari di {{school}}",
-      "claim": "Kami menyisir Instagram setiap hari untuk mencari acara di {{school}}",
+      "onlyClaim": "Cuma kami platform acara yang menyisir media sosial setiap hari di {{school}}",
+      "claim": "Kami menyisir media sosial setiap hari untuk mencari acara di {{school}}",
       "description": "Buat akun gratis untuk menyimpan acara dan dapat pengingat sebelum acaranya mulai.",
       "upcomingEvents": "Acara mendatang",
       "openPositions": "Posisi yang dibuka",
       "story": {
-        "title": "Menyisir Instagram setiap hari itu mahal.",
+        "title": "Menyisir media sosial setiap hari itu mahal.",
         "effort": "Kami menghabiskan ribuan dolar dan ribuan jam supaya biayanya jadi murah. Kami membeli sebuah Mac mini, dan mesin itu menyala 24 jam sehari, 7 hari seminggu.",
         "reads": "Dalam 24 jam terakhir, Mac mini itu membaca {{profiles}} profil Instagram dan {{websites}} situs web kampus.",
         "cost": "Dulu biayanya $100 per bulan untuk 1 universitas saja. Sekarang biaya listriknya cuma $10 per bulan untuk {{schools}} universitas.",

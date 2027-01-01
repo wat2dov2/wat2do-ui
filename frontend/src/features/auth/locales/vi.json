@@ -51,13 +51,13 @@
     "signedInHeading": "Bạn đã đăng nhập.",
     "signedInDescription": "Bạn có thể đóng cửa sổ này và tiếp tục từ chỗ bạn đang làm.",
     "signupPrompt": {
-      "onlyClaim": "Chúng tôi là nền tảng sự kiện duy nhất quét Instagram mỗi ngày tại {{school}}",
-      "claim": "Chúng tôi quét Instagram mỗi ngày để tìm sự kiện tại {{school}}",
+      "onlyClaim": "Chúng tôi là nền tảng sự kiện duy nhất quét mạng xã hội mỗi ngày tại {{school}}",
+      "claim": "Chúng tôi quét mạng xã hội mỗi ngày để tìm sự kiện tại {{school}}",
       "description": "Tham gia miễn phí để lưu sự kiện và nhận lời nhắc trước khi mỗi sự kiện bắt đầu.",
       "upcomingEvents": "Sự kiện sắp tới",
       "openPositions": "Vị trí đang tuyển",
       "story": {
-        "title": "Quét Instagram mỗi ngày rất tốn kém.",
+        "title": "Quét mạng xã hội mỗi ngày rất tốn kém.",
         "effort": "Chúng tôi đã bỏ ra hàng nghìn đô la và hàng nghìn giờ để giảm chi phí này. Chúng tôi mua một chiếc Mac mini và cho nó chạy 24/7.",
         "reads": "Trong 24 giờ qua, nó đã đọc {{profiles}} trang Instagram và {{websites}} trang web của các trường.",
         "cost": "Trước đây việc này tốn 100 $ mỗi tháng mà chỉ được 1 trường. Giờ chỉ tốn 10 $ tiền điện mỗi tháng cho {{schools}} trường.",

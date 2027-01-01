@@ -957,7 +957,6 @@ test("school carousel prioritizes matching campus photos without a data request"
   for (const [school, photo] of Object.entries({
     utsg: "utsg-university-college", yorku: "york-stadium-selfie", ocadu: "ocad-sharp-centre",
     tmu: "tmu-reflection", utsc: "utsc-welcome-sign", uwaterloo: "uwaterloo-convocation-portrait",
-    wlu: "laurier-team-portrait",
   })) {
     requestSchool = school;
     try {

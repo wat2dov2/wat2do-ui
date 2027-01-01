@@ -7,6 +7,31 @@ import { SITEMAP_PATH } from "@/shared/lib/sitemaps";
 export const dynamic = "force-dynamic";
 
 /**
+ * Crawlers that collect pages to train AI models, by the names they give
+ * themselves (Tony, 2027-01-01: "I want Wat2Do to block AI"). Search engines and
+ * the assistants that open a page to answer someone, and link to it, are not
+ * here: they bring visitors.
+ */
+const AI_TRAINING_CRAWLERS = [
+  "Amazonbot",
+  "anthropic-ai",
+  "Applebot-Extended",
+  "Bytespider",
+  "CCBot",
+  "ClaudeBot",
+  "Claude-Web",
+  "cohere-ai",
+  "cohere-training-data-crawler",
+  "Diffbot",
+  "Google-Extended",
+  "GPTBot",
+  "meta-externalagent",
+  "MistralAI-Training",
+  "omgili",
+  "PetalBot",
+];
+
+/**
  * Crawl rules for the request's host. Pages that must stay out of search say
  * noindex themselves (login, onboarding and profile included), so they are not
  * disallowed here, where a crawler could never read that. A host with no live
@@ -25,7 +50,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   if (!listed) return { rules: { userAgent: "*", disallow: "/" } };
 
   return {
-    rules: {
+    rules: [{
       userAgent: "*",
       // The browser reads each list's complete catalog from /api/discovery, so a rendering crawler may too.
       allow: ["/", "/api/discovery"],
@@ -38,7 +63,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/design-system",
         "/invite/",
       ],
-    },
+    }, { userAgent: AI_TRAINING_CRAWLERS, disallow: "/" }],
     sitemap: await isBrandRequest() ? getBrandCanonicalUrl(SITEMAP_PATH) : getSchoolCanonicalUrl(school, SITEMAP_PATH),
   };
 }

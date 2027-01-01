@@ -79,7 +79,7 @@ function Highlight({ value, label }: { value: number; label: string }) {
   );
 }
 
-/** What scraping Instagram every day costs, and who pays for it (Tony, 2026-12-24). */
+/** What scraping social media every day costs, and who pays for it (Tony, 2026-12-24). */
 function ScrapingStory() {
   const { t, i18n } = useTranslation();
   const { schools } = useSchoolDirectory();
@@ -111,7 +111,7 @@ interface SignupPromptDialogProps {
 
 /**
  * The dismissible sign-up popup: the school's posters, how many events and
- * positions it has and that Wat2Do scrapes Instagram every day to find them
+ * positions it has and that Wat2Do scrapes social media every day to find them
  * (Tony, 2026-12-29; hovering or tapping that tells its story), over the
  * sign-in card.
  * Only its close button dismisses it (Tony 2026-12-09: a press outside or

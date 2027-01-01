@@ -51,13 +51,13 @@
     "signedInHeading": "Giriş yaptın.",
     "signedInDescription": "Bu pencereyi kapatıp kaldığın yerden devam edebilirsin.",
     "signupPrompt": {
-      "onlyClaim": "{{school}} için Instagram'ı her gün tarayan tek etkinlik platformu biziz",
-      "claim": "{{school}} etkinlikleri için Instagram'ı her gün tarıyoruz",
+      "onlyClaim": "{{school}} için sosyal medyayı her gün tarayan tek etkinlik platformu biziz",
+      "claim": "{{school}} etkinlikleri için sosyal medyayı her gün tarıyoruz",
       "description": "Ücretsiz hesap aç, etkinlikleri kaydet, her biri başlamadan önce hatırlatma al.",
       "upcomingEvents": "Yaklaşan etkinlikler",
       "openPositions": "Açık pozisyonlar",
       "story": {
-        "title": "Instagram'ı her gün taramak pahalı.",
+        "title": "Sosyal medyayı her gün taramak pahalı.",
         "effort": "Bunu ucuza getirmek için binlerce dolar ve binlerce saat harcadık. Bir Mac mini aldık, 7/24 çalışıyor.",
         "reads": "Son 24 saatte {{profiles}} Instagram profili ve {{websites}} kampüs sitesi okudu.",
         "cost": "Eskiden tarama yalnızca 1 okul için ayda $100 tutuyordu. Şimdi {{schools}} okul için ayda $10 elektrik parası ödüyoruz.",

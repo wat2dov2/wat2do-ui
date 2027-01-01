@@ -51,13 +51,13 @@
     "signedInHeading": "Naka-sign in ka na.",
     "signedInDescription": "Maaari mo nang isara ang window na ito at ituloy kung saan ka huminto.",
     "signupPrompt": {
-      "onlyClaim": "Kami lang ang event platform na nag-i-scrape ng Instagram araw-araw sa {{school}}",
-      "claim": "Nag-i-scrape kami ng Instagram araw-araw para sa mga event sa {{school}}",
+      "onlyClaim": "Kami lang ang event platform na nag-i-scrape ng social media araw-araw sa {{school}}",
+      "claim": "Nag-i-scrape kami ng social media araw-araw para sa mga event sa {{school}}",
       "description": "Sumali nang libre para mag-save ng mga event at makatanggap ng paalala bago magsimula ang bawat isa.",
       "upcomingEvents": "Mga paparating na event",
       "openPositions": "Mga bukas na posisyon",
       "story": {
-        "title": "Mahal ang pag-scrape ng Instagram araw-araw.",
+        "title": "Mahal ang pag-scrape ng social media araw-araw.",
         "effort": "Gumastos kami ng libo-libong dolyar at libo-libong oras para maging mura ito. Bumili kami ng Mac mini na tumatakbo 24/7.",
         "reads": "Sa nakalipas na 24 oras, nakabasa ito ng {{profiles}} Instagram profile at {{websites}} website ng mga campus.",
         "cost": "Dati, $100 bawat buwan ang gastos para sa 1 school lang. Ngayon, $10 bawat buwan na lang sa kuryente para sa {{schools}} school.",

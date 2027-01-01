@@ -11,7 +11,7 @@ import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
  */
 
 const BASE = "http://127.0.0.1:3000";
-const ONLY = "We are the only event platform scraping Instagram every day at University of Waterloo";
+const ONLY = "We are the only event platform scraping social media every day at University of Waterloo";
 
 const popup = (page: Page) => page.getByRole("dialog", { name: ONLY });
 const claim = (page: Page) => popup(page).getByRole("button", { name: ONLY });

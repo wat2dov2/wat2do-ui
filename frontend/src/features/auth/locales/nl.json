@@ -51,13 +51,13 @@
     "signedInHeading": "Je bent ingelogd.",
     "signedInDescription": "Je kunt dit venster sluiten en verdergaan waar je was.",
     "signupPrompt": {
-      "onlyClaim": "Wij zijn het enige eventplatform dat elke dag Instagram doorzoekt voor {{school}}",
-      "claim": "We doorzoeken Instagram elke dag op events van {{school}}",
+      "onlyClaim": "Wij zijn het enige eventplatform dat elke dag sociale media doorzoekt voor {{school}}",
+      "claim": "We doorzoeken sociale media elke dag op events van {{school}}",
       "description": "Maak gratis een account om events op te slaan en een herinnering te krijgen voordat ze beginnen.",
       "upcomingEvents": "Aankomende events",
       "openPositions": "Open vacatures",
       "story": {
-        "title": "Elke dag Instagram doorzoeken is duur.",
+        "title": "Elke dag sociale media doorzoeken is duur.",
         "effort": "We hebben er duizenden dollars en duizenden uren in gestoken om het goedkoop te maken. We kochten een Mac mini en die draait 24/7.",
         "reads": "In de afgelopen 24 uur las de Mac mini {{profiles}} Instagram-profielen en {{websites}} campuswebsites.",
         "cost": "Vroeger kostte dat $ 100 per maand voor maar 1 universiteit. Nu kost het $ 10 per maand aan stroom voor {{schools}} universiteiten.",

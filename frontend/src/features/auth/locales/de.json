@@ -51,13 +51,13 @@
     "signedInHeading": "Du bist angemeldet.",
     "signedInDescription": "Du kannst dieses Fenster schließen und dort weitermachen, wo du warst.",
     "signupPrompt": {
-      "onlyClaim": "Wir sind die einzige Veranstaltungsplattform, die Instagram jeden Tag für {{school}} durchsucht",
-      "claim": "Wir durchsuchen Instagram jeden Tag nach Veranstaltungen für {{school}}",
+      "onlyClaim": "Wir sind die einzige Veranstaltungsplattform, die soziale Medien jeden Tag für {{school}} durchsucht",
+      "claim": "Wir durchsuchen soziale Medien jeden Tag nach Veranstaltungen für {{school}}",
       "description": "Tritt kostenlos bei, speichere Veranstaltungen und erhalte vor jeder eine Erinnerung.",
       "upcomingEvents": "Kommende Veranstaltungen",
       "openPositions": "Offene Positionen",
       "story": {
-        "title": "Instagram jeden Tag zu durchsuchen ist teuer.",
+        "title": "Soziale Medien jeden Tag zu durchsuchen ist teuer.",
         "effort": "Wir haben Tausende Dollar und Tausende Stunden investiert, um es günstig zu machen. Wir haben einen Mac mini gekauft, der rund um die Uhr läuft.",
         "reads": "In den letzten 24 Stunden hat er {{profiles}} Instagram-Profile und {{websites}} Campus-Websites gelesen.",
         "cost": "Früher kostete das 100 $ im Monat für nur eine Hochschule. Jetzt sind es 10 $ Strom im Monat für {{schools}} Hochschulen.",

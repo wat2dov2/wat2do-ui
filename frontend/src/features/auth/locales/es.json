@@ -51,13 +51,13 @@
     "signedInHeading": "Ya iniciaste sesión.",
     "signedInDescription": "Puedes cerrar esta ventana y seguir donde estabas.",
     "signupPrompt": {
-      "onlyClaim": "Somos la única plataforma de eventos que revisa Instagram todos los días en {{school}}",
-      "claim": "Revisamos Instagram todos los días para encontrar eventos en {{school}}",
+      "onlyClaim": "Somos la única plataforma de eventos que revisa las redes sociales todos los días en {{school}}",
+      "claim": "Revisamos las redes sociales todos los días para encontrar eventos en {{school}}",
       "description": "Únete gratis para guardar eventos y recibir un recordatorio antes de que empiecen.",
       "upcomingEvents": "Próximos eventos",
       "openPositions": "Puestos abiertos",
       "story": {
-        "title": "Revisar Instagram todos los días es caro.",
+        "title": "Revisar las redes sociales todos los días es caro.",
         "effort": "Gastamos miles de dólares y miles de horas en abaratarlo. Compramos un Mac mini que funciona 24/7.",
         "reads": "En las últimas 24 horas leyó {{profiles}} perfiles de Instagram y {{websites}} sitios web universitarios.",
         "cost": "Antes costaba $100 al mes para una sola universidad. Ahora cuesta $10 al mes en electricidad para {{schools}} universidades.",

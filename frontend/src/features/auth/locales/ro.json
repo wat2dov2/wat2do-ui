@@ -51,13 +51,13 @@
     "signedInHeading": "Ești în cont.",
     "signedInDescription": "Poți să închizi fereastra asta și să continui de unde ai rămas.",
     "signupPrompt": {
-      "onlyClaim": "Suntem singura platformă de evenimente care adună zilnic postările de pe Instagram la {{school}}",
-      "claim": "Căutăm zilnic pe Instagram evenimente de la {{school}}",
+      "onlyClaim": "Suntem singura platformă de evenimente care adună zilnic postările de pe rețelele sociale la {{school}}",
+      "claim": "Căutăm zilnic pe rețelele sociale evenimente de la {{school}}",
       "description": "Creează-ți cont gratis ca să salvezi evenimente și să primești un reminder înainte să înceapă fiecare.",
       "upcomingEvents": "Evenimente care urmează",
       "openPositions": "Posturi deschise",
       "story": {
-        "title": "Să aduni zilnic date de pe Instagram costă mult.",
+        "title": "Să aduni zilnic date de pe rețelele sociale costă mult.",
         "effort": "Am băgat mii de dolari și mii de ore ca să ajungă ieftin. Am cumpărat un Mac mini, care merge 24/7.",
         "reads": "În ultimele 24 de ore a citit profiluri de Instagram ({{profiles}}) și site-uri din campusuri ({{websites}}).",
         "cost": "Înainte, colectarea datelor costa 100 $ pe lună pentru o singură universitate. Acum ne costă 10 $ pe lună, la factura de curent, pentru mai multe universități ({{schools}}).",
