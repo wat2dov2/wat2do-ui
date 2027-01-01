@@ -318,6 +318,13 @@ pub fn promoted_occurrence(event: &Event, now: DateTime<Utc>) -> Option<&Occurre
         })
 }
 
+/// Whether a carousel posted `now` is still in time for the event: the
+/// occurrence it promotes starts at least `minimum_lead_hours` away.
+pub fn in_time(event: &Event, now: DateTime<Utc>) -> bool {
+    let (earliest, _) = lead_window(now);
+    promoted_occurrence(event, now).is_some_and(|occurrence| occurrence.dtstart_utc >= earliest)
+}
+
 /// `_load_slide_events`: the live events behind `ids`, leaving out events
 /// without a date (a slide has nowhere to print one).
 async fn slide_events(db: &PgPool, ids: &[i64]) -> Result<HashMap<i64, Event>, ApiError> {
@@ -849,11 +856,6 @@ pub async fn claim_batch(
         ));
     }
     let slides = batch.items.len();
-    if slides == 0 {
-        return Err(ApiError::validation(
-            "Instagram publishing batch has no publishable slides",
-        ));
-    }
     let control = &*INSTAGRAM_PUBLISHING;
     if slides < control.minimum_event_slides {
         return Err(ApiError::validation(format!(

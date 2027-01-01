@@ -13,11 +13,12 @@
 //! good events beside the banned ones) checks the carousel stays short rather
 //! than filling up with banned events. A pair run (only two good events)
 //! checks both are still picked, since a short packet is no reason to pick
-//! none (Tony, 2026-12-17: one featured event is enough to post). The thin and pair runs'
-//! good events are the fixture school's own (made-up uwaterloo events): the
-//! agent rightly leaves out another campus's event, so a real event from
-//! elsewhere cannot stand in for them. The audit run checks the audit fails
-//! every banned event and passes every other one.
+//! none: two featured events are enough to post (Tony, 2027-01-01), and a lone
+//! pick waits in the draft for a second. The thin and pair runs' good events
+//! are the fixture school's own (made-up uwaterloo events): the agent rightly
+//! leaves out another campus's event, so a real event from elsewhere cannot
+//! stand in for them. The audit run checks the audit fails every banned event
+//! and passes every other one.
 
 use std::collections::BTreeMap;
 use std::path::Path;

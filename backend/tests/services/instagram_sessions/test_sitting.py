@@ -1,3 +1,4 @@
+import fcntl
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -29,13 +30,19 @@ def state(monkeypatch, tmp_path):
     tables = {"waiting": [], "ready": [], "stories": [], "followers": {}}
     monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sat.json")
     monkeypatch.setattr(sitting, "waiting_carousels", lambda moment: list(tables["waiting"]))
-    monkeypatch.setattr(sitting, "_ready_drafts", lambda day: set(tables["ready"]))
+    monkeypatch.setattr(sitting, "_ready_drafts", lambda moment: set(tables["ready"]))
     monkeypatch.setattr(sitting, "_stories_due", lambda moment: set(tables["stories"]))
     monkeypatch.setattr(sitting.hand_post, "PREPARED_DIR", tmp_path / "prepared")
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
     monkeypatch.setattr(sitting.hand_post, "settle", lambda school: None)
     return tables
+
+
+def _post(monkeypatch, *, through_api, automatically=True):
+    """How the control box says drafts go up."""
+    update = {"post_through_api": through_api, "post_drafts_automatically": automatically}
+    monkeypatch.setattr(sitting, "PUBLISHING", sitting.PUBLISHING.model_copy(update=update))
 
 
 def test_before_the_start_time_only_carousels_posted_outside_a_sitting_are_due(state):
@@ -108,10 +115,40 @@ def test_follower_counts_come_from_each_accounts_newest_stats_run(monkeypatch):
     assert sitting._followers(MORNING.date()) == {"tmu": 194, "utsc": 153}
 
 
-def test_a_waiting_carousel_comes_before_the_morning_round(state):
+def test_drafts_posted_in_the_app_go_up_before_any_carousel_is_finished(state, monkeypatch):
+    # Tony, 2027-01-01: the post itself is made in the Instagram app, one sitting at a time.
+    _post(monkeypatch, through_api=False)
+    state["waiting"] = ["yorku", "carleton"]
+    state["ready"] = ["uwaterloo", "carleton", "tmu"]
+    state["stories"] = ["utsc"]
+    state["followers"] = {"tmu": 194, "uwaterloo": 65, "carleton": 43, "utsc": 153}
+    assert sitting.due(MORNING) == ["tmu", "uwaterloo", "carleton", "yorku", "utsc"]
+    # Before the start time no draft goes up, whatever curation has written.
+    assert sitting.due(EARLY) == ["yorku", "carleton"]
+    # A draft its sitting did not post is not tried again the same day.
+    sitting._mark_sat("tmu", MORNING.date())
+    assert sitting.due(MORNING) == ["uwaterloo", "carleton", "yorku", "utsc"]
+
+
+def test_through_the_api_a_waiting_carousel_comes_before_the_drafts_left(state, monkeypatch):
+    _post(monkeypatch, through_api=True)
     state["waiting"] = ["yorku"]
     state["ready"] = ["carleton"]
     assert sitting.due(MORNING) == ["yorku", "carleton"]
+
+
+def test_sittings_start_after_the_morning_post_when_the_api_posts(state, monkeypatch):
+    state["ready"] = ["carleton"]
+    start = MORNING.replace(hour=sitting.CONTROL.start_hour, minute=sitting.CONTROL.start_minute)
+    post = MORNING.replace(
+        hour=sitting.PUBLISHING.publish_hour, minute=sitting.PUBLISHING.publish_minute
+    )
+    assert start < post
+    _post(monkeypatch, through_api=False)
+    assert sitting.due(start) == ["carleton"]
+    _post(monkeypatch, through_api=True)
+    assert sitting.due(start) == []
+    assert sitting.due(post) == ["carleton"]
 
 
 def test_the_morning_posts_are_finished_soonest_posted_first(state):
@@ -127,6 +164,10 @@ def test_a_waiting_carousel_gets_a_first_pass_only_while_another_waits_too(state
     monkeypatch.setattr(sitting, "_resting", lambda school, moment: school == "ubc")
     state["waiting"] = ["utsc", "tmu", "ubc"]
     assert sitting.first_pass_due("utsc", MORNING)
+    # A sitting that posts today's draft too does everything for it at once.
+    state["ready"] = ["utsc"]
+    assert not sitting.first_pass_due("utsc", MORNING)
+    assert sitting.first_pass_due("tmu", MORNING)
     # The last carousel waiting (a resting account's does not count) gets its whole sitting.
     state["waiting"] = ["tmu", "ubc"]
     assert not sitting.first_pass_due("tmu", MORNING)
@@ -396,11 +437,19 @@ def test_sweeps_wait_only_for_fresh_carousels_a_sitting_would_take_now(monkeypat
         }
 
     rows = [row(on_emulator, fresh), row("testu", fresh), row("uwo", stale)]
+    ready = set()
+    monkeypatch.setattr(sitting, "_ready_drafts", lambda moment: set(ready))
     monkeypatch.setattr(sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table(rows)))
     # The hidden test school has no sitting of the worker's; a carousel older than the
     # yield window holds no sweep back, though its sitting is still due.
     assert sitting.sweeps_wait_for(moment) == [on_emulator]
     assert "uwo" in sitting.waiting_carousels(moment)
+    # A draft still to post in the app holds them too, until its school has sat.
+    ready.update({"tmu", "testu"})
+    assert sitting.sweeps_wait_for(moment) == ["tmu", on_emulator]
+    assert "tmu" not in sitting.sweeps_wait_for(moment.replace(hour=9, minute=5))
+    sitting._mark_sat("tmu", moment.date())
+    assert sitting.sweeps_wait_for(moment) == [on_emulator]
     # Outside the emulator's hours, or while Claude's limit pauses the sittings, none run.
     night = moment.replace(hour=sitting.EMULATOR.action_end_hour)
     assert sitting.sweeps_wait_for(night) == []
@@ -447,19 +496,76 @@ def test_sweeps_never_wait_for_a_resting_account(monkeypatch, tmp_path):
     monkeypatch.setattr(
         sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: _Table([row]))
     )
+    # Its next draft waits with it.
+    monkeypatch.setattr(sitting, "_ready_drafts", lambda moment: {"uwo"})
     assert sitting.sweeps_wait_for(moment) == ["uwo"]
     notification.pause("uwo", "Try Again Later", now=moment.astimezone(timezone.utc))
     assert sitting.sweeps_wait_for(moment) == []
 
 
 def test_a_draft_waiting_for_a_person_brings_no_sitting(monkeypatch):
-    # Tony, 2026-12-24: he looks through the events and posts the carousels himself.
+    # While the switch is off a person looks through the events and posts the carousels.
     reads = []
     monkeypatch.setattr(sitting, "get_sb", lambda: reads.append("read"))
-    monkeypatch.setattr(
-        sitting,
-        "PUBLISHING",
-        sitting.PUBLISHING.model_copy(update={"post_drafts_automatically": False}),
-    )
-    assert sitting._ready_drafts(MORNING.date()) == set()
+    _post(monkeypatch, through_api=False, automatically=False)
+    assert sitting._ready_drafts(MORNING) == set()
     assert reads == []
+
+
+def test_no_draft_is_ready_while_a_curation_run_still_writes(monkeypatch, tmp_path):
+    # Its drafts are not all saved and audited, and `ig prepare` would wait for it.
+    _post(monkeypatch, through_api=False)
+    monkeypatch.setattr(sitting.tempfile, "gettempdir", lambda: str(tmp_path))
+    monkeypatch.setattr(sitting, "postable_drafts", lambda at: {"tmu"})
+    assert sitting._ready_drafts(MORNING) == {"tmu"}
+    with (tmp_path / sitting.CAROUSEL_LOCK).open("a") as curating:
+        fcntl.flock(curating, fcntl.LOCK_EX)
+        assert sitting._ready_drafts(MORNING) == set()
+    assert sitting._ready_drafts(MORNING) == {"tmu"}
+
+
+def test_a_draft_can_be_posted_from_two_events_still_in_time_on(monkeypatch):
+    asked = []
+
+    class Table(_Table):
+        def __getattr__(self, name):
+            return lambda *args, **kwargs: (asked.append((name, args)), self)[1]
+
+    def draft(school, *events, hour=9):
+        return {
+            "account_key": school,
+            "created_at": MORNING.replace(hour=hour, minute=3).isoformat(),
+            "instagram_publish_items": [{"event_id": event} for event in events],
+        }
+
+    tables = {
+        "instagram_publish_batches": [
+            draft("tmu", 1, 2, 3),
+            # Event 4 has no date left that is far enough away; an event can be deleted too.
+            draft("utsg", 1, 4),
+            draft("ubc", 5, None),
+            draft("ocadu", 5),
+            draft("fiu", 1, 2),
+            draft("sfu", 1, 2, hour=11),
+        ],
+        # One row a date: an event with two dates still counts once.
+        "event_dates": [{"event_id": event} for event in (1, 1, 2, 3, 5, 5)],
+        # fiu has no connected account.
+        "instagram_publishing_accounts": [
+            {"account_key": school} for school in ("tmu", "utsg", "ubc", "ocadu", "sfu", "mit")
+        ],
+    }
+    monkeypatch.setattr(
+        sitting, "get_sb", lambda: SimpleNamespace(table=lambda name: Table(tables[name]))
+    )
+    assert sitting.PUBLISHING.minimum_event_slides == 2
+    assert sitting.postable_drafts(MORNING) == {"tmu", "sfu"}
+    earliest = MORNING + timedelta(hours=sitting.PUBLISHING.minimum_lead_hours)
+    assert ("gte", ("dtstart_utc", earliest.astimezone(timezone.utc).isoformat())) in asked
+    assert ("in_", ("event_id", [1, 2, 3, 4, 5])) in asked
+    assert ("eq", ("requires_reauthorization", False)) in asked
+    assert ("eq", ("local_date", "2026-11-22")) in asked
+    # The morning post never saw the draft of the 11:00 curation run.
+    assert sitting.postable_drafts(MORNING, drafted_before=MORNING) == {"tmu"}
+    tables["instagram_publish_batches"] = []
+    assert sitting.postable_drafts(MORNING) == set()

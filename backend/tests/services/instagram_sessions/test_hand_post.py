@@ -162,8 +162,8 @@ def test_a_hidden_test_school_uses_the_stand_ins_not_the_graph_api(monkeypatch):
 
 
 def test_the_test_account_posts_an_api_post_through_the_composer(monkeypatch):
-    """Every sitting posts through `ig post` since 2026-12-02, so the test account's
-    stand-in posts it too (from code, through the app's composer)."""
+    """While sittings post through `ig post` (`post_through_api`), the test account's
+    stand-in posts too (from code, through the app's composer)."""
     monkeypatch.setattr(test_account, "_publish", lambda school: {"status": "published"})
     assert test_account.run("publish-draft", "testu") == {"status": "published"}
     assert "no Instagram API" in test_account.run("refresh-tokens", "testu")["error"]
@@ -195,6 +195,28 @@ def test_the_test_draft_ends_with_the_outro_and_then_the_positions_slide(monkeyp
     assert test_account._ready_draft("testu")[2] == ["cover", "event-7", "outro", "positions"]
     batch["published_positions_url"] = None
     assert test_account._ready_draft("testu")[2] == ["cover", "event-7", "outro"]
+
+
+def test_the_test_account_prepares_a_draft_from_two_events_on(monkeypatch):
+    # As `wat2do-instagram prepare-draft` answers for a real school.
+    items = [{"event_id": 7, "published_asset_url": "event-7"}]
+    batch = {"id": "b1", "caption": "Hi"}
+    drafts = [None, (batch, items, ["cover", "event-7", "outro"])]
+    kept = []
+    monkeypatch.setattr(test_account, "_ready_draft", lambda school: drafts.pop(0))
+    monkeypatch.setattr(test_account, "_set", lambda batch_id, **values: kept.append(values))
+    assert test_account.run("prepare-draft", "testu") == {"status": "none"}
+    assert test_account.run("prepare-draft", "testu") == {
+        "status": "too_few_events",
+        "batch_id": "b1",
+    }
+    assert kept == []
+    two = [*items, {"event_id": 8, "published_asset_url": "event-8"}]
+    drafts.append((batch, two, ["cover", "event-7", "event-8", "outro"]))
+    prepared = test_account.run("prepare-draft", "testu")
+    assert prepared["status"] == "prepared"
+    assert prepared["asset_urls"] == [[7, "event-7"], [8, "event-8"]]
+    assert kept == [{"status": "publishing"}]
 
 
 def _thumb(selected: str, x: int, y: int) -> Node:

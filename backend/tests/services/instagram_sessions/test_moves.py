@@ -1212,7 +1212,29 @@ def test_record_post_records_the_post_made_by_hand(monkeypatch):
     assert recorded == [("tmu", "https://www.instagram.com/p/NEW/")]
 
 
+def _post_through_api(monkeypatch, on):
+    update = {"post_through_api": on}
+    monkeypatch.setattr(moves, "PUBLISHING", moves.PUBLISHING.model_copy(update=update))
+
+
+def test_a_sitting_posts_through_the_api_only_while_the_control_box_says_so(carousel, monkeypatch):
+    # Tony, 2027-01-01: "Are we posting to Instagram using the API or using the emulator? I
+    # prefer we use the emulator."
+    ran = []
+    monkeypatch.setattr(moves.hand_post, "run_instagram", lambda *args: ran.append(args) or {})
+    _post_through_api(monkeypatch, False)
+    assert moves.status(None, SimpleNamespace())["post_through"] == "app"
+    with pytest.raises(moves.MoveError, match="ig prepare"):
+        moves.post(None, SimpleNamespace())
+    assert ran == []
+    _post_through_api(monkeypatch, True)
+    assert moves.status(None, SimpleNamespace())["post_through"] == "api"
+    moves.post(None, SimpleNamespace())
+    assert ran == [("tmu", "publish-draft", "tmu")]
+
+
 def test_the_api_post_refuses_while_a_draft_is_prepared_for_posting_by_hand(monkeypatch):
+    _post_through_api(monkeypatch, True)
     monkeypatch.setattr(moves.hand_post, "prepared", lambda school: {"batch_id": "b1"})
     with pytest.raises(moves.MoveError, match="ig release"):
         moves.post(None, SimpleNamespace())

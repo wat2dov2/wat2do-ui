@@ -1,5 +1,5 @@
 """A carousel the sitting agent posts by hand in the Instagram app (Tony, 2026-12-02:
-"go raw", "posts included").
+"go raw", "posts included"), how every sitting posts since 2027-01-01.
 
 ``prepare`` claims the school's ready draft for today and draws its slides
 (``wat2do-instagram prepare-draft``), downloads them into the sitting's folder for the
@@ -7,9 +7,9 @@ agent to look at and puts them in the gallery, cover first, for the composer. Th
 prepared draft is kept in ``PREPARED_DIR`` (one file a school) until ``record`` records
 the post (``record-post``: the media ID and link Instagram's API lists for the newest
 carousel since, exactly as an API post is recorded) or ``release`` hands a draft that was
-never posted back to review, so ``ig post`` can post it through the API. ``settle`` runs
-after every sitting: a prepared draft the agent left behind is recorded if Instagram has
-the post, else released.
+never posted back to review, where its picks carry over to the next day's draft (or, with
+``post_through_api`` on, ``ig post`` can post it). ``settle`` runs after every sitting: a
+prepared draft the agent left behind is recorded if Instagram has the post, else released.
 """
 
 from __future__ import annotations
@@ -111,8 +111,8 @@ def prepare(device: EmulatorDevice, user: int, school: str, folder: Path) -> dic
             device.put_photo(user, local)
             files.append(local.name)
     except Exception:
-        # The draft was claimed above: hand it back so the sitting can post it some
-        # other way instead of finding it stuck in "prepared".
+        # The draft was claimed above: hand it back instead of leaving it stuck in
+        # "prepared".
         release(school)
         raise
     caption = str(line["caption"])

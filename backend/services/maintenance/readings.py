@@ -362,14 +362,52 @@ def _schools_without_digest(schools: list[str], context: Context) -> set[str]:
     }
 
 
+def _sitting_day(context: Context) -> dict[str, Any]:
+    """What the sittings kept of today (``sitting.STATE_PATH``): who has sat, and which
+    first passes left work for later."""
+    path = STATE / "instagram-sittings/sat.json"
+    if not path.exists():
+        return {}
+    day: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")).get(
+        context.local.date().isoformat(), {}
+    )
+    return day
+
+
+def _ready_drafts(context: Context) -> tuple[list[str], list[str]]:
+    """Schools with a draft that could be posted (``sitting.postable_drafts``) and is not:
+    first those whose turn has passed, then those still to come. In the app a school's turn
+    is its sitting, one school after the other until the emulator's hours end. Through the
+    API it is the morning post, which the sittings have until the check hour to make up
+    for; a draft saved after it is only a sitting's. An account resting after a challenge
+    has no turn (the sittings check lists it)."""
+    publishing = controlbox.instagram_publishing
+    if not publishing.post_drafts_automatically:
+        return [], []
+    resting = notification.resting(now=context.now)
+    if publishing.post_through_api:
+        morning = context.local.replace(
+            hour=publishing.publish_hour, minute=publishing.publish_minute, second=0, microsecond=0
+        )
+        ready = sitting.postable_drafts(morning, drafted_before=morning) - resting.keys()
+        passed = ready if context.local.hour >= context.control.carousels_check_hour else set()
+    else:
+        ready = sitting.postable_drafts(context.now) - resting.keys()
+        over = context.local.hour >= controlbox.instagram_emulator.action_end_hour
+        passed = ready if over else ready & set(_sitting_day(context).get("sat", []))
+    return sorted(passed), sorted(ready - passed)
+
+
 def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
-    """Today's batches. A failed carousel the agent diagnosed as Tony's to retry is in
-    ``ACCOUNT_WAITS`` as "<school> carousel": it moves to ``waiting`` (yellow), so it stays
-    listed without starting the agent again every debounce window."""
+    """Today's batches. A failed or unposted carousel the agent diagnosed as Tony's to
+    retry is in ``ACCOUNT_WAITS`` as "<school> carousel": it moves to ``waiting`` (yellow),
+    so it stays listed without starting the agent again every debounce window."""
     waits = account_waits(context)
     failures: list[dict[str, Any]] = []
     waiting: list[dict[str, Any]] = []
-    for failure in rows["batch_failures"]:
+    unposted, to_post = _ready_drafts(context)
+    missed = [{"school": school, "error": None} for school in unposted]
+    for failure in [*rows["batch_failures"], *missed]:
         reason = waits.get(f"{failure['school']} carousel")
         if reason is None:
             failures.append(failure)
@@ -379,6 +417,7 @@ def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
         "hour": context.local.hour,
         "statuses": rows["batch_statuses"],
         "posted_by_hand": not controlbox.instagram_publishing.post_drafts_automatically,
+        "to_post": to_post,
         "failures": failures,
         "waiting": waiting,
         "music_failed": rows["music_failed"],
@@ -1003,18 +1042,13 @@ def app_serials(context: Context) -> dict[str, Any]:
 
 
 def sittings(context: Context) -> dict[str, Any]:
-    folder = STATE / "instagram-sittings"
-    today = context.local.date().isoformat()
-    sat_file = folder / "sat.json"
-    day = (
-        json.loads(sat_file.read_text(encoding="utf-8")).get(today, {}) if sat_file.exists() else {}
-    )
+    day = _sitting_day(context)
     # A first pass (the song, `left_for_later`) is a sitting too: with many carousels
     # waiting, the first passes run past the check hour before any school's later sitting
     # marks it `sat` (2026-12-09: 20 carousels, first passes 9:36 to 13:05).
     sat = list(dict.fromkeys([*day.get("sat", []), *day.get("left_for_later", {})]))
     failed = 0
-    log = folder / f"{today}.jsonl"
+    log = STATE / f"instagram-sittings/{context.local.date().isoformat()}.jsonl"
     if log.exists():
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
             try:

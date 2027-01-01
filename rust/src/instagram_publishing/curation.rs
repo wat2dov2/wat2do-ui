@@ -1,5 +1,5 @@
-//! Claude curates each school's daily carousel draft (`curation.py`); an
-//! admin still reviews and publishes it.
+//! Claude curates each school's daily carousel draft (`curation.py`), which
+//! goes up by itself the same day (`post_drafts_automatically`).
 //!
 //! One Claude Code run per school reads that school's candidate packet and
 //! posters from a private folder, then answers with its picks. The answer is

@@ -1,5 +1,7 @@
 //! The morning post (`publish-all`, LaunchAgent `io.wat2do.instagram.publish` at
-//! the control box's `publish_hour`:`publish_minute`): every school's ready
+//! the control box's `publish_hour`:`publish_minute`, installed only while
+//! `post_through_api` is on; off, the sittings post in the Instagram app since
+//! Tony prefers the emulator, 2027-01-01): every school's ready
 //! draft for today goes up through the Graph API at once (Tony, 2026-12-04:
 //! "post all drafts at 9:35"; one sitting posting at a time put the last
 //! school's carousel up 10.5 hours after 9:35), so the sittings only finish

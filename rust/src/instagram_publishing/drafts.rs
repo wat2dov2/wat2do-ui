@@ -1,13 +1,14 @@
 //! Each school's daily draft (`service.py`): the candidate packets Claude
-//! chooses from, and saving its choices as a draft an admin reviews.
+//! chooses from, and saving its choices as the draft that is posted.
 //!
 //! A school's candidates are only the events added since its last carousel (or
 //! asked for in our DMs): an event collected earlier never comes back to fill
 //! a carousel. One draft per school per day: a later run never replaces one
 //! that exists, whatever its status.
 //!
-//! Picks accumulate until they are posted (Tony, 2026-12-08: "featured events
-//! should accumulate, and the moment it hits 3 it gets published"): the slides
+//! Picks accumulate until they are posted, which takes `minimum_event_slides`
+//! of them (Tony, 2026-12-08: "featured events should accumulate"; 2027-01-01:
+//! "only post whenever there are at least two featured events"): the slides
 //! of the school's last draft that never posted are carried into today's, with
 //! their stickers and without being judged again, while they still pass every
 //! candidate rule ([`carried_picks`]). An admin's edit of that draft is what

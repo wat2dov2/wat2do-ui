@@ -9,8 +9,8 @@ the database, so a test sitting goes through the very moves and emulator steps a
 sitting does: everything but the slide drawing and the Graph calls, which production
 exercises every morning.
 
-``publish-draft`` (``ig post``, the way every sitting posts since 2026-12-02) has no API to
-call either, so its stand-in posts the draft from code through the app's composer on the
+``publish-draft`` (``ig post``, which sittings use only while ``post_through_api`` is on, and
+the harness always) has no API to call either, so its stand-in posts the draft from code through the app's composer on the
 test account, slides in order and caption typed, and records it like an API post: the
 sitting then finds a fresh carousel with no place, tags, song, like, repost or GIF, exactly
 as after a real ``ig post``. The composer's crop does not matter on the test account.
@@ -102,8 +102,10 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
 def _prepare(school: str) -> dict[str, Any]:
     draft = _ready_draft(school)
     if draft is None:
-        return {"status": "no_draft"}
+        return {"status": "none"}
     batch, items, slides = draft
+    if len(items) < controlbox.instagram_publishing.minimum_event_slides:
+        return {"status": "too_few_events", "batch_id": batch["id"]}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
     _set(batch["id"], status=PUBLISHING)

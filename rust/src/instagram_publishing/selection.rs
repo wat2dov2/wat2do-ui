@@ -1,6 +1,6 @@
 //! The editorial choices a draft is saved from (`selection.py`): which events,
 //! in which order, with which stickers. Claude's answer and a `save` file are
-//! checked here before anything is written; an admin still reviews the draft.
+//! checked here before anything is written.
 //!
 //! A refusal reads like pydantic's: one location line and one message line per
 //! problem, which the curation agent is shown when it must answer again.

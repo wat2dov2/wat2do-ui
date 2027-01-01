@@ -1,12 +1,16 @@
 """A sitting: one school account's whole Instagram turn, done by a Claude session.
 
-The morning post (``wat2do-instagram publish-all``, Tony 2026-12-04: "post all drafts at
-9:35") puts every school's ready draft up through Instagram's API at once, and each posted
-carousel still waiting for its song brings its school's sitting forward, soonest posted
-first. From the control box's start time, just after that post, a school account with
-anything left to do also gets one sitting a day, schools with a carousel still to post
-first, the biggest wat2do audience first (Tony 2026-11-29: TMU, UTSC and UTSG before the
-rest). A school with no draft to post and nothing to finish gets none (``_has_work``):
+From the control box's start time a school account with anything to do gets one sitting a
+day, schools with a carousel to post first, the biggest wat2do audience first (Tony
+2026-11-29: TMU, UTSC and UTSG before the rest), and the sitting posts it in the Instagram
+app (Tony, 2027-01-01: "I prefer we use the emulator"). Only a draft with at least
+``minimum_event_slides`` events still far enough away is posted, and never while a curation
+run still writes (``_ready_drafts``). A posted carousel still waiting for its song brings
+its school's sitting forward, soonest posted first, after the drafts still to post. With
+``post_through_api`` on, the morning post (``wat2do-instagram publish-all``, Tony
+2026-12-04: "post all drafts at 9:35") puts every ready draft up through Instagram's API at
+once instead, the sittings start after it, and the posted carousels come first. A school
+with no draft to post and nothing to finish gets no sitting (``_has_work``):
 through 12-23 about 35 sittings a day switched the emulator to an account and started
 Claude only to read that there was nothing to do. Claude Code
 takes the emulator on that account and does everything in one go
@@ -25,15 +29,16 @@ plan from the database (``ig status``), the draft's slides drawn and put in the 
 (``ig prepare``, ``hand_post.py``), its caption typed through a unicode keyboard
 (``ig caption``: emoji and accents), the Featured sticker put into the gallery
 (``ig sticker``), and the records the rest of Wat2Do reads (``ig record``: the post, the
-song, the GIF search, the story shares). The older do-it-all moves (``ig post`` through
-Instagram's API, ``ig finish``, ``ig stories``) stay as a fallback. It runs on the
+song, the GIF search, the story shares). The older do-it-all moves (``ig finish``,
+``ig stories``, and ``ig post`` through Instagram's API while ``post_through_api`` is on)
+stay as a fallback. It runs on the
 second Claude login so a sitting never spends the login ingestion runs on. Each ``ig``
 move logs its own start and end. A sitting that ends without recording a song for its
 posted carousel still counts a try (``_count_unrecorded_song``), so a carousel is never
 retried forever.
 
-While several posted carousels wait for their songs (the morning post, or a person, puts
-many up within minutes), each of their sittings is only a first pass (Tony, 2026-12-07, of
+While several posted carousels wait for their songs (the API's morning post, or a person,
+puts many up within minutes), each of their sittings is only a first pass (Tony, 2026-12-07, of
 the post to song and story delay: "compress all those failed moves way down and the
 delay"): the edit (place, club tags, song), leaving the story shares, the like, the GIF and
 the repost for the school's later sitting of the day (``first_pass_due``). A first pass
@@ -51,6 +56,7 @@ the carousel is younger than ``music_max_age_hours``; the limit itself is no try
 
 from __future__ import annotations
 
+import fcntl
 import json
 import logging
 import os
@@ -68,8 +74,15 @@ from core.constants import (
 )
 from core.controlbox import controlbox
 from core.database import get_sb
+from core.pagination import apply_stable_order, fetch_all_pages
 from core.prompts import render_prompt
-from core.tables import INSTAGRAM_ACCOUNT_SNAPSHOTS, INSTAGRAM_PUBLISH_BATCHES
+from core.tables import (
+    EVENT_DATES,
+    INSTAGRAM_ACCOUNT_SNAPSHOTS,
+    INSTAGRAM_PUBLISH_BATCHES,
+    INSTAGRAM_PUBLISH_ITEMS,
+    INSTAGRAM_PUBLISHING_ACCOUNTS,
+)
 from services import school_service
 from services.claude_code import ClaudeCodeError, ClaudeLimited, claude_environment, run_agent
 from services.instagram_accounts import school_account_username
@@ -87,6 +100,8 @@ TORONTO = ZoneInfo("America/Toronto")
 HERE = Path(__file__).parent
 STATE_PATH = Path.home() / ".local/state/wat2do/instagram-sittings/sat.json"
 WORKDIR_PREFIX = "wat2do-sitting-"
+# What ``wat2do-instagram curate`` holds while it writes and audits the day's drafts.
+CAROUSEL_LOCK = "wat2do-instagram-carousels.lock"
 REPORT_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -102,13 +117,14 @@ REPORT_SCHEMA: dict[str, Any] = {
 
 
 def due(now: datetime | None = None) -> list[str]:
-    """Schools whose sitting is due, most urgent first: a posted carousel (the morning
-    post's, or an admin's) that still waits for its like and song, soonest posted first,
-    then from the start time each
-    school not yet sat today that has something to do, schools with a carousel ready to
-    post first, and within each the school whose wat2do account has the most followers
-    first. A school with nothing to do is not marked as sat, so a draft that becomes ready
-    later in the day still gets its sitting."""
+    """Schools whose sitting is due, most urgent first: from the start time each school not
+    yet sat today whose draft its sitting posts, the school whose wat2do account has the
+    most followers first; a posted carousel that still waits for its like and song, soonest
+    posted first, whatever the time; then each other school not yet sat today that has
+    something to do, by followers again. While drafts go up through the API instead, the
+    posted carousels come before the drafts that did not. A school with nothing to do is
+    not marked as sat, so a draft that becomes ready later in the day still gets its
+    sitting."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     if not EMULATOR.action_start_hour <= moment.hour < EMULATOR.action_end_hour:
         return []
@@ -125,9 +141,9 @@ def left_to_do(now: datetime) -> list[str]:
     schools = [
         school for school in waiting_carousels(moment) if school in EMULATOR.android_user_by_school
     ]
-    if (moment.hour, moment.minute) >= (CONTROL.start_hour, CONTROL.start_minute):
+    if _started(moment):
         sat = set(_sat_on(moment.date()))
-        ready = _ready_drafts(moment.date())
+        ready = _ready_drafts(moment)
         followers = _followers(moment.date())
         left = _left_for_later(moment.date())
         work = ready | _stories_due(moment)
@@ -148,15 +164,28 @@ def left_to_do(now: datetime) -> list[str]:
                 school,
             ),
         )
-        schools += [school for school in morning if school not in schools]
+        # Posted in the app one sitting at a time, every draft goes up before a carousel
+        # already posted is tried again for its song.
+        to_post = [] if PUBLISHING.post_through_api else [s for s in morning if s in ready]
+        schools = list(dict.fromkeys([*to_post, *schools, *morning]))
     return [school for school in schools if not _resting(school, moment)]
+
+
+def _started(moment: datetime) -> bool:
+    """Whether the day's sittings have begun: at the start time, and while drafts go up
+    through the API not before the morning post."""
+    start = (CONTROL.start_hour, CONTROL.start_minute)
+    if PUBLISHING.post_through_api:
+        start = max(start, (PUBLISHING.publish_hour, PUBLISHING.publish_minute))
+    return (moment.hour, moment.minute) >= start
 
 
 def first_pass_due(school: str, now: datetime | None = None) -> bool:
     """Whether the school's sitting is only a first pass (the edit): its carousel waits for
     its song while another school's carousel waits too, so every waiting carousel gets its
     song before any sitting shares to the story, likes, comments a GIF or reposts (Tony,
-    2026-12-07). The last carousel waiting gets its whole sitting at once."""
+    2026-12-07). The last carousel waiting gets its whole sitting at once, and so does a
+    school with a draft still to post: the later sitting would be for the older carousel."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     waiting = [
         waiting_school
@@ -164,7 +193,7 @@ def first_pass_due(school: str, now: datetime | None = None) -> bool:
         if waiting_school in EMULATOR.android_user_by_school
         and not _resting(waiting_school, moment)
     ]
-    return school in waiting and len(waiting) > 1
+    return school in waiting and len(waiting) > 1 and school not in _ready_drafts(moment)
 
 
 def run(
@@ -353,10 +382,11 @@ def waiting_carousels(moment: datetime) -> list[str]:
 
 
 def sweeps_wait_for(now: datetime | None = None) -> list[str]:
-    """Schools whose posted carousel a sitting takes before any DM sweep (Tony,
-    2026-12-05: posting delay comes first; the 9:00 sweeps had taken turns with the
-    sittings): those ``due`` puts first, posted within ``sweep_yield_minutes``, so a
-    carousel the sittings cannot finish holds the sweeps back no longer than that."""
+    """Schools whose carousel a sitting takes before any DM sweep (Tony, 2026-12-05:
+    posting delay comes first; the 9:00 sweeps had taken turns with the sittings): those
+    ``due`` puts first. A posted one counts for ``sweep_yield_minutes``, so a carousel the
+    sittings cannot finish holds the sweeps back no longer than that; a draft its sitting
+    posts in the app counts until the school has sat."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     if not EMULATOR.action_start_hour <= moment.hour < EMULATOR.action_end_hour:
         return []
@@ -370,7 +400,15 @@ def sweeps_wait_for(now: datetime | None = None) -> list[str]:
         and published_at >= posted_since
         and not _resting(school, moment)
     )
-    return list(dict.fromkeys(schools))
+    to_post: set[str] = set()
+    if _started(moment) and not PUBLISHING.post_through_api:
+        to_post = _ready_drafts(moment) - set(_sat_on(moment.date()))
+    drafts = (
+        school
+        for school in EMULATOR.android_user_by_school
+        if school in to_post and not _resting(school, moment)
+    )
+    return list(dict.fromkeys([*drafts, *schools]))
 
 
 def _resting(school: str, moment: datetime) -> bool:
@@ -420,20 +458,81 @@ def _followers(day: date) -> dict[str, int]:
     return followers
 
 
-def _ready_drafts(day: date) -> set[str]:
-    """Schools whose draft a sitting would post: none while drafts wait for a person."""
-    if not PUBLISHING.post_drafts_automatically:
+def _ready_drafts(moment: datetime) -> set[str]:
+    """Schools whose draft a sitting would post now: none while drafts wait for a person,
+    or while a curation run still writes and audits the day's drafts."""
+    if not PUBLISHING.post_drafts_automatically or _curating():
         return set()
+    return postable_drafts(moment)
+
+
+def postable_drafts(at: datetime, drafted_before: datetime | None = None) -> set[str]:
+    """Schools whose draft of that day a post made ``at`` puts up, as ``wat2do-instagram``
+    decides when it claims one: in review, for an account that can post, with at least
+    ``minimum_event_slides`` events that still have a date ``minimum_lead_hours`` away.
+    ``drafted_before`` leaves out the drafts curation saved later."""
     rows = (
         get_sb()
         .table(INSTAGRAM_PUBLISH_BATCHES)
-        .select(f"id,{school_service.SCHOOL_SLUG_EMBED}")
-        .eq("local_date", day.isoformat())
+        .select(f"account_key,created_at,{INSTAGRAM_PUBLISH_ITEMS}(event_id)")
+        .eq("local_date", at.astimezone(TORONTO).date().isoformat())
         .eq("batch_kind", "events")
         .eq("status", "ready_for_review")
         .execute()
     ).data or []
-    return {school_service.with_school_slug(row)["school"] for row in rows}
+    picks = {
+        row["account_key"]: {item["event_id"] for item in row[INSTAGRAM_PUBLISH_ITEMS]}
+        for row in rows
+        if drafted_before is None or datetime.fromisoformat(row["created_at"]) < drafted_before
+    }
+    if not picks:
+        return set()
+    events = sorted({event for picked in picks.values() for event in picked if event})
+    earliest = at.astimezone(timezone.utc) + timedelta(hours=PUBLISHING.minimum_lead_hours)
+    dates = fetch_all_pages(
+        lambda offset, size: (
+            apply_stable_order(
+                get_sb()
+                .table(EVENT_DATES)
+                .select("event_id")
+                .in_("event_id", events)
+                .gte("dtstart_utc", earliest.isoformat()),
+                "event_id",
+            )
+            .range(offset, offset + size - 1)
+            .execute()
+            .data
+            or []
+        )
+    )
+    in_time = {row["event_id"] for row in dates}
+    accounts = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISHING_ACCOUNTS)
+        .select("account_key")
+        .eq("enabled", True)
+        .eq("requires_reauthorization", False)
+        .execute()
+    ).data or []
+    return {
+        row["account_key"]
+        for row in accounts
+        if len(picks.get(row["account_key"], set()) & in_time) >= PUBLISHING.minimum_event_slides
+    }
+
+
+def _curating() -> bool:
+    """Whether a curation run holds the carousel lock: its drafts are not all written and
+    audited yet, and ``ig prepare`` would wait for it."""
+    try:
+        with (Path(tempfile.gettempdir()) / CAROUSEL_LOCK).open() as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    except OSError:
+        # No lock file: nothing has curated since it was last cleared away.
+        return False
+    return False
 
 
 def _stories_due(moment: datetime) -> set[str]:

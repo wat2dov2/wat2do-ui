@@ -2,7 +2,9 @@
 
 A sitting (``sitting.py``) runs Claude Code with this command and raw ``adb`` on its
 PATH: since 2026-12-02 the agent does the visible work by hand, and ``ig`` keeps the
-plan (``ig status``), the API post, the gallery sticker and the records (``ig record``).
+plan (``ig status``), the draft's slides and caption for the app's composer (``ig prepare``,
+``ig caption``), the gallery sticker and the records (``ig record``). ``ig post`` puts a
+draft up through the API only while the control box says so (``post_through_api``).
 Every move works on the sitting's own school account (``WAT2DO_SITTING_SCHOOL``), on the
 emulator the worker already holds for it (``WAT2DO_EMULATOR_HELD``), and prints one
 JSON object. Each move appends when it started and ended and how it went to the day's
@@ -226,8 +228,9 @@ def user() -> int:
 
 
 def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Today's draft, the posted carousel waiting for its follow-up, if any, and the plan
-    for doing that follow-up by hand (``_plan``)."""
+    """Today's draft and how to post it (``post_through``: "app", by hand in the Instagram
+    app with ``ig prepare``, or "api", with ``ig post``), the posted carousel waiting for its
+    follow-up, if any, and the plan for doing that follow-up by hand (``_plan``)."""
     record = school_service.get_school(school())
     draft = _todays_draft()
     waiting = _waiting_carousel()
@@ -239,6 +242,7 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
         "account": school_account_username(school()),
         "language": record.language if record else "en",
         "todays_draft": draft,
+        "post_through": "api" if PUBLISHING.post_through_api else "app",
         # A draft claimed by `ig prepare` and not yet recorded or released.
         "prepared_draft": (hand_post.prepared(school()) or {}).get("batch_id"),
         "posted_carousel_waiting": waiting,
@@ -530,8 +534,13 @@ def _record_stories(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def post(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
-    """Post today's draft through Instagram's API (`wat2do-instagram publish-draft`): the
-    fallback when posting it by hand fails."""
+    """Post today's draft through Instagram's API (`wat2do-instagram publish-draft`), only
+    while ``post_through_api`` is on (Tony, 2027-01-01: "I prefer we use the emulator")."""
+    if not PUBLISHING.post_through_api:
+        raise MoveError(
+            "Posting through the API is off: post the draft in the Instagram app "
+            "(`ig prepare`, `ig caption`, then `ig record post`)"
+        )
     if hand_post.prepared(school()) is not None:
         raise MoveError("A draft is prepared for posting by hand: `ig release` it first")
     return hand_post.run_instagram(school(), "publish-draft", school())
