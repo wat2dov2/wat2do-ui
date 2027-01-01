@@ -19,7 +19,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -85,6 +85,9 @@ struct Processor {
     club_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
     publishers: Mutex<Option<HashMap<i64, Option<String>>>>,
     fetch_paused_until: Mutex<Option<Instant>>,
+    /// Instagram refused the last logged-out read: until one works again only the first
+    /// sweep lane tries after each pause, not every lane at once.
+    fetch_refused: AtomicBool,
     agents_paused_until: Mutex<Option<Instant>>,
     agent_failures_in_a_row: AtomicU64,
     presort: Mutex<Batches>,
@@ -329,7 +332,7 @@ impl Processor {
             }
             (lanes.active(), lanes.start_gap())
         };
-        if lane >= step.lanes {
+        if lane >= step.lanes || (lane > 0 && self.fetch_refused.load(Ordering::SeqCst)) {
             return Ok(false);
         }
         if self.paused(&self.fetch_paused_until).await {
@@ -346,6 +349,11 @@ impl Processor {
         self.stopping
             .sleep(start.saturating_duration_since(std::time::Instant::now()))
             .await;
+        if self.paused_now(&self.fetch_paused_until).await {
+            // Another lane was refused while this one waited for its turn.
+            self.post_sweep.lock().await.give_back(due);
+            return Ok(false);
+        }
         let read = match post_sweep::read_handle(&self.pool, &due).await {
             Ok(read) => read,
             Err(error) => {
@@ -357,6 +365,10 @@ impl Processor {
                 return Err(error);
             }
         };
+        // A read already under way when another lane was refused says nothing about now.
+        if !self.paused_now(&self.fetch_paused_until).await {
+            self.fetch_refused.store(false, Ordering::SeqCst);
+        }
         let recorded = post_sweep::record(&self.pool, &due, &read).await;
         self.post_sweep.lock().await.done(&due.handle);
         recorded?;
@@ -404,6 +416,7 @@ impl Processor {
     /// post sweep's lanes (reads already under way when the pause began do not).
     async fn pause_fetches(&self, blocked: &FetchBlocked) {
         tracing::warn!("Instagram refused logged-out fetches ({blocked}); pausing");
+        self.fetch_refused.store(true, Ordering::SeqCst);
         let now = Instant::now();
         let started = {
             let mut until = self.fetch_paused_until.lock().await;
@@ -597,6 +610,7 @@ pub async fn process_queue(
         club_locks: Mutex::default(),
         publishers: Mutex::default(),
         fetch_paused_until: Mutex::default(),
+        fetch_refused: AtomicBool::default(),
         agents_paused_until: Mutex::default(),
         agent_failures_in_a_row: AtomicU64::default(),
         presort: Mutex::default(),

@@ -307,6 +307,10 @@ pub struct PostSweepNight {
     /// they are read nearest the morning's carousel cutoff.
     #[serde(default)]
     pub active_last: bool,
+    /// "HH:MM", Toronto time, inside the window: from then on the clubs of the first
+    /// `schedule` tier go before every other handle until each was read once more.
+    #[serde(default)]
+    pub active_again_at: Option<String>,
 }
 
 fn yes() -> bool {

@@ -481,6 +481,9 @@ def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> N
     assert night is not None and night.enabled
     assert (night.by_school, night.active_last) == (False, True)
     assert (night.start, night.end) == ("14:00", "08:45")
+    # Read only at the end of the night, half of their posts waited over 15 hours
+    # (2026-12-31), so they are read once more in the evening.
+    assert night.active_again_at == "17:00"
     assert night.max_reads_per_minute <= 25
     assert sweep.dormant_read_every_hours <= 24
     # 23,425 followed clubs (2026-12-26) no longer fit: 18 reads a minute for 18.75 h is
@@ -521,6 +524,12 @@ def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> N
         ({"night": {"start": "25:00"}}, "start"),
         ({"night": {"start_step": 9}}, "start on one of its steps"),
         ({"night": {"quiet_every_nights": 0}}, "quiet_every_nights"),
+        ({"night": {"active_again_at": "5 pm"}}, "active_again_at"),
+        ({"night": {"active_again_at": "12:00"}}, "inside the night window"),
+        (
+            {"night": {"start": "01:00", "end": "06:00", "active_again_at": "17:00"}},
+            "inside the night window",
+        ),
         (
             {
                 "night": {
