@@ -19,7 +19,11 @@ import { formatOccurrence, getPrimaryOccurrence } from "@/shared/utils/date";
 import { tileImage } from "@/shared/utils/media";
 import { nameInitial } from "@/shared/utils/string";
 
-/** An event the answer names: its picture (a calendar leaf without one), name, club, time and place. The row opens its page. */
+/**
+ * An event the answer names: its picture (a calendar leaf without one), name,
+ * club, start and place. The row opens its page, which has the end and the
+ * full address: here they made a card seven lines long on a phone.
+ */
 function AnswerEventRow({ event, onFollow }: { event: SiteMessageAnswer["events"][number]; onFollow: () => void }) {
   const { i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
@@ -39,7 +43,11 @@ function AnswerEventRow({ event, onFollow }: { event: SiteMessageAnswer["events"
         />
       }
       title={<span className="line-clamp-2">{event.title}</span>}
-      facts={[event.club, occurrence && formatOccurrence(occurrence, timeZone, i18n.language), event.location].filter(Boolean)}
+      facts={[
+        event.club,
+        occurrence && formatOccurrence({ dtstart_utc: occurrence.dtstart_utc }, timeZone, i18n.language),
+        event.location && <span className="block truncate">{event.location}</span>,
+      ].filter(Boolean)}
       target={{ href: eventPagePath(event.id), onFollow }}
     />
   );

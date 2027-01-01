@@ -173,7 +173,10 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         for (const event of EVENTS.slice(0, 2)) {
           await expect(conversation(page).getByRole("link", { name: event.title })).toHaveAttribute("href", `/events/${event.id}`);
           await expect(conversation(page).getByText(event.club, { exact: true }).first()).toBeVisible();
-          await expect(conversation(page).getByText(event.location!, { exact: true })).toBeVisible();
+          const place = conversation(page).getByText(event.location!, { exact: true });
+          await expect(place).toBeVisible();
+          // One line, however long the address: a card stays short enough to see the next one.
+          expect(await place.evaluate((element) => element.clientHeight < 1.9 * Number.parseFloat(getComputedStyle(element).fontSize))).toBe(true);
         }
         await expect(conversation(page).getByText(/^Tomorrow, /)).toHaveCount(2);
         await picture(page, "answered");

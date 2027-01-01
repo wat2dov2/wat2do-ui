@@ -213,7 +213,7 @@ function ItemRow({
   title: React.ReactNode
   description?: React.ReactNode
   /** Short facts instead of a description, a line each: when, where. */
-  facts?: string[]
+  facts?: React.ReactNode[]
   /** Null for a row that opens nothing, such as a submission still in review. */
   target: ItemRowTarget | null
   /** Its own controls, which keep their clicks; a row without any shows a chevron when it opens something. */
