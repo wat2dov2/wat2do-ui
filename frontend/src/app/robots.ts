@@ -1,35 +1,11 @@
 import type { MetadataRoute } from "next";
+import aiCrawlers from "../../../backend/controlbox/ai_crawlers.json" with { type: "json" };
 import { getRequestSchool, isBrandRequest, isListedSchool } from "@/shared/api/schools.server";
 
 import { getBrandCanonicalUrl, getSchoolCanonicalUrl } from "@/shared/lib/seo";
 import { SITEMAP_PATH } from "@/shared/lib/sitemaps";
 
 export const dynamic = "force-dynamic";
-
-/**
- * Crawlers that collect pages to train AI models, by the names they give
- * themselves (Tony, 2027-01-01: "I want Wat2Do to block AI"). Search engines and
- * the assistants that open a page to answer someone, and link to it, are not
- * here: they bring visitors.
- */
-const AI_TRAINING_CRAWLERS = [
-  "Amazonbot",
-  "anthropic-ai",
-  "Applebot-Extended",
-  "Bytespider",
-  "CCBot",
-  "ClaudeBot",
-  "Claude-Web",
-  "cohere-ai",
-  "cohere-training-data-crawler",
-  "Diffbot",
-  "Google-Extended",
-  "GPTBot",
-  "meta-externalagent",
-  "MistralAI-Training",
-  "omgili",
-  "PetalBot",
-];
 
 /**
  * Crawl rules for the request's host. Pages that must stay out of search say
@@ -39,7 +15,8 @@ const AI_TRAINING_CRAWLERS = [
  * when the directory cannot be read the host keeps its usual rules, since a
  * crawler may hold on to a robots.txt for a day. Wat2Do's own address
  * (wat2do.io) names the sitemap index of every school's site; a school's site
- * names its own sitemap.
+ * names its own sitemap. Crawlers that train AI are asked to stay out, and
+ * CloudFront refuses one that comes anyway (infra/terraform/web/viewer_request.js).
  */
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const school = await getRequestSchool();
@@ -63,7 +40,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
         "/design-system",
         "/invite/",
       ],
-    }, { userAgent: AI_TRAINING_CRAWLERS, disallow: "/" }],
+    }, { userAgent: aiCrawlers.training, disallow: "/" }],
     sitemap: await isBrandRequest() ? getBrandCanonicalUrl(SITEMAP_PATH) : getSchoolCanonicalUrl(school, SITEMAP_PATH),
   };
 }

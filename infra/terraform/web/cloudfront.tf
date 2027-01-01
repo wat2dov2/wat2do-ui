@@ -26,6 +26,11 @@ locals {
 
   image_delivery = jsondecode(file("${path.module}/../../../backend/controlbox/image_delivery.json"))
 
+  ai_crawlers = jsondecode(file("${path.module}/../../../backend/controlbox/ai_crawlers.json"))
+  viewer_request_code = templatefile("${path.module}/viewer_request.js", {
+    training_crawlers = jsonencode([for name in local.ai_crawlers.training : lower(name)])
+  })
+
   server_origin = "server"
   assets_origin = "assets"
   api_origin    = "api"
@@ -51,20 +56,15 @@ data "aws_cloudfront_origin_request_policy" "none" {
 
 # Each school is its own subdomain, and the website resolves it from
 # X-Forwarded-Host. The API trusts X-Wat2Do-Viewer-Ip beside the origin secret
-# (Caddy on the Mac). CloudFront overwrites both, whatever the visitor sent.
+# (Caddy on the Mac). CloudFront overwrites both, whatever the visitor sent, and
+# answers crawlers that train AI with a 403 before its cache is asked, so a
+# refusal is never kept for anyone else.
 resource "aws_cloudfront_function" "viewer" {
   name    = "wat2do-web-viewer"
   runtime = "cloudfront-js-2.0"
   comment = "Forward the viewer's host and address."
   publish = true
-  code    = <<-EOT
-    function handler(event) {
-      var request = event.request;
-      request.headers['x-forwarded-host'] = { value: request.headers.host.value };
-      request.headers['x-wat2do-viewer-ip'] = { value: event.viewer.ip };
-      return request;
-    }
-  EOT
+  code    = local.viewer_request_code
 }
 
 # The API serves at its root: /api/events on the site is /events on api.wat2do.io.
@@ -73,14 +73,7 @@ resource "aws_cloudfront_function" "api" {
   runtime = "cloudfront-js-2.0"
   comment = "Forward the viewer's host and address."
   publish = true
-  code    = <<-EOT
-    function handler(event) {
-      var request = event.request;
-      request.headers['x-forwarded-host'] = { value: request.headers.host.value };
-      request.headers['x-wat2do-viewer-ip'] = { value: event.viewer.ip };
-      return request;
-    }
-  EOT
+  code    = local.viewer_request_code
 }
 
 # Media lives on Cloudflare R2 at media.wat2do.io (r2.tf), where bandwidth is
@@ -287,6 +280,10 @@ resource "aws_cloudfront_distribution" "web" {
     cache_policy_id          = aws_cloudfront_cache_policy.discovery.id
     origin_request_policy_id = data.aws_cloudfront_origin_request_policy.none.id
     compress                 = true
+    function_association {
+      event_type   = "viewer-request"
+      function_arn = aws_cloudfront_function.viewer.arn
+    }
   }
 
   dynamic "ordered_cache_behavior" {

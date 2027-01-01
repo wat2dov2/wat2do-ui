@@ -241,6 +241,40 @@ class DatabaseControl(_ControlModel):
         return self
 
 
+# What browsers, search engines, link previews and assistants that send visitors call themselves.
+_WELCOME_USER_AGENTS = (
+    "mozilla/5.0 (iphone; cpu iphone os 18_5 like mac os x) applewebkit/605.1.15 (khtml, like gecko) version/18.5 mobile/15e148 safari/604.1 instagram",
+    "mozilla/5.0 (windows nt 10.0; win64; x64) applewebkit/537.36 (khtml, like gecko) chrome/143.0.0.0 safari/537.36 edg/143.0.0.0",
+    "mozilla/5.0 (linux; android 10; k) gecko/20100101 firefox/145.0 samsungbrowser opr",
+    "googlebot bingbot applebot duckduckbot oai-searchbot chatgpt-user perplexitybot claude-user claude-searchbot",
+    "facebookexternalhit twitterbot discordbot slackbot linkedinbot whatsapp telegrambot",
+)
+
+
+class AiCrawlersControl(_ControlModel):
+    """Crawlers that collect pages to train AI, by the names they give themselves.
+
+    robots.txt asks each of them to stay out (frontend/src/app/robots.ts), and
+    CloudFront refuses one that asks anyway (infra/terraform/web/cloudfront.tf).
+    Search engines, and assistants that open a page to answer someone and link
+    to it, don't belong here: they bring visitors.
+    """
+
+    training: list[str] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_names(self) -> "AiCrawlersControl":
+        """CloudFront looks for a name anywhere in a visitor's User-Agent, so a plain one would refuse people."""
+        for name in self.training:
+            if not re.fullmatch(r"[A-Za-z-]{5,}", name):
+                raise ValueError(f"{name!r} is not a crawler's name")
+            if any(name.lower() in visitor for visitor in _WELCOME_USER_AGENTS):
+                raise ValueError(f"{name!r} would refuse people, search engines or assistants")
+        if len({name.lower() for name in self.training}) != len(self.training):
+            raise ValueError("a crawler is listed twice")
+        return self
+
+
 class ImageDeliveryControl(_ControlModel):
     first_row_image_count: int = Field(ge=1, le=24)
     # Where uploaded media is served (an https origin, no path); the frontend
@@ -2735,6 +2769,7 @@ class PremiumControl(_ControlModel):
 
 
 class ControlBox(_ControlModel):
+    ai_crawlers: AiCrawlersControl
     api_server: ApiServerControl
     api_cache: ApiCacheControl
     positions: PositionsControl
