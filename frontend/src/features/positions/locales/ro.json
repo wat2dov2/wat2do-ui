@@ -17,6 +17,7 @@
     "due": "Deadline: {{date}}",
     "dueToday": "Deadline azi",
     "dueTomorrow": "Deadline mâine",
+    "nextDeadlines": "Următoarele deadline-uri",
     "closed": "Închis",
     "closedOn": "Închis pe {{date}}",
     "commitmentLabel": "Timp necesar",

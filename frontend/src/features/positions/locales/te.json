@@ -15,6 +15,7 @@
     "due": "డెడ్‌లైన్: {{date}}",
     "dueToday": "ఈరోజే డెడ్‌లైన్",
     "dueTomorrow": "రేపే డెడ్‌లైన్",
+    "nextDeadlines": "దగ్గర్లోని డెడ్‌లైన్‌లు",
     "closed": "ముగిసింది",
     "closedOn": "ముగిసింది: {{date}}",
     "commitmentLabel": "ఎంత టైమ్ ఇవ్వాలి",

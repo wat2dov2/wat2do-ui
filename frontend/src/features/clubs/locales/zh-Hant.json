@@ -37,6 +37,7 @@
     "campusOffice": "由學校主辦",
     "campusHostTooltip": "由學校主辦，不是社團",
     "upcomingEvents": "即將舉行的活動",
+    "mostUpcomingEvents": "即將舉行的活動最多",
     "noClubsFound": "找不到社團",
     "noClubsFoundDesc": "沒有符合目前篩選條件的社團。換個關鍵字，或清除一些篩選試試。",
     "noInstitutionsFound": "找不到學校單位",

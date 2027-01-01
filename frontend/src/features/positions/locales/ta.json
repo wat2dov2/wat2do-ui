@@ -11,6 +11,7 @@
     "due": "கடைசி நாள் {{date}}",
     "dueToday": "இன்று கடைசி நாள்",
     "dueTomorrow": "நாளை கடைசி நாள்",
+    "nextDeadlines": "அடுத்த கடைசி தேதிகள்",
     "closed": "முடிந்தது",
     "closedOn": "{{date}} முடிந்தது",
     "commitmentLabel": "நேர ஒதுக்கீடு",

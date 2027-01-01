@@ -79,6 +79,7 @@
     "campusOffice": "பல்கலைக்கழகம் நடத்துகிறது",
     "campusHostTooltip": "பல்கலைக்கழகம் நடத்துகிறது, இது கிளப் அல்ல",
     "upcomingEvents": "வரவிருக்கும் நிகழ்வுகள்",
+    "mostUpcomingEvents": "அதிக வரவிருக்கும் நிகழ்வுகள்",
     "eventCount_one": "{{count}} நிகழ்வு",
     "positionCount_one": "{{count}} பதவி",
     "minimumEvents": "குறைந்தபட்ச நிகழ்வுகள்",

@@ -15,6 +15,7 @@
     "due": "Mwisho: {{date}}",
     "dueToday": "Mwisho ni leo",
     "dueTomorrow": "Mwisho ni kesho",
+    "nextDeadlines": "Tarehe za mwisho zinazokaribia",
     "closed": "Imefungwa",
     "closedOn": "Ilifungwa {{date}}",
     "commitmentLabel": "Muda unaohitajika",

@@ -13,6 +13,7 @@
     "due": "หมดเขต {{date}}",
     "dueToday": "หมดเขตวันนี้",
     "dueTomorrow": "หมดเขตพรุ่งนี้",
+    "nextDeadlines": "ใกล้หมดเขต",
     "closed": "ปิดรับแล้ว",
     "closedOn": "ปิดรับเมื่อ {{date}}",
     "commitmentLabel": "เวลาที่ต้องใช้",

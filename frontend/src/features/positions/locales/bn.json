@@ -15,6 +15,7 @@
     "due": "ডেডলাইন: {{date}}",
     "dueToday": "আজই শেষ দিন",
     "dueTomorrow": "কাল শেষ দিন",
+    "nextDeadlines": "সামনের ডেডলাইন",
     "closed": "বন্ধ",
     "closedOn": "বন্ধ হয়েছে: {{date}}",
     "commitmentLabel": "কতটা সময় লাগবে",

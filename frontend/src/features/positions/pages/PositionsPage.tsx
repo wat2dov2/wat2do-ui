@@ -7,6 +7,7 @@ import { PositionList } from "@/features/positions/components/PositionList";
 import { usePositionsPage } from "@/features/positions/hooks/usePositionsPage";
 import { PositionsPageHeader } from "@/features/positions/components/PositionsPageHeader";
 import { Stack } from "@/shared/layout";
+import type { Position } from "@/shared/types";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/feedback/empty-state";
 import { PositionDetailsDrawer } from "@/features/positions/components/PositionDetailsDrawer";
@@ -24,11 +25,13 @@ export function PositionsPage({
   const { t } = useTranslation();
   const positionsPage = usePositionsPage({ initialDirectory, initialSchool });
   const [hasOpenedDetails, setHasOpenedDetails] = useState(false);
-  useRestoreDrawerAfterSignIn("positionsPageDrawer", positionsPage.selectedPosition?.id ?? null, (positionId) => {
-    const position = positionsPage.positions.find((item) => item.id === positionId);
-    if (!position) return;
+  const openDetails = (position: Position) => {
     setHasOpenedDetails(true);
     positionsPage.openPosition(position);
+  };
+  useRestoreDrawerAfterSignIn("positionsPageDrawer", positionsPage.selectedPosition?.id ?? null, (positionId) => {
+    const position = positionsPage.positions.find((item) => item.id === positionId);
+    if (position) openDetails(position);
   });
 
   return (
@@ -39,6 +42,7 @@ export function PositionsPage({
         updatedAtMs={positionsPage.updatedAtMs}
         latest={positionsPage.latestAddedPosition ? { item: positionsPage.latestAddedPosition, onSelect: positionsPage.searchLatest } : positionsPage.latestAddedKnown ? undefined : null}
         disabled={positionsPage.filtersDisabled}
+        suggestions={{ school: initialSchool, positions: positionsPage.listed, past: positionsPage.past, onPositionClick: openDetails }}
       />
 
       {positionsPage.isError ? (
@@ -77,10 +81,7 @@ export function PositionsPage({
               </Stack>
             ) : undefined
           }
-          onPositionClick={(position) => {
-            setHasOpenedDetails(true);
-            positionsPage.openPosition(position);
-          }}
+          onPositionClick={openDetails}
         />
       )}
 

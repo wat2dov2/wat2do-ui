@@ -15,6 +15,7 @@
     "due": "{{date}} पर्यंत",
     "dueToday": "आज शेवटचा दिवस",
     "dueTomorrow": "उद्या शेवटचा दिवस",
+    "nextDeadlines": "जवळच्या शेवटच्या तारखा",
     "closed": "बंद",
     "closedOn": "{{date}} रोजी बंद",
     "commitmentLabel": "किती वेळ द्यावा लागेल",

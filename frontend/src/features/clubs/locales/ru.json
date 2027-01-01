@@ -81,6 +81,7 @@
     "campusOffice": "Часть университета",
     "campusHostTooltip": "Подразделение университета, а не клуб",
     "upcomingEvents": "Предстоящие события",
+    "mostUpcomingEvents": "Больше всего предстоящих событий",
     "eventCount_one": "{{count}} событие",
     "eventCount_few": "{{count}} события",
     "eventCount_many": "{{count}} событий",

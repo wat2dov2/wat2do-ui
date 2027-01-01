@@ -19,6 +19,7 @@
     "due": "Подати до {{date}}",
     "dueToday": "Дедлайн сьогодні",
     "dueTomorrow": "Дедлайн завтра",
+    "nextDeadlines": "Найближчі дедлайни",
     "closed": "Закрито",
     "closedOn": "Закрито {{date}}",
     "commitmentLabel": "Скільки часу треба",

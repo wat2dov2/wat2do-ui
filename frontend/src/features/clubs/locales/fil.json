@@ -79,6 +79,7 @@
     "campusOffice": "Pinapatakbo ng unibersidad",
     "campusHostTooltip": "Pinapatakbo ng unibersidad, hindi isang club",
     "upcomingEvents": "Mga paparating na event",
+    "mostUpcomingEvents": "Pinakamaraming paparating na event",
     "eventCount_one": "{{count}} event",
     "positionCount_one": "{{count}} posisyon",
     "minimumEvents": "Minimum na mga event",

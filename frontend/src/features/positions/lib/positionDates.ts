@@ -1,4 +1,5 @@
 import positionsControl from "../../../../../backend/controlbox/positions.json" with { type: "json" };
+import type { TFunction } from "i18next";
 import type { Position } from "@/shared/types";
 import { schoolCalendarDate } from "@/shared/utils/date";
 import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
@@ -81,6 +82,40 @@ export function isPositionOpen(
 ): boolean {
   if (!position.is_active || positionUrgencyKey(position, timeZone, now) === "positions.closed") return false;
   return Boolean(position.deadline_date) || Date.parse(position.added_at) >= undatedCutoff;
+}
+
+interface DeadlineLabelOptions {
+  t: TFunction;
+  locale: string;
+  timeZone: string;
+  now: number;
+  /** Says "Due today" or "Due tomorrow" for a deadline that close, in place of its date. */
+  inWords: boolean;
+}
+
+/**
+ * A position's deadline as its card words it: when it is due, or that it is
+ * closed (with the day, unless it closed before its deadline). Null for an
+ * open position without one.
+ */
+export function positionDeadlineLabel(position: Position, { t, locale, timeZone, now, inWords }: DeadlineLabelOptions): string | null {
+  const urgency = positionUrgencyKey(position, timeZone, now);
+  const date = formatPositionDeadlineBadge(position, locale, timeZone);
+  if (urgency === "positions.closed") return t("positions.closedOn", { date });
+  if (!isPositionOpen(position, timeZone, now)) return t("positions.closed");
+  if (inWords && urgency) return t(urgency);
+  return date && t("positions.due", { date });
+}
+
+/** The positions with a deadline, the one that closes first leading. One with only a date closes as that day ends. */
+export function closingSoonest(positions: readonly Position[]): Position[] {
+  return positions
+    .flatMap((position) => {
+      const deadline = positionDeadline(position);
+      return deadline ? [{ position, closesAt: deadline.getTime() + (position.deadline_at ? 0 : DAY_MS) }] : [];
+    })
+    .sort((a, b) => a.closesAt - b.closesAt)
+    .map(({ position }) => position);
 }
 
 /** Match the backend's UTC calendar-month expiry, including short months and DST. */

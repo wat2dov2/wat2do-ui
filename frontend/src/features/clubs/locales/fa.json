@@ -79,6 +79,7 @@
     "campusOffice": "زیر نظر دانشگاه",
     "campusHostTooltip": "زیر نظر دانشگاه، نه یک انجمن دانشجویی",
     "upcomingEvents": "رویدادهای پیش رو",
+    "mostUpcomingEvents": "بیشترین رویدادهای پیش رو",
     "eventCount_one": "{{count}} رویداد",
     "positionCount_one": "{{count}} موقعیت",
     "minimumEvents": "حداقل رویداد",

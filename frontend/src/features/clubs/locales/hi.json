@@ -79,6 +79,7 @@
     "campusOffice": "यूनिवर्सिटी चलाती है",
     "campusHostTooltip": "इसे यूनिवर्सिटी चलाती है, यह क्लब नहीं है",
     "upcomingEvents": "आगामी इवेंट",
+    "mostUpcomingEvents": "सबसे ज़्यादा आगामी इवेंट",
     "eventCount_one": "{{count}} इवेंट",
     "positionCount_one": "{{count}} पद",
     "minimumEvents": "कम से कम कितने इवेंट",

@@ -23,6 +23,8 @@ Use Node 22, matching CI.
   CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
 - `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, shows the fixed line or the AI helper's answer, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each state.
+- `search-suggestions.spec.ts` types in the search box of the events, positions and clubs pages, at phone and desktop size, light and dark, and checks what the list under it shows before and after the first letter, its keys, what a pick opens, that nothing under it moves, and that only the preview account has it.
+  CI runs it in the same job and keeps a picture of each list.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
   CI runs both in the same job, since only a browser can show either.

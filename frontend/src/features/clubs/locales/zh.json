@@ -37,6 +37,7 @@
     "campusOffice": "由校方主办",
     "campusHostTooltip": "由校方主办，不是社团",
     "upcomingEvents": "即将举行的活动",
+    "mostUpcomingEvents": "即将举行的活动最多",
     "noClubsFound": "未找到社团",
     "noClubsFoundDesc": "没有符合当前筛选条件的社团。换个关键词，或清除部分筛选条件试试。",
     "noInstitutionsFound": "未找到校方单位",

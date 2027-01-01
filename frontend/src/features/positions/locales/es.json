@@ -11,6 +11,7 @@
     "due": "Vence el {{date}}",
     "dueToday": "Vence hoy",
     "dueTomorrow": "Vence mañana",
+    "nextDeadlines": "Próximas fechas límite",
     "closed": "Cerrado",
     "closedOn": "Cerró el {{date}}",
     "commitmentLabel": "Dedicación",

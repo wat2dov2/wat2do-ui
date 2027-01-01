@@ -13,6 +13,7 @@
     "due": "{{date}}截止",
     "dueToday": "今日截止",
     "dueTomorrow": "聽日截止",
+    "nextDeadlines": "就快截止",
     "closed": "已截止",
     "closedOn": "{{date}}已截止",
     "commitmentLabel": "所需時間",

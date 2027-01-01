@@ -11,6 +11,7 @@
     "due": "آخر موعد {{date}}",
     "dueToday": "ينتهي اليوم",
     "dueTomorrow": "ينتهي غدًا",
+    "nextDeadlines": "أقرب المواعيد النهائية",
     "closed": "مغلق",
     "closedOn": "أُغلق {{date}}",
     "commitmentLabel": "الوقت المطلوب",

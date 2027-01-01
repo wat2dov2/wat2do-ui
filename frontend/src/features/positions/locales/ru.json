@@ -11,6 +11,7 @@
     "due": "До {{date}}",
     "dueToday": "Истекает сегодня",
     "dueTomorrow": "Истекает завтра",
+    "nextDeadlines": "Ближайшие сроки",
     "closed": "Закрыто",
     "closedOn": "Закрыто {{date}}",
     "commitmentLabel": "Занятость",

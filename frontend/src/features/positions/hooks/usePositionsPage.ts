@@ -14,6 +14,8 @@ import { NO_POSITION_FILTERS, usePositionFiltersStore, type PositionFilters } fr
 import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
 import { useKeptFilters } from "@/shared/store/keptFilters";
 
+const NO_POSITIONS: Position[] = [];
+
 interface UsePositionsPageOptions {
   initialDirectory: PaginatedPositionsResponse | null;
   initialSchool: string;
@@ -44,9 +46,9 @@ export function usePositionsPage({
     enabled: past,
   });
   const listQuery = past ? pastQuery : query;
-  const listed = past ? pastQuery.data : query.data?.items;
+  const listed = (past ? pastQuery.data : query.data?.items) ?? NO_POSITIONS;
   const positions = useMemo(
-    () => filterPositions(listed ?? [], {
+    () => filterPositions(listed, {
       search: submittedSearch,
       positionType,
       addedSince,
@@ -54,7 +56,7 @@ export function usePositionsPage({
     }, getSchoolTimezone(school), pageClock()),
     [listed, submittedSearch, positionType, addedSince, past, getSchoolTimezone, school, pageClock],
   );
-  const selectedPosition = listed?.find(position => position.id === selectedPositionId) ?? null;
+  const selectedPosition = listed.find(position => position.id === selectedPositionId) ?? null;
   const total = positions.length;
   // Of every open position, since selecting it clears the filters.
   const latestAddedPosition = useMemo(
@@ -77,6 +79,8 @@ export function usePositionsPage({
   return {
     // Moves only with the reader's own query, never when kept filters come back.
     appliedQueryKey: String(queryRevision),
+    /** The school's positions the list is cut from; the past ones come with the open ones. */
+    listed,
     positions,
     total,
     latestAddedPosition,

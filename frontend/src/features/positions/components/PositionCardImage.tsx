@@ -1,6 +1,5 @@
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
-import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Clock, Lock } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
@@ -12,7 +11,7 @@ import {
 } from "@/shared/ui/event-image-cutout";
 import { EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 import { SavePositionBadge } from "@/features/positions/components/SavePositionButton";
-import { formatPositionDeadlineBadge, isPositionOpen, positionUrgencyKey } from "@/features/positions/lib/positionDates";
+import { isPositionOpen, positionDeadlineLabel, positionUrgencyKey } from "@/features/positions/lib/positionDates";
 import { useQuickUi } from "@/shared/store/quickUi.store";
 import { getRecencyBadge } from "@/shared/utils/date";
 import type { Position } from "@/shared/types";
@@ -37,14 +36,11 @@ export function PositionCardImage({
   const pageClock = usePageClock();
   const { surfaceRef, registerCorner, cutouts, box } = useEventImageCutouts();
   const timeZone = getSchoolTimezone(position.school);
-  const deadlineDate = useMemo(
-    () => formatPositionDeadlineBadge(position, i18n.language, timeZone),
-    [i18n.language, position, timeZone],
-  );
   const urgency = positionUrgencyKey(position, timeZone, pageClock());
   const isClosed = !isPositionOpen(position, timeZone, pageClock());
   // Quick UI: a deadline a day away is said in words, with an icon.
   const quickUi = useQuickUi();
+  const deadlineLabel = positionDeadlineLabel(position, { t, locale: i18n.language, timeZone, now: pageClock(), inWords: quickUi });
   // Nothing about a closed position is new to a reader who could no longer apply.
   const recencyStatus = isClosed
     ? undefined
@@ -94,7 +90,7 @@ export function PositionCardImage({
         </BadgeMask>
       ) : null}
 
-      {isClosed || deadlineDate ? (
+      {deadlineLabel ? (
         <BadgeMask
           variant="top-right"
           cutout
@@ -103,18 +99,13 @@ export function PositionCardImage({
           {isClosed ? (
             <Badge variant="muted" size="md">
               <Lock aria-hidden="true" />
-              {/* One closed before its deadline has no day to name. */}
-              {urgency === "positions.closed" ? t("positions.closedOn", { date: deadlineDate }) : t("positions.closed")}
-            </Badge>
-          ) : quickUi && urgency ? (
-            <Badge variant="soon" size="md">
-              {/* A phone's card has room beside a New badge for the words alone. */}
-              {variant === "card" && recencyStatus ? null : <Clock aria-hidden="true" />}
-              {t(urgency)}
+              {deadlineLabel}
             </Badge>
           ) : (
             <Badge variant="soon" size="md">
-              {t("positions.due", { date: deadlineDate })}
+              {/* A phone's card has room beside a New badge for the words alone. */}
+              {quickUi && urgency && !(variant === "card" && recencyStatus) ? <Clock aria-hidden="true" /> : null}
+              {deadlineLabel}
             </Badge>
           )}
         </BadgeMask>

@@ -11,6 +11,7 @@
     "due": "Entro il {{date}}",
     "dueToday": "Scade oggi",
     "dueTomorrow": "Scade domani",
+    "nextDeadlines": "Prossime scadenze",
     "closed": "Chiusa",
     "closedOn": "Chiusa il {{date}}",
     "commitmentLabel": "Impegno richiesto",

@@ -11,6 +11,7 @@
     "due": "Deadline: {{date}}",
     "dueToday": "Deadline ngayon",
     "dueTomorrow": "Deadline bukas",
+    "nextDeadlines": "Mga susunod na deadline",
     "closed": "Sarado na",
     "closedOn": "Nagsara noong {{date}}",
     "commitmentLabel": "Oras na kailangan",

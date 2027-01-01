@@ -223,6 +223,8 @@ interface MockOptions {
   visitor?: Visitor;
   /** The school's directory. */
   clubs?: typeof CLUBS;
+  /** The school's positions, which may have a deadline. */
+  positions?: ((typeof POSITIONS)[number] & { deadline_date?: string })[];
   /** Fields that event 1 carries in this test only. */
   firstEvent?: Partial<(typeof EVENTS)[number]>;
   /** The school's campus events are open to everyone, and these hosts are not student clubs. */
@@ -252,7 +254,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { campus, visitor, clubs = CLUBS, firstEvent, nonClubHosts, varsityGames = [], directory, messageAnswer = {} }: MockOptions = {},
+  { campus, visitor, clubs = CLUBS, positions = POSITIONS, firstEvent, nonClubHosts, varsityGames = [], directory, messageAnswer = {} }: MockOptions = {},
 ) {
   const { events: campusEvents, ...campusSchool } = campus ?? { events: EVENTS };
   const school = { ...SCHOOL, ...campusSchool };
@@ -323,7 +325,7 @@ export async function installMocks(
     }
     if (path === "/positions/stats") {
       await gates.late.opened;
-      return json(Object.fromEntries(POSITIONS.map(position => [String(position.id), { click_count: 5 + position.id }])));
+      return json(Object.fromEntries(positions.map(position => [String(position.id), { click_count: 5 + position.id }])));
     }
     if (/^\/going-events\/\d+\/attendees$/.test(path)) {
       await gates.late.opened;
@@ -351,8 +353,8 @@ export async function installMocks(
     }
     if (path === "/positions") {
       const clubId = url.searchParams.get("club_id");
-      const items = clubId ? POSITIONS.filter(position => position.club_id === Number(clubId)) : POSITIONS;
-      const latest = POSITIONS[0]!;
+      const items = clubId ? positions.filter(position => position.club_id === Number(clubId)) : positions;
+      const latest = positions[0]!;
       return json(paginated(items, { latest_added_position: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club_name, club_logo_url: latest.club_logo_url } }));
     }
     console.log(`[campus-fixture] unmocked ${request.method} ${path}${url.search}`);

@@ -31,7 +31,7 @@ export function ClubsPage({
   const { isAuthenticated: authed } = useAuthState();
 
   const clubsPage = useClubsPage({ initialDirectory, initialSchool });
-  const { toggleCategory, clubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, searchEventsOf } = clubsPage;
+  const { toggleCategory, clubs, listedClubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, searchEventsOf } = clubsPage;
   const institutionalOnly = hostScope === "institutional";
 
   const savedClubIds = useSavedClubsStore(
@@ -60,6 +60,7 @@ export function ClubsPage({
         count={isLoading ? null : totalItems}
         updatedAtMs={clubsPage.updatedAtMs}
         disabled={isLoading || isError}
+        suggestions={{ school: initialSchool, clubs: listedClubs, onClubClick: openClub }}
       />
 
       {showSignInPrompt ? (

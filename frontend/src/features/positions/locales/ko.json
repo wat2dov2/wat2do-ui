@@ -13,6 +13,7 @@
     "due": "{{date}} 마감",
     "dueToday": "오늘 마감",
     "dueTomorrow": "내일 마감",
+    "nextDeadlines": "다가오는 마감일",
     "closed": "마감됨",
     "closedOn": "{{date}} 마감됨",
     "commitmentLabel": "활동 시간",

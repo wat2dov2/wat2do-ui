@@ -11,6 +11,7 @@
     "due": "Frist: {{date}}",
     "dueToday": "Frist: heute",
     "dueTomorrow": "Frist: morgen",
+    "nextDeadlines": "Nächste Fristen",
     "closed": "Abgelaufen",
     "closedOn": "Abgelaufen am {{date}}",
     "commitmentLabel": "Zeitaufwand",

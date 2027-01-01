@@ -15,6 +15,7 @@
     "due": "T/m {{date}}",
     "dueToday": "Laatste dag",
     "dueTomorrow": "Nog t/m morgen",
+    "nextDeadlines": "Eerstvolgende deadlines",
     "closed": "Gesloten",
     "closedOn": "Gesloten op {{date}}",
     "commitmentLabel": "Tijdsbesteding",
