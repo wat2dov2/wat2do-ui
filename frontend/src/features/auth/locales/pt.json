@@ -51,13 +51,13 @@
     "signedInHeading": "Você entrou.",
     "signedInDescription": "Você pode fechar esta janela e continuar de onde parou.",
     "signupPrompt": {
-      "onlyClaim": "Somos a única plataforma de eventos que vasculha o Instagram todos os dias atrás de eventos da {{school}}",
-      "claim": "Vasculhamos o Instagram todos os dias atrás de eventos da {{school}}",
+      "onlyClaim": "Somos a única plataforma de eventos que vasculha as redes sociais todos os dias atrás de eventos da {{school}}",
+      "claim": "Vasculhamos as redes sociais todos os dias atrás de eventos da {{school}}",
       "description": "Entre de graça para salvar eventos e receber um lembrete antes de cada um começar.",
       "upcomingEvents": "Próximos eventos",
       "openPositions": "Vagas abertas",
       "story": {
-        "title": "Vasculhar o Instagram todos os dias é caro.",
+        "title": "Vasculhar as redes sociais todos os dias é caro.",
         "effort": "Gastamos milhares de dólares e milhares de horas para baratear isso. Compramos um Mac mini, que funciona 24 horas por dia, 7 dias por semana.",
         "reads": "Nas últimas 24 horas, ele leu {{profiles}} perfis do Instagram e {{websites}} sites universitários.",
         "cost": "Antes custava US$ 100 por mês para uma única universidade. Agora custa US$ 10 por mês em eletricidade para {{schools}} universidades.",

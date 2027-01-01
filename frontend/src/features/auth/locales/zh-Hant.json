@@ -51,13 +51,13 @@
     "signedInHeading": "你已登入。",
     "signedInDescription": "你可以關閉這個視窗，回到剛才的地方繼續。",
     "signupPrompt": {
-      "onlyClaim": "我們是 {{school}} 唯一每天抓取 Instagram 的活動平台",
-      "claim": "我們每天從 Instagram 抓取 {{school}} 的活動",
+      "onlyClaim": "我們是 {{school}} 唯一每天抓取社群媒體的活動平台",
+      "claim": "我們每天從社群媒體抓取 {{school}} 的活動",
       "description": "免費加入，收藏活動，每場開始前都會收到提醒。",
       "upcomingEvents": "即將舉行的活動",
       "openPositions": "開放中的職缺",
       "story": {
-        "title": "每天抓取 Instagram 其實很花錢。",
+        "title": "每天抓取社群媒體其實很花錢。",
         "effort": "我們花了幾千元和幾千個小時，才把成本壓低。我們買了一台 Mac mini，讓它全年無休、24 小時運作。",
         "reads": "過去 24 小時，它讀了 {{profiles}} 個 Instagram 帳號和 {{websites}} 個校園網站。",
         "cost": "以前光是抓 1 所學校，每月就要 $100。現在 {{schools}} 所學校，每月電費只要 $10。",

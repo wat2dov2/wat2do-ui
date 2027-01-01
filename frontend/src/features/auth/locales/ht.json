@@ -51,13 +51,13 @@
     "signedInHeading": "Ou konekte.",
     "signedInDescription": "Ou ka fèmen fenèt sa a epi kontinye kote ou te ye a.",
     "signupPrompt": {
-      "onlyClaim": "Nou se sèl platfòm evènman ki fouye Instagram chak jou pou {{school}}",
-      "claim": "Nou fouye Instagram chak jou pou jwenn evènman nan {{school}}",
+      "onlyClaim": "Nou se sèl platfòm evènman ki fouye rezo sosyal yo chak jou pou {{school}}",
+      "claim": "Nou fouye rezo sosyal yo chak jou pou jwenn evènman nan {{school}}",
       "description": "Kreye kont ou gratis pou sere evènman epi resevwa yon rapèl anvan chak evènman kòmanse.",
       "upcomingEvents": "Evènman k ap vini",
       "openPositions": "Pòs ki louvri",
       "story": {
-        "title": "Fouye Instagram chak jou koute chè.",
+        "title": "Fouye rezo sosyal yo chak jou koute chè.",
         "effort": "Nou depanse plizyè milye dola ak plizyè milye èdtan pou nou fè l koute mwens. Nou achte yon Mac mini, epi l ap travay 24 sou 24, 7 jou sou 7.",
         "reads": "Nan dènye 24 èdtan yo, li fouye {{profiles}} pwofil Instagram ak {{websites}} sit wèb kanpis.",
         "cost": "Anvan, fouye Instagram te koute $100 pa mwa pou 1 sèl inivèsite. Kounye a, li koute $10 kouran pa mwa pou {{schools}} inivèsite.",

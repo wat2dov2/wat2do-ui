@@ -21,8 +21,7 @@ import photo6 from "@/assets/tmu-reflection.webp";
 import photo7 from "@/assets/utsg-campus-portrait.webp";
 import photo8 from "@/assets/utsg-mural-portrait.webp";
 import photo9 from "@/assets/york-lions-portrait.webp";
-import photo10 from "@/assets/laurier-team-portrait.webp";
-import photo11 from "@/assets/uwaterloo-convocation-portrait.webp";
+import photo10 from "@/assets/uwaterloo-convocation-portrait.webp";
 
 // Image placeholder mode, not user-facing input placeholder text.
 const imagePlaceholder = "blur" as const;
@@ -38,8 +37,7 @@ const schoolPhotos = [
   { image: photo7, school: "University of Toronto St. George", schoolSlug: "utsg" },
   { image: photo8, school: "University of Toronto St. George", schoolSlug: "utsg" },
   { image: photo9, school: "York University", schoolSlug: "yorku" },
-  { image: photo10, school: "Wilfrid Laurier University", schoolSlug: "wlu" },
-  { image: photo11, school: "University of Waterloo", schoolSlug: "uwaterloo" },
+  { image: photo10, school: "University of Waterloo", schoolSlug: "uwaterloo" },
 ];
 
 /** Manual navigation keeps photos still for reading and avoids autoplay downloads. */

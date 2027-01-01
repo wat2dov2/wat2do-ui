@@ -51,13 +51,13 @@
     "signedInHeading": "Umeingia.",
     "signedInDescription": "Unaweza kufunga dirisha hili na kuendelea ulipoishia.",
     "signupPrompt": {
-      "onlyClaim": "Sisi ndio jukwaa pekee la matukio linalopitia Instagram kila siku kwa wanafunzi wa {{school}}",
-      "claim": "Tunapitia Instagram kila siku kutafuta matukio ya {{school}}",
+      "onlyClaim": "Sisi ndio jukwaa pekee la matukio linalopitia mitandao ya kijamii kila siku kwa wanafunzi wa {{school}}",
+      "claim": "Tunapitia mitandao ya kijamii kila siku kutafuta matukio ya {{school}}",
       "description": "Fungua akaunti bure ili uhifadhi matukio na upate kikumbusho kabla ya kila tukio kuanza.",
       "upcomingEvents": "Matukio yajayo",
       "openPositions": "Nafasi zilizo wazi",
       "story": {
-        "title": "Kupitia Instagram kila siku ni ghali.",
+        "title": "Kupitia mitandao ya kijamii kila siku ni ghali.",
         "effort": "Tumetumia maelfu ya dola na maelfu ya saa ili kupunguza gharama. Tulinunua Mac mini, na inafanya kazi saa 24, siku 7 kwa wiki.",
         "reads": "Katika saa 24 zilizopita imesoma profaili {{profiles}} za Instagram na tovuti {{websites}} za vyuo.",
         "cost": "Zamani kazi hii iligharimu $100 kwa mwezi kwa chuo 1 tu. Sasa inagharimu $10 za umeme kwa mwezi kwa vyuo {{schools}}.",
