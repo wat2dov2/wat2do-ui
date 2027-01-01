@@ -28,6 +28,32 @@ interface SubmittedSearchInputProps {
   disabled?: boolean;
 }
 
+interface BoxButtonProps {
+  label: string;
+  disabled: boolean;
+  onPress: () => void;
+  className: string;
+  children: ReactNode;
+}
+
+/** A button at the end of the box. Pressing it leaves the focus where it is. */
+function BoxButton({ label, disabled, onPress, className, children }: BoxButtonProps) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      {...createAdaptivePressHandlers({
+        disabled,
+        onClick: (event) => { event.preventDefault(); onPress(); },
+      })}
+      className={cn("absolute top-0 flex h-full items-center justify-center text-muted-foreground transition-colors hover:text-foreground", className)}
+      aria-label={label}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function SubmittedSearchInput({
   value,
   onChange,
@@ -99,31 +125,18 @@ export function SubmittedSearchInput({
         )}
       />
       {value && (
-        <button
-          type="button"
-          disabled={disabled}
-          {...createAdaptivePressHandlers({
-            disabled,
-            onClick: (event) => { event.preventDefault(); onClear(); },
-          })}
-          className="absolute end-11 top-0 flex h-full w-8 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-          aria-label={clearLabel}
-        >
+        <BoxButton label={clearLabel} disabled={disabled} onPress={onClear} className="end-11 w-8">
           <X className="size-4" />
-        </button>
+        </BoxButton>
       )}
-      <button
-        type="button"
+      <BoxButton
+        label={submitLabel}
         disabled={disabled}
-        {...createAdaptivePressHandlers({
-          disabled,
-          onClick: (event) => { event.preventDefault(); submit(); },
-        })}
-        className="absolute end-0 top-0 flex h-full w-11 items-center justify-center rounded-s-none rounded-e-xl border-s border-border bg-transparent text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground dark:border-secondary dark:hover:bg-secondary-hover dark:hover:text-secondary-foreground"
-        aria-label={submitLabel}
+        onPress={submit}
+        className="end-0 w-11 rounded-s-none rounded-e-xl border-s border-border bg-transparent hover:bg-surface-hover dark:border-secondary dark:hover:bg-secondary-hover dark:hover:text-secondary-foreground"
       >
         <Search className="size-4" />
-      </button>
+      </BoxButton>
       {list ? (
         <SearchBoxContext.Provider value={box}>
           <Suspense fallback={null}>{list}</Suspense>
