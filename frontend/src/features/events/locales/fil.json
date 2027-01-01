@@ -139,6 +139,8 @@
     "aboutEvent": "Tungkol sa event",
     "fetchingDetails": "Kinukuha ang mga detalye...",
     "sourceUrl": "Link ng pinagkunan",
+    "postTakenDown": "Tinanggal na ng club ang post nito tungkol sa event na ito.",
+    "pageTakenDown": "Tinanggal na ang page kung saan nakalista ang event na ito.",
     "youreIn": "Kasama ka na!",
     "startingIn": "Countdown:",
     "startsIn": "{{time}} pa",

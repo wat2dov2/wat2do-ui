@@ -133,15 +133,7 @@ pub async fn download_as(
     timeout: Duration,
     max_bytes: usize,
 ) -> Result<Vec<u8>> {
-    download_from(
-        user_agent,
-        url,
-        None,
-        timeout,
-        max_bytes,
-        |hop| async move { is_public_url(&hop).await },
-    )
-    .await
+    download_from(user_agent, url, None, timeout, max_bytes, public_hop).await
 }
 
 /// [`download`], but POSTing `body` as JSON to `url` itself; a redirect is
@@ -152,8 +144,18 @@ pub async fn post_json(
     timeout: Duration,
     max_bytes: usize,
 ) -> Result<Vec<u8>> {
-    let public = |hop: Url| async move { is_public_url(&hop).await };
-    download_from(USER_AGENT, url, Some(body), timeout, max_bytes, public).await
+    download_from(USER_AGENT, url, Some(body), timeout, max_bytes, public_hop).await
+}
+
+/// What GET `url` ends in, redirects followed as [`download`] does: the status and the
+/// address that answered with it.
+pub async fn answer(user_agent: &str, url: &str, timeout: Duration) -> Result<(u16, Url)> {
+    let (response, address) = respond(user_agent, url, None, timeout, public_hop).await?;
+    Ok((response.status().as_u16(), address))
+}
+
+async fn public_hop(hop: Url) -> bool {
+    is_public_url(&hop).await
 }
 
 async fn is_public_url(url: &Url) -> bool {
@@ -167,11 +169,39 @@ async fn is_public_url(url: &Url) -> bool {
 pub(super) async fn download_from<F, Allowed>(
     user_agent: &str,
     url: &str,
-    mut body: Option<&str>,
+    body: Option<&str>,
     timeout: Duration,
     max_bytes: usize,
     allowed: F,
 ) -> Result<Vec<u8>>
+where
+    F: Fn(Url) -> Allowed,
+    Allowed: Future<Output = bool>,
+{
+    let (response, _) = respond(user_agent, url, body, timeout, allowed).await?;
+    if !response.status().is_success() {
+        bail!("HTTP {}", response.status().as_u16());
+    }
+    let mut body = Vec::new();
+    let mut chunks = response.bytes_stream();
+    while let Some(chunk) = chunks.next().await {
+        body.extend_from_slice(&chunk?);
+        if body.len() >= max_bytes {
+            break;
+        }
+    }
+    body.truncate(max_bytes);
+    Ok(body)
+}
+
+/// The first answer that sends nowhere else, and its address.
+async fn respond<F, Allowed>(
+    user_agent: &str,
+    url: &str,
+    mut body: Option<&str>,
+    timeout: Duration,
+    allowed: F,
+) -> Result<(wreq::Response, Url)>
 where
     F: Fn(Url) -> Allowed,
     Allowed: Future<Output = bool>,
@@ -196,8 +226,7 @@ where
             None => client.get(current.as_str()),
         };
         let response = request.header("Accept", "*/*").send().await?;
-        let status = response.status();
-        if status.is_redirection()
+        if response.status().is_redirection()
             && let Some(location) = response
                 .headers()
                 .get("location")
@@ -206,19 +235,7 @@ where
             current = current.join(location)?;
             continue;
         }
-        if !status.is_success() {
-            bail!("HTTP {}", status.as_u16());
-        }
-        let mut body = Vec::new();
-        let mut chunks = response.bytes_stream();
-        while let Some(chunk) = chunks.next().await {
-            body.extend_from_slice(&chunk?);
-            if body.len() >= max_bytes {
-                break;
-            }
-        }
-        body.truncate(max_bytes);
-        return Ok(body);
+        return Ok((response, current));
     }
     bail!("too many redirects")
 }

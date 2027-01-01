@@ -140,6 +140,8 @@
     "aboutEvent": "عن الفعالية",
     "fetchingDetails": "جارٍ جلب التفاصيل...",
     "sourceUrl": "رابط المصدر",
+    "postTakenDown": "حذف النادي منشوره عن هذه الفعالية.",
+    "pageTakenDown": "أُزيلت الصفحة التي نُشرت عليها هذه الفعالية.",
     "youreIn": "أنت مسجّل!",
     "startingIn": "تبدأ بعد",
     "startsIn": "بعد {{time}}",

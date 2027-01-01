@@ -4,7 +4,7 @@ import { useShareWindow } from "@/features/events/hooks/useShareWindow";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
-import { sanitizeHref } from "@/shared/utils/url";
+import { instagramPostUrl, sanitizeHref } from "@/shared/utils/url";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import {
@@ -651,11 +651,25 @@ function EventAboutSection({
   );
 }
 
-/** "Source URL" heading and divider, as About Event has, over the link the event was announced at. */
+/**
+ * "Source URL" heading and divider, as About Event has, over the link the event was announced at.
+ * Once that was taken down there is no link: an event still to come says so, a past one says nothing.
+ */
 function EventSourceSection({ event }: { event: Event }) {
   const { t } = useTranslation();
+  const pageClock = usePageClock();
   const sourceHref = event.source_url ? sanitizeHref(event.source_url) : undefined;
   if (!sourceHref) return null;
+  if (event.source_gone) {
+    if (!hasActiveEventOccurrence(event, pageClock())) return null;
+    return (
+      <Section variant="divided" title={t("events.sourceUrl")}>
+        <p className="text-sm text-muted-foreground">
+          {t(instagramPostUrl(sourceHref) ? "events.postTakenDown" : "events.pageTakenDown")}
+        </p>
+      </Section>
+    );
+  }
   return (
     <Section variant="divided" title={t("events.sourceUrl")}>
       <p dir="auto" className="truncate text-sm">

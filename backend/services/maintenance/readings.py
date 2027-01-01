@@ -683,6 +683,21 @@ def title_svgs(context: Context) -> dict[str, Any]:
     }
 
 
+def source_checks(context: Context) -> dict[str, Any]:
+    """Where the processor's checks of every listed source stand
+    (`rust/src/ingestion/source_checks.rs` `STATUS_FILE`)."""
+    path = STATE / "ingestion/source_checks.json"
+    try:
+        status = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        status = None
+    return {
+        "enabled": controlbox.source_checks.enabled,
+        "age_minutes": None if status is None else _minutes_ago(status["checked_at"], context),
+        "status": status,
+    }
+
+
 def awake_minutes(
     start: datetime, end: datetime, quiet_until_hour: int, quiet_from_hour: int = 24
 ) -> float:

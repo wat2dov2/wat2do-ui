@@ -71,16 +71,16 @@ export function positionUrgencyKey(
 }
 
 /**
- * Whether a position still takes applications: active, not past its deadline
- * (`positionUrgencyKey`), and with no deadline, added after `undatedCutoff`.
+ * Whether a position still takes applications: active, the post it came from still up, not
+ * past its deadline (`positionUrgencyKey`), and with no deadline, added after `undatedCutoff`.
  */
 export function isPositionOpen(
-  position: Pick<Position, "is_active" | "deadline_at" | "deadline_date" | "added_at">,
+  position: Pick<Position, "is_active" | "source_gone" | "deadline_at" | "deadline_date" | "added_at">,
   timeZone: string,
   now: number,
   undatedCutoff = undatedPositionCutoff(now),
 ): boolean {
-  if (!position.is_active || positionUrgencyKey(position, timeZone, now) === "positions.closed") return false;
+  if (!position.is_active || position.source_gone || positionUrgencyKey(position, timeZone, now) === "positions.closed") return false;
   return Boolean(position.deadline_date) || Date.parse(position.added_at) >= undatedCutoff;
 }
 
@@ -99,7 +99,7 @@ interface DeadlineLabelOptions {
  * open position without one.
  */
 export function positionDeadlineLabel(
-  position: Pick<Position, "is_active" | "deadline_at" | "deadline_date" | "added_at">,
+  position: Pick<Position, "is_active" | "source_gone" | "deadline_at" | "deadline_date" | "added_at">,
   { t, locale, timeZone, now, inWords }: DeadlineLabelOptions,
 ): string | null {
   const urgency = positionUrgencyKey(position, timeZone, now);

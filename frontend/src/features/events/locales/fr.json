@@ -137,6 +137,8 @@
     "aboutEvent": "À propos de l'événement",
     "fetchingDetails": "Chargement des détails...",
     "sourceUrl": "Lien source",
+    "postTakenDown": "Le club a retiré sa publication sur cet événement.",
+    "pageTakenDown": "La page où cet événement était annoncé a été retirée.",
     "youreIn": "C'est fait !",
     "startingIn": "Début dans",
     "startsIn": "Dans {{time}}",

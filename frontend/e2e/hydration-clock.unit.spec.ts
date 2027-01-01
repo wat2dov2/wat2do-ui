@@ -239,6 +239,39 @@ for (const item of EVENTS) {
   });
 }
 
+test("an event whose source was taken down has no link, and says so until it is over", () => {
+  const POST = "https://www.instagram.com/p/DdAXsmxkarQ/";
+  const PAGE = "https://calendar.example.edu/event/12";
+  const read = (hours: number, overrides: Partial<Event>) => {
+    const item = { ...EVENTS[0], occurrences: [{ ...EVENTS[0].occurrences[0], dtstart_utc: iso(hours), dtend_utc: iso(hours + 2) }], ...overrides } as Event;
+    return expectSameHtml(`/events/${item.id}`, () => createElement(EventDetailsPageContainer, { eventId: item.id, initialEvent: item }));
+  };
+  const there = read(48, { source_url: POST });
+  expect(there).toContain(`href="${POST}"`);
+  expect(words(there)).not.toContain("The club has taken down its post about this event.");
+
+  const gone = read(48, { source_url: POST, source_gone: true });
+  expect(gone).not.toContain(`href="${POST}"`);
+  expect(words(gone)).toContain("The club has taken down its post about this event.");
+  expect(words(read(48, { source_url: PAGE, source_gone: true }))).toContain("The page this event was listed on has been taken down.");
+
+  const over = read(-48, { source_url: POST, source_gone: true });
+  expect(over).not.toContain(POST);
+  expect(words(over)).not.toContain("Source URL");
+});
+
+test("a club's page leaves out the links that lead nowhere", () => {
+  const linked = { ...club, club_page: "https://design.example.edu/", ig: "designclub", discord: "https://discord.gg/design" } as Club;
+  const read = (gone_links?: string[]) => expectSameHtml("/clubs/9", () => createElement(ClubDetailsPage, {
+    clubId: 9, initialClub: { ...linked, gone_links }, schoolName: "University of Waterloo", events: null, positions: null,
+  }));
+  const links = [linked.club_page, "https://instagram.com/designclub", linked.discord];
+  const shown = (html: string) => links.filter((link) => html.includes(`href="${link}"`));
+  expect(shown(read())).toEqual(links);
+  expect(shown(read(["ig"]))).toEqual([links[0], links[2]]);
+  expect(shown(read(["club_page", "ig", "discord"]))).toEqual([]);
+});
+
 test("the clubs page hydrates to the server's HTML, across New Year too", () => {
   const page = () => createElement(ClubsPage, { initialDirectory: directory([club]), initialSchool: "uwaterloo" });
   expectSameHtml("/clubs", page);

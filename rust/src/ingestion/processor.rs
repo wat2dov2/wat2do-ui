@@ -5,11 +5,13 @@
 //! that clearly hold nothing to list before any agent sees them;
 //! `parallel_agents` tasks each run one Haiku agent on the next ready
 //! row; one more lane reads, logged out, the Instagram profile of each club that
-//! still needs a logo or a real name, and the post sweep's lanes read every followed
-//! club's profile for new posts (`post_sweep`). A Postgres notification wakes them as soon
+//! still needs a logo or a real name, the post sweep's lanes read every followed
+//! club's profile for new posts (`post_sweep`), and one asks whether the posts of what is
+//! listed are still up (`source_checks`). A Postgres notification wakes them as soon
 //! as a row is added or changes; with nothing waiting they sleep. Beside them the
-//! labeler (`labels`) has Sonnet decide the labels of the events the agents list, and
-//! clubs' Discord announcements are read into the queue (`discord`).
+//! labeler (`labels`) has Sonnet decide the labels of the events the agents list, clubs'
+//! Discord announcements are read into the queue (`discord`), and the pages listed events
+//! and clubs link to are asked whether they are still there.
 //!
 //! When Claude is unavailable (its usage limit turned a run away, or
 //! `agent_failure_streak` runs in a row failed), the row goes back without
@@ -32,14 +34,16 @@ use tokio::sync::{Mutex, Notify};
 use tokio::time::Instant;
 
 use super::club_logos::{self, ClubLogos, Read, is_blocked};
-use super::fetch::{FetchBlocked, fetch_post};
+use super::fetch::{FetchBlocked, PostPage, fetch_post};
 use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
 use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
-use super::{agent, career_labels, changes, discord, labels, notify, state_directory};
+use super::{
+    agent, career_labels, changes, discord, labels, notify, source_checks, state_directory,
+};
 use crate::claude::{Limited, remove_leftovers};
-use crate::controlbox::{DISCORD_ANNOUNCEMENTS, INGESTION, PREMIUM};
+use crate::controlbox::{self, DISCORD_ANNOUNCEMENTS, INGESTION, PREMIUM};
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -76,6 +80,7 @@ enum Lane {
     ClubLogos,
     /// The post sweep's lane with this index; it reads only while the sweep has that many.
     PostSweep(usize),
+    SourcePosts,
 }
 
 struct Processor {
@@ -110,6 +115,7 @@ impl Processor {
             Lane::Process => self.process_next().await,
             Lane::ClubLogos => self.fill_club_logo_next().await,
             Lane::PostSweep(lane) => self.sweep_next(lane).await,
+            Lane::SourcePosts => self.check_post_next().await,
         }
     }
 
@@ -175,8 +181,8 @@ impl Processor {
                 items::release(&self.pool, &item, Stage::Fetch, Some(pause.as_secs())).await?;
                 Ok(false)
             }
-            Ok(None) => {
-                // An empty page is usually a deleted post; look once more before giving up.
+            Ok(PostPage::Deleted | PostPage::Private | PostPage::Unread) => {
+                // No post to read, usually a deleted one; look once more before giving up.
                 if item.attempts >= 2 {
                     items::mark(&self.pool, &item, "gone", None).await?;
                     self.count("gone").await;
@@ -185,7 +191,7 @@ impl Processor {
                 }
                 Ok(true)
             }
-            Ok(Some(post)) => {
+            Ok(PostPage::Post(post)) => {
                 self.count("fetched").await;
                 if presort::applies(&item) {
                     let full = {
@@ -391,6 +397,38 @@ impl Processor {
         Ok(true)
     }
 
+    /// Ask whether the post behind one listed thing is still up (`source_checks`). A lane
+    /// of the sweep finds out first whether a pause is really over, since these requests
+    /// come out of the same patience Instagram has with the sweep.
+    async fn check_post_next(&self) -> Result<bool> {
+        let control = controlbox::source_checks();
+        if !control.enabled || self.fetch_refusals_in_a_row.load(Ordering::SeqCst) > 0 {
+            return Ok(false);
+        }
+        if self.paused(&self.fetch_paused_until).await {
+            return Ok(false);
+        }
+        let Some(due) = source_checks::next_post(&self.pool).await? else {
+            let look_again = Duration::from_secs(control.look_again_minutes * 60);
+            self.stopping.sleep(look_again).await;
+            return Ok(true);
+        };
+        match source_checks::check_post(&self.pool, &due).await {
+            Ok(_) => self.count("source_post_asked").await,
+            Err(error) => {
+                if let Some(blocked) = is_blocked(&error) {
+                    self.pause_fetches(blocked).await;
+                    return Ok(false);
+                }
+                return Err(error);
+            }
+        }
+        self.stopping
+            .sleep(source_checks::post_gap(due.listed, &control))
+            .await;
+        Ok(true)
+    }
+
     /// Whether a pause holds now, without waiting for it.
     async fn paused_now(&self, until: &Mutex<Option<Instant>>) -> bool {
         until
@@ -468,6 +506,9 @@ impl Processor {
                     Some(&reading.note),
                 )
                 .await?;
+                if item.source == "instagram" {
+                    source_checks::post_read(&self.pool, &item.source_url).await;
+                }
                 self.count("processed").await;
             }
             // Source content stays out of logs.
@@ -659,6 +700,11 @@ pub async fn process_queue(
         tasks.extend(lanes(Lane::ClubLogos, 1));
         // Every lane the sweep may grow to; those past its current count wait.
         tasks.extend((0..post_sweep::MAX_LANES).flat_map(|lane| lanes(Lane::PostSweep(lane), 1)));
+        tasks.extend(lanes(Lane::SourcePosts, 1));
+        tasks.push(tokio::spawn(source_checks::run(
+            processor.pool.clone(),
+            stopping.clone(),
+        )));
         if INGESTION.labeler_enabled {
             tasks.push(tokio::spawn(labels::run(
                 processor.pool.clone(),

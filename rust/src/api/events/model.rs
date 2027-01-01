@@ -103,6 +103,7 @@ pub struct EventRow {
     /// not be featured (`featurable_event!`), so it never tops up a featured row.
     pub title_svg: Option<String>,
     pub source_url: Option<String>,
+    pub source_gone: bool,
     pub category: Option<String>,
     pub club: Option<String>,
     pub ig_handle: Option<String>,
@@ -158,6 +159,9 @@ pub struct Event {
     /// not be featured (`featurable_event!`), so it never tops up a featured row.
     pub title_svg: Option<String>,
     pub source_url: Option<String>,
+    /// The page at `source_url` was taken down (`source_gone!`): the site says so and no
+    /// longer links to it.
+    pub source_gone: bool,
     pub category: Option<String>,
     pub club: Option<String>,
     pub club_logo_url: Option<String>,
@@ -267,6 +271,7 @@ pub fn hydrate(
         source_video_url: row.source_video_url,
         title_svg: row.title_svg,
         source_url: row.source_url,
+        source_gone: row.source_gone,
         category: row.category,
         club: row.club,
         club_logo_url,
@@ -322,6 +327,7 @@ pub struct EventSummaryResponse<'a> {
     pub source_video_url: &'a Option<String>,
     pub title_svg: &'a Option<String>,
     pub source_url: &'a Option<String>,
+    pub source_gone: bool,
     pub category: &'a Option<String>,
     pub club: &'a Option<String>,
     pub club_logo_url: &'a Option<String>,
@@ -374,6 +380,7 @@ pub struct EventResponse<'a> {
     pub is_directory_event: bool,
     pub school: &'a Option<String>,
     pub source_url: &'a Option<String>,
+    pub source_gone: bool,
     pub category: &'a Option<String>,
     pub club: &'a Option<String>,
     pub ig_handle: &'a Option<String>,
@@ -460,6 +467,7 @@ impl Event {
             source_video_url: &self.source_video_url,
             title_svg: &self.title_svg,
             source_url: &self.source_url,
+            source_gone: self.source_gone,
             category: &self.category,
             club: &self.club,
             club_logo_url: &self.club_logo_url,
@@ -507,6 +515,7 @@ impl Event {
             is_directory_event: self.is_directory_event,
             school: &self.school,
             source_url: &self.source_url,
+            source_gone: self.source_gone,
             category: &self.category,
             club: &self.club,
             ig_handle: &self.ig_handle,

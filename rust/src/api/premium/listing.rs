@@ -18,7 +18,7 @@ use super::model::{
 };
 use crate::api::cache_control;
 use crate::api::errors::ApiError;
-use crate::api::events::store::{events_by_ids, school_id, still_on_at};
+use crate::api::events::store::{events_by_ids, school_id, still_on_at, unlisted_event};
 use crate::api::pagination::{Paginated, Pagination};
 use crate::api::routes::positions::{
     OpenWindow, POSITION_COLUMNS, POSITION_JOINS, PositionResponse,
@@ -47,7 +47,7 @@ fn fraternity(name: &str) -> String {
     )
 }
 
-/// Career events `e` still on or ahead, as a `FROM` and `WHERE`, with their
+/// Career events `e` listed as still on or ahead, as a `FROM` and `WHERE`, with their
 /// labels `l`, school `s`, club `c` and next start `next.starts`.
 pub(super) fn career_events() -> String {
     format!(
@@ -58,8 +58,9 @@ pub(super) fn career_events() -> String {
          CROSS JOIN LATERAL (SELECT min(d.dtstart_utc) AS starts FROM public.event_dates d \
              WHERE d.event_id = e.id AND {}) next \
          WHERE l.kind = 'event' AND l.is_career AND NOT e.cancelled \
-             AND next.starts IS NOT NULL AND NOT {}",
+             AND next.starts IS NOT NULL AND NOT {} AND NOT {}",
         still_on_at("now()"),
+        unlisted_event!("e"),
         fraternity("coalesce(c.club_name, e.club)"),
     )
 }

@@ -25,6 +25,7 @@ pub mod processor;
 pub mod prompt;
 mod robots;
 pub mod schedule;
+pub mod source_checks;
 mod start_gg;
 mod stated_year;
 pub mod stop;

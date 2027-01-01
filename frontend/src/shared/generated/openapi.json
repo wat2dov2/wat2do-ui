@@ -11544,6 +11544,13 @@
             "type": "boolean",
             "description": "Someone runs the club on Wat2Do (an owner or a team), so it shows the verified check.",
             "default": false
+          },
+          "gone_links": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Which of `club_page`, `ig` and `discord` no longer lead anywhere\n(`ingestion::source_checks`); the site does not link to them."
           }
         }
       },
@@ -12545,6 +12552,12 @@
             ],
             "title": "Source Url"
           },
+          "source_gone": {
+            "type": "boolean",
+            "title": "Source Gone",
+            "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+            "default": false
+          },
           "category": {
             "anyOf": [
               {
@@ -12894,6 +12907,12 @@
             ],
             "title": "Source Url"
           },
+          "source_gone": {
+            "type": "boolean",
+            "title": "Source Gone",
+            "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+            "default": false
+          },
           "category": {
             "anyOf": [
               {
@@ -13224,6 +13243,12 @@
               }
             ],
             "title": "Source Url"
+          },
+          "source_gone": {
+            "type": "boolean",
+            "title": "Source Gone",
+            "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+            "default": false
           },
           "category": {
             "anyOf": [
@@ -17569,6 +17594,7 @@
           "id",
           "club_id",
           "source_url",
+          "source_gone",
           "is_active",
           "added_at",
           "updated_at",
@@ -17659,6 +17685,10 @@
           },
           "source_url": {
             "type": "string"
+          },
+          "source_gone": {
+            "type": "boolean",
+            "description": "The post was taken down, so the role is closed and the site no longer links to it."
           },
           "source_image_url": {
             "type": [

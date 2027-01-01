@@ -9,12 +9,15 @@
 //! clubs' Discord announcements once. `label-dry-run` shows what the Sonnet
 //! labeler would decide for recent (or chosen) events, and where it would put them on the map,
 //! without writing anything. `career-labels` reads what the career tier has not labelled yet.
+//! `source-checks` shows which sources are gone and what that hides, writing nothing.
 
 use clap::{Parser, Subcommand};
 use serde::Serialize;
 use wat2do::ingestion::processor::process_queue;
 use wat2do::ingestion::stop::Stop;
-use wat2do::ingestion::{career_labels, directories, discord, items, labels, post_sweep, schedule};
+use wat2do::ingestion::{
+    career_labels, directories, discord, items, labels, post_sweep, schedule, source_checks,
+};
 
 #[derive(Parser)]
 #[command(about = "Turn queued sources into events and positions")]
@@ -92,6 +95,14 @@ enum Command {
         /// JSON object a line. Safe to repeat
         #[arg(long, conflicts_with = "dry_run")]
         load: Option<std::path::PathBuf>,
+    },
+    /// Show where the source checks stand, every source that is missing or gone, and what
+    /// that hides or would hide, writing nothing
+    SourceChecks {
+        /// Also ask this many posts and this many pages whose turn it is next, and print
+        /// what each answers; the posts count toward what Instagram lets this address read
+        #[arg(long, default_value_t = 0)]
+        ask: usize,
     },
     /// Install both macOS LaunchAgents
     InstallSchedule,
@@ -228,6 +239,14 @@ async fn main() -> anyhow::Result<()> {
                 "enabled": wat2do::controlbox::PREMIUM.career_labels.enabled,
                 "labelled": career_labels::run_once(&pool).await?,
             }))
+        }
+        Command::SourceChecks { ask } => {
+            let pool = wat2do::db::connect_read_only(1).await?;
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&source_checks::dry_run(&pool, ask).await?)?
+            );
+            Ok(())
         }
         Command::InstallSchedule => schedule::install_schedule(&schedule::launchctl()?),
     }

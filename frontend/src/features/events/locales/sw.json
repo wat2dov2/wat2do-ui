@@ -141,6 +141,8 @@
     "aboutEvent": "Kuhusu tukio",
     "fetchingDetails": "Tunaleta maelezo...",
     "sourceUrl": "Linki ya chanzo",
+    "postTakenDown": "Klabu imeondoa chapisho lake kuhusu tukio hili.",
+    "pageTakenDown": "Ukurasa ambao tukio hili lilitangazwa umeondolewa.",
     "youreIn": "Tayari, umo!",
     "startingIn": "Linaanza baada ya",
     "startsIn": "Baada ya {{time}}",

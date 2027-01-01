@@ -136,6 +136,8 @@
     "aboutEvent": "Về sự kiện",
     "fetchingDetails": "Đang tải chi tiết...",
     "sourceUrl": "Nguồn",
+    "postTakenDown": "Câu lạc bộ đã gỡ bài đăng về sự kiện này.",
+    "pageTakenDown": "Trang đăng sự kiện này đã bị gỡ.",
     "youreIn": "Bạn đã có chỗ!",
     "startingIn": "Bắt đầu sau",
     "startsIn": "Còn {{time}}",

@@ -141,6 +141,8 @@
     "aboutEvent": "Sou evènman an",
     "fetchingDetails": "N ap chèche detay yo...",
     "sourceUrl": "Lyen sous la",
+    "postTakenDown": "Klib la retire piblikasyon li sou evènman sa a.",
+    "pageTakenDown": "Yo retire paj kote evènman sa a te anonse a.",
     "youreIn": "Ou ladan l!",
     "startingIn": "Ap kòmanse nan",
     "startsIn": "Ap kòmanse nan {{time}}",

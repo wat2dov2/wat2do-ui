@@ -136,6 +136,8 @@
     "aboutEvent": "活動資訊",
     "fetchingDetails": "載入緊詳情…",
     "sourceUrl": "來源連結",
+    "postTakenDown": "學會已經刪除咗呢個活動嘅帖文。",
+    "pageTakenDown": "登呢個活動嘅網頁已經刪除咗。",
     "youreIn": "搞掂，到時見！",
     "startingIn": "距離開始仲有",
     "startsIn": "{{time}}後開始",

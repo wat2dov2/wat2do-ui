@@ -21,6 +21,7 @@ use super::{
     Addressing, LinkSettings, Outcome, Recipient, Stats, load_recipients, preferences,
     python_isoformat,
 };
+use crate::api::events::store::unlisted_event;
 use crate::constants::NOTIFICATION_TYPE_EVENT_REMINDER;
 use crate::controlbox::EVENT_REMINDER;
 use crate::email::{EmailMessage, InlineImage, layout};
@@ -106,15 +107,16 @@ async fn load_due_reminders(
     window_start: DateTime<Utc>,
     window_end: DateTime<Utc>,
 ) -> Result<Vec<DueReminder>> {
-    let rows: Vec<DueRow> = sqlx::query_as(
+    let rows: Vec<DueRow> = sqlx::query_as(concat!(
         "SELECT g.user_id, g.event_date_id, d.dtstart_utc, d.dtend_utc, \
          e.id, e.title, e.location, e.source_image_url \
          FROM public.user_going_events g \
          JOIN public.event_dates d ON d.event_id = g.event_id AND d.id = g.event_date_id \
          JOIN public.events e ON e.id = g.event_id \
-         WHERE d.dtstart_utc >= $1 AND d.dtstart_utc < $2 AND NOT e.cancelled \
-         ORDER BY g.event_date_id, g.user_id",
-    )
+         WHERE d.dtstart_utc >= $1 AND d.dtstart_utc < $2 AND NOT e.cancelled AND NOT ",
+        unlisted_event!("e"),
+        " ORDER BY g.event_date_id, g.user_id",
+    ))
     .bind(window_start)
     .bind(window_end)
     .fetch_all(pool)
@@ -352,5 +354,65 @@ mod tests {
             target_id(&reminder),
             "22222222-2222-2222-2222-222222222222:2026-05-01T15:00:00+00:00"
         );
+    }
+}
+
+#[cfg(test)]
+mod database_tests {
+    use super::*;
+    use crate::api::test_database::database;
+
+    #[tokio::test]
+    async fn nobody_is_reminded_of_an_event_whose_post_was_taken_down() {
+        let Some(db) = database() else { return };
+        let user = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO public.users (id, email, auth_id) \
+             VALUES ($1, $1::text || '@example.edu', $1::text)",
+        )
+        .bind(user)
+        .execute(&db)
+        .await
+        .unwrap();
+        for (name, by) in [
+            ("there", "instagram_scraper"),
+            ("gone", "instagram_scraper"),
+            ("gone", "manual"),
+        ] {
+            sqlx::query(
+                "WITH event AS (INSERT INTO public.events (title, location, club, school_id, \
+                         source_url, ingestion_source) \
+                     SELECT $1 || ' ' || $2, 'SLC', 'Chess Club', id, $1 || $3, $2 \
+                     FROM public.schools WHERE slug = 'uwaterloo' RETURNING id), \
+                 night AS (INSERT INTO public.event_dates (event_id, dtstart_utc) \
+                     SELECT id, now() + interval '1 hour' FROM event RETURNING id, event_id) \
+                 INSERT INTO public.user_going_events (user_id, event_id, event_date_id) \
+                 SELECT $3::uuid, event_id, id FROM night",
+            )
+            .bind(name)
+            .bind(by)
+            .bind(user.to_string())
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+        sqlx::query(
+            "INSERT INTO public.source_checks (url, kind, missing_since, gone_at) \
+             VALUES ('gone' || $1, 'post', now(), now())",
+        )
+        .bind(user.to_string())
+        .execute(&db)
+        .await
+        .unwrap();
+        let now = Utc::now();
+        let mut titles: Vec<String> = load_due_reminders(&db, now, now + Duration::hours(2))
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|reminder| reminder.user_id == user)
+            .map(|reminder| reminder.event.title)
+            .collect();
+        titles.sort();
+        assert_eq!(titles, ["gone manual", "there instagram_scraper"]);
     }
 }

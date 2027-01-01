@@ -21,7 +21,7 @@ use super::email_images::email_image;
 use super::inbox::{Notice, NotificationDetails, NotificationKind};
 use super::rendering::{self, CardMedia, Event, EventCard, PositionCard};
 use super::{Addressing, LinkSettings, Outcome, Recipient, Stats, load_recipients, preferences};
-use crate::api::events::store::campus_event_kept_out;
+use crate::api::events::store::{campus_event_kept_out, source_gone, unlisted_event};
 use crate::constants::{NOTIFICATION_STATUS_SENT, NOTIFICATION_TYPE_MORNING_EMAIL};
 use crate::controlbox::{EMAIL_DELIVERY, MORNING_EMAIL};
 use crate::email::{EmailMessage, InlineImage, layout};
@@ -172,7 +172,9 @@ type EventRow = (
 );
 
 /// Uncancelled events added in the window that still have an occurrence ahead,
-/// the campus's own left out ([`campus_event_kept_out`]), newest first, each carrying its earliest upcoming occurrence.
+/// the campus's own ([`campus_event_kept_out`]) and those whose source is gone
+/// ([`unlisted_event`]) left out, newest first, each carrying its earliest upcoming
+/// occurrence.
 async fn load_new_events(
     pool: &PgPool,
     school_id: i32,
@@ -185,6 +187,8 @@ async fn load_new_events(
          WHERE e.school_id = $1 AND NOT e.cancelled AND e.added_at > $2 AND e.added_at <= $3 \
          AND NOT ",
         campus_event_kept_out!("e"),
+        " AND NOT ",
+        unlisted_event!("e"),
         " ORDER BY e.added_at DESC, e.id"
     ))
     .bind(school_id)
@@ -244,20 +248,22 @@ type PositionRow = (
     Option<String>,
 );
 
-/// Active positions added in the window, newest first.
+/// Active positions added in the window whose post is still up, newest first.
 async fn load_new_positions(
     pool: &PgPool,
     school_id: i32,
     window_start: DateTime<Utc>,
     now: DateTime<Utc>,
 ) -> Result<Vec<NewItem<PositionCard>>> {
-    let rows: Vec<PositionRow> = sqlx::query_as(
+    let rows: Vec<PositionRow> = sqlx::query_as(concat!(
         "SELECT p.id, p.title, p.source_url, p.source_image_url, p.deadline_at, p.deadline_date, \
          c.club_name, c.logo_url \
          FROM public.positions p LEFT JOIN public.clubs c ON c.id = p.club_id \
          WHERE p.school_id = $1 AND p.is_active AND p.added_at > $2 AND p.added_at <= $3 \
-         ORDER BY p.added_at DESC, p.id",
-    )
+         AND NOT ",
+        source_gone!("p"),
+        " ORDER BY p.added_at DESC, p.id",
+    ))
     .bind(school_id)
     .bind(window_start)
     .bind(now)
@@ -919,5 +925,58 @@ mod database_tests {
             clubs.sort();
             assert_eq!(clubs, listed, "open: {open}");
         }
+    }
+    #[tokio::test]
+    async fn an_event_or_a_role_whose_post_was_taken_down_is_not_sent() {
+        let Some(db) = database() else { return };
+        let tag = Uuid::new_v4().simple().to_string();
+        let school: i32 = sqlx::query_scalar(
+            "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
+                 url_with_semester_dates) \
+             VALUES ($1, $1, 'America/Toronto', '#000000', '#ffffff', 'https://example.com') \
+             RETURNING id",
+        )
+        .bind(format!("gone-{}", &tag[..12]))
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        for name in ["there", "gone"] {
+            sqlx::query(
+                "WITH host AS (INSERT INTO public.clubs (club_name, school_id, status) \
+                     VALUES ($1 || $2, $3, 'approved') RETURNING id), \
+                 event AS (INSERT INTO public.events (title, location, club, club_id, school_id, \
+                         source_url, ingestion_source) \
+                     SELECT $1, 'SLC', $1, id, $3, $1 || $2, 'instagram_scraper' FROM host \
+                     RETURNING id), \
+                 role AS (INSERT INTO public.positions (club_id, school_id, title, description, \
+                         position_type, source_url) \
+                     SELECT id, $3, $1, 'Help out', 'general', $1 || $2 FROM host) \
+                 INSERT INTO public.event_dates (event_id, dtstart_utc) \
+                 SELECT id, now() + interval '2 days' FROM event",
+            )
+            .bind(name)
+            .bind(&tag)
+            .bind(school)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+        sqlx::query(
+            "INSERT INTO public.source_checks (url, kind, missing_since, gone_at) \
+             VALUES ('gone' || $1, 'post', now(), now())",
+        )
+        .bind(&tag)
+        .execute(&db)
+        .await
+        .unwrap();
+        let now = Utc::now() + Duration::minutes(1);
+        let since = now - Duration::days(1);
+        let events = load_new_events(&db, school, since, now).await.unwrap();
+        let roles = load_new_positions(&db, school, since, now).await.unwrap();
+        let there = Some(format!("there{tag}"));
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].source_url, there);
+        assert_eq!(roles.len(), 1);
+        assert_eq!(roles[0].source_url, there);
     }
 }

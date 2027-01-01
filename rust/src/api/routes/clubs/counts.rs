@@ -11,7 +11,7 @@ use super::{club_id, managed_club, open_position_count};
 use crate::api::AppState;
 use crate::api::auth::DbUser;
 use crate::api::errors::ApiError;
-use crate::api::events::store::{hosted_by, not_ended_sql};
+use crate::api::events::store::{hosted_by, upcoming_sql};
 use crate::api::routes::positions::OpenWindow;
 use crate::api::validation::PathParams;
 use crate::db::read_with_retry;
@@ -34,7 +34,7 @@ pub async fn club_counts(db: &sqlx::PgPool, club: i64) -> Result<ClubCounts, Api
                 {} AS open_positions, \
                 (SELECT count(*) FROM public.club_members m WHERE m.club_id = $1) AS members",
         hosted_by("$1"),
-        not_ended_sql(),
+        upcoming_sql(),
         open_position_count("$1::int4", "$2", "$3"),
     );
     let open = OpenWindow::now();

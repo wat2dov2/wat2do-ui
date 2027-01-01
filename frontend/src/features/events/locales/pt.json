@@ -137,6 +137,8 @@
     "aboutEvent": "Sobre o evento",
     "fetchingDetails": "Buscando detalhes...",
     "sourceUrl": "Link de origem",
+    "postTakenDown": "O clube removeu a publicação sobre este evento.",
+    "pageTakenDown": "A página onde este evento foi anunciado foi removida.",
     "youreIn": "Tudo certo!",
     "startingIn": "Começa em",
     "startsIn": "Em {{time}}",

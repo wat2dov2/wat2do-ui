@@ -141,6 +141,8 @@
     "aboutEvent": "Over het event",
     "fetchingDetails": "Gegevens laden…",
     "sourceUrl": "Link naar bron",
+    "postTakenDown": "De club heeft het bericht over dit event verwijderd.",
+    "pageTakenDown": "De pagina waarop dit event stond, is verwijderd.",
     "youreIn": "Je bent erbij!",
     "startingIn": "Begint over",
     "startsIn": "Begint over {{time}}",

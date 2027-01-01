@@ -2081,6 +2081,12 @@
           ],
           "title": "Source Url"
         },
+        "source_gone": {
+          "type": "boolean",
+          "title": "Source Gone",
+          "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+          "default": false
+        },
         "category": {
           "anyOf": [
             {
@@ -2430,6 +2436,12 @@
           ],
           "title": "Source Url"
         },
+        "source_gone": {
+          "type": "boolean",
+          "title": "Source Gone",
+          "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+          "default": false
+        },
         "category": {
           "anyOf": [
             {
@@ -2760,6 +2772,12 @@
             }
           ],
           "title": "Source Url"
+        },
+        "source_gone": {
+          "type": "boolean",
+          "title": "Source Gone",
+          "description": "The page at `source_url` was taken down: the site says so and no longer links to it",
+          "default": false
         },
         "category": {
           "anyOf": [

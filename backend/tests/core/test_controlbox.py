@@ -570,6 +570,39 @@ def test_invalid_post_sweep_controls_are_rejected(tmp_path: Path, patch, message
         load_controlbox(path)
 
 
+def test_every_listed_source_is_asked_twice_a_week_within_the_sweeps_patience() -> None:
+    checks = controlbox.source_checks
+    # Tony 2027-01-01: "every like twice per week".
+    assert checks.recheck_hours <= 84
+    assert checks.confirm_after_hours >= 12
+    # 3,205 listed posts (2027-01-01) get their turn in time even if the post sweep sees
+    # none of them, at about a tenth of the sweep's own pace.
+    assert 3_205 / checks.posts_per_hour <= checks.recheck_hours
+    assert checks.posts_per_hour <= 45
+    # 3 of 90 listed posts were gone in a sample: up to 9.4 % with 95 % confidence.
+    assert 0.094 <= checks.guard_max_missing_share <= 0.12
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"confirm_after_hours": 6}, "confirm_after_hours"),
+        ({"recheck_hours": 24, "confirm_after_hours": 24}, "before its next turn"),
+        ({"past_posts_per_hour": 90}, "no faster than listed ones"),
+        ({"guard_max_missing_share": 0.5}, "guard_max_missing_share"),
+        ({"guard_min_answers": 0}, "guard_min_answers"),
+        ({"page_delay_seconds": 0}, "page_delay_seconds"),
+    ],
+)
+def test_source_checks_that_could_hide_what_is_there_are_rejected(
+    tmp_path: Path, patch, message
+) -> None:
+    path = _write_control(tmp_path, "source_checks", lambda payload: payload.update(patch))
+
+    with pytest.raises(ValidationError, match=message):
+        load_controlbox(path)
+
+
 @pytest.mark.parametrize(
     ("patch", "message"),
     [

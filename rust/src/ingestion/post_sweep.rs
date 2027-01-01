@@ -23,6 +23,10 @@
 //! built again every `relist_minutes`, and a refused read is given back to be read first
 //! once reads resume.
 //!
+//! What a read shows of the sources Wat2Do lists goes to `source_checks`: which of its
+//! listed posts are in the grid, which should be and are not, and whether the account is
+//! still there.
+//!
 //! Every post a read sees in its window is remembered once, with when the sweep first saw
 //! it (`public.instagram_post_sweep_sightings`), and every hour's reads, outcomes and
 //! refusals are counted (`public.instagram_post_sweep_hours`), so the maintenance report
@@ -65,9 +69,10 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 
 use super::club_logos::normalize_handle;
-use super::fetch::{GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
+use super::fetch::{Grid, GridPost, fetch_profile_posts, profile_renderer, serves_profiles};
 use super::items::{queue_instagram, shortcode};
 use super::older_posts::{may_name_its_day_on_the_poster, may_still_come};
+use super::source_checks;
 use crate::controlbox::{
     INGESTION, PostSweepControl, PostSweepNight, PostSweepStep, post_sweep as controls,
 };
@@ -329,7 +334,13 @@ impl PostSweep {
 /// error that is `FetchBlocked` (`club_logos::is_blocked`) is Instagram refusing reads.
 pub async fn read_handle(pool: &PgPool, due: &Due) -> Result<Read> {
     let posts = match fetch_profile_posts(&due.handle).await {
-        Ok(Some(posts)) => posts,
+        Ok(Some(grid)) => {
+            source_checks::read_by_sweep(pool, &due.handle, &due.school, &grid).await;
+            match grid {
+                Grid::Posts(posts) => posts,
+                Grid::Gone => Vec::new(),
+            }
+        }
         Ok(None) => return Ok(Read::NotRendered),
         // Instagram serves profiles: only this handle has none to show logged out.
         Err(_) if serves_profiles().await => return Ok(Read::NoPublicProfile),

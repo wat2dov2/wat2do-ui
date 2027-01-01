@@ -104,6 +104,11 @@ pub struct ClubResponse {
     #[schema(default = false)]
     #[serde(default)]
     pub verified: bool,
+    /// Which of `club_page`, `ig` and `discord` no longer lead anywhere
+    /// (`ingestion::source_checks`); the site does not link to them.
+    #[schema(required = false)]
+    #[serde(default)]
+    pub gone_links: Vec<String>,
 }
 
 /// What a review makes of a club.
@@ -185,12 +190,16 @@ impl Computed {
     };
 }
 
-/// The stored columns of every club read, and whether it is claimed, for clubs `c`.
+/// The stored columns of every club read, whether it is claimed and which of its links
+/// are gone, for clubs `c`.
 const CLUB_FIELDS: &str = concat!(
     "c.id, c.club_name, c.status, c.categories, c.club_page, c.ig, ",
     "c.discord, c.club_type, c.logo_url, c.created_at, c.submitted_by_email, ",
     crate::api::events::store::claimed_club!("c"),
-    " AS verified"
+    " AS verified, ARRAY(SELECT link.name FROM (VALUES ('club_page', c.club_page::text), ",
+    "('ig', 'https://www.instagram.com/' || public.club_handle_key(c.ig) || '/'), ",
+    "('discord', c.discord::text)) AS link(name, url) ",
+    "JOIN public.source_checks sc ON sc.url = link.url AND sc.gone_at IS NOT NULL) AS gone_links"
 );
 
 /// The columns `ClubResponse::from_row` reads (and, with `owner`,
@@ -249,6 +258,7 @@ impl ClubResponse {
                 Err(error) => return Err(error),
             },
             verified: row.try_get("verified")?,
+            gone_links: row.try_get("gone_links")?,
         })
     }
 }

@@ -141,6 +141,8 @@
     "aboutEvent": "Etkinlik hakkında",
     "fetchingDetails": "Bilgiler yükleniyor…",
     "sourceUrl": "Kaynak linki",
+    "postTakenDown": "Kulüp bu etkinlikle ilgili gönderisini kaldırdı.",
+    "pageTakenDown": "Bu etkinliğin duyurulduğu sayfa kaldırıldı.",
     "youreIn": "Katılıyorsun!",
     "startingIn": "Başlamasına kalan",
     "startsIn": "{{time}} sonra",

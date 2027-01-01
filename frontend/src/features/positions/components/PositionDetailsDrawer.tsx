@@ -76,7 +76,7 @@ export function PositionDetailsDrawer({
     () => (position ? formatPositionDeadline(position, i18n.language, getSchoolTimezone(position.school)) : null),
     [i18n.language, position, getSchoolTimezone],
   );
-  const sourceHref = sanitizeHref(position?.source_url ?? "");
+  const sourceHref = position?.source_gone ? "" : sanitizeHref(position?.source_url);
   const index = positions.findIndex((item) => item.id === position?.id);
   const previous = index > 0 ? positions[index - 1] : undefined;
   const next = index >= 0 ? positions[index + 1] : undefined;

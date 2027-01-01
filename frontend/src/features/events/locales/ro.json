@@ -146,6 +146,8 @@
     "aboutEvent": "Despre eveniment",
     "fetchingDetails": "Se încarcă detaliile…",
     "sourceUrl": "Link sursă",
+    "postTakenDown": "Clubul și-a șters postarea despre acest eveniment.",
+    "pageTakenDown": "Pagina pe care era anunțat acest eveniment a fost ștearsă.",
     "youreIn": "Gata, participi!",
     "startingIn": "Începe peste",
     "startsIn": "Începe peste {{time}}",

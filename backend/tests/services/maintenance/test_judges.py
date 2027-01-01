@@ -1328,6 +1328,92 @@ def test_title_svg_readings_come_from_the_workers_status_file(tmp_path, monkeypa
     ]
 
 
+def _source_checks(age: float = 20, **changes) -> judges.Check:
+    def kind(**numbers):
+        return {
+            "last_asked_at": "2026-11-26T10:00:00Z",
+            "asked": 300,
+            "unclear": 5,
+            "waiting": 4,
+            "held": 0,
+            "gone": 12,
+            "gone_today": 1,
+            "due": 40,
+            "overdue": 0,
+            "hold": None,
+            **numbers,
+        }
+
+    status = {
+        "hide_gone": True,
+        "kinds": {name: kind(**changes.pop(name, {})) for name in ("post", "account", "page")},
+        "broken_hosts": [],
+        "gone_accounts": [],
+        **changes,
+    }
+    return judges.source_checks({"enabled": True, "age_minutes": age, "status": status}, CONTROL)
+
+
+def test_source_checks_that_keep_up_are_green_and_name_the_clubs_without_an_account():
+    club = {"club": "Ski Club", "school": "sfu", "handle": "sfu.ski", "note": None}
+    renamed = {**club, "handle": "sfu.polyglots", "note": "renamed to @sfu.languages"}
+    check = _source_checks(gone_accounts=[renamed, *[club] * 12])
+    assert check.status == "green"
+    assert "posts: 300 asked in 24 h, 4 missing once, 12 gone (1 today)" in check.summary
+    assert "@sfu.polyglots (Ski Club, sfu, renamed to @sfu.languages)" in check.summary
+    assert "and 3 more" in check.summary
+
+
+def test_source_checks_that_stopped_or_fell_behind_are_not_green():
+    nothing = {"enabled": True, "age_minutes": None, "status": None}
+    assert judges.source_checks(nothing, CONTROL).status == "red"
+    off = {**nothing, "enabled": False}
+    assert judges.source_checks(off, CONTROL).status == "yellow"
+    assert _source_checks(CONTROL.source_checks_status_max_minutes + 1).status == "red"
+    assert _source_checks(post={"asked": 0}).status == "red"
+    assert _source_checks(page={"asked": 0}).status == "red"
+    assert _source_checks(post={"asked": 0, "due": 0}).status == "green"
+    just_started = {"asked": 0, "last_asked_at": None}
+    assert _source_checks(post=just_started).status == "yellow"
+    late = {"overdue": CONTROL.source_checks_overdue_yellow}
+    assert _source_checks(page=late).status == "yellow"
+    assert _source_checks(post={"overdue": CONTROL.source_checks_overdue_red}).status == "red"
+
+
+def test_source_checks_that_see_too_much_gone_hide_nothing_and_say_so():
+    held = _source_checks(post={"held": 90, "hold": "too many missing"})
+    assert held.status == "red"
+    assert "90 posts look gone, too many at once" in held.summary
+    assert _source_checks(page={"held": 2, "hold": "too few answers"}).status == "yellow"
+    assert _source_checks(page={"held": 0, "hold": "too few answers"}).status == "green"
+    assert _source_checks(post={"unclear": 200}).status == "red"
+    host = {"host": "kennesaw.campuslabs.com", "live": 1, "missing": 9}
+    moved = _source_checks(broken_hosts=[host])
+    assert moved.status == "yellow"
+    assert "kennesaw.campuslabs.com (9 of 10)" in moved.summary
+    off = _source_checks(hide_gone=False, post={"held": 7})
+    assert off.status == "yellow"
+    assert "7 sources gone twice are still shown" in off.summary
+
+
+def test_source_check_readings_come_from_the_processors_status_file(tmp_path, monkeypatch):
+    import json
+
+    monkeypatch.setattr(readings, "STATE", tmp_path)
+    (tmp_path / "ingestion").mkdir()
+    context = SimpleNamespace(now=NOW)
+    assert readings.source_checks(context) == {
+        "enabled": True,
+        "age_minutes": None,
+        "status": None,
+    }
+    status = {"checked_at": (NOW - timedelta(minutes=10)).isoformat().replace("+00:00", "Z")}
+    (tmp_path / "ingestion/source_checks.json").write_text(json.dumps(status))
+    reading = readings.source_checks(context)
+    assert round(reading["age_minutes"]) == 10
+    assert reading["status"] == status
+
+
 def test_a_resting_account_shows_as_yellow_sittings():
     check = judges.sittings(
         {
