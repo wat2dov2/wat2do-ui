@@ -132,15 +132,33 @@
     "change": "Change cookie choice"
   },
   "siteMessage": {
-    "open": "Ask Wat2Do",
-    "title": "Ask Wat2Do",
-    "prompt": "Hi! Ask me what's on, about a club, or about Wat2Do. I'm an AI, and the team reads along.",
+    "open": "Ask Minnie",
+    "title": "Ask Minnie",
+    "name": "Minnie",
+    "prompt": "Hi, I'm Minnie! Ask me what's on, about a club, or about Wat2Do. I'm an AI, and the team reads along.",
     "placeholder": "Ask anything",
     "send": "Send",
     "received": "Thanks, we got it! A person will take a look.",
     "leaveEmail": "Type your email here if you want a reply.",
-    "aiHelper": "AI helper",
-    "writing": "The AI helper is writing"
+    "writing": "Minnie is writing an answer",
+    "steps": {
+      "sending": "Sending",
+      "reading": "Reading your message",
+      "searchingEvents": "Searching events",
+      "searchingEventsFor": "Searching events for {{about}}",
+      "searchingClubs": "Searching clubs",
+      "searchingClubsFor": "Searching clubs for {{about}}",
+      "searchingPositions": "Searching positions",
+      "searchingPositionsFor": "Searching positions for {{about}}",
+      "foundEvents": "Found {{count}} event",
+      "foundEvents_other": "Found {{count}} events",
+      "foundClubs": "Found {{count}} club",
+      "foundClubs_other": "Found {{count}} clubs",
+      "foundPositions": "Found {{count}} position",
+      "foundPositions_other": "Found {{count}} positions",
+      "foundNothing": "Nothing found",
+      "writing": "Writing"
+    }
   },
   "modals": {
     "welcome": {

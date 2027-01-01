@@ -135,15 +135,36 @@
     "change": "Baguhin ang pinili sa cookie"
   },
   "siteMessage": {
-    "open": "Tanungin ang Wat2Do",
-    "title": "Tanungin ang Wat2Do",
-    "prompt": "Hi! Tanungin mo ako kung anong meron, tungkol sa isang club, o tungkol sa Wat2Do. AI ako, at binabasa rin ng team ang mga mensahe.",
+    "open": "Tanungin si Minnie",
+    "title": "Tanungin si Minnie",
+    "name": "Minnie",
+    "prompt": "Hi, ako si Minnie! Tanungin mo ako kung anong meron, tungkol sa isang club, o tungkol sa Wat2Do. AI ako, at binabasa rin ng team ang mga mensahe.",
     "placeholder": "Magtanong ng kahit ano",
     "send": "Ipadala",
     "received": "Salamat, natanggap namin! May taong titingin dito.",
     "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
-    "aiHelper": "AI helper",
-    "writing": "Nagsusulat ang AI helper"
+    "writing": "Nagsusulat si Minnie ng sagot",
+    "steps": {
+      "sending": "Ipinapadala",
+      "reading": "Binabasa ang mensahe mo",
+      "searchingEvents": "Naghahanap ng mga event",
+      "searchingEventsFor": "Naghahanap ng mga event: {{about}}",
+      "searchingClubs": "Naghahanap ng mga club",
+      "searchingClubsFor": "Naghahanap ng mga club: {{about}}",
+      "searchingPositions": "Naghahanap ng mga posisyon",
+      "searchingPositionsFor": "Naghahanap ng mga posisyon: {{about}}",
+      "foundEvents": "{{count}} event ang nahanap",
+      "foundEvents_one": "{{count}} event ang nahanap",
+      "foundEvents_other": "{{count}} event ang nahanap",
+      "foundClubs": "{{count}} club ang nahanap",
+      "foundClubs_one": "{{count}} club ang nahanap",
+      "foundClubs_other": "{{count}} club ang nahanap",
+      "foundPositions": "{{count}} posisyon ang nahanap",
+      "foundPositions_one": "{{count}} posisyon ang nahanap",
+      "foundPositions_other": "{{count}} posisyon ang nahanap",
+      "foundNothing": "Walang nahanap",
+      "writing": "Nagsusulat"
+    }
   },
   "modals": {
     "welcome": {

@@ -138,15 +138,39 @@
     "change": "Mudar minha escolha de cookies"
   },
   "siteMessage": {
-    "open": "Pergunte ao Wat2Do",
-    "title": "Pergunte ao Wat2Do",
-    "prompt": "Oi! Pergunte o que está rolando, sobre um clube ou sobre o Wat2Do. Sou uma IA, e a equipe também lê as mensagens.",
+    "open": "Pergunte à Minnie",
+    "title": "Pergunte à Minnie",
+    "name": "Minnie",
+    "prompt": "Oi, eu sou a Minnie! Pergunte o que está rolando, sobre um clube ou sobre o Wat2Do. Sou uma IA, e a equipe também lê as mensagens.",
     "placeholder": "Pergunte o que quiser",
     "send": "Enviar",
     "received": "Obrigado, recebemos! Uma pessoa vai dar uma olhada.",
     "leaveEmail": "Digite seu e-mail aqui se quiser uma resposta.",
-    "aiHelper": "Assistente de IA",
-    "writing": "O assistente de IA está escrevendo"
+    "writing": "A Minnie está escrevendo uma resposta",
+    "steps": {
+      "sending": "Enviando",
+      "reading": "Lendo sua mensagem",
+      "searchingEvents": "Buscando eventos",
+      "searchingEventsFor": "Buscando eventos: {{about}}",
+      "searchingClubs": "Buscando clubes",
+      "searchingClubsFor": "Buscando clubes: {{about}}",
+      "searchingPositions": "Buscando vagas",
+      "searchingPositionsFor": "Buscando vagas: {{about}}",
+      "foundEvents": "{{count}} evento encontrado",
+      "foundEvents_one": "{{count}} evento encontrado",
+      "foundEvents_many": "{{count}} eventos encontrados",
+      "foundEvents_other": "{{count}} eventos encontrados",
+      "foundClubs": "{{count}} clube encontrado",
+      "foundClubs_one": "{{count}} clube encontrado",
+      "foundClubs_many": "{{count}} clubes encontrados",
+      "foundClubs_other": "{{count}} clubes encontrados",
+      "foundPositions": "{{count}} vaga encontrada",
+      "foundPositions_one": "{{count}} vaga encontrada",
+      "foundPositions_many": "{{count}} vagas encontradas",
+      "foundPositions_other": "{{count}} vagas encontradas",
+      "foundNothing": "Nada encontrado",
+      "writing": "Escrevendo"
+    }
   },
   "modals": {
     "welcome": {

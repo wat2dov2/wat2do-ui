@@ -135,15 +135,36 @@
     "change": "Αλλαγή επιλογής για τα cookies"
   },
   "siteMessage": {
-    "open": "Ρώτα το Wat2Do",
-    "title": "Ρώτα το Wat2Do",
-    "prompt": "Γεια! Ρώτα με τι εκδηλώσεις έχει, για κάποια ομάδα ή για το Wat2Do. Είμαι AI, και τα μηνύματα τα διαβάζουν και οι άνθρωποι του Wat2Do.",
+    "open": "Ρώτα τη Minnie",
+    "title": "Ρώτα τη Minnie",
+    "name": "Minnie",
+    "prompt": "Γεια, είμαι η Minnie! Ρώτα με τι εκδηλώσεις έχει, για κάποια ομάδα ή για το Wat2Do. Είμαι AI, και τα μηνύματα τα διαβάζουν και οι άνθρωποι του Wat2Do.",
     "placeholder": "Ρώτα ό,τι θέλεις",
     "send": "Στείλε",
     "received": "Ευχαριστούμε, το λάβαμε! Θα του ρίξει μια ματιά ένας άνθρωπος.",
     "leaveEmail": "Γράψε εδώ το email σου αν θέλεις απάντηση.",
-    "aiHelper": "Βοηθός AI",
-    "writing": "Ο βοηθός AI γράφει"
+    "writing": "Η Minnie γράφει απάντηση",
+    "steps": {
+      "sending": "Στέλνουμε",
+      "reading": "Διαβάζω το μήνυμά σου",
+      "searchingEvents": "Ψάχνω εκδηλώσεις",
+      "searchingEventsFor": "Ψάχνω εκδηλώσεις: {{about}}",
+      "searchingClubs": "Ψάχνω ομάδες",
+      "searchingClubsFor": "Ψάχνω ομάδες: {{about}}",
+      "searchingPositions": "Ψάχνω θέσεις",
+      "searchingPositionsFor": "Ψάχνω θέσεις: {{about}}",
+      "foundEvents": "Βρέθηκε {{count}} εκδήλωση",
+      "foundEvents_one": "Βρέθηκε {{count}} εκδήλωση",
+      "foundEvents_other": "Βρέθηκαν {{count}} εκδηλώσεις",
+      "foundClubs": "Βρέθηκε {{count}} ομάδα",
+      "foundClubs_one": "Βρέθηκε {{count}} ομάδα",
+      "foundClubs_other": "Βρέθηκαν {{count}} ομάδες",
+      "foundPositions": "Βρέθηκε {{count}} θέση",
+      "foundPositions_one": "Βρέθηκε {{count}} θέση",
+      "foundPositions_other": "Βρέθηκαν {{count}} θέσεις",
+      "foundNothing": "Δεν βρέθηκε τίποτα",
+      "writing": "Γράφω"
+    }
   },
   "modals": {
     "welcome": {

@@ -3,6 +3,7 @@
 //! own, never one the AI names. The prompt was tested with this order, these
 //! limits and these lines.
 
+use std::collections::HashSet;
 use std::fmt;
 use std::sync::LazyLock;
 
@@ -59,10 +60,28 @@ pub struct Search {
     role_type: RoleType,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+impl Search {
+    pub fn listing(&self) -> Listing {
+        self.listing
+    }
+
+    pub fn words(&self) -> &str {
+        &self.words
+    }
+
+    /// The first and last day it asks for, where it names one.
+    pub fn days(&self) -> (Option<NaiveDate>, Option<NaiveDate>) {
+        let named = |text| day(text).ok().flatten();
+        (named(&self.from), named(&self.to))
+    }
+}
+
+// What a search looks through.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
-enum Listing {
+#[schema(as = SiteMessageListing)]
+pub enum Listing {
     Events,
     Clubs,
     Roles,
@@ -120,29 +139,28 @@ impl fmt::Display for Search {
     }
 }
 
-/// An open role the answer names.
-#[derive(Debug, Clone, PartialEq, Serialize, ToSchema)]
-pub struct SiteMessagePosition {
-    pub id: i64,
-    pub title: String,
-    #[schema(required)]
-    pub club: Option<String>,
-}
-
 /// What a search found: the lines the AI reads and the listings they number.
 #[derive(Debug, Default)]
 pub struct Found {
+    /// How many listings of the kind it looked for match, also past the lines.
+    pub count: usize,
     pub lines: String,
     pub events: Vec<i64>,
-    pub positions: Vec<SiteMessagePosition>,
+    pub positions: Vec<i64>,
     /// The titles and clubs in the lines, which can look like a link ("WAT.ai").
     pub names: Vec<String>,
 }
 
 impl Found {
-    pub fn nothing(why: impl Into<String>) -> Self {
+    fn nothing(why: impl Into<String>) -> Self {
+        Self::listings(0, why)
+    }
+
+    /// `count` listings, before their lines.
+    fn listings(count: usize, headline: impl Into<String>) -> Self {
         Self {
-            lines: why.into(),
+            count,
+            lines: headline.into(),
             ..Self::default()
         }
     }
@@ -342,7 +360,13 @@ async fn events(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>
     if hits.is_empty() {
         return Ok(Found::nothing("Nothing found."));
     }
-    let mut found = Found::nothing(format!("{} found", hits.len()));
+    // A weekly event is one event, however many of its dates match.
+    let count = hits
+        .iter()
+        .map(|hit| hit.2.id)
+        .collect::<HashSet<_>>()
+        .len();
+    let mut found = Found::listings(count, format!("{} found", hits.len()));
     if hits.len() > shown {
         found.lines += &format!(", showing {shown}: narrow the dates or words for the rest");
         hits.truncate(shown);
@@ -490,7 +514,7 @@ async fn clubs(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>)
         )));
     };
     hits.retain(|hit| hit.0 >= best * CLUB_CLOSE_TO_BEST);
-    let mut found = Found::nothing(format!("{} of {total} clubs match", hits.len()));
+    let mut found = Found::listings(hits.len(), format!("{} of {total} clubs match", hits.len()));
     hits.truncate(CLUBS);
     let ids: Vec<i32> = hits.iter().map(|(_, club)| club.id).collect();
     let events = listed_events(db, school, Some(&ids)).await?;
@@ -591,17 +615,13 @@ async fn roles(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>)
     hits.sort_by(|a, b| b.0.total_cmp(&a.0));
     let total = hits.len();
     hits.truncate(ROLES);
-    let mut found = Found::nothing(format!("{total} found, showing {}", hits.len()));
+    let mut found = Found::listings(total, format!("{total} found, showing {}", hits.len()));
     let in_full = hits.len() <= ROLES_IN_FULL;
     for (_, role) in hits {
         found.lines += &format!("\n{}", role_line(role, in_full));
         found.names.push(role.title.clone());
         found.names.extend(role.club.clone());
-        found.positions.push(SiteMessagePosition {
-            id: role.id,
-            title: role.title.clone(),
-            club: role.club.clone(),
-        });
+        found.positions.push(role.id);
     }
     Ok(found)
 }
@@ -833,8 +853,7 @@ pub mod database_tests {
             let events = own.find(&db, json!({"words": words})).await;
             assert_eq!(events.events, [own.event], "{}", events.lines);
             let roles = own.find(&db, json!({"in": "roles", "words": words})).await;
-            let ids: Vec<i64> = roles.positions.iter().map(|role| role.id).collect();
-            assert_eq!(ids, [own.role], "{}", roles.lines);
+            assert_eq!(roles.positions, [own.role], "{}", roles.lines);
         }
         let clubs = own
             .find(&db, json!({"in": "clubs", "words": "quiditch"}))
@@ -850,6 +869,7 @@ pub mod database_tests {
                 .find(&db, json!({"in": listing, "words": other.school.slug}))
                 .await;
             assert!(named.events.is_empty() && named.positions.is_empty());
+            assert_eq!(named.count, 0);
         }
     }
 

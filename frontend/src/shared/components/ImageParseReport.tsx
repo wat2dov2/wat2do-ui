@@ -1,11 +1,11 @@
 import { useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AlertTriangle, Check, CheckCircle2, Circle } from "lucide-react";
+import { AlertTriangle, Check, CheckCircle2 } from "lucide-react";
 import type { ImageParse, ImageParseProgress } from "@/shared/hooks/useImageParse";
 import { Stack } from "@/shared/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "@/shared/ui/item";
-import { Spinner } from "@/shared/ui/spinner";
+import { StepMark, type StepState } from "@/shared/ui/step";
 import type { PosterDetail } from "@/shared/utils/posterDetails";
 
 /**
@@ -16,8 +16,6 @@ export function ImageParseReport({ imageParse: { progress, details } }: { imageP
   if (progress) return <ParseSteps progress={progress} />;
   return details ? <PosterDetails details={details} /> : null;
 }
-
-type StepState = "done" | "now" | "next";
 
 /** The poster, and the two steps a visitor waits for: it is sent, then it is read. */
 function ParseSteps({ progress: { preview, sent } }: { progress: ImageParseProgress }) {
@@ -45,17 +43,10 @@ function ParseSteps({ progress: { preview, sent } }: { progress: ImageParseProgr
 }
 
 function ParseStep({ state, label, children }: { state: StepState; label: string; children?: string | null }) {
-  const { t } = useTranslation();
   return (
     <Item size="sm" role="listitem" aria-current={state === "now" ? "step" : undefined}>
       <ItemMedia>
-        {state === "done" ? (
-          <CheckCircle2 role="img" aria-label={t("common.done")} className="size-5 text-success" />
-        ) : state === "now" ? (
-          <Spinner aria-hidden className="size-5 motion-reduce:animate-none" />
-        ) : (
-          <Circle aria-hidden className="size-5 text-muted-foreground" />
-        )}
+        <StepMark state={state} />
       </ItemMedia>
       <ItemContent>
         <ItemTitle>{label}</ItemTitle>

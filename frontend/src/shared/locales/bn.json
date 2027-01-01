@@ -135,15 +135,36 @@
     "change": "কুকির পছন্দ বদলাও"
   },
   "siteMessage": {
-    "open": "Wat2Do-কে জিজ্ঞেস করো",
-    "title": "Wat2Do-কে জিজ্ঞেস করো",
-    "prompt": "হাই! কোথায় কী হচ্ছে, কোনো ক্লাব বা Wat2Do নিয়ে যা জানতে চাও, জিজ্ঞেস করো। আমি একটা AI, আর আমাদের টিমও মেসেজগুলো পড়ে।",
+    "open": "Minnie-কে জিজ্ঞেস করো",
+    "title": "Minnie-কে জিজ্ঞেস করো",
+    "name": "Minnie",
+    "prompt": "হাই, আমি Minnie! কোথায় কী হচ্ছে, কোনো ক্লাব বা Wat2Do নিয়ে যা জানতে চাও, জিজ্ঞেস করো। আমি একটা AI, আর আমাদের টিমও মেসেজগুলো পড়ে।",
     "placeholder": "যা খুশি জিজ্ঞেস করো",
     "send": "পাঠাও",
     "received": "ধন্যবাদ, পেয়ে গেছি! আমাদের টিমের একজন দেখবে।",
     "leaveEmail": "রিপ্লাই চাইলে এখানে তোমার ইমেইল অ্যাড্রেস লেখো।",
-    "aiHelper": "AI হেল্পার",
-    "writing": "AI হেল্পার লিখছে"
+    "writing": "Minnie উত্তর লিখছে",
+    "steps": {
+      "sending": "পাঠানো হচ্ছে",
+      "reading": "তোমার মেসেজ পড়ছি",
+      "searchingEvents": "ইভেন্ট খুঁজছি",
+      "searchingEventsFor": "ইভেন্ট খুঁজছি: {{about}}",
+      "searchingClubs": "ক্লাব খুঁজছি",
+      "searchingClubsFor": "ক্লাব খুঁজছি: {{about}}",
+      "searchingPositions": "পদ খুঁজছি",
+      "searchingPositionsFor": "পদ খুঁজছি: {{about}}",
+      "foundEvents": "{{count}}টা ইভেন্ট পাওয়া গেছে",
+      "foundEvents_one": "{{count}}টা ইভেন্ট পাওয়া গেছে",
+      "foundEvents_other": "{{count}}টা ইভেন্ট পাওয়া গেছে",
+      "foundClubs": "{{count}}টা ক্লাব পাওয়া গেছে",
+      "foundClubs_one": "{{count}}টা ক্লাব পাওয়া গেছে",
+      "foundClubs_other": "{{count}}টা ক্লাব পাওয়া গেছে",
+      "foundPositions": "{{count}}টা পদ পাওয়া গেছে",
+      "foundPositions_one": "{{count}}টা পদ পাওয়া গেছে",
+      "foundPositions_other": "{{count}}টা পদ পাওয়া গেছে",
+      "foundNothing": "কিছু পাওয়া যায়নি",
+      "writing": "লিখছি"
+    }
   },
   "modals": {
     "welcome": {

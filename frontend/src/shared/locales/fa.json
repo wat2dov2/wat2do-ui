@@ -135,15 +135,36 @@
     "change": "تغییر انتخاب کوکی"
   },
   "siteMessage": {
-    "open": "از Wat2Do بپرسید",
-    "title": "از Wat2Do بپرسید",
-    "prompt": "سلام! از من درباره رویدادها، یک انجمن یا Wat2Do بپرسید. من هوش مصنوعی هستم و تیم ما هم پیام‌ها را می‌خواند.",
+    "open": "از Minnie بپرسید",
+    "title": "از Minnie بپرسید",
+    "name": "Minnie",
+    "prompt": "سلام، من Minnie هستم! از من درباره رویدادها، یک انجمن یا Wat2Do بپرسید. من هوش مصنوعی هستم و تیم ما هم پیام‌ها را می‌خواند.",
     "placeholder": "هر چه می‌خواهید بپرسید",
     "send": "ارسال",
     "received": "ممنون، دریافت شد! یک نفر آن را بررسی می‌کند.",
     "leaveEmail": "اگر پاسخ می‌خواهید، ایمیلتان را همین‌جا بنویسید.",
-    "aiHelper": "دستیار هوش مصنوعی",
-    "writing": "دستیار هوش مصنوعی در حال نوشتن است"
+    "writing": "Minnie در حال نوشتن پاسخ است",
+    "steps": {
+      "sending": "در حال ارسال",
+      "reading": "در حال خواندن پیام شما",
+      "searchingEvents": "در حال جستجوی رویدادها",
+      "searchingEventsFor": "در حال جستجوی رویدادها: {{about}}",
+      "searchingClubs": "در حال جستجوی انجمن‌ها",
+      "searchingClubsFor": "در حال جستجوی انجمن‌ها: {{about}}",
+      "searchingPositions": "در حال جستجوی موقعیت‌ها",
+      "searchingPositionsFor": "در حال جستجوی موقعیت‌ها: {{about}}",
+      "foundEvents": "{{count}} رویداد پیدا شد",
+      "foundEvents_one": "{{count}} رویداد پیدا شد",
+      "foundEvents_other": "{{count}} رویداد پیدا شد",
+      "foundClubs": "{{count}} انجمن پیدا شد",
+      "foundClubs_one": "{{count}} انجمن پیدا شد",
+      "foundClubs_other": "{{count}} انجمن پیدا شد",
+      "foundPositions": "{{count}} موقعیت پیدا شد",
+      "foundPositions_one": "{{count}} موقعیت پیدا شد",
+      "foundPositions_other": "{{count}} موقعیت پیدا شد",
+      "foundNothing": "چیزی پیدا نشد",
+      "writing": "در حال نوشتن"
+    }
   },
   "modals": {
     "welcome": {

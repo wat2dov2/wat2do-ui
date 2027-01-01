@@ -8,27 +8,17 @@ use crate::prompts;
 use crate::schools::School;
 
 const PROMPT: &str = "site_messages/prompt.md";
-/// Where the events are for a message sent from wat2do.io itself.
-const NO_SCHOOL: &str = "universities in Canada and the United States";
-const NO_SCHOOL_PAGE: &str = "\
-The visitor is on wat2do.io itself, where no school is picked yet, so you cannot search here: \
-always leave \"searches\" empty. For anything about events, clubs or roles, say that they can pick \
-their school in the school menu at the top left first and then ask again there. You can answer \
-questions about Wat2Do itself here.";
 
 /// What the AI is told before it reads the conversation.
-pub async fn system(db: &PgPool, school: Option<&School>, can_write_back: bool) -> Result<String> {
+pub async fn system(db: &PgPool, school: &School, can_write_back: bool) -> Result<String> {
     let schools: i64 = sqlx::query_scalar("SELECT count(*) FROM public.schools WHERE NOT hidden")
         .fetch_one(db)
         .await?;
-    let page = match school {
-        Some(school) => school_page(db, school).await?,
-        None => NO_SCHOOL_PAGE.to_owned(),
-    };
+    let page = school_page(db, school).await?;
     fill(
         &prompts::read(PROMPT)?,
         &[
-            ("school", school.map_or(NO_SCHOOL, |school| &school.name)),
+            ("school", &school.name),
             ("page", &page),
             ("schools", &schools.to_string()),
             ("write_back", if can_write_back { "yes" } else { "no" }),
@@ -131,7 +121,7 @@ mod database_tests {
         .execute(&db)
         .await
         .unwrap();
-        let prompt = system(&db, Some(&school), false).await.unwrap();
+        let prompt = system(&db, &school, false).await.unwrap();
         for line in [
             format!("lists events at {} and at ", school.name),
             "listed here: 2. Wat2Do reads the public Instagram posts of 1 of them".to_owned(),
@@ -155,12 +145,9 @@ mod database_tests {
         .await
         .unwrap();
         school.recipient_id = Some("123".into());
-        let prompt = system(&db, Some(&school), true).await.unwrap();
+        let prompt = system(&db, &school, true).await.unwrap();
         assert!(prompt.contains("reads too: Test games, Test union events."));
         assert!(prompt.contains(&format!(": @wat2do.{}.", school.slug)));
         assert!(prompt.contains("write back to this visitor: yes."));
-
-        let prompt = system(&db, None, false).await.unwrap();
-        assert!(prompt.contains(NO_SCHOOL) && prompt.contains(NO_SCHOOL_PAGE));
     }
 }

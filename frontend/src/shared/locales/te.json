@@ -135,15 +135,36 @@
     "change": "కుక్కీల ఎంపిక మార్చండి"
   },
   "siteMessage": {
-    "open": "Wat2Doని అడగండి",
-    "title": "Wat2Doని అడగండి",
-    "prompt": "హాయ్! ఏ ఈవెంట్లు ఉన్నాయో, ఏదైనా క్లబ్ గురించో, Wat2Do గురించో నన్ను అడగండి. నేను AIని, మా టీమ్ కూడా ఈ మెసేజ్‌లు చదువుతుంది.",
+    "open": "Minnieని అడగండి",
+    "title": "Minnieని అడగండి",
+    "name": "Minnie",
+    "prompt": "హాయ్, నేను Minnie! ఏ ఈవెంట్లు ఉన్నాయో, ఏదైనా క్లబ్ గురించో, Wat2Do గురించో నన్ను అడగండి. నేను AIని, మా టీమ్ కూడా ఈ మెసేజ్‌లు చదువుతుంది.",
     "placeholder": "ఏదైనా అడగండి",
     "send": "పంపండి",
     "received": "థాంక్స్, మాకు అందింది! మా టీమ్‌లో ఒకరు చూస్తారు.",
     "leaveEmail": "రిప్లై కావాలంటే మీ ఈమెయిల్ ఇక్కడ టైప్ చేయండి.",
-    "aiHelper": "AI హెల్పర్",
-    "writing": "AI హెల్పర్ టైప్ చేస్తోంది"
+    "writing": "Minnie సమాధానం రాస్తోంది",
+    "steps": {
+      "sending": "పంపుతున్నాం",
+      "reading": "మీ మెసేజ్ చదువుతున్నాను",
+      "searchingEvents": "ఈవెంట్లు వెతుకుతున్నాను",
+      "searchingEventsFor": "ఈవెంట్లు వెతుకుతున్నాను: {{about}}",
+      "searchingClubs": "క్లబ్‌లు వెతుకుతున్నాను",
+      "searchingClubsFor": "క్లబ్‌లు వెతుకుతున్నాను: {{about}}",
+      "searchingPositions": "పొజిషన్లు వెతుకుతున్నాను",
+      "searchingPositionsFor": "పొజిషన్లు వెతుకుతున్నాను: {{about}}",
+      "foundEvents": "దొరికిన ఈవెంట్లు: {{count}}",
+      "foundEvents_one": "దొరికిన ఈవెంట్లు: {{count}}",
+      "foundEvents_other": "దొరికిన ఈవెంట్లు: {{count}}",
+      "foundClubs": "దొరికిన క్లబ్‌లు: {{count}}",
+      "foundClubs_one": "దొరికిన క్లబ్‌లు: {{count}}",
+      "foundClubs_other": "దొరికిన క్లబ్‌లు: {{count}}",
+      "foundPositions": "దొరికిన పొజిషన్లు: {{count}}",
+      "foundPositions_one": "దొరికిన పొజిషన్లు: {{count}}",
+      "foundPositions_other": "దొరికిన పొజిషన్లు: {{count}}",
+      "foundNothing": "ఏమీ దొరకలేదు",
+      "writing": "సమాధానం రాస్తున్నాను"
+    }
   },
   "modals": {
     "welcome": {

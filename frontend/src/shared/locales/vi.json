@@ -132,15 +132,33 @@
     "change": "Thay đổi lựa chọn cookie"
   },
   "siteMessage": {
-    "open": "Hỏi Wat2Do",
-    "title": "Hỏi Wat2Do",
-    "prompt": "Chào bạn! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
+    "open": "Hỏi Minnie",
+    "title": "Hỏi Minnie",
+    "name": "Minnie",
+    "prompt": "Chào bạn, mình là Minnie! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
     "placeholder": "Hỏi bất cứ điều gì",
     "send": "Gửi",
     "received": "Cảm ơn bạn, chúng tôi đã nhận được! Sẽ có người xem tin nhắn này.",
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
-    "aiHelper": "Trợ lý AI",
-    "writing": "Trợ lý AI đang viết"
+    "writing": "Minnie đang viết câu trả lời",
+    "steps": {
+      "sending": "Đang gửi",
+      "reading": "Đang đọc tin nhắn của bạn",
+      "searchingEvents": "Đang tìm sự kiện",
+      "searchingEventsFor": "Đang tìm sự kiện: {{about}}",
+      "searchingClubs": "Đang tìm câu lạc bộ",
+      "searchingClubsFor": "Đang tìm câu lạc bộ: {{about}}",
+      "searchingPositions": "Đang tìm vị trí",
+      "searchingPositionsFor": "Đang tìm vị trí: {{about}}",
+      "foundEvents": "Tìm thấy {{count}} sự kiện",
+      "foundEvents_other": "Tìm thấy {{count}} sự kiện",
+      "foundClubs": "Tìm thấy {{count}} câu lạc bộ",
+      "foundClubs_other": "Tìm thấy {{count}} câu lạc bộ",
+      "foundPositions": "Tìm thấy {{count}} vị trí",
+      "foundPositions_other": "Tìm thấy {{count}} vị trí",
+      "foundNothing": "Không tìm thấy gì",
+      "writing": "Đang viết câu trả lời"
+    }
   },
   "modals": {
     "welcome": {

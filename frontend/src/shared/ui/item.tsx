@@ -134,8 +134,8 @@ const itemDescriptionVariants = cva(
         summary: "line-clamp-2 text-balance",
         // Every word, keeping the text's own line breaks; a long link wraps instead of overflowing.
         full: "whitespace-pre-line text-pretty break-words",
-        // A few short facts, each on its own line and cut where the row ends.
-        lines: "[&>span]:block [&>span]:truncate",
+        // A few short facts, each starting a line of its own and never cut: a long one wraps.
+        lines: "[&>span]:block [&>span]:wrap-anywhere",
       },
     },
     defaultVariants: {
@@ -237,7 +237,7 @@ function ItemRow({
           )}
         </ItemTitle>
         {description ? <ItemDescription>{description}</ItemDescription> : null}
-        {facts?.length ? <ItemDescription length="lines">{facts.map((fact) => <span key={fact} dir="auto">{fact}</span>)}</ItemDescription> : null}
+        {facts?.length ? <ItemDescription length="lines">{facts.map((fact, index) => <span key={index} dir="auto">{fact}</span>)}</ItemDescription> : null}
       </ItemContent>
       {actions ? (
         <ItemActions>{actions}</ItemActions>

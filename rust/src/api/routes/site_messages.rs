@@ -1,7 +1,8 @@
 //! `/site-messages/`: what a visitor sends from the message bubble. It is kept
 //! for a person to read before anything else happens to it, then answered by the
-//! AI (`answer`) within the limits of `controlbox/site_messages.json`. The text
-//! is only ever stored and answered, never logged.
+//! AI (`answer`) within the limits of `controlbox/site_messages.json`, which the
+//! visitor follows step by step (`steps`). The text is only ever stored and
+//! answered, never logged.
 
 pub(in crate::api) mod address;
 mod answer;
@@ -9,16 +10,21 @@ mod matching;
 mod prompt;
 mod proof;
 mod search;
+mod steps;
 
+use std::convert::Infallible;
 use std::sync::LazyLock;
 
 use axum::Json;
 use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{HeaderMap, StatusCode};
+use axum::response::sse::{self, Sse};
 use axum::response::{IntoResponse, Response};
+use futures_util::{StreamExt, stream};
 use serde::Serialize;
 use sqlx::PgPool;
+use tokio::sync::mpsc;
 use utoipa::ToSchema;
 use uuid::Uuid;
 
@@ -28,15 +34,18 @@ use crate::api::body::{Body, Extra, Str};
 use crate::api::client_ip::ClientIp;
 use crate::api::errors::ApiError;
 use crate::api::events::model::{Event, EventResponse};
-use crate::api::messages::{SITE_MESSAGE_PROOF_REFUSED, USER_NOT_FOUND};
+use crate::api::messages::{
+    SITE_MESSAGE_PROOF_REFUSED, SITE_MESSAGE_SCHOOL_NOT_FOUND, USER_NOT_FOUND,
+};
 use crate::api::rate_limit::RateLimiter;
 use crate::api::routes::contact::required_text;
+use crate::api::routes::positions::PositionResponse;
 use crate::constants::MAX_SCHOOL_LENGTH;
 use crate::controlbox::SITE_MESSAGES;
-use crate::schools;
+use crate::schools::{self, School};
 
 pub use answer::client as claude_client;
-use search::SiteMessagePosition;
+use steps::{Listener, SiteMessageEvent};
 
 /// Per person: the account, or the client IP without one. Past it a message is
 /// still kept, and only a person answers.
@@ -54,15 +63,17 @@ struct SiteMessage {
     proof: String,
     body: String,
     page_path: String,
-    school: Option<String>,
+    school: String,
 }
 
 /// A stored message, as the AI needs it.
-struct SavedMessage<'a> {
+struct SavedMessage {
     id: Uuid,
     conversation_id: Uuid,
     user_id: Option<Uuid>,
-    body: &'a str,
+    body: String,
+    /// The school its page shows, and the only one the AI can search.
+    school: School,
     /// Whether the team has an address for its sender.
     can_write_back: bool,
 }
@@ -76,18 +87,18 @@ fn parse_site_message(mut fields: Body) -> Result<SiteMessage, ApiError> {
         "page_path",
         SITE_MESSAGES.maximum_page_path_length,
     );
-    let school = fields
-        .string("school", &Str::new().max(MAX_SCHOOL_LENGTH))
-        .value();
+    let school = fields.required_string("school", &Str::new().min(1).max(MAX_SCHOOL_LENGTH));
     fields.finish()?;
-    match (conversation_id, proof, body, page_path) {
-        (Some(conversation_id), Some(proof), Some(body), Some(page_path)) => Ok(SiteMessage {
-            conversation_id,
-            proof,
-            body,
-            page_path,
-            school,
-        }),
+    match (conversation_id, proof, body, page_path, school) {
+        (Some(conversation_id), Some(proof), Some(body), Some(page_path), Some(school)) => {
+            Ok(SiteMessage {
+                conversation_id,
+                proof,
+                body,
+                page_path,
+                school,
+            })
+        }
         _ => Err(ApiError::Internal(anyhow::anyhow!(
             "validated body is incomplete"
         ))),
@@ -107,9 +118,9 @@ pub struct SiteMessageCreate {
     /// The path of the page it was sent from, without its query.
     #[schema(min_length = 1, max_length = 300)]
     page_path: String,
-    /// The school whose site it was sent from; none on wat2do.io itself.
-    #[schema(max_length = 255)]
-    school: Option<String>,
+    /// The school the page shows: the site's own, or the default one on wat2do.io itself.
+    #[schema(min_length = 1, max_length = 255)]
+    school: String,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -120,9 +131,9 @@ pub struct SiteMessageResponse<'a> {
     /// The events the answer names, best first, as `GET /events/{event_id}` gives them.
     #[schema(max_items = 5)]
     events: Vec<EventResponse<'a>>,
-    /// The open roles the answer names, best first.
+    /// The roles the answer names, best first, as `GET /positions/{position_id}` gives them.
     #[schema(max_items = 5)]
-    positions: Vec<SiteMessagePosition>,
+    positions: Vec<PositionResponse>,
     /// Whether the team has an address for this conversation: the account's, or one typed into it.
     can_write_back: bool,
 }
@@ -169,9 +180,10 @@ pub async fn get_site_message_challenge(
     tag = "site-messages",
     operation_id = "submit_site_message_site_messages__post",
     summary = "Submit Site Message",
+    description = "Keeps the message, then tells how it is answered as server-sent events, the answer last.",
     request_body = SiteMessageCreate,
     responses(
-        (status = 201, description = "Successful Response", body = SiteMessageResponse),
+        (status = 201, description = "Successful Response", body = SiteMessageEvent, content_type = "text/event-stream"),
         (status = 422, description = "Validation Error", body = crate::api::routes::HttpValidationError),
     )
 )]
@@ -197,10 +209,9 @@ pub async fn submit_site_message(
         None => None,
     };
     let user_id = user.as_ref().map(|user| user.id);
-    let school = match &message.school {
-        Some(slug) => schools::by_slug(&state.db, slug).await?,
-        None => None,
-    };
+    let school = schools::by_slug(&state.db, &message.school)
+        .await?
+        .ok_or_else(|| ApiError::validation(SITE_MESSAGE_SCHOOL_NOT_FOUND))?;
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO public.site_messages \
              (conversation_id, proof_nonce, school_id, page_path, body, email, user_id) \
@@ -208,7 +219,7 @@ pub async fn submit_site_message(
     )
     .bind(message.conversation_id)
     .bind(nonce)
-    .bind(school.as_ref().map(|school| school.id))
+    .bind(school.id)
     .bind(&message.page_path)
     .bind(&message.body)
     .bind(address::find(&message.body))
@@ -223,21 +234,39 @@ pub async fn submit_site_message(
         id,
         conversation_id: message.conversation_id,
         user_id,
-        body: &message.body,
+        body: message.body,
+        school,
         can_write_back,
     };
+    let (sender, mut told) = mpsc::unbounded_channel();
+    let answering = tell_the_answer(state, saved, answerable, Listener(sender));
+    // Both run while the visitor reads, and stop when they leave.
+    let events = stream::select(
+        stream::poll_fn(move |context| told.poll_recv(context)),
+        stream::once(answering).filter_map(|()| std::future::ready(None)),
+    )
+    .map(|event| Ok::<_, Infallible>(sse::Event::default().data(event)));
+    Ok((StatusCode::CREATED, Sse::new(events)).into_response())
+}
+
+/// Answers `message`, if the AI may, and tells its steps and what came of it.
+async fn tell_the_answer(
+    state: AppState,
+    message: SavedMessage,
+    answerable: bool,
+    listener: Listener,
+) {
     let shown = if answerable {
-        answer::answer(&state, &saved, school.as_ref()).await
+        answer::answer(&state, &message, &listener).await
     } else {
         answer::Shown::default()
     };
-    let response = SiteMessageResponse {
+    listener.tell(&SiteMessageEvent::Answer(SiteMessageResponse {
         reply: shown.reply,
         events: shown.events.iter().map(Event::public).collect(),
         positions: shown.positions,
-        can_write_back,
-    };
-    Ok((StatusCode::CREATED, Json(response)).into_response())
+        can_write_back: message.can_write_back,
+    }));
 }
 
 /// Whether a visitor without an account typed an address into this conversation.
@@ -261,7 +290,9 @@ mod tests {
 
     /// `fields` over a message that is valid with a body and a page.
     fn parse(fields: Value) -> Result<SiteMessage, ApiError> {
-        let mut message = json!({"conversation_id": CONVERSATION, "proof": "cHJvb2Y="});
+        let mut message = json!({
+            "conversation_id": CONVERSATION, "proof": "cHJvb2Y=", "school": "uwaterloo",
+        });
         for (name, value) in fields.as_object().unwrap() {
             message[name] = value.clone();
         }
@@ -278,7 +309,7 @@ mod tests {
     }
 
     #[test]
-    fn a_message_is_trimmed_and_needs_no_school() {
+    fn a_message_is_trimmed_and_names_its_school() {
         let message = parse(json!({"body": "  A link\n", "page_path": "/events"})).unwrap();
         assert_eq!(
             message,
@@ -287,15 +318,14 @@ mod tests {
                 proof: "cHJvb2Y=".into(),
                 body: "A link".into(),
                 page_path: "/events".into(),
-                school: None,
+                school: "uwaterloo".into(),
             }
         );
-        let full = parse(json!({
-            "body": "x".repeat(1000), "page_path": "/clubs/4", "school": "uwaterloo",
-        }))
-        .unwrap();
-        assert_eq!(full.school.as_deref(), Some("uwaterloo"));
-        assert!(parse(json!({"body": "Hi", "page_path": "/", "school": null})).is_ok());
+        assert!(parse(json!({"body": "x".repeat(1000), "page_path": "/clubs/4"})).is_ok());
+        let none = issues(json!({"body": "Hi", "page_path": "/", "school": null}));
+        assert_eq!(none, ["Input should be a valid string"]);
+        let empty = issues(json!({"body": "Hi", "page_path": "/", "school": ""}));
+        assert_eq!(empty, ["String should have at least 1 character"]);
     }
 
     #[test]
@@ -325,6 +355,7 @@ mod database_tests {
     use http_body_util::BodyExt;
     use serde_json::{Value, json};
     use sqlx::PgPool;
+    use tower::ServiceExt;
     use uuid::Uuid;
 
     use super::answer::tests::{MockClaude, answer_json, says, searches_json};
@@ -332,6 +363,8 @@ mod database_tests {
     use super::search::database_tests::TestSchool;
     use super::*;
     use crate::api::auth::AuthUser;
+    use crate::api::client_ip::Peer;
+    use crate::api::routes::positions::positions_by_ids;
     use crate::api::test_database::{database, peer};
     use crate::settings::{Settings, test_settings};
 
@@ -371,25 +404,45 @@ mod database_tests {
             .await?;
             assert_eq!(response.status(), StatusCode::CREATED);
             let body = response.into_body().collect().await.unwrap().to_bytes();
-            Ok(serde_json::from_slice(&body).unwrap())
+            let mut events = told(&body);
+            let answer = events.pop().unwrap();
+            assert_eq!(answer["type"], "answer");
+            assert!(events.iter().all(|step| step["type"] != "answer"));
+            Ok(answer)
         }
 
         /// Sends `fields` with a conversation and a proof of their own, unless given.
         async fn send(&self, fields: Value) -> Result<Value, ApiError> {
-            let mut message = json!({
-                "conversation_id": Uuid::new_v4(), "proof": proof(self.state.settings),
-                "body": "Hi", "page_path": "/events",
-            });
-            for (name, value) in fields.as_object().unwrap() {
-                message[name] = value.clone();
-            }
-            self.submit(&message).await
+            self.submit(&message(self.state.settings, fields)).await
         }
+    }
+
+    /// `fields` over a message that is valid and has never been sent.
+    fn message(settings: &Settings, fields: Value) -> Value {
+        let mut message = json!({
+            "conversation_id": Uuid::new_v4(), "proof": proof(settings),
+            "body": "Hi", "page_path": "/events", "school": "uwaterloo",
+        });
+        for (name, value) in fields.as_object().unwrap() {
+            message[name] = value.clone();
+        }
+        message
+    }
+
+    /// The events in `body`, or in a part of it that ends with a whole one.
+    fn told(body: &[u8]) -> Vec<Value> {
+        let text = std::str::from_utf8(body).unwrap();
+        text.split_terminator("\n\n")
+            .map(|event| serde_json::from_str(event.strip_prefix("data: ").unwrap()).unwrap())
+            .collect()
     }
 
     /// The response when only a person will answer.
     fn left_to_a_person(can_write_back: bool) -> Value {
-        json!({"reply": null, "events": [], "positions": [], "can_write_back": can_write_back})
+        json!({
+            "type": "answer", "reply": null, "events": [], "positions": [],
+            "can_write_back": can_write_back,
+        })
     }
 
     async fn new_user(db: &PgPool) -> Uuid {
@@ -453,12 +506,79 @@ mod database_tests {
         let user = new_user(&db).await;
         sender.user = Some(user.to_string());
         let account = Uuid::new_v4();
-        let sent = json!({"conversation_id": account, "school": "no-such-school"});
+        let sent = json!({"conversation_id": account});
         assert_eq!(sender.send(sent).await.unwrap(), left_to_a_person(true));
         assert_eq!(
             stored(&db, account).await,
-            (None, "Hi".into(), None, Some(user))
+            (Some("uwaterloo".into()), "Hi".into(), None, Some(user))
         );
+
+        let unknown = sender.send(json!({"school": "no-such-school"})).await;
+        assert!(matches!(
+            unknown,
+            Err(ApiError::Validation { detail, .. }) if detail == SITE_MESSAGE_SCHOOL_NOT_FOUND
+        ));
+    }
+
+    /// What the visitor sees while they wait comes while they wait: through every
+    /// layer of the API, each event leaves before the work after it is done.
+    #[tokio::test]
+    async fn steps_are_told_as_they_happen_and_the_answer_last() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let claude = MockClaude::slow(
+            vec![
+                says(
+                    &searches_json(&[json!({"words": "quidditch"})]).to_string(),
+                    "end_turn",
+                ),
+                says(&answer_json("It is on tomorrow.").to_string(), "end_turn"),
+            ],
+            Duration::from_millis(400),
+        )
+        .await;
+        let sender = Sender::new(&db, Some(&claude.client));
+        let sent = message(sender.state.settings, json!({"school": own.school.slug}));
+        let request = axum::http::Request::post("/site-messages/")
+            .header("content-type", "application/json")
+            .header("accept-encoding", "gzip, br")
+            .extension(Peer(peer()))
+            .body(axum::body::Body::from(sent.to_string()))
+            .unwrap();
+        let app = crate::api::app(crate::api::router(sender.state.clone()));
+        let response = app.oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::CREATED);
+        assert_eq!(response.headers()["content-type"], "text/event-stream");
+        assert!(!response.headers().contains_key("content-encoding"));
+
+        let mut body = response.into_body();
+        let mut events = Vec::new();
+        while let Some(frame) = body.frame().await {
+            let asked = claude.requests.lock().unwrap().len();
+            for event in told(&frame.unwrap().into_data().unwrap()) {
+                events.push((asked, event));
+            }
+        }
+        let steps: Vec<(usize, &str)> = events
+            .iter()
+            .map(|(asked, event)| (*asked, event["type"].as_str().unwrap()))
+            .collect();
+        // Beside each event, how often Claude had been asked when it came.
+        assert!(steps[0].0 <= 1 && steps[0].1 == "reading", "{steps:?}");
+        assert_eq!(steps[1..3], [(1, "searching"), (1, "found")]);
+        assert_eq!(steps[3..], [(2, "writing"), (2, "answer")]);
+        assert_eq!(
+            events[1].1,
+            json!({
+                "type": "searching", "listing": "events", "words": "quidditch",
+                "from": null, "to": null,
+            })
+        );
+        assert_eq!(
+            events[2].1,
+            json!({"type": "found", "listing": "events", "count": 1})
+        );
+        assert_eq!(events[4].1["reply"], "It is on tomorrow.");
     }
 
     /// The team can write back from the message that gives an address on, and
@@ -535,14 +655,16 @@ mod database_tests {
             .await
             .unwrap()
             .unwrap();
+        let roles = positions_by_ids(&db, &[own.role]).await.unwrap();
+        let role = &roles[&own.role];
+        assert_eq!(role.club_name, "Quidditch Club");
         assert_eq!(
             response,
             json!({
+                "type": "answer",
                 "reply": "Quidditch Night is on, and the club needs a president.",
                 "events": [event.public()],
-                "positions": [
-                    {"id": own.role, "title": "Quidditch President", "club": "Quidditch Club"},
-                ],
+                "positions": [role],
                 "can_write_back": false,
             })
         );
@@ -602,10 +724,8 @@ mod database_tests {
         let Some(db) = database() else { return };
         let conversation = Uuid::new_v4();
         let slow = MockClaude::slow(
-            200,
             vec![says("not an answer", "end_turn")],
             Duration::from_secs(1),
-            Duration::from_secs(10),
         )
         .await;
         let sender = Sender::new(&db, Some(&slow.client));
@@ -648,10 +768,10 @@ mod database_tests {
         let Some(db) = database() else { return };
         let sender = Sender::new(&db, None);
         let conversation = Uuid::new_v4();
-        let message = json!({
-            "conversation_id": conversation, "proof": proof(sender.state.settings),
-            "body": "Hi", "page_path": "/events",
-        });
+        let message = message(
+            sender.state.settings,
+            json!({"conversation_id": conversation}),
+        );
         assert_eq!(
             sender.submit(&message).await.unwrap(),
             left_to_a_person(false)

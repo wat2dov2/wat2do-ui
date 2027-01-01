@@ -1,6 +1,7 @@
 import type { ApiTokenResponse } from "@/shared/generated";
 import type { components } from "@/shared/generated/api-types";
 import { API_BASE_URL } from "@/shared/config/api";
+import { readServerSentEvents } from "@/shared/services/serverSentEvents";
 import { StorageService } from "@/shared/services/storageService";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 
@@ -217,6 +218,7 @@ function sameOriginAsApi(targetUrl: string): boolean {
 async function request<T>(
   path: string,
   options: RequestInit = {},
+  onEvent?: (event: unknown) => void,
   retryCount = 0,
 ): Promise<T> {
   const url = `${API_BASE_URL}${path}`;
@@ -246,6 +248,10 @@ async function request<T>(
   const res = await fetch(url, fetchOptions);
 
   if (res.status === 204) return undefined as T;
+  if (onEvent && res.ok && res.body) {
+    await readServerSentEvents(res.body, onEvent);
+    return undefined as T;
+  }
 
   const body = await res.json().catch((err) => { console.error("Failed to parse API response JSON:", err); return null; });
 
@@ -257,7 +263,7 @@ async function request<T>(
       if (!authSessionInvalid && retryCount === 0) {
         const refreshOutcome = await refreshAccessToken();
         if (refreshOutcome === "refreshed" && !authSessionInvalid) {
-          const result = await request<T>(path, options, retryCount + 1);
+          const result = await request<T>(path, options, onEvent, retryCount + 1);
           notifyAfterSuccessfulRefresh();
           return result;
         }
@@ -293,6 +299,11 @@ export const api = {
       method: "POST",
       body: data != null ? JSON.stringify(data) : undefined,
     });
+  },
+
+  /** Posts to a route that answers with server-sent events, and hands each over as it arrives. */
+  postForEvents<T>(path: string, data: unknown, onEvent: (event: T) => void): Promise<void> {
+    return request<void>(path, { method: "POST", body: JSON.stringify(data) }, (event) => onEvent(event as T));
   },
 
   patch<T>(path: string, data?: unknown): Promise<T> {

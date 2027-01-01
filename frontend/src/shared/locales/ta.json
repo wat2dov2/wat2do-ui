@@ -135,15 +135,36 @@
     "change": "குக்கீ தேர்வை மாற்று"
   },
   "siteMessage": {
-    "open": "Wat2Do-விடம் கேளுங்கள்",
-    "title": "Wat2Do-விடம் கேளுங்கள்",
-    "prompt": "வணக்கம்! என்ன நடக்கிறது, ஒரு கிளப் அல்லது Wat2Do பற்றி என்னிடம் கேளுங்கள். நான் ஒரு AI, எங்கள் குழுவும் செய்திகளைப் படிக்கிறது.",
+    "open": "Minnie-யிடம் கேளுங்கள்",
+    "title": "Minnie-யிடம் கேளுங்கள்",
+    "name": "Minnie",
+    "prompt": "வணக்கம், நான் Minnie! என்ன நடக்கிறது, ஒரு கிளப் அல்லது Wat2Do பற்றி என்னிடம் கேளுங்கள். நான் ஒரு AI, எங்கள் குழுவும் செய்திகளைப் படிக்கிறது.",
     "placeholder": "எதையும் கேளுங்கள்",
     "send": "அனுப்பு",
     "received": "நன்றி, கிடைத்தது! ஒருவர் இதைப் பார்ப்பார்.",
     "leaveEmail": "பதில் வேண்டுமென்றால் உங்கள் மின்னஞ்சலை இங்கே எழுதுங்கள்.",
-    "aiHelper": "AI உதவியாளர்",
-    "writing": "AI உதவியாளர் எழுதுகிறார்"
+    "writing": "Minnie பதில் எழுதுகிறார்",
+    "steps": {
+      "sending": "அனுப்பப்படுகிறது",
+      "reading": "உங்கள் செய்தியைப் படிக்கிறேன்",
+      "searchingEvents": "நிகழ்வுகளைத் தேடுகிறேன்",
+      "searchingEventsFor": "நிகழ்வுகளைத் தேடுகிறேன்: {{about}}",
+      "searchingClubs": "கிளப்புகளைத் தேடுகிறேன்",
+      "searchingClubsFor": "கிளப்புகளைத் தேடுகிறேன்: {{about}}",
+      "searchingPositions": "பதவிகளைத் தேடுகிறேன்",
+      "searchingPositionsFor": "பதவிகளைத் தேடுகிறேன்: {{about}}",
+      "foundEvents": "{{count}} நிகழ்வு கிடைத்தது",
+      "foundEvents_one": "{{count}} நிகழ்வு கிடைத்தது",
+      "foundEvents_other": "{{count}} நிகழ்வுகள் கிடைத்தன",
+      "foundClubs": "{{count}} கிளப் கிடைத்தது",
+      "foundClubs_one": "{{count}} கிளப் கிடைத்தது",
+      "foundClubs_other": "{{count}} கிளப்புகள் கிடைத்தன",
+      "foundPositions": "{{count}} பதவி கிடைத்தது",
+      "foundPositions_one": "{{count}} பதவி கிடைத்தது",
+      "foundPositions_other": "{{count}} பதவிகள் கிடைத்தன",
+      "foundNothing": "எதுவும் கிடைக்கவில்லை",
+      "writing": "பதில் எழுதுகிறேன்"
+    }
   },
   "modals": {
     "welcome": {

@@ -23,8 +23,8 @@ const BUBBLE_SIZE_PX = 48;
 const WINDOW_EDGE_PX = 8;
 
 /**
- * The round button in the bottom-right corner, and the chat it opens. The AI
- * helper answers each message and a person reads it too; what the AI cannot
+ * The round button in the bottom-right corner, and the chat it opens. Minnie,
+ * an AI, answers each message and a person reads it too; what the AI cannot
  * answer waits for that person, which one fixed line says.
  */
 export function MessageBubble() {

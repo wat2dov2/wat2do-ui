@@ -132,15 +132,33 @@
     "change": "เปลี่ยนตัวเลือกคุกกี้"
   },
   "siteMessage": {
-    "open": "ถาม Wat2Do",
-    "title": "ถาม Wat2Do",
-    "prompt": "สวัสดี! อยากรู้ว่ามีอีเวนต์อะไรบ้าง หรืออยากถามเรื่องชมรมหรือ Wat2Do ก็ถามได้เลย เราเป็น AI และทีมงานอ่านข้อความด้วย",
+    "open": "ถาม Minnie",
+    "title": "ถาม Minnie",
+    "name": "Minnie",
+    "prompt": "สวัสดี เราคือ Minnie! อยากรู้ว่ามีอีเวนต์อะไรบ้าง หรืออยากถามเรื่องชมรมหรือ Wat2Do ก็ถามได้เลย เราเป็น AI และทีมงานอ่านข้อความด้วย",
     "placeholder": "ถามอะไรก็ได้",
     "send": "ส่ง",
     "received": "ขอบคุณ เราได้รับข้อความแล้ว! เดี๋ยวจะมีคนในทีมมาดูให้",
     "leaveEmail": "ถ้าอยากให้ตอบกลับ พิมพ์อีเมลไว้ตรงนี้ได้เลย",
-    "aiHelper": "ผู้ช่วย AI",
-    "writing": "ผู้ช่วย AI กำลังพิมพ์"
+    "writing": "Minnie กำลังเขียนคำตอบ",
+    "steps": {
+      "sending": "กำลังส่ง",
+      "reading": "กำลังอ่านข้อความของคุณ",
+      "searchingEvents": "กำลังค้นหาอีเวนต์",
+      "searchingEventsFor": "กำลังค้นหาอีเวนต์: {{about}}",
+      "searchingClubs": "กำลังค้นหาชมรม",
+      "searchingClubsFor": "กำลังค้นหาชมรม: {{about}}",
+      "searchingPositions": "กำลังค้นหาตำแหน่ง",
+      "searchingPositionsFor": "กำลังค้นหาตำแหน่ง: {{about}}",
+      "foundEvents": "พบ {{count}} อีเวนต์",
+      "foundEvents_other": "พบ {{count}} อีเวนต์",
+      "foundClubs": "พบ {{count}} ชมรม",
+      "foundClubs_other": "พบ {{count}} ชมรม",
+      "foundPositions": "พบ {{count}} ตำแหน่ง",
+      "foundPositions_other": "พบ {{count}} ตำแหน่ง",
+      "foundNothing": "ไม่พบอะไรเลย",
+      "writing": "กำลังเขียนคำตอบ"
+    }
   },
   "modals": {
     "welcome": {

@@ -1,14 +1,16 @@
 //! `/positions`: the public position directory (`routers/positions.py`,
 //! `services/position_service.py`).
 
+use std::collections::HashMap;
+
 use axum::Json;
 use axum::extract::State;
 use axum::response::Response;
 use chrono::{DateTime, Months, NaiveDate, Utc};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use sqlx::Row;
 use sqlx::postgres::PgRow;
+use sqlx::{PgPool, Row};
 use utoipa::ToSchema;
 
 use crate::api::AppState;
@@ -497,15 +499,28 @@ pub async fn get_position(
     let mut check = Validator::default();
     let id = check.path(&path, "position_id").int(Limits::default());
     check.finish()?;
-    let sql = format!(
-        "SELECT {POSITION_COLUMNS} FROM public.positions p {POSITION_JOINS} WHERE p.id = $1 LIMIT 1"
-    );
-    let row = read_with_retry(|| sqlx::query(&sql).bind(id).fetch_optional(&state.db)).await?;
-    let row = get_or_404(row, POSITION_NOT_FOUND)?;
+    let position = positions_by_ids(&state.db, &[id]).await?.remove(&id);
     Ok(cache_control::shared(
-        Json(PositionResponse::from_row(&row)?),
+        Json(get_or_404(position, POSITION_NOT_FOUND)?),
         &API_CACHE.public_catalog,
     ))
+}
+
+/// The positions with these `ids`, by id.
+pub(crate) async fn positions_by_ids(
+    db: &PgPool,
+    ids: &[i64],
+) -> Result<HashMap<i64, PositionResponse>, ApiError> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
+    let sql = format!(
+        "SELECT {POSITION_COLUMNS} FROM public.positions p {POSITION_JOINS} WHERE p.id = ANY($1)"
+    );
+    let rows = read_with_retry(|| sqlx::query(&sql).bind(ids).fetch_all(db)).await?;
+    rows.iter()
+        .map(|row| PositionResponse::from_row(row).map(|position| (position.id, position)))
+        .collect()
 }
 
 #[cfg(test)]

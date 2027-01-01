@@ -132,15 +132,33 @@
     "change": "Ubah pilihan cookie"
   },
   "siteMessage": {
-    "open": "Tanya Wat2Do",
-    "title": "Tanya Wat2Do",
-    "prompt": "Hai! Tanya aku soal acara yang lagi ada, klub, atau Wat2Do. Aku AI, dan tim kami ikut membaca pesannya.",
+    "open": "Tanya Minnie",
+    "title": "Tanya Minnie",
+    "name": "Minnie",
+    "prompt": "Hai, aku Minnie! Tanya aku soal acara yang lagi ada, klub, atau Wat2Do. Aku AI, dan tim kami ikut membaca pesannya.",
     "placeholder": "Tanya apa saja",
     "send": "Kirim",
     "received": "Makasih, pesanmu sudah kami terima! Nanti ada orang dari tim yang mengeceknya.",
     "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
-    "aiHelper": "Asisten AI",
-    "writing": "Asisten AI sedang menulis"
+    "writing": "Minnie sedang menulis jawaban",
+    "steps": {
+      "sending": "Mengirim",
+      "reading": "Membaca pesanmu",
+      "searchingEvents": "Mencari acara",
+      "searchingEventsFor": "Mencari acara: {{about}}",
+      "searchingClubs": "Mencari klub",
+      "searchingClubsFor": "Mencari klub: {{about}}",
+      "searchingPositions": "Mencari posisi",
+      "searchingPositionsFor": "Mencari posisi: {{about}}",
+      "foundEvents": "{{count}} acara ditemukan",
+      "foundEvents_other": "{{count}} acara ditemukan",
+      "foundClubs": "{{count}} klub ditemukan",
+      "foundClubs_other": "{{count}} klub ditemukan",
+      "foundPositions": "{{count}} posisi ditemukan",
+      "foundPositions_other": "{{count}} posisi ditemukan",
+      "foundNothing": "Tidak ada yang ditemukan",
+      "writing": "Menulis jawaban"
+    }
   },
   "modals": {
     "welcome": {

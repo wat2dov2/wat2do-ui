@@ -138,15 +138,39 @@
     "change": "Cambia la scelta sui cookie"
   },
   "siteMessage": {
-    "open": "Chiedi a Wat2Do",
-    "title": "Chiedi a Wat2Do",
-    "prompt": "Ciao! Chiedimi che eventi ci sono, di un club o di Wat2Do. Sono un'IA e anche il team legge i messaggi.",
+    "open": "Chiedi a Minnie",
+    "title": "Chiedi a Minnie",
+    "name": "Minnie",
+    "prompt": "Ciao, sono Minnie! Chiedimi che eventi ci sono, di un club o di Wat2Do. Sono un'IA e anche il team legge i messaggi.",
     "placeholder": "Chiedi quello che vuoi",
     "send": "Invia",
     "received": "Grazie, ricevuto! Una persona darà un'occhiata.",
     "leaveEmail": "Scrivi qui la tua email se vuoi una risposta.",
-    "aiHelper": "Assistente IA",
-    "writing": "L'assistente IA sta scrivendo"
+    "writing": "Minnie sta scrivendo una risposta",
+    "steps": {
+      "sending": "Invio in corso",
+      "reading": "Leggo il tuo messaggio",
+      "searchingEvents": "Cerco eventi",
+      "searchingEventsFor": "Cerco eventi: {{about}}",
+      "searchingClubs": "Cerco club",
+      "searchingClubsFor": "Cerco club: {{about}}",
+      "searchingPositions": "Cerco posizioni",
+      "searchingPositionsFor": "Cerco posizioni: {{about}}",
+      "foundEvents": "{{count}} evento trovato",
+      "foundEvents_one": "{{count}} evento trovato",
+      "foundEvents_many": "{{count}} eventi trovati",
+      "foundEvents_other": "{{count}} eventi trovati",
+      "foundClubs": "{{count}} club trovato",
+      "foundClubs_one": "{{count}} club trovato",
+      "foundClubs_many": "{{count}} club trovati",
+      "foundClubs_other": "{{count}} club trovati",
+      "foundPositions": "{{count}} posizione trovata",
+      "foundPositions_one": "{{count}} posizione trovata",
+      "foundPositions_many": "{{count}} posizioni trovate",
+      "foundPositions_other": "{{count}} posizioni trovate",
+      "foundNothing": "Nessun risultato",
+      "writing": "Scrivo"
+    }
   },
   "modals": {
     "welcome": {

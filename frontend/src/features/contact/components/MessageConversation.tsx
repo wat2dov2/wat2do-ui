@@ -47,7 +47,7 @@ export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMe
     >
       <Stack gap={6} className="p-4">
         <p>{t("siteMessage.prompt")}</p>
-        {exchanges.map(({ body, answer }, index) => {
+        {exchanges.map(({ body, step, answer }, index) => {
           const newest = index === exchanges.length - 1;
           return (
             // The newest message keeps the panel's whole height (what is left of `chat`'s 36rem) for its
@@ -56,7 +56,7 @@ export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMe
               <Stack>
                 <p dir="auto" className="max-w-[85%] text-start self-end rounded-2xl bg-secondary px-3.5 py-2 whitespace-pre-wrap wrap-anywhere text-secondary-foreground">{body}</p>
                 <div ref={newest ? newestAnswer : undefined}>
-                  <MessageAnswer answer={answer} labelled={index === firstByAi} onFollow={onFollow} />
+                  <MessageAnswer answer={answer} step={step} labelled={index === firstByAi} onFollow={onFollow} />
                 </div>
               </Stack>
             </div>

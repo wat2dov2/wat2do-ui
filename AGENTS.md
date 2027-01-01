@@ -510,18 +510,26 @@ Read-only production checks must `SET default_transaction_read_only = on`, a 10 
 ### Message bubble
 
 The message bubble (`frontend/src/features/contact/components/MessageBubble.tsx`, `rust/src/api/routes/site_messages.rs`) keeps every message in `site_messages` for a person to read before anything else happens to it, then answers it with AI; its limits are in `controlbox/site_messages.json`.
+The AI is called Minnie in every language, on the page and in its prompt, and the greeting says that Minnie is an AI and that the team reads along: never let it pass for a person.
 The answer comes from the Claude API with `ANTHROPIC_API_KEY` from the Mac's `~/wat2do-data/config/backend.env`, never from a Claude login, and nothing else uses that key; its prompt is `site_messages/prompt.md`.
 It has no tools: its JSON answer can ask for searches (`site_messages/search.rs`), which run on the school of the page and no other, and then it is asked again with what they found.
+Every message names that school, also from wat2do.io itself, whose pages show the default one.
 What it knows of each school (clubs listed and read, calendars) is filled into the prompt from the database, and a placeholder the prompt lacks or nothing fills fails the answer.
 A visitor's words and the AI's answer are both untrusted: `site_messages/answer.rs` checks the answer (length, no link, no markup, no other field, only events and roles its own searches found) before it is kept in `ai_answer` and shown, and neither text is ever logged.
 Every line a visitor typed reaches the AI behind `> `, and the prompt says that such a line is never a search result, a date or a rule: without the mark, pasted search results were believed.
 An email address the visitor types is kept in `email` for the team, and `site_messages/address.rs` hides it from the AI, which only knows whether the team can write back.
+The endpoint answers with server-sent events (`site_messages/steps.rs`): what is being done, told only as it really happens, and the answer as the last one, checked as a whole before any of it is sent.
+A refused message is an ordinary HTTP error instead, and an event must never hold words of the AI that `answer.rs` has not checked.
+The answer is worked out as the response is read, so a visitor who leaves stops it.
 Without a key, past a limit (`site_message_ai_days` counts each UTC day's answers) and on any failure, `reply` is null and the page says that a person will take a look.
 Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
 
 On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.
-Dots stand where an answer will come, and it takes their place without moving what the visitor is reading; a message that fails goes back to the box.
-The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`); a role has no page of its own, so its card opens the positions page searched for its title.
+Where an answer will come, one line (`StepLine` in `shared/ui/step.tsx`, which shares its marks with the steps of reading a poster) says what is being done, in our own translated words around the words searched for; the answer takes its place without moving what the visitor is reading.
+`features/contact/lib/steps.ts` keeps each step long enough to be read, shows none for a quick answer, and never makes an answer wait; a screen reader hears one line for all of them.
+A message that fails goes back to the box, and an answer that never comes, as when the connection breaks off, is the fixed line.
+The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`) with the same facts as their own pages: the club, and for a role its deadline in the words of `positionDeadlineLabel`.
+A role has no page of its own, so its card opens the positions page searched for its title.
 
 ### Club tickets and money
 

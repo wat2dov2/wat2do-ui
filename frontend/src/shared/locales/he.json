@@ -138,15 +138,39 @@
     "change": "שינוי בחירת העוגיות"
   },
   "siteMessage": {
-    "open": "שאלה ל־Wat2Do",
-    "title": "שאלה ל־Wat2Do",
-    "prompt": "היי! אפשר לשאול אותי מה קורה בקמפוס, על מועדון או על Wat2Do. אני AI, וגם הצוות קורא את ההודעות.",
+    "open": "שאלה ל־Minnie",
+    "title": "שאלה ל־Minnie",
+    "name": "Minnie",
+    "prompt": "היי, אני Minnie! אפשר לשאול אותי מה קורה בקמפוס, על מועדון או על Wat2Do. אני AI, וגם הצוות קורא את ההודעות.",
     "placeholder": "אפשר לשאול הכול",
     "send": "שליחה",
     "received": "תודה, קיבלנו! מישהו מהצוות יסתכל על זה.",
     "leaveEmail": "רוצים תשובה? כתבו כאן את כתובת המייל שלכם.",
-    "aiHelper": "עוזר AI",
-    "writing": "עוזר ה־AI כותב"
+    "writing": "Minnie כותבת תשובה",
+    "steps": {
+      "sending": "שולחים",
+      "reading": "קוראת את ההודעה",
+      "searchingEvents": "מחפשת אירועים",
+      "searchingEventsFor": "מחפשת אירועים: {{about}}",
+      "searchingClubs": "מחפשת מועדונים",
+      "searchingClubsFor": "מחפשת מועדונים: {{about}}",
+      "searchingPositions": "מחפשת תפקידים",
+      "searchingPositionsFor": "מחפשת תפקידים: {{about}}",
+      "foundEvents": "אירועים שנמצאו: {{count}}",
+      "foundEvents_one": "אירועים שנמצאו: {{count}}",
+      "foundEvents_two": "אירועים שנמצאו: {{count}}",
+      "foundEvents_other": "אירועים שנמצאו: {{count}}",
+      "foundClubs": "מועדונים שנמצאו: {{count}}",
+      "foundClubs_one": "מועדונים שנמצאו: {{count}}",
+      "foundClubs_two": "מועדונים שנמצאו: {{count}}",
+      "foundClubs_other": "מועדונים שנמצאו: {{count}}",
+      "foundPositions": "תפקידים שנמצאו: {{count}}",
+      "foundPositions_one": "תפקידים שנמצאו: {{count}}",
+      "foundPositions_two": "תפקידים שנמצאו: {{count}}",
+      "foundPositions_other": "תפקידים שנמצאו: {{count}}",
+      "foundNothing": "לא נמצא כלום",
+      "writing": "כותבת"
+    }
   },
   "modals": {
     "welcome": {

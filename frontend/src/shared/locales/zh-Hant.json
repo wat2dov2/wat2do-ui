@@ -132,15 +132,33 @@
     "change": "更改 Cookie 選擇"
   },
   "siteMessage": {
-    "open": "問問 Wat2Do",
-    "title": "問問 Wat2Do",
-    "prompt": "嗨！想知道最近有什麼活動，或想了解某個社團、Wat2Do，都可以問我。我是 AI，團隊也會看到這裡的訊息。",
+    "open": "問問 Minnie",
+    "title": "問問 Minnie",
+    "name": "Minnie",
+    "prompt": "嗨，我是 Minnie！想知道最近有什麼活動，或想了解某個社團、Wat2Do，都可以問我。我是 AI，團隊也會看到這裡的訊息。",
     "placeholder": "什麼都可以問",
     "send": "傳送",
     "received": "謝謝，我們收到了！會有真人來看。",
     "leaveEmail": "想收到回覆的話，在這裡輸入你的 Email。",
-    "aiHelper": "AI 小幫手",
-    "writing": "AI 小幫手正在輸入"
+    "writing": "Minnie 正在寫回覆",
+    "steps": {
+      "sending": "傳送中",
+      "reading": "正在看你的訊息",
+      "searchingEvents": "正在搜尋活動",
+      "searchingEventsFor": "正在搜尋活動：{{about}}",
+      "searchingClubs": "正在搜尋社團",
+      "searchingClubsFor": "正在搜尋社團：{{about}}",
+      "searchingPositions": "正在搜尋職缺",
+      "searchingPositionsFor": "正在搜尋職缺：{{about}}",
+      "foundEvents": "找到 {{count}} 場活動",
+      "foundEvents_other": "找到 {{count}} 場活動",
+      "foundClubs": "找到 {{count}} 個社團",
+      "foundClubs_other": "找到 {{count}} 個社團",
+      "foundPositions": "找到 {{count}} 個職缺",
+      "foundPositions_other": "找到 {{count}} 個職缺",
+      "foundNothing": "沒有找到",
+      "writing": "正在寫回覆"
+    }
   },
   "modals": {
     "welcome": {

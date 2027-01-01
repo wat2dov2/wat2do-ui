@@ -135,15 +135,36 @@
     "change": "کوکی کا انتخاب بدلیں"
   },
   "siteMessage": {
-    "open": "Wat2Do سے پوچھیں",
-    "title": "Wat2Do سے پوچھیں",
-    "prompt": "ہیلو! مجھ سے پوچھیں کہ کیا ہو رہا ہے، کسی کلب کے بارے میں یا Wat2Do کے بارے میں۔ میں AI ہوں، اور ٹیم بھی پیغامات پڑھتی ہے۔",
+    "open": "Minnie سے پوچھیں",
+    "title": "Minnie سے پوچھیں",
+    "name": "Minnie",
+    "prompt": "ہیلو، میں Minnie ہوں! مجھ سے پوچھیں کہ کیا ہو رہا ہے، کسی کلب کے بارے میں یا Wat2Do کے بارے میں۔ میں AI ہوں، اور ٹیم بھی پیغامات پڑھتی ہے۔",
     "placeholder": "کچھ بھی پوچھیں",
     "send": "بھیجیں",
     "received": "شکریہ، ہمیں مل گیا! ہماری ٹیم کا کوئی شخص اسے دیکھے گا۔",
     "leaveEmail": "جواب چاہیے تو اپنی ای میل یہیں لکھیں۔",
-    "aiHelper": "AI مددگار",
-    "writing": "AI مددگار لکھ رہا ہے"
+    "writing": "Minnie جواب لکھ رہی ہے",
+    "steps": {
+      "sending": "بھیجا جا رہا ہے",
+      "reading": "آپ کا پیغام پڑھ رہی ہوں",
+      "searchingEvents": "ایونٹس تلاش کر رہی ہوں",
+      "searchingEventsFor": "ایونٹس تلاش کر رہی ہوں: {{about}}",
+      "searchingClubs": "کلبز تلاش کر رہی ہوں",
+      "searchingClubsFor": "کلبز تلاش کر رہی ہوں: {{about}}",
+      "searchingPositions": "عہدے تلاش کر رہی ہوں",
+      "searchingPositionsFor": "عہدے تلاش کر رہی ہوں: {{about}}",
+      "foundEvents": "ایونٹس ملے: {{count}}",
+      "foundEvents_one": "ایونٹس ملے: {{count}}",
+      "foundEvents_other": "ایونٹس ملے: {{count}}",
+      "foundClubs": "کلبز ملے: {{count}}",
+      "foundClubs_one": "کلبز ملے: {{count}}",
+      "foundClubs_other": "کلبز ملے: {{count}}",
+      "foundPositions": "عہدے ملے: {{count}}",
+      "foundPositions_one": "عہدے ملے: {{count}}",
+      "foundPositions_other": "عہدے ملے: {{count}}",
+      "foundNothing": "کچھ نہیں ملا",
+      "writing": "لکھ رہی ہوں"
+    }
   },
   "modals": {
     "welcome": {

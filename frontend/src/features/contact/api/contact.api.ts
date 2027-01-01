@@ -1,6 +1,7 @@
 import contactControl from "../../../../../backend/controlbox/contact.json" with { type: "json" };
 import { solveProofOfWork } from "@/features/contact/lib/proofOfWork";
 import type { SiteMessage, SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
+import type { SiteMessageStep } from "@/features/contact/lib/steps";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import type { components } from "@/shared/generated/api-types";
 import { api } from "@/shared/services/apiClient";
@@ -63,14 +64,25 @@ export async function submitContactMessage(
   );
 }
 
-/** Sends a message and returns what answers it, which can take the AI some seconds. */
-export async function submitSiteMessage(message: SiteMessage): Promise<SiteMessageAnswer> {
+/** What is left of an answer whose way here broke off: a person has the message. */
+const LOST_ANSWER: SiteMessageAnswer = { reply: null, events: [], positions: [], can_write_back: false };
+
+/** Sends a message and returns what answers it. That can take the AI some seconds, and `onStep` hears what it does. */
+export async function submitSiteMessage(
+  message: SiteMessage,
+  onStep: (step: SiteMessageStep) => void,
+): Promise<SiteMessageAnswer> {
   const challenge = await api.get<components["schemas"]["SiteMessageChallenge"]>("/site-messages/challenge");
   const payload: components["schemas"]["SiteMessageCreate"] = {
     ...message,
     proof: await solveProofOfWork(challenge),
   };
-  return api.post<SiteMessageAnswer>("/site-messages/", payload);
+  let answer = LOST_ANSWER;
+  await api.postForEvents<components["schemas"]["SiteMessageEvent"]>("/site-messages/", payload, (event) => {
+    if (event.type === "answer") answer = event;
+    else onStep(event);
+  });
+  return answer;
 }
 
 export async function submitBusinessSupportNomination(

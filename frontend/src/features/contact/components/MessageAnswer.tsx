@@ -1,21 +1,25 @@
 import { useState } from "react";
-import { Briefcase } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
+import { describeStep, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
+import { positionDeadlineLabel } from "@/features/positions/lib/positionDates";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "@/features/positions/store/positionFilters.store";
 import { ROUTES } from "@/shared/constants/routes";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Stack } from "@/shared/layout";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import { cn } from "@/shared/lib/utils";
 import { ItemRow } from "@/shared/ui/item";
-import { DateLeaf, IconTile, ImageTile } from "@/shared/ui/tile";
-import { TypingDots } from "@/shared/ui/typing-dots";
+import { StepLine } from "@/shared/ui/step";
+import { DateLeaf, ImageTile } from "@/shared/ui/tile";
 import { formatOccurrence, getPrimaryOccurrence } from "@/shared/utils/date";
 import { tileImage } from "@/shared/utils/media";
+import { nameInitial } from "@/shared/utils/string";
 
-/** An event the answer names: its picture (a calendar leaf without one), name, time and place. The row opens its page. */
+/** An event the answer names: its picture (a calendar leaf without one), name, club, time and place. The row opens its page. */
 function AnswerEventRow({ event, onFollow }: { event: SiteMessageAnswer["events"][number]; onFollow: () => void }) {
   const { i18n } = useTranslation();
   const { getSchoolTimezone } = useSchoolDirectory();
@@ -35,22 +39,38 @@ function AnswerEventRow({ event, onFollow }: { event: SiteMessageAnswer["events"
         />
       }
       title={<span className="line-clamp-2">{event.title}</span>}
-      facts={[occurrence && formatOccurrence(occurrence, timeZone, i18n.language), event.location].filter(Boolean)}
+      facts={[event.club, occurrence && formatOccurrence(occurrence, timeZone, i18n.language), event.location].filter(Boolean)}
       target={{ href: eventPagePath(event.id), onFollow }}
     />
   );
 }
 
-/** An open role the answer names. A role has no page of its own, so the row opens the positions page searched for it, as "Latest" does there. */
+/**
+ * A role the answer names: its club's picture (the club's initial without one),
+ * its name, club and deadline. A role has no page of its own, so the row opens
+ * the positions page searched for it, as "Latest" does there.
+ */
 function AnswerPositionRow({ position, onFollow }: { position: SiteMessageAnswer["positions"][number]; onFollow: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { getSchoolTimezone } = useSchoolDirectory();
+  const pageClock = usePageClock();
+  const quickUi = useQuickUi();
   const searchFor = usePositionFiltersStore((state) => state.searchFor);
+  const deadline = positionDeadlineLabel(position, { t, locale: i18n.language, timeZone: getSchoolTimezone(position.school), now: pageClock(), inWords: quickUi });
   return (
     <ItemRow
       variant="card"
       size="xs"
-      media={<IconTile icon={Briefcase} />}
-      title={position.title}
-      description={<span dir="auto">{position.club}</span>}
+      media={
+        <ImageTile
+          size="lg"
+          src={position.club_logo_url ?? null}
+          kind="logo"
+          fallback={<span className="text-lg font-medium text-muted-foreground">{nameInitial(position.club_name)}</span>}
+        />
+      }
+      title={<span className="line-clamp-2">{position.title}</span>}
+      facts={[position.club_name, deadline].filter(Boolean)}
       target={{
         href: ROUTES.POSITIONS,
         onFollow: () => {
@@ -65,6 +85,8 @@ function AnswerPositionRow({ position, onFollow }: { position: SiteMessageAnswer
 interface MessageAnswerProps {
   /** Null while it is on its way. */
   answer: SiteMessageAnswer | null;
+  /** What is being done about it now, or was last. */
+  step: SiteMessageStep | null;
   /** Says that an AI writes it: only the conversation's first answer does. */
   labelled: boolean;
   /** Runs as the visitor follows a link in it. */
@@ -72,39 +94,43 @@ interface MessageAnswerProps {
 }
 
 /**
- * What follows a visitor's message: dots while the answer is on its way, then
- * the AI's words with the events and open roles they name, or the one line that
- * says a person will answer.
+ * What follows a visitor's message: what is being done about it while the
+ * answer is on its way, then Minnie's words with the events and roles they
+ * name, or the one line that says a person will answer.
  */
-export function MessageAnswer({ answer, labelled, onFollow }: MessageAnswerProps) {
-  const { t } = useTranslation();
+export function MessageAnswer({ answer, step, labelled, onFollow }: MessageAnswerProps) {
+  const { t, i18n } = useTranslation();
   // An answer that was there before the panel opened comes with the panel.
   const [wasAwaited] = useState(answer === null);
   const byPerson = answer?.reply === null;
+  const stepLine = step && wasAwaited ? <StepLine {...describeStep(step, t, i18n.language)} leaving={answer !== null} /> : null;
 
   return (
     <Stack gap={1}>
-      {labelled && !byPerson ? <span className="text-xs text-muted-foreground">{t("siteMessage.aiHelper")}</span> : null}
-      {answer === null ? (
-        <TypingDots label={t("siteMessage.writing")} />
-      ) : (
-        <Stack gap={3} className={cn(wasAwaited && "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200")}>
-          {byPerson ? (
-            <p>
-              <span className="block">{t("siteMessage.received")}</span>
-              {answer.can_write_back ? null : <span className="block">{t("siteMessage.leaveEmail")}</span>}
-            </p>
-          ) : (
-            <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
-          )}
-          {answer.events.length + answer.positions.length > 0 ? (
-            <Stack gap={2}>
-              {answer.events.map((event) => <AnswerEventRow key={`event-${event.id}`} event={event} onFollow={onFollow} />)}
-              {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
-            </Stack>
-          ) : null}
-        </Stack>
-      )}
+      {labelled && !byPerson ? <span className="text-xs text-muted-foreground">{t("siteMessage.name")}</span> : null}
+      {/* The steps and the answer that takes their place share one spot, so neither moves the other. */}
+      <div className="grid *:col-start-1 *:row-start-1 *:min-w-0">
+        {answer === null ? <span className="sr-only">{t("siteMessage.writing")}</span> : null}
+        {stepLine ?? (answer === null ? <div className="h-[1lh]" /> : null)}
+        {answer === null ? null : (
+          <Stack gap={3} className={cn(wasAwaited && "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-(--motion-base)")}>
+            {byPerson ? (
+              <p>
+                <span className="block">{t("siteMessage.received")}</span>
+                {answer.can_write_back ? null : <span className="block">{t("siteMessage.leaveEmail")}</span>}
+              </p>
+            ) : (
+              <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
+            )}
+            {answer.events.length + answer.positions.length > 0 ? (
+              <Stack gap={2}>
+                {answer.events.map((event) => <AnswerEventRow key={`event-${event.id}`} event={event} onFollow={onFollow} />)}
+                {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
+              </Stack>
+            ) : null}
+          </Stack>
+        )}
+      </div>
     </Stack>
   );
 }

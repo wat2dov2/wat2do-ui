@@ -141,15 +141,42 @@
     "change": "Zmień wybór plików cookie"
   },
   "siteMessage": {
-    "open": "Zapytaj Wat2Do",
-    "title": "Zapytaj Wat2Do",
-    "prompt": "Hej! Zapytaj mnie, co się dzieje, o klub albo o Wat2Do. Jestem AI, a zespół też czyta wiadomości.",
+    "open": "Zapytaj Minnie",
+    "title": "Zapytaj Minnie",
+    "name": "Minnie",
+    "prompt": "Hej, jestem Minnie! Zapytaj mnie, co się dzieje, o klub albo o Wat2Do. Jestem AI, a zespół też czyta wiadomości.",
     "placeholder": "Zapytaj o cokolwiek",
     "send": "Wyślij",
     "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
     "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",
-    "aiHelper": "Asystent AI",
-    "writing": "Asystent AI pisze"
+    "writing": "Minnie pisze odpowiedź",
+    "steps": {
+      "sending": "Wysyłanie",
+      "reading": "Czytam wiadomość",
+      "searchingEvents": "Szukam wydarzeń",
+      "searchingEventsFor": "Szukam wydarzeń: {{about}}",
+      "searchingClubs": "Szukam klubów",
+      "searchingClubsFor": "Szukam klubów: {{about}}",
+      "searchingPositions": "Szukam stanowisk",
+      "searchingPositionsFor": "Szukam stanowisk: {{about}}",
+      "foundEvents": "Znalezione wydarzenia: {{count}}",
+      "foundEvents_one": "Znalezione wydarzenia: {{count}}",
+      "foundEvents_few": "Znalezione wydarzenia: {{count}}",
+      "foundEvents_many": "Znalezione wydarzenia: {{count}}",
+      "foundEvents_other": "Znalezione wydarzenia: {{count}}",
+      "foundClubs": "Znalezione kluby: {{count}}",
+      "foundClubs_one": "Znalezione kluby: {{count}}",
+      "foundClubs_few": "Znalezione kluby: {{count}}",
+      "foundClubs_many": "Znalezione kluby: {{count}}",
+      "foundClubs_other": "Znalezione kluby: {{count}}",
+      "foundPositions": "Znalezione stanowiska: {{count}}",
+      "foundPositions_one": "Znalezione stanowiska: {{count}}",
+      "foundPositions_few": "Znalezione stanowiska: {{count}}",
+      "foundPositions_many": "Znalezione stanowiska: {{count}}",
+      "foundPositions_other": "Znalezione stanowiska: {{count}}",
+      "foundNothing": "Nic nie znaleziono",
+      "writing": "Piszę odpowiedź"
+    }
   },
   "modals": {
     "welcome": {

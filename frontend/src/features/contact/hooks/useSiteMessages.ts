@@ -3,12 +3,15 @@ import { useTranslation } from "react-i18next";
 
 import { submitSiteMessage } from "@/features/contact/api/contact.api";
 import { buildSiteMessage, type SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
+import { paceSteps, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { toast } from "@/shared/hooks/use-toast";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
 
 /** One message and what came back for it. */
 export interface SiteMessageExchange {
   body: string;
+  /** What is being done about it, or was last; null while there is nothing to say yet. */
+  step: SiteMessageStep | null;
   /** Null until the answer is there. */
   answer: SiteMessageAnswer | null;
 }
@@ -30,11 +33,17 @@ export function useSiteMessages() {
     if (!message || isWaiting) return;
 
     setBody("");
-    setExchanges((earlier) => [...earlier, { body: message.body, answer: null }]);
+    setExchanges((earlier) => [...earlier, { body: message.body, step: null, answer: null }]);
+    const updateNewest = (news: Partial<SiteMessageExchange>) =>
+      setExchanges((shown) => shown.map((exchange, index) => (index === shown.length - 1 ? { ...exchange, ...news } : exchange)));
+    const steps = paceSteps((step) => updateNewest({ step }));
+    steps.add({ type: "sending" });
     try {
-      const answer = await submitSiteMessage(message);
-      setExchanges((shown) => [...shown.slice(0, -1), { body: message.body, answer }]);
+      const answer = await submitSiteMessage(message, steps.add);
+      steps.stop();
+      updateNewest({ answer });
     } catch (error) {
+      steps.stop();
       setExchanges((shown) => shown.slice(0, -1));
       setBody((typed) => (typed ? `${message.body}\n${typed}` : message.body));
       toast({

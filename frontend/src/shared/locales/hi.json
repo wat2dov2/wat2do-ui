@@ -135,15 +135,36 @@
     "change": "कुकी का चुनाव बदलें"
   },
   "siteMessage": {
-    "open": "Wat2Do से पूछें",
-    "title": "Wat2Do से पूछें",
-    "prompt": "नमस्ते! मुझसे पूछें कि क्या चल रहा है, किसी क्लब के बारे में, या Wat2Do के बारे में। मैं AI हूँ, और टीम भी संदेश पढ़ती है।",
+    "open": "Minnie से पूछें",
+    "title": "Minnie से पूछें",
+    "name": "Minnie",
+    "prompt": "नमस्ते, मैं Minnie हूँ! मुझसे पूछें कि क्या चल रहा है, किसी क्लब के बारे में, या Wat2Do के बारे में। मैं AI हूँ, और टीम भी संदेश पढ़ती है।",
     "placeholder": "कुछ भी पूछें",
     "send": "भेजें",
     "received": "धन्यवाद, हमें मिल गया! हमारी टीम से कोई इसे देखेगा।",
     "leaveEmail": "जवाब चाहिए तो अपना ईमेल यहीं लिखें।",
-    "aiHelper": "AI सहायक",
-    "writing": "AI सहायक लिख रहा है"
+    "writing": "Minnie जवाब लिख रही है",
+    "steps": {
+      "sending": "भेजा जा रहा है",
+      "reading": "आपका संदेश पढ़ रही हूँ",
+      "searchingEvents": "इवेंट खोज रही हूँ",
+      "searchingEventsFor": "इवेंट खोज रही हूँ: {{about}}",
+      "searchingClubs": "क्लब खोज रही हूँ",
+      "searchingClubsFor": "क्लब खोज रही हूँ: {{about}}",
+      "searchingPositions": "पद खोज रही हूँ",
+      "searchingPositionsFor": "पद खोज रही हूँ: {{about}}",
+      "foundEvents": "{{count}} इवेंट मिला",
+      "foundEvents_one": "{{count}} इवेंट मिला",
+      "foundEvents_other": "{{count}} इवेंट मिले",
+      "foundClubs": "{{count}} क्लब मिला",
+      "foundClubs_one": "{{count}} क्लब मिला",
+      "foundClubs_other": "{{count}} क्लब मिले",
+      "foundPositions": "{{count}} पद मिला",
+      "foundPositions_one": "{{count}} पद मिला",
+      "foundPositions_other": "{{count}} पद मिले",
+      "foundNothing": "कुछ नहीं मिला",
+      "writing": "लिख रही हूँ"
+    }
   },
   "modals": {
     "welcome": {
