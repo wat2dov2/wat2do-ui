@@ -207,6 +207,14 @@ test("custom carousel photos stay inside the measured transparent face", () => {
   expect(html).not.toContain('data-slot="lazy-image"');
 });
 
+test("an image of a fixed size fills its box whatever its own shape", () => {
+  const image = (props: Record<string, unknown>) => render(LazyImage, { src: posterUrl, alt: "", className: "size-14", ...props }).match(/<img [^>]*>/)![0];
+  expect(image({ width: 56, height: 56 })).toMatch(/class="relative size-full object-cover"/);
+  expect(image({ width: 56, height: 56, fit: "contain" })).toMatch(/class="relative size-full object-contain"/);
+  // Without a size it is positioned over its whole box already.
+  expect(image({})).toMatch(/class="relative object-cover" style="position:absolute;height:100%;width:100%/);
+});
+
 test("attendee avatars are discoverable before hydration and load the stored file", () => {
   const avatar = `${imageDelivery.media_origin}/avatars/student.jpg`;
   const html = render(AvatarStack, {

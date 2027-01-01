@@ -85,7 +85,8 @@ function ImageContent({
             decoding={loading === "eager" ? "sync" : "async"}
             onLoad={event => { setStatus("loaded"); onLoad?.(event.currentTarget); }}
             onError={() => (fallbackSrc && imageSrc !== fallbackSrc ? setImageSrc(fallbackSrc) : setStatus("error"))}
-            className={cn("relative", fit === "contain" ? "object-contain" : "object-cover")}
+            // A wide poster would otherwise keep its own height (Tailwind's base `height: auto`) and leave part of the box empty.
+            className={cn("relative", width !== undefined && "size-full", fit === "contain" ? "object-contain" : "object-cover")}
           />
         </>
       )}
