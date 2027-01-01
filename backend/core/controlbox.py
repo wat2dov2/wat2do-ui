@@ -1504,11 +1504,20 @@ class PostSweepNightControl(_ControlModel):
     # Tiers in reverse: dormant clubs first and the most recent posters last, read
     # nearest the morning's carousel cutoff.
     active_last: bool = False
+    # From this time of the window on, the clubs of the first schedule tier go before every
+    # other handle until each was read once more; none leaves them one read a night.
+    active_again_at: str | None = Field(default=None, pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$")
 
     @model_validator(mode="after")
     def validate_window_and_ramp(self) -> "PostSweepNightControl":
         if self.start == self.end:
             raise ValueError("The post sweep's night window must not start when it ends")
+        if self.active_again_at is not None:
+            wraps = self.end < self.start
+            after_start = self.active_again_at > self.start
+            before_end = self.active_again_at < self.end
+            if not (after_start or before_end if wraps else after_start and before_end):
+                raise ValueError("Active clubs are read again inside the night window")
         if self.start_step >= len(self.steps):
             raise ValueError("The night pass must start on one of its steps")
         if not _ramp_reads_faster(self.steps):

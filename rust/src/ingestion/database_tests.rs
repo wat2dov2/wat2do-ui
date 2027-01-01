@@ -819,7 +819,9 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
         ),
         expected
     );
-    let night = night_plan_in(&db, Utc::now(), true, false).await.unwrap();
+    let night = night_plan_in(&db, Utc::now(), true, false, None)
+        .await
+        .unwrap();
     assert_eq!(
         mine(
             night
@@ -1032,7 +1034,7 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     follow(&db, unknown, &handle("lone"), "followed", 3).await;
 
     let since = Utc::now() - TimeDelta::minutes(30);
-    let mine: Vec<_> = night_plan_in(&db, since, true, false)
+    let mine: Vec<_> = night_plan_in(&db, since, true, false, None)
         .await
         .unwrap()
         .into_iter()
@@ -1067,6 +1069,31 @@ async fn the_night_pass_reads_school_by_school_biggest_audience_first_then_by_ti
     );
     let tiers: Vec<i32> = mine.iter().map(|due| due.tier).collect();
     assert_eq!(tiers, [1, 1, 2, 3, 1, 2, 3, 3, 3, 2]);
+
+    // In the evening the recent posters go first once more, whatever the night's order,
+    // unless they were read since it began.
+    let evening = |hours_ago| {
+        let db = db.clone();
+        async move {
+            night_plan_in(
+                &db,
+                since,
+                false,
+                true,
+                Some(Utc::now() - TimeDelta::hours(hours_ago)),
+            )
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|due| due.handle.ends_with(tag))
+            .map(|due| due.handle.trim_end_matches(tag).to_string())
+            .collect::<Vec<_>>()
+        }
+    };
+    assert_eq!(evening(1).await[..3], ["week", "recent", "older"]);
+    let later = evening(28).await;
+    assert_eq!(later[..2], ["week", "recent"]);
+    assert_eq!(later.last().unwrap(), "older");
 }
 
 #[tokio::test]

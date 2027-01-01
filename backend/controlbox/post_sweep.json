@@ -37,6 +37,7 @@
     "quiet_after_days": 30,
     "quiet_every_nights": 2,
     "by_school": false,
-    "active_last": true
+    "active_last": true,
+    "active_again_at": "17:00"
   }
 }

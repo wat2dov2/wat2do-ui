@@ -47,10 +47,13 @@
 //! `instagram_account_snapshots` row; a school with none goes last), and within a school
 //! by how recently a handle posts (the first `unknown_after_tiers` schedule tiers, then
 //! handles whose newest post is unknown, then the other tiers, then dormant ones), oldest
-//! read first. The lanes walk the night's own ramp under its own ceiling: each night
-//! starts on its `start_step`, steps down on the day's spike rule and up after the
-//! night's `calm_hours`. The day's step is kept as it was and resumes at the window's end,
-//! counting refusals only from then on. `night.enabled` false turns it off within seconds.
+//! read first. From `active_again_at` on, the clubs that posted most recently go before
+//! everything else until each was read once more (2026-12-31: read only at the end of the
+//! night, half of their posts waited over 15 hours). The lanes walk the night's own ramp
+//! under its own ceiling: each night starts on its `start_step`, steps down on the day's
+//! spike rule and up after the night's `calm_hours`. The day's step is kept as it was and
+//! resumes at the window's end, counting refusals only from then on. `night.enabled` false
+//! turns it off within seconds.
 
 use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
@@ -110,6 +113,22 @@ pub fn coming_night(
             let ends = toronto(if end <= start { day.succ_opt()? } else { day }, end)?;
             (now < ends).then_some((begins, ends))
         })
+}
+
+/// When the night that began at `since` reads the most recent posters once more
+/// (`active_again_at`); None before that time, or without one.
+pub fn active_again_since(
+    night: &PostSweepNight,
+    since: DateTime<Utc>,
+    now: DateTime<Utc>,
+) -> Option<DateTime<Utc>> {
+    let time = clock(night.active_again_at.as_ref()?)?;
+    let day = since.with_timezone(&Tz::AMERICA_TORONTO).date_naive();
+    [day, day.succ_opt()?]
+        .into_iter()
+        .filter_map(|day| toronto(day, time))
+        .find(|at| *at >= since)
+        .filter(|at| *at <= now)
 }
 
 /// "HH:MM".
@@ -525,13 +544,14 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 
 /// The night pass's list (`$1` the window's start, `$2` the schedule tiers' days, `$3`
 /// `unknown_after_tiers`, `$4` `by_school`, `$5` `active_last`, `$6` `quiet_after_days`,
-/// `$7` `quiet_every_nights`). Every account of
+/// `$7` `quiet_every_nights`, `$8` [`active_again_since`]). Every account of
 /// `instagram_swept_accounts` not read since `$1` is due (a page that did not render waits
 /// for its retry), plus anything the day's schedule has due, but a quiet club read in the
 /// last `$7` nights, this one included, waits its turn. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
 /// queued for the first to follow it, like the day's list); without it, all schools mixed.
 /// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
+/// Before all of that go the clubs of the first schedule tier not read since `$8`.
 pub const NIGHT_DUE_SQL: &str = r#"
 WITH audience AS (
   SELECT DISTINCT ON (a.school_id) a.school_id, snapshot.followers_count
@@ -567,7 +587,9 @@ WHERE r.handle IS NULL OR (
 )
 )
 SELECT * FROM due
-ORDER BY CASE WHEN $4::bool THEN audience END DESC NULLS LAST,
+ORDER BY CASE WHEN read_at < $8
+    AND newest_post_at > now() - make_interval(days => ($2::bigint[])[1]::int) THEN 0 ELSE 1 END,
+  CASE WHEN $4::bool THEN audience END DESC NULLS LAST,
   CASE WHEN $4::bool THEN audience_school END,
   CASE WHEN $5::bool THEN -tier ELSE tier END,
   read_at NULLS FIRST, handle
@@ -590,24 +612,30 @@ pub struct NightDue {
 }
 
 /// Every handle the night pass that began at `since` has due, in the reading order
-/// post_sweep.json's night block sets (`by_school`, `active_last`).
+/// post_sweep.json's night block sets (`by_school`, `active_last`, `active_again_at`).
 pub async fn night_plan(pool: &PgPool, since: DateTime<Utc>) -> Result<Vec<NightDue>> {
     let control = controls();
-    let order = control
-        .night
-        .as_ref()
-        .map_or((true, false), |night| (night.by_school, night.active_last));
-    night_plan_in(pool, since, order.0, order.1).await
+    let (by_school, active_last, active_again) =
+        control.night.as_ref().map_or((true, false, None), |night| {
+            (
+                night.by_school,
+                night.active_last,
+                active_again_since(night, since, Utc::now()),
+            )
+        });
+    night_plan_in(pool, since, by_school, active_last, active_again).await
 }
 
 /// [`night_plan`] in a given order: school by school (the biggest wat2do audience first,
 /// none last) or all schools mixed, then by tier (most recent posters first, or last with
-/// `active_last`), oldest read first.
+/// `active_last`), oldest read first; before them the recent posters not read since
+/// `active_again`.
 pub async fn night_plan_in(
     pool: &PgPool,
     since: DateTime<Utc>,
     by_school: bool,
     active_last: bool,
+    active_again: Option<DateTime<Utc>>,
 ) -> Result<Vec<NightDue>> {
     let control = controls();
     let days: Vec<i64> = control
@@ -629,6 +657,7 @@ pub async fn night_plan_in(
         .bind(active_last)
         .bind(quiet_after)
         .bind(quiet_every)
+        .bind(active_again)
         .fetch_all(pool)
         .await?;
     Ok(rows
@@ -1323,6 +1352,34 @@ mod tests {
             ..night_control()
         };
         assert!(night_window(&off, toronto_at("2026-11-30 03:00")).is_none());
+        // The evening's second read of active clubs opens at its time on the night's first
+        // day, or past midnight on its second, and not before.
+        let evening = PostSweepNight {
+            start: "14:00".into(),
+            end: "08:45".into(),
+            active_again_at: Some("17:00".into()),
+            ..night_control()
+        };
+        let since = toronto_at("2026-11-29 14:00");
+        let again = |night: &PostSweepNight, now| active_again_since(night, since, toronto_at(now));
+        let five = Some(toronto_at("2026-11-29 17:00"));
+        assert_eq!(again(&evening, "2026-11-29 16:59"), None);
+        assert_eq!(again(&evening, "2026-11-29 17:00"), five);
+        assert_eq!(again(&evening, "2026-11-30 08:00"), five);
+        let late = PostSweepNight {
+            active_again_at: Some("01:00".into()),
+            ..evening.clone()
+        };
+        assert_eq!(again(&late, "2026-11-29 23:00"), None);
+        assert_eq!(
+            again(&late, "2026-11-30 02:00"),
+            Some(toronto_at("2026-11-30 01:00"))
+        );
+        let once = PostSweepNight {
+            active_again_at: None,
+            ..evening
+        };
+        assert_eq!(again(&once, "2026-11-30 08:00"), None);
         // The plan looks ahead to tonight from the afternoon.
         let night = PostSweepNight {
             start: "23:00".into(),
