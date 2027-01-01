@@ -141,13 +141,20 @@ def _query(sql: str, context: Context) -> Any:
 def database(context: Context) -> dict[str, Any]:
     """Instagram items per hour and per school, today's carousels, recent posted carousels
     against the accounts' newest Instagram posts, the approved clubs' follows and the
-    Graph tokens."""
+    Graph tokens.
+
+    The counts leave out posts older than the post sweep's everyday window: a catch-up read
+    of older posts queued over 5,000 of them on 2026-12-26, which lifted the usual day so
+    far that an ordinary one looked like an outage (2027-01-01: 703 against 1,842)."""
     control = context.control
     hours = (control.baseline_days + 1) * 24
+    fresh_days = controlbox.post_sweep.max_post_days
     return _query(
         f"""
         with items as (
-          select i.created_at, s.slug
+          select i.created_at, s.slug,
+                 coalesce((i.post ->> 'timestamp')::timestamptz
+                          > i.created_at - interval '{fresh_days} days', true) fresh
           from ingestion_items i left join schools s on s.id = i.school_id
           where i.source = 'instagram' and i.created_at > now() - interval '{hours} hours'
         ), batches as (
@@ -159,11 +166,11 @@ def database(context: Context) -> dict[str, Any]:
           'read_only', current_setting('default_transaction_read_only'),
           'hours', (select coalesce(json_object_agg(h, c), '{{}}') from (
              select floor(extract(epoch from now() - created_at) / 3600)::int h, count(*) c
-             from items group by 1) x),
+             from items where fresh group by 1) x),
           'last_item_minutes', (select extract(epoch from now() - max(created_at)) / 60 from items),
           'school_days', (select coalesce(json_agg(json_build_array(slug, d, c)), '[]') from (
              select slug, floor(extract(epoch from now() - created_at) / 86400)::int d, count(*) c
-             from items where slug is not null group by 1, 2) x),
+             from items where fresh and slug is not null group by 1, 2) x),
           'schools', (select coalesce(json_agg(slug), '[]') from schools where not hidden),
           'batch_statuses', (select coalesce(json_object_agg(status, c), '{{}}') from (
              select status, count(*) c from batches group by 1) x),
