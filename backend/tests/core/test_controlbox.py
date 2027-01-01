@@ -249,6 +249,8 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.ingestion.label_batch_size == 15
     assert controlbox.ingestion.directory_scrape_interval_seconds == 43200
     assert controlbox.ingestion.fetch_lanes == 8
+    assert controlbox.ingestion.fetch_block_pause_seconds == 600
+    assert controlbox.ingestion.fetch_block_longest_pause_seconds == 10800
     assert controlbox.ingestion.directory_agents == 4
     assert controlbox.ingestion.university_event_schools == ["ocadu"]
     assert controlbox.ingestion.agent_failure_streak == 12
@@ -347,6 +349,17 @@ def test_presort_batches_must_settle_within_their_fetch_claims(tmp_path: Path) -
     )
 
     with pytest.raises(ValidationError, match="presort batch"):
+        load_controlbox(path)
+
+
+def test_the_longest_pause_after_refused_reads_is_not_under_the_first(tmp_path: Path) -> None:
+    path = _write_control(
+        tmp_path,
+        "ingestion",
+        lambda payload: payload.update({"fetch_block_longest_pause_seconds": 300}),
+    )
+
+    with pytest.raises(ValidationError, match="longest pause"):
         load_controlbox(path)
 
 

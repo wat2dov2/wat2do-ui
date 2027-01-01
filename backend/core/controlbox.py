@@ -1611,7 +1611,10 @@ class IngestionControl(_ControlModel):
     label_retry_minutes: int = Field(ge=1, le=1440)
     fetch_lanes: int = Field(ge=1, le=16)
     fetch_impersonate: str = Field(pattern=r"^[a-z0-9_]+$")
+    # Every logged-out read waits this long once Instagram refuses one, twice as long after
+    # each further refusal in a row, up to the longest pause.
     fetch_block_pause_seconds: int = Field(gt=0, le=86400)
+    fetch_block_longest_pause_seconds: int = Field(gt=0, le=86400)
     retry_backoff_seconds: int = Field(gt=0, le=86400)
     # How long a lane waits to retry, and the queue listener to reconnect, after a database error.
     database_retry_seconds: float = Field(gt=0, le=300)
@@ -1681,6 +1684,8 @@ class IngestionControl(_ControlModel):
 
     @model_validator(mode="after")
     def validate_budgets(self) -> "IngestionControl":
+        if self.fetch_block_longest_pause_seconds < self.fetch_block_pause_seconds:
+            raise ValueError("The longest pause after refused reads must not be under the first")
         if self.claim_lease_seconds <= self.model_timeout_seconds:
             raise ValueError("Ingestion claims must outlive one model call")
         if self.claim_lease_seconds <= self.presort_wait_seconds + self.presort_timeout_seconds:

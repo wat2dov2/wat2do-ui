@@ -335,6 +335,7 @@ def ingestion(rows: dict[str, Any], context: Context) -> dict[str, Any]:
         },
         "wall_waiting": waits.get(LOGIN_WALL),
         "refusal_age_hours": _refusal_age_hours(_sweep_state(), context),
+        "wall_retry_hours": _wall_retry_hours(),
     }
 
 
@@ -444,6 +445,11 @@ def _refusal_age_hours(state: dict[str, Any] | None, context: Context) -> float 
     return (context.now.timestamp() - max(state["refusals"])) / 3600
 
 
+def _wall_retry_hours() -> float:
+    """The longest the processor waits before it tries a login wall again."""
+    return controlbox.ingestion.fetch_block_longest_pause_seconds / 3600
+
+
 def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     """The sweep's reads, backlog and coverage of notified posts from the database, its
     step on the ramp (`controlbox/post_sweep.json` `steps`) and the logged-out refusals of
@@ -473,6 +479,7 @@ def post_sweep(rows: dict[str, Any], context: Context) -> dict[str, Any]:
     )
     reading["refusal_age_hours"] = _refusal_age_hours(state, context)
     reading["wall_waiting"] = account_waits(context).get(LOGIN_WALL)
+    reading["wall_retry_hours"] = _wall_retry_hours()
     reading["digests_off"] = controlbox.instagram_digest.sweep_replaces_digests
     return reading
 

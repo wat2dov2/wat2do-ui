@@ -19,7 +19,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fs::File;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::time::Duration;
 
 use anyhow::Result;
@@ -85,9 +85,10 @@ struct Processor {
     club_locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
     publishers: Mutex<Option<HashMap<i64, Option<String>>>>,
     fetch_paused_until: Mutex<Option<Instant>>,
-    /// Instagram refused the last logged-out read: until one works again only the first
-    /// sweep lane tries after each pause, not every lane at once.
-    fetch_refused: AtomicBool,
+    /// How many logged-out reads in a row Instagram refused, each after its own pause:
+    /// until a sweep read works again each pause is longer (`fetch_pause`) and only the
+    /// first sweep lane tries after it, not every lane at once.
+    fetch_refusals_in_a_row: AtomicU32,
     agents_paused_until: Mutex<Option<Instant>>,
     agent_failures_in_a_row: AtomicU64,
     presort: Mutex<Batches>,
@@ -169,14 +170,8 @@ impl Processor {
         };
         match fetch_post(shortcode).await {
             Err(blocked) => {
-                self.pause_fetches(&blocked).await;
-                items::release(
-                    &self.pool,
-                    &item,
-                    Stage::Fetch,
-                    Some(INGESTION.fetch_block_pause_seconds),
-                )
-                .await?;
+                let pause = self.pause_fetches(&blocked).await;
+                items::release(&self.pool, &item, Stage::Fetch, Some(pause.as_secs())).await?;
                 Ok(false)
             }
             Ok(None) => {
@@ -332,7 +327,9 @@ impl Processor {
             }
             (lanes.active(), lanes.start_gap())
         };
-        if lane >= step.lanes || (lane > 0 && self.fetch_refused.load(Ordering::SeqCst)) {
+        if lane >= step.lanes
+            || (lane > 0 && self.fetch_refusals_in_a_row.load(Ordering::SeqCst) > 0)
+        {
             return Ok(false);
         }
         if self.paused(&self.fetch_paused_until).await {
@@ -367,7 +364,7 @@ impl Processor {
         };
         // A read already under way when another lane was refused says nothing about now.
         if !self.paused_now(&self.fetch_paused_until).await {
-            self.fetch_refused.store(false, Ordering::SeqCst);
+            self.fetch_refusals_in_a_row.store(0, Ordering::SeqCst);
         }
         let recorded = post_sweep::record(&self.pool, &due, &read).await;
         self.post_sweep.lock().await.done(&due.handle);
@@ -413,17 +410,24 @@ impl Processor {
     }
 
     /// Pause every logged-out read; a refusal that starts a new pause counts toward the
-    /// post sweep's lanes (reads already under way when the pause began do not).
-    async fn pause_fetches(&self, blocked: &FetchBlocked) {
-        tracing::warn!("Instagram refused logged-out fetches ({blocked}); pausing");
-        self.fetch_refused.store(true, Ordering::SeqCst);
+    /// post sweep's lanes and lengthens the pause (reads already under way when the pause
+    /// began do neither). Returns the pause.
+    async fn pause_fetches(&self, blocked: &FetchBlocked) -> Duration {
         let now = Instant::now();
-        let started = {
+        let (started, pause) = {
             let mut until = self.fetch_paused_until.lock().await;
             let started = until.is_none_or(|until| until <= now);
-            *until = Some(now + Duration::from_secs(INGESTION.fetch_block_pause_seconds));
-            started
+            if started {
+                self.fetch_refusals_in_a_row.fetch_add(1, Ordering::SeqCst);
+            }
+            let pause = fetch_pause(self.fetch_refusals_in_a_row.load(Ordering::SeqCst));
+            *until = Some(now + pause);
+            (started, pause)
         };
+        tracing::warn!(
+            "Instagram refused logged-out fetches ({blocked}); pausing for {} minutes",
+            pause.as_secs() / 60
+        );
         if started {
             if let Err(error) = self.post_sweep_lanes.lock().await.refused(epoch_seconds()) {
                 tracing::warn!("Post sweep lanes could not be saved ({error:#})");
@@ -433,6 +437,7 @@ impl Processor {
             }
         }
         self.count("fetch_blocked").await;
+        pause
     }
 
     async fn process_next(&self) -> Result<bool> {
@@ -582,6 +587,19 @@ fn club_key(item: &Item) -> String {
     }
 }
 
+/// How long logged-out reads wait after this many refusals in a row: twice as long each
+/// time, up to the longest pause. Tried again every 12 minutes, Instagram's login wall stood
+/// for 8 hours on 2026-12-31, and the next one came after only 963 reads.
+fn fetch_pause(refusals_in_a_row: u32) -> Duration {
+    let doublings = refusals_in_a_row.saturating_sub(1).min(31);
+    Duration::from_secs(
+        INGESTION
+            .fetch_block_pause_seconds
+            .saturating_mul(1 << doublings)
+            .min(INGESTION.fetch_block_longest_pause_seconds),
+    )
+}
+
 /// Fetch and process queued rows; keep waiting for more unless `wait_for_work` is off.
 pub async fn process_queue(
     pool: PgPool,
@@ -610,7 +628,7 @@ pub async fn process_queue(
         club_locks: Mutex::default(),
         publishers: Mutex::default(),
         fetch_paused_until: Mutex::default(),
-        fetch_refused: AtomicBool::default(),
+        fetch_refusals_in_a_row: AtomicU32::default(),
         agents_paused_until: Mutex::default(),
         agent_failures_in_a_row: AtomicU64::default(),
         presort: Mutex::default(),
@@ -686,7 +704,7 @@ mod tests {
     use anyhow::anyhow;
     use chrono::{DateTime, TimeDelta, Utc};
 
-    use super::agent_pause;
+    use super::{agent_pause, fetch_pause};
     use crate::claude::Limited;
     use crate::controlbox::INGESTION;
 
@@ -697,6 +715,17 @@ mod tests {
             resets_at,
         }
         .into()
+    }
+
+    #[test]
+    fn each_refusal_in_a_row_waits_twice_as_long_up_to_the_longest_pause() {
+        let first = Duration::from_secs(INGESTION.fetch_block_pause_seconds);
+        let longest = Duration::from_secs(INGESTION.fetch_block_longest_pause_seconds);
+        assert_eq!(fetch_pause(1), first);
+        assert_eq!(fetch_pause(2), first * 2);
+        assert_eq!(fetch_pause(3), first * 4);
+        assert_eq!(fetch_pause(20), longest);
+        assert_eq!(fetch_pause(u32::MAX), longest);
     }
 
     #[test]
