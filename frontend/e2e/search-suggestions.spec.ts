@@ -66,6 +66,8 @@ async function open(page: Page, next: Parameters<typeof installMocks>[1], path: 
   // The list has loaded once the box tells screen readers about it.
   if (quickUi) await expect(box(page)).toHaveAttribute("role", "combobox");
   await box(page).evaluate((input) => input.scrollIntoView({ block: "center" }));
+  // Cards that come into view slide up into their place first.
+  await settle(page);
 }
 
 /** Where the box and the cards under it stand. */
