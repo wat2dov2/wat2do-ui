@@ -318,27 +318,23 @@ test("the new year is the first days of January on the school's own clock, every
   expect(shown("2027-02-02T17:00:00Z")).toBe(false);
 });
 
-test("the new year's strip greets every school before naming its term, after any partner event and exam season", async () => {
+test("the new year's strip only wishes a happy new year, after any partner event and exam season", async () => {
   newYear = true;
   termStart = { term: "winter", firstDay: "2027-01-11" };
-  expect((await SiteBanner({ school: mcgill }))?.props).toEqual({ content: { kind: "newYear", termStart }, ctaHref: "/clubs" });
+  expect((await SiteBanner({ school: mcgill }))?.props).toEqual({ content: { kind: "newYear" } });
   expect((await SiteBanner({ school: inFinals(mcgill) }))?.props.content.kind).toBe("examSeason");
   partnerEvent = popUp;
   expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("partnerEvent");
   partnerEvent = null;
-  // Shown while the global banner is off, and where no school or no first day is known.
+  // Shown where no school is chosen, and while the global banner is off.
   banner = null;
-  expect((await SiteBanner({}))?.props).toEqual({ content: { kind: "newYear", termStart: null }, ctaHref: "/clubs" });
+  expect((await SiteBanner({}))?.props).toEqual({ content: { kind: "newYear" } });
 
-  expect(renderStrip({ kind: "newYear", termStart }, "/clubs")).toContain(
-    '<p>Happy New Year! 🎉 Winter term starts Monday, January 11. Look out for events to start piling in! 🎒 <a href="/clubs">Browse clubs</a></p>',
-  );
-  expect(renderStrip({ kind: "newYear", termStart: null }, "/clubs")).toContain(
-    '<p>Happy New Year! 🎉 <a href="/clubs">Browse clubs</a></p>',
-  );
+  const greeting = () => renderToStaticMarkup(createElement(SiteBannerStrip, { content: { kind: "newYear" } }));
+  expect(greeting()).toContain("<p>Happy New Year! 🎉</p>");
   i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
   await i18n.changeLanguage("fr");
-  expect(renderStrip({ kind: "newYear", termStart }, "/clubs")).toContain("Bonne année ! 🎉 Le trimestre d");
+  expect(greeting()).toContain("<p>Bonne année ! 🎉</p>");
 });
 
 test("the exam strip wishes luck without the school's name and its call to action opens the events page on its exam de-stress events", async () => {

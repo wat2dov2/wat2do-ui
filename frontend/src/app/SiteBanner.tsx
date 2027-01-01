@@ -28,9 +28,8 @@ function resolveCtaHref(href: string): string {
  * to the partner's Instagram post about it. Otherwise, during the
  * school's final exams, it wishes the school's students luck and links to the
  * events page's exam de-stress events, and in the weeks before a term it says
- * when classes start, both in place of the global announcement. The first days
- * of January open with a happy new year, before the term's first day where it is
- * known.
+ * when classes start, both in place of the global announcement. On the first
+ * days of January it only wishes a happy new year instead.
  *
  * A server component, so the copy is part of the first paint rather than
  * appearing after hydration. The database stores stable translation keys while
@@ -63,10 +62,11 @@ export async function SiteBanner({ school }: { school?: SchoolSummary }) {
     return <SiteBannerStrip content={{ kind: "examSeason" }} ctaHref={ROUTES.EVENTS} />;
   }
 
-  const termStart = school ? upcomingTermStart(school) : null;
   if (showsNewYearBanner(school?.timezone)) {
-    return <SiteBannerStrip content={{ kind: "newYear", termStart }} ctaHref={ROUTES.CLUBS} />;
+    return <SiteBannerStrip content={{ kind: "newYear" }} />;
   }
+
+  const termStart = school ? upcomingTermStart(school) : null;
   if (termStart) {
     return <SiteBannerStrip content={{ kind: "termStart", ...termStart }} ctaHref={ROUTES.CLUBS} />;
   }
