@@ -2357,7 +2357,11 @@ test.describe("Events Page", () => {
     await scrollRoot.evaluate((element, top) => { element.scrollTop = top; }, resultsStart);
     const pinnedTop = (await header.boundingBox())!.y;
     expect(Math.abs(pinnedTop - (await scrollRoot.boundingBox())!.y)).toBeLessThan(2);
+    // The pinned header's edge fades what scrolls under it, and only that: the first row stays as it is.
+    const fade = header.locator('[data-slot="scrolled-under-fade"]');
+    await expect(fade).toHaveCSS("opacity", "0");
     await scrollRoot.evaluate((element, top) => { element.scrollTop = top + 700; }, resultsStart);
+    await expect(fade).toHaveCSS("opacity", "1");
     await expect.poll(async () => Math.abs((await header.boundingBox())!.y - pinnedTop)).toBeLessThan(1);
     // Turning a filter on or off brings its results' start into view under the
     // pinned header, never the top of the page: the highlights stay a scroll up away.
@@ -4713,9 +4717,12 @@ test.describe("Clubs Page", () => {
     expect(await header.evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe("rgba(0, 0, 0, 0)");
     expect(Math.abs((await header.boundingBox())!.y - (await scrollRoot.boundingBox())!.y)).toBeLessThan(2);
     await expect(scrollRoot).toHaveCSS("overflow-y", "auto");
+    const fade = header.locator('[data-slot="scrolled-under-fade"]');
+    await expect(fade).toHaveCSS("opacity", "0");
     await scrollRoot.evaluate(element => { element.scrollTop = 600; });
     await expect.poll(() => scrollRoot.evaluate(element => element.scrollTop)).toBeGreaterThan(400);
     await expect.poll(async () => (await search.boundingBox())?.y).toBe(initial!.y);
+    await expect(fade).toHaveCSS("opacity", "1");
     await expect(search).toBeInViewport();
     const category = page.getByTestId("club-category-filter-scroll").getByRole("button", { name: "Technology", exact: true });
     await category.click();
