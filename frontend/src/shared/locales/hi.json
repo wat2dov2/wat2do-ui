@@ -145,7 +145,6 @@
     "leaveEmail": "जवाब चाहिए तो अपना ईमेल यहीं लिखें।",
     "writing": "Minnie जवाब लिख रही है",
     "steps": {
-      "sending": "भेजा जा रहा है",
       "reading": "आपका संदेश पढ़ रही हूँ",
       "searchingEvents": "इवेंट खोज रही हूँ",
       "searchingEventsFor": "इवेंट खोज रही हूँ: {{about}}",

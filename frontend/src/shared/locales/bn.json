@@ -145,7 +145,6 @@
     "leaveEmail": "রিপ্লাই চাইলে এখানে তোমার ইমেইল অ্যাড্রেস লেখো।",
     "writing": "Minnie উত্তর লিখছে",
     "steps": {
-      "sending": "পাঠানো হচ্ছে",
       "reading": "তোমার মেসেজ পড়ছি",
       "searchingEvents": "ইভেন্ট খুঁজছি",
       "searchingEventsFor": "ইভেন্ট খুঁজছি: {{about}}",

@@ -148,7 +148,6 @@
     "leaveEmail": "Ako želiš odgovor, upiši ovde svoju mejl adresu.",
     "writing": "Minnie piše odgovor",
     "steps": {
-      "sending": "Šaljemo",
       "reading": "Čitam tvoju poruku",
       "searchingEvents": "Tražim događaje",
       "searchingEventsFor": "Tražim događaje: {{about}}",

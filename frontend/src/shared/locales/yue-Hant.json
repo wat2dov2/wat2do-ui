@@ -142,7 +142,6 @@
     "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
     "writing": "Minnie 寫緊答案",
     "steps": {
-      "sending": "傳送緊",
       "reading": "睇緊你嘅訊息",
       "searchingEvents": "搵緊活動",
       "searchingEventsFor": "搵緊活動：{{about}}",

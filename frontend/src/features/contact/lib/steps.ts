@@ -5,8 +5,8 @@ import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 type SiteMessageEvent = components["schemas"]["SiteMessageEvent"];
 
-/** What is being done about a message: on its way from here, then what the API tells as it happens. */
-export type SiteMessageStep = { type: "sending" } | Exclude<SiteMessageEvent, { type: "answer" }>;
+/** What is being done about a message, as the API tells it while it happens. */
+export type SiteMessageStep = Exclude<SiteMessageEvent, { type: "answer" }>;
 
 /** An answer that comes sooner than this has no steps to show. */
 const QUICK_MS = 300;
@@ -75,8 +75,6 @@ export function describeStep(
   language: string,
 ): { state: Exclude<StepState, "next">; label: string } {
   switch (step.type) {
-    case "sending":
-      return { state: "now", label: t("siteMessage.steps.sending") };
     case "reading":
       return { state: "now", label: t("siteMessage.steps.reading") };
     case "searching": {

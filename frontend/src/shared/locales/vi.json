@@ -142,7 +142,6 @@
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
     "writing": "Minnie đang viết câu trả lời",
     "steps": {
-      "sending": "Đang gửi",
       "reading": "Đang đọc tin nhắn của bạn",
       "searchingEvents": "Đang tìm sự kiện",
       "searchingEventsFor": "Đang tìm sự kiện: {{about}}",

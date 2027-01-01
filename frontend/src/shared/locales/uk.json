@@ -151,7 +151,6 @@
     "leaveEmail": "Напиши тут свою пошту, якщо хочеш отримати відповідь.",
     "writing": "Minnie пише відповідь",
     "steps": {
-      "sending": "Надсилаємо",
       "reading": "Читаю твоє повідомлення",
       "searchingEvents": "Шукаю події",
       "searchingEventsFor": "Шукаю події: {{about}}",

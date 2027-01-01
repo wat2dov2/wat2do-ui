@@ -152,7 +152,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         await expect(line).toBeVisible();
         await expect(textBox(page)).toHaveValue("");
         await expect(waiting(page)).toHaveCount(1);
-        await expect(step(page)).toHaveText("Sending");
+        await expect(step(page)).toHaveText("Reading your message");
         // The next message can be typed, and waits.
         await textBox(page).fill("And on Friday?");
         await expect(sendButton(page)).toBeDisabled();

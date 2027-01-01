@@ -145,7 +145,6 @@
     "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
     "writing": "Nagsusulat si Minnie ng sagot",
     "steps": {
-      "sending": "Ipinapadala",
       "reading": "Binabasa ang mensahe mo",
       "searchingEvents": "Naghahanap ng mga event",
       "searchingEventsFor": "Naghahanap ng mga event: {{about}}",

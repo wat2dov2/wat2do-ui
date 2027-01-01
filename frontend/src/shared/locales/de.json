@@ -145,7 +145,6 @@
     "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",
     "writing": "Minnie schreibt eine Antwort",
     "steps": {
-      "sending": "Wird gesendet",
       "reading": "Liest deine Nachricht",
       "searchingEvents": "Sucht Veranstaltungen",
       "searchingEventsFor": "Sucht Veranstaltungen: {{about}}",

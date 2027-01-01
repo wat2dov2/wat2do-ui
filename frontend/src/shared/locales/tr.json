@@ -145,7 +145,6 @@
     "leaveEmail": "Yanıt istersen mail adresini buraya yaz.",
     "writing": "Minnie cevap yazıyor",
     "steps": {
-      "sending": "Gönderiliyor",
       "reading": "Mesajını okuyorum",
       "searchingEvents": "Etkinlik arıyorum",
       "searchingEventsFor": "Etkinlik arıyorum: {{about}}",

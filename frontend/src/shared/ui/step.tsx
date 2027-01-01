@@ -40,7 +40,7 @@ function StepLine({ state, label, leaving = false }: StepLineProps) {
       data-slot="step-line"
       aria-hidden="true"
       className={cn(
-        "flex h-[1lh] items-center gap-2 text-muted-foreground motion-safe:duration-(--motion-base)",
+        "flex h-[1lh] items-center gap-2 text-muted-foreground select-none motion-safe:duration-(--motion-base)",
         leaving
           ? "pointer-events-none fill-mode-forwards motion-safe:animate-out motion-safe:fade-out-0 motion-reduce:hidden"
           : "motion-safe:animate-in motion-safe:fade-in-0",

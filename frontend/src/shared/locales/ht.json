@@ -145,7 +145,6 @@
     "leaveEmail": "Ekri imèl ou isit la si w vle yon repons.",
     "writing": "Minnie ap ekri yon repons",
     "steps": {
-      "sending": "N ap voye l",
       "reading": "M ap li mesaj ou a",
       "searchingEvents": "M ap chèche evènman",
       "searchingEventsFor": "M ap chèche evènman: {{about}}",

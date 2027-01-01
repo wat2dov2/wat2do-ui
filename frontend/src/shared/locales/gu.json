@@ -145,7 +145,6 @@
     "leaveEmail": "જવાબ જોઈતો હોય તો તમારો ઇમેઇલ અહીં લખો.",
     "writing": "Minnie જવાબ લખી રહી છે",
     "steps": {
-      "sending": "મોકલી રહ્યા છીએ",
       "reading": "તમારો સંદેશો વાંચી રહી છું",
       "searchingEvents": "ઇવેન્ટ્સ શોધી રહી છું",
       "searchingEventsFor": "ઇવેન્ટ્સ શોધી રહી છું: {{about}}",

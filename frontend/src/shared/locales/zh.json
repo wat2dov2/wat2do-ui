@@ -142,7 +142,6 @@
     "leaveEmail": "如需回复，请在这里输入你的邮箱。",
     "writing": "Minnie 正在写回复",
     "steps": {
-      "sending": "正在发送",
       "reading": "正在看你的消息",
       "searchingEvents": "正在搜索活动",
       "searchingEventsFor": "正在搜索活动：{{about}}",

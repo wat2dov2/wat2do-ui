@@ -145,7 +145,6 @@
     "leaveEmail": "Typ hier je e-mailadres als je antwoord wilt.",
     "writing": "Minnie schrijft een antwoord",
     "steps": {
-      "sending": "Versturen",
       "reading": "Leest je bericht",
       "searchingEvents": "Zoekt events",
       "searchingEventsFor": "Zoekt events: {{about}}",
