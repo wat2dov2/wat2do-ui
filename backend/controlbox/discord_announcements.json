@@ -1,0 +1,10 @@
+{
+  "channel_ids": ["1506442346219175966"],
+  "read_interval_seconds": 600,
+  "request_timeout_seconds": 20,
+  "reread_days": 14,
+  "link_max_bytes": 2000000,
+  "link_delay_seconds": 3,
+  "link_retry_hours": 3,
+  "short_link_hours": 24
+}

@@ -972,10 +972,29 @@ pub struct Positions {
     pub undated_visibility_months: u32,
 }
 
+/// Clubs' announcements in our own Discord server (`ingestion::discord`).
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DiscordAnnouncements {
+    /// Our channels that follow clubs' announcement channels; none turns the reader off.
+    pub channel_ids: Vec<String>,
+    pub read_interval_seconds: u64,
+    pub request_timeout_seconds: f64,
+    /// How far back every read goes, so that an announcement edited since is read again.
+    pub reread_days: i64,
+    pub link_max_bytes: usize,
+    pub link_delay_seconds: f64,
+    /// How long a message waits for a linked page that does not answer.
+    pub link_retry_hours: f64,
+    /// How new a message must be for a short link with no preview to count.
+    pub short_link_hours: f64,
+}
+
 /// Map location lookups: campus buildings, then OpenStreetMap's Nominatim (`map_locations`).
 #[derive(Debug, Deserialize)]
 pub struct MapGeocoding {
     pub search_url: String,
+    /// What every site is told reads it when wat2do asks for a page by name.
     pub user_agent: String,
     pub request_interval_seconds: f64,
     pub request_timeout_seconds: f64,
@@ -1141,6 +1160,12 @@ pub static INGESTION: LazyLock<Ingestion> = LazyLock::new(|| {
     parse(
         "ingestion",
         include_str!("../../backend/controlbox/ingestion.json"),
+    )
+});
+pub static DISCORD_ANNOUNCEMENTS: LazyLock<DiscordAnnouncements> = LazyLock::new(|| {
+    parse(
+        "discord_announcements",
+        include_str!("../../backend/controlbox/discord_announcements.json"),
     )
 });
 pub static UPLOADS: LazyLock<Uploads> = LazyLock::new(|| {
@@ -1531,6 +1556,7 @@ mod tests {
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);
         assert!(INGESTION.parallel_agents > 0);
+        assert!(DISCORD_ANNOUNCEMENTS.read_interval_seconds > 0);
         assert!(UPLOADS.event_image_max_size_bytes > 0);
         assert!(UPLOADS.claim_proof_max_size_bytes > 0);
         assert!(SCRAPING.directory_minimum_image_dimension_pixels > 0);

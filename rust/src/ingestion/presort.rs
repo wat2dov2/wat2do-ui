@@ -257,6 +257,8 @@ mod tests {
             directory_source_id: None,
             attempts: 1,
             carousel_requested: false,
+            club_id: None,
+            club_ig: None,
         }
     }
 

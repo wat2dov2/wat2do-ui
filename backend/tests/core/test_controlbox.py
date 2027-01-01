@@ -688,6 +688,13 @@ SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
     [
         ("contact", {"recipient_emails": []}),
         ("contact", {"recipient_emails": ["not-an-email"]}),
+        ("discord_announcements", {"channel_ids": ["events"]}),
+        ("discord_announcements", {"channel_ids": ["1506442346219175966"] * 2}),
+        ("discord_announcements", {"read_interval_seconds": 0}),
+        ("discord_announcements", {"reread_days": 0}),
+        ("discord_announcements", {"link_delay_seconds": 0}),
+        ("discord_announcements", {"short_link_hours": -1}),
+        ("discord_announcements", {"bot_token": "never here"}),
         ("site_messages", {"maximum_body_length": 0}),
         ("site_messages", {"maximum_page_path_length": 0}),
         ("site_messages", {"rate_limit": {"maximum_requests": 0, "window_seconds": 600}}),

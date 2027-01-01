@@ -31,7 +31,7 @@ use crate::schools;
 use crate::time_zones::Tz;
 
 /// A school of its own, so no other test's listings meet this one's.
-async fn school(db: &PgPool) -> (i32, String) {
+pub(super) async fn school(db: &PgPool) -> (i32, String) {
     let slug = format!("ingestion-{}", &Uuid::new_v4().simple().to_string()[..12]);
     let id = sqlx::query_scalar(
         "INSERT INTO public.schools (slug, name, timezone, primary_color, secondary_color, \
@@ -44,6 +44,21 @@ async fn school(db: &PgPool) -> (i32, String) {
     .await
     .unwrap();
     (id, slug)
+}
+
+/// An Instagram post's queue row, as its processor holds it.
+fn instagram_item(source_url: &str, school: &str, post: Option<serde_json::Value>) -> Item {
+    Item {
+        source_url: source_url.to_owned(),
+        school: school.to_owned(),
+        source: "instagram".into(),
+        post,
+        directory_source_id: None,
+        attempts: 1,
+        carousel_requested: false,
+        club_id: None,
+        club_ig: None,
+    }
 }
 
 /// An Instagram post's address nobody else uses.
@@ -92,7 +107,7 @@ async fn a_retry_settles_the_posters_its_cut_short_run_left() {
     // download, so the poster is cleared rather than left broken.
     let post = json!({"url": source});
     assert!(
-        ingest(&db, &post, &slug, "instagram", None, false)
+        ingest(&db, &instagram_item(&source, &slug, Some(post)), None)
             .await
             .unwrap()
             .changed
@@ -902,17 +917,8 @@ async fn a_presorted_batch_ends_skipped_posts_as_not_event_and_readies_the_rest(
         .execute(&db)
         .await
         .unwrap();
-        let item = Item {
-            source_url: url.clone(),
-            school: slug.clone(),
-            source: "instagram".into(),
-            post: None,
-            directory_source_id: None,
-            attempts: 1,
-            carousel_requested: false,
-        };
         batches.add(
-            item,
+            instagram_item(url, &slug, None),
             json!({"url": url, "caption": "Thanks for coming!"}),
             Instant::now(),
         );
@@ -1414,7 +1420,7 @@ async fn nothing_is_listed_from_an_account_an_admin_removed_from_the_school() {
         "caption": "Join us for our general meeting!",
     });
     assert!(
-        !ingest(&db, &post, &slug, "instagram", None, false)
+        !ingest(&db, &instagram_item(&source, &slug, Some(post)), None)
             .await
             .unwrap()
             .changed

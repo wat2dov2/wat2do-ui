@@ -991,6 +991,22 @@ def test_posted_carousel_readings_take_waits_by_school_and_date(tmp_path, monkey
     }
 
 
+def _discord(**changes):
+    reading = {"servers": 3, "without_club": [], "minutes": 4.0, **changes}
+    return judges.discord(reading, CONTROL)
+
+
+def test_discord():
+    assert _discord().status == "green"
+    unknown = _discord(without_club=["Chess Club", "Film Club"])
+    assert unknown.status == "red"
+    assert "Chess Club, Film Club" in unknown.summary
+    assert _discord(minutes=None).status == "red"
+    assert _discord(minutes=CONTROL.discord_silence_minutes + 1).status == "red"
+    # Before any server has a club there is nothing to read for one.
+    assert _discord(servers=0, minutes=None).status == "green"
+
+
 def _follows(**changes):
     reading = {
         "unsynced": [],

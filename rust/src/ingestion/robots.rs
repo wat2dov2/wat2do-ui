@@ -1,5 +1,6 @@
 //! What a site's robots.txt asks of every reader (`User-agent: *`), kept by the
-//! campus calendars' reader: the paths it leaves out and the seconds between requests.
+//! campus calendars' reader and the announcements': the paths it leaves out and the
+//! seconds between requests.
 //!
 //! A site without the file allows everything; one that refuses to show it, or
 //! answers with a page of its own instead, is taken to refuse its pages too.
@@ -10,7 +11,7 @@ use std::time::Duration;
 use regex::Regex;
 use url::Url;
 
-use super::page_image::download;
+use super::page_image::{USER_AGENT, download_as};
 
 const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_BYTES: usize = 500_000;
@@ -107,13 +108,27 @@ fn matches(pattern: &str, target: &str) -> bool {
     Regex::new(&format!("^{}{end}", parts.join(".*"))).is_ok_and(|pattern| pattern.is_match(target))
 }
 
-/// The rules of the sites one run reads, each asked for once.
-#[derive(Default)]
+/// The rules of the sites one run reads, each asked for once, under the name the run
+/// reads the sites' pages with.
 pub struct Robots {
+    user_agent: &'static str,
     sites: HashMap<String, Rules>,
 }
 
+impl Default for Robots {
+    fn default() -> Self {
+        Self::new(USER_AGENT)
+    }
+}
+
 impl Robots {
+    pub fn new(user_agent: &'static str) -> Self {
+        Self {
+            user_agent,
+            sites: HashMap::new(),
+        }
+    }
+
     /// The rules of the site `url` is on.
     pub async fn rules(&mut self, url: &str) -> Rules {
         let Some(site) = Url::parse(url)
@@ -125,7 +140,8 @@ impl Robots {
         if let Some(rules) = self.sites.get(&site) {
             return rules.clone();
         }
-        let answer = download(&format!("{site}/robots.txt"), FETCH_TIMEOUT, MAX_BYTES).await;
+        let address = format!("{site}/robots.txt");
+        let answer = download_as(self.user_agent, &address, FETCH_TIMEOUT, MAX_BYTES).await;
         let rules = match answer {
             // A site's own "not found" page served as a success is no robots.txt.
             Ok(body) => Rules::parse(&String::from_utf8_lossy(&body)),

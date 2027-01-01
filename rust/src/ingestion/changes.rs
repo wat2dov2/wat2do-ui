@@ -107,6 +107,34 @@ pub async fn refresh_sources(
     Ok(())
 }
 
+/// Give the rows that still show a source's old words the ones it was changed to.
+pub async fn replace_words(
+    pool: &PgPool,
+    source_url: &str,
+    before: &str,
+    words: &str,
+) -> Result<()> {
+    if before.is_empty() || words.is_empty() || before == words {
+        return Ok(());
+    }
+    for (table, limit) in [
+        ("events", MAX_EVENT_DESCRIPTION_LENGTH),
+        ("positions", MAX_POSITION_DESCRIPTION_LENGTH),
+    ] {
+        sqlx::query(&format!(
+            "UPDATE public.{table} SET description = left($3, $4) \
+             WHERE source_url = $1 AND description = left($2, $4)"
+        ))
+        .bind(source_url)
+        .bind(before)
+        .bind(words)
+        .bind(limit)
+        .execute(pool)
+        .await?;
+    }
+    Ok(())
+}
+
 /// Give rows the agent created from `source_url` the source's text and post time.
 pub async fn stamp_new_rows(
     pool: &PgPool,

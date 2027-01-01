@@ -716,10 +716,10 @@ fn sourced(map_location: &str, sources: &[String]) -> Option<String> {
 }
 
 /// What a map location's street address must come from, for each event at
-/// it: its listing's location and its post's text (an Instagram caption or a
-/// directory page), as the ingestion agent read them; a listing a person
-/// wrote is its own source.
-const ADDRESS_SOURCE: &str = "CASE WHEN e.ingestion_source IN ('instagram_scraper', 'directory') \
+/// it: its listing's location and its post's text (an Instagram caption, a
+/// directory page or a Discord announcement), as the ingestion agent read them; a
+/// listing a person wrote is its own source.
+const ADDRESS_SOURCE: &str = "CASE WHEN e.ingestion_source IN ('instagram_scraper', 'directory', 'discord') \
     THEN concat_ws(' ', e.location, i.post->>'caption', i.post->>'text') \
     ELSE e.map_location END";
 

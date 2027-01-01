@@ -8,7 +8,8 @@
 //! still needs a logo or a real name, and the post sweep's lanes read every followed
 //! club's profile for new posts (`post_sweep`). A Postgres notification wakes them as soon
 //! as a row is added or changes; with nothing waiting they sleep. Beside them the
-//! labeler (`labels`) has Sonnet decide the labels of the events the agents list.
+//! labeler (`labels`) has Sonnet decide the labels of the events the agents list, and
+//! clubs' Discord announcements are read into the queue (`discord`).
 //!
 //! When Claude is unavailable (its usage limit turned a run away, or
 //! `agent_failure_streak` runs in a row failed), the row goes back without
@@ -36,9 +37,9 @@ use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
 use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
-use super::{agent, career_labels, changes, labels, notify, state_directory};
+use super::{agent, career_labels, changes, discord, labels, notify, state_directory};
 use crate::claude::{Limited, remove_leftovers};
-use crate::controlbox::{INGESTION, PREMIUM};
+use crate::controlbox::{DISCORD_ANNOUNCEMENTS, INGESTION, PREMIUM};
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -457,20 +458,7 @@ impl Processor {
             .clone();
         let _club = lock.lock().await;
         let publisher = self.publisher(&item).await?;
-        let post = item
-            .post
-            .clone()
-            .unwrap_or(Value::Object(Default::default()));
-        let reading = agent::ingest(
-            &self.pool,
-            &post,
-            &item.school,
-            &item.source,
-            publisher.as_deref(),
-            item.carousel_requested,
-        )
-        .await;
-        match reading {
+        match agent::ingest(&self.pool, &item, publisher.as_deref()).await {
             Ok(reading) => {
                 self.agent_failures_in_a_row.store(0, Ordering::SeqCst);
                 items::mark(
@@ -568,23 +556,29 @@ fn club_key(item: &Item) -> String {
     if let Some(source_id) = item.directory_source_id {
         return format!("directory:{source_id}");
     }
-    let owner = item
+    let posted_by = item
         .post
         .as_ref()
         .and_then(|post| post.get("ownerUsername"))
-        .and_then(Value::as_str)
+        .and_then(Value::as_str);
+    let owner = item
+        .club_ig
+        .as_deref()
+        .or(posted_by)
         .unwrap_or("")
         .trim()
         .trim_start_matches('@')
         .to_lowercase();
-    if owner.is_empty() {
-        let path = url::Url::parse(&item.source_url)
-            .map(|url| url.path().to_owned())
-            .unwrap_or_default();
-        format!("url:{path}")
-    } else {
-        format!("instagram:{owner}")
+    if !owner.is_empty() {
+        return format!("instagram:{owner}");
     }
+    if let Some(club) = item.club_id {
+        return format!("club:{club}");
+    }
+    let path = url::Url::parse(&item.source_url)
+        .map(|url| url.path().to_owned())
+        .unwrap_or_default();
+    format!("url:{path}")
 }
 
 /// How long logged-out reads wait after this many refusals in a row: twice as long each
@@ -677,6 +671,12 @@ pub async fn process_queue(
                 stopping.clone(),
             )));
         }
+        if !DISCORD_ANNOUNCEMENTS.channel_ids.is_empty() {
+            tasks.push(tokio::spawn(discord::run(
+                processor.pool.clone(),
+                stopping.clone(),
+            )));
+        }
         for task in tasks {
             task.await?;
         }
@@ -704,7 +704,8 @@ mod tests {
     use anyhow::anyhow;
     use chrono::{DateTime, TimeDelta, Utc};
 
-    use super::{agent_pause, fetch_pause};
+    use super::super::items::Item;
+    use super::{agent_pause, club_key, fetch_pause};
     use crate::claude::Limited;
     use crate::controlbox::INGESTION;
 
@@ -715,6 +716,39 @@ mod tests {
             resets_at,
         }
         .into()
+    }
+
+    #[test]
+    fn a_clubs_posts_and_announcements_take_turns() {
+        let item = |source: &str, post, club_id, club_ig: Option<&str>| Item {
+            source_url: "https://discord.com/channels/9/44/101".into(),
+            school: "uwaterloo".into(),
+            source: source.into(),
+            post: Some(post),
+            directory_source_id: None,
+            attempts: 1,
+            carousel_requested: false,
+            club_id,
+            club_ig: club_ig.map(str::to_owned),
+        };
+        let post = serde_json::json!({"ownerUsername": "@Chess.Club"});
+        let none = serde_json::json!({});
+        assert_eq!(
+            club_key(&item("instagram", post, None, None)),
+            "instagram:chess.club"
+        );
+        assert_eq!(
+            club_key(&item("discord", none.clone(), Some(7), Some("chess.club"))),
+            "instagram:chess.club"
+        );
+        assert_eq!(
+            club_key(&item("discord", none.clone(), Some(7), None)),
+            "club:7"
+        );
+        assert_eq!(
+            club_key(&item("discord", none, None, None)),
+            "url:/channels/9/44/101"
+        );
     }
 
     #[test]

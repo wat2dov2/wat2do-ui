@@ -23,6 +23,7 @@ use sqlx::PgPool;
 use url::Url;
 
 use super::changes;
+use super::items::{self, Item};
 use super::prompt::{self, ImageLine, poster_reference};
 use crate::claude::{self, Agent};
 use crate::constants::BUCKET_EVENT_IMAGES;
@@ -97,23 +98,20 @@ impl Reading {
     }
 }
 
-/// Have the agent bring the database in line with one source.
-pub async fn ingest(
-    pool: &PgPool,
-    post: &Value,
-    school_slug: &str,
-    source: &str,
-    publisher_ig: Option<&str>,
-    carousel_requested: bool,
-) -> Result<Reading> {
+/// Have the agent bring the database in line with one source; `publisher_ig` is the
+/// account of the club whose directory it came from.
+pub async fn ingest(pool: &PgPool, item: &Item, publisher_ig: Option<&str>) -> Result<Reading> {
+    let post = item.post.as_ref().context("the source was not fetched")?;
+    let source = item.source.as_str();
     let source_url = post["url"].as_str().context("the source has no url")?;
+    let read_before = items::read_before(post);
     // A run cut short (the processor stopped mid-run) leaves the rows it wrote
     // pointing at placeholders, and its retry finds the source already listed.
     store_leftover_posters(pool, post, source_url).await?;
-    if already_imported(pool, source_url).await? {
+    if read_before.is_none() && already_imported(pool, source_url).await? {
         return Ok(Reading::unread(true, "Already listed"));
     }
-    let Some(school) = schools::by_slug(pool, school_slug).await? else {
+    let Some(school) = schools::by_slug(pool, &item.school).await? else {
         bail!("School is not registered");
     };
     let handles = candidate_handles(post);
@@ -136,13 +134,17 @@ pub async fn ingest(
     let _running = Running::start(&token);
     let workdir = tempfile::Builder::new().prefix(WORKDIR_PREFIX).tempdir()?;
     let images = download_images(post, workdir.path(), is_instagram(source_url)).await?;
-    let owner = owner_club(pool, &handles, publisher_ig, school.id).await?;
-    let posted_at = posted_at(post, source_url);
+    let owner = match item.club_id {
+        Some(club) => announcing_club(pool, club).await?,
+        None => owner_club(pool, &handles, publisher_ig, school.id).await?,
+    };
+    let posted_at = posted_at(post, source);
     let rendered = prompt::render(&prompt::Source {
         post,
         source,
         school: &school,
-        carousel_requested,
+        carousel_requested: item.carousel_requested,
+        read_before: read_before.is_some(),
         caption: &caption,
         images: images
             .iter()
@@ -166,17 +168,22 @@ pub async fn ingest(
     link_registered_hosts(pool, source_url).await?;
     changes::stamp_new_rows(pool, source_url, &description, posted_at, started).await?;
     changes::refresh_sources(pool, &refreshed, source_url, &description, posted_at).await?;
+    if let Some(before) = read_before {
+        let before = normalize_scraped_text(before);
+        changes::replace_words(pool, source_url, &before, &description).await?;
+    }
     changes::drain(pool, false).await?;
     reading
 }
 
 /// The source's own words, which the rows it lists show as their description:
-/// a post's caption, or a directory page's own description. A directory page's
-/// text is the listing block its directory agent wrote for this agent (kind,
-/// title, dates, place and host before the description), never shown as is; a
-/// page with no description leaves the agent's own summary.
+/// a post's caption, a directory page's own description, or a club's own message. A
+/// directory page's text is the listing block its directory agent wrote for this agent
+/// (kind, title, dates, place and host before the description), and a message's also
+/// holds what its links lead to, so neither is shown as is; one with no words of its own
+/// leaves the agent's own summary.
 fn own_description(post: &Value, source: &str, caption: &str) -> String {
-    if source == "directory" {
+    if matches!(source, "directory" | "discord") {
         return normalize_scraped_text(post["details"]["description"].as_str().unwrap_or_default());
     }
     caption.to_owned()
@@ -392,6 +399,22 @@ async fn owner_club(
     Ok(format!("@{first} (not registered at this school)"))
 }
 
+/// The club whose Discord server published the message, as the agent is told it.
+async fn announcing_club(pool: &PgPool, club: i32) -> Result<String> {
+    let (name, handle): (String, String) = sqlx::query_as(
+        "SELECT club_name::text, public.club_handle_key(ig) FROM public.clubs WHERE id = $1",
+    )
+    .bind(club)
+    .fetch_one(pool)
+    .await?;
+    let account = if handle.is_empty() {
+        "no Instagram account".to_owned()
+    } else {
+        format!("Instagram @{handle}")
+    };
+    Ok(format!("{} (clubs.id = {club}, {account})", name.trim()))
+}
+
 /// Give this source's events that the agent left without a club the school's club with
 /// their host's handle, when there is one (a school has at most one per handle,
 /// `clubs_school_handle_key`), so their club badge opens the club's page.
@@ -409,9 +432,9 @@ pub(super) async fn link_registered_hosts(pool: &PgPool, source_url: &str) -> Re
     Ok(())
 }
 
-/// When an Instagram post went up; directory pages have no post time.
-fn posted_at(post: &Value, source_url: &str) -> Option<DateTime<Utc>> {
-    if !is_instagram(source_url) {
+/// When an Instagram post or a Discord announcement went up; directory pages have no post time.
+fn posted_at(post: &Value, source: &str) -> Option<DateTime<Utc>> {
+    if !matches!(source, "instagram" | "discord") {
         return None;
     }
     let value = post.get("timestamp").and_then(Value::as_str)?;
@@ -778,6 +801,13 @@ mod tests {
             own_description(&bare, "directory", bare["text"].as_str().unwrap()),
             ""
         );
+        // An announcement's rows show the message, without what its links lead to.
+        let message =
+            json!({"text": "Weekly!\n\nTitle: Weekly #2", "details": {"description": "Weekly!"}});
+        assert_eq!(
+            own_description(&message, "discord", message["text"].as_str().unwrap()),
+            "Weekly!"
+        );
         // An Instagram post's rows show its caption.
         assert_eq!(
             own_description(&json!({"caption": "Jam night"}), "instagram", "Jam night"),
@@ -786,9 +816,10 @@ mod tests {
     }
 
     #[test]
-    fn post_time_is_read_only_from_instagram() {
+    fn post_time_is_read_only_from_posts_and_announcements() {
         let post = json!({"timestamp": "2026-10-25T14:00:00+00:00"});
-        assert!(posted_at(&post, "https://www.instagram.com/p/ABC/").is_some());
-        assert!(posted_at(&post, "https://uwaterloo.ca/events/1").is_none());
+        assert!(posted_at(&post, "instagram").is_some());
+        assert!(posted_at(&post, "discord").is_some());
+        assert!(posted_at(&post, "directory").is_none());
     }
 }

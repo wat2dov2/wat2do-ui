@@ -22,7 +22,9 @@ use crate::images::resolves_publicly;
 use crate::urls::urljoin;
 
 // Some WAFs reject a full browser user-agent from a non-browser HTTP client.
-const USER_AGENT: &str = "curl/8.7.1";
+pub(super) const USER_AGENT: &str = "curl/8.7.1";
+/// What a download answers when an address it was led to may not be read.
+pub(super) const NOT_ALLOWED: &str = "refusing an address that may not be read";
 const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 // The poster lives in <head>; a couple of megabytes is far more than enough.
 const MAX_PAGE_BYTES: usize = 2_000_000;
@@ -121,9 +123,24 @@ const MIN_EVENT_PATH: usize = 8;
 /// decoded body. Every hop must be http(s) on a host whose addresses are all
 /// public, since the URLs come from pages and agents.
 pub async fn download(url: &str, timeout: Duration, max_bytes: usize) -> Result<Vec<u8>> {
-    download_from(url, None, timeout, max_bytes, |hop| async move {
-        is_public_url(&hop).await
-    })
+    download_as(USER_AGENT, url, timeout, max_bytes).await
+}
+
+/// [`download`] under the name `user_agent`.
+pub async fn download_as(
+    user_agent: &str,
+    url: &str,
+    timeout: Duration,
+    max_bytes: usize,
+) -> Result<Vec<u8>> {
+    download_from(
+        user_agent,
+        url,
+        None,
+        timeout,
+        max_bytes,
+        |hop| async move { is_public_url(&hop).await },
+    )
     .await
 }
 
@@ -135,10 +152,8 @@ pub async fn post_json(
     timeout: Duration,
     max_bytes: usize,
 ) -> Result<Vec<u8>> {
-    download_from(url, Some(body), timeout, max_bytes, |hop| async move {
-        is_public_url(&hop).await
-    })
-    .await
+    let public = |hop: Url| async move { is_public_url(&hop).await };
+    download_from(USER_AGENT, url, Some(body), timeout, max_bytes, public).await
 }
 
 async fn is_public_url(url: &Url) -> bool {
@@ -148,7 +163,9 @@ async fn is_public_url(url: &Url) -> bool {
     matches!(url.scheme(), "http" | "https") && resolves_publicly(host, port).await
 }
 
-async fn download_from<F, Allowed>(
+/// GET or POST `url` as `user_agent`, going only where `allowed` lets each hop go.
+pub(super) async fn download_from<F, Allowed>(
+    user_agent: &str,
     url: &str,
     mut body: Option<&str>,
     timeout: Duration,
@@ -160,7 +177,7 @@ where
     Allowed: Future<Output = bool>,
 {
     let client = wreq::Client::builder()
-        .user_agent(USER_AGENT)
+        .user_agent(user_agent)
         // Redirects are followed by hand so each destination is checked.
         .redirect(wreq::redirect::Policy::none())
         .connect_timeout(timeout)
@@ -169,7 +186,7 @@ where
     let mut current = Url::parse(url)?;
     for _ in 0..=MAX_REDIRECTS {
         if !allowed(current.clone()).await {
-            bail!("refusing a non-public address");
+            bail!("{NOT_ALLOWED}");
         }
         let request = match body.take() {
             Some(body) => client
@@ -612,7 +629,7 @@ fn absolute_https(base_url: &str, candidate: &str) -> Option<String> {
 }
 
 #[cfg(test)]
-mod download_tests {
+pub(super) mod download_tests {
     use std::io::Write;
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
@@ -623,11 +640,13 @@ mod download_tests {
     use super::*;
 
     /// A status line, extra headers and body.
-    type Reply = (&'static str, Vec<(&'static str, String)>, Vec<u8>);
+    pub type Reply = (&'static str, Vec<(&'static str, String)>, Vec<u8>);
 
     /// A one-request-per-connection HTTP server answering each request with
     /// `respond("METHOD path") -> (status line, extra headers, body)`.
-    async fn serve(respond: fn(&str) -> Reply) -> (String, Arc<AtomicUsize>) {
+    pub async fn serve(
+        respond: impl Fn(&str) -> Reply + Send + 'static,
+    ) -> (String, Arc<AtomicUsize>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let requests = Arc::new(AtomicUsize::new(0));
@@ -725,9 +744,18 @@ mod download_tests {
     #[tokio::test]
     async fn redirects_are_followed_and_each_hop_is_checked() {
         let (base, _) = serve(pages).await;
-        let body = download_from(&format!("{base}/start"), None, SECOND, 100, not_private).await;
+        let body = download_from(
+            USER_AGENT,
+            &format!("{base}/start"),
+            None,
+            SECOND,
+            100,
+            not_private,
+        )
+        .await;
         assert_eq!(body.unwrap(), b"hello");
         let refused = download_from(
+            USER_AGENT,
             &format!("{base}/to-private"),
             None,
             SECOND,
@@ -735,11 +763,16 @@ mod download_tests {
             not_private,
         )
         .await;
-        assert_eq!(
-            refused.unwrap_err().to_string(),
-            "refusing a non-public address"
-        );
-        let missing = download_from(&format!("{base}/nope"), None, SECOND, 100, not_private).await;
+        assert_eq!(refused.unwrap_err().to_string(), NOT_ALLOWED);
+        let missing = download_from(
+            USER_AGENT,
+            &format!("{base}/nope"),
+            None,
+            SECOND,
+            100,
+            not_private,
+        )
+        .await;
         assert_eq!(missing.unwrap_err().to_string(), "HTTP 404");
     }
 
@@ -754,6 +787,7 @@ mod download_tests {
     async fn a_json_body_is_posted_and_its_redirect_followed_with_a_get() {
         let (base, requests) = serve(methods).await;
         let posted = download_from(
+            USER_AGENT,
             &format!("{base}/listing"),
             Some("{\"page\": 1}"),
             SECOND,
@@ -763,23 +797,55 @@ mod download_tests {
         .await;
         assert_eq!(posted.unwrap(), b"GET /after");
         assert_eq!(requests.load(Ordering::SeqCst), 2);
-        let plain = download_from(&format!("{base}/listing"), None, SECOND, 100, not_private).await;
+        let plain = download_from(
+            USER_AGENT,
+            &format!("{base}/listing"),
+            None,
+            SECOND,
+            100,
+            not_private,
+        )
+        .await;
         assert_eq!(plain.unwrap(), b"GET /listing");
     }
 
     #[tokio::test]
     async fn compressed_bodies_are_decoded_and_capped_by_decoded_bytes() {
         let (base, _) = serve(pages).await;
-        let whole = download_from(&format!("{base}/gzip"), None, SECOND, 10_000, not_private).await;
+        let whole = download_from(
+            USER_AGENT,
+            &format!("{base}/gzip"),
+            None,
+            SECOND,
+            10_000,
+            not_private,
+        )
+        .await;
         assert_eq!(whole.unwrap(), "x".repeat(5000).into_bytes());
-        let capped = download_from(&format!("{base}/gzip"), None, SECOND, 1000, not_private).await;
+        let capped = download_from(
+            USER_AGENT,
+            &format!("{base}/gzip"),
+            None,
+            SECOND,
+            1000,
+            not_private,
+        )
+        .await;
         assert_eq!(capped.unwrap(), "x".repeat(1000).into_bytes());
     }
 
     #[tokio::test]
     async fn at_most_twenty_redirects_are_followed() {
         let (base, requests) = serve(pages).await;
-        let looped = download_from(&format!("{base}/loop"), None, SECOND, 100, not_private).await;
+        let looped = download_from(
+            USER_AGENT,
+            &format!("{base}/loop"),
+            None,
+            SECOND,
+            100,
+            not_private,
+        )
+        .await;
         assert_eq!(looped.unwrap_err().to_string(), "too many redirects");
         assert_eq!(requests.load(Ordering::SeqCst), MAX_REDIRECTS + 1);
     }
@@ -798,7 +864,7 @@ mod download_tests {
             assert!(!is_public_url(&Url::parse(url).unwrap()).await, "{url}");
             assert_eq!(
                 download(url, SECOND, 100).await.unwrap_err().to_string(),
-                "refusing a non-public address",
+                NOT_ALLOWED,
                 "{url}"
             );
         }

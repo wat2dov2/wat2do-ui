@@ -285,6 +285,11 @@ def database(context: Context) -> dict[str, Any]:
                'never_read', (select count(*) from sweep where read_at is null),
                'coverage', {coverage.sql(2)}
              )),
+          'discord', (select json_build_object(
+             'servers', count(c.school_id),
+             'without_club', coalesce(json_agg(d.name order by d.name) filter (where c.school_id is null), '[]'),
+             'minutes', extract(epoch from now() - max(d.read_at) filter (where c.school_id is not null)) / 60)
+             from discord_servers d left join clubs c on c.id = d.club_id),
           'account_status', (select coalesce(json_agg(json_build_object(
              'school', slug, 'status', status, 'headline', left(headline, 160),
              'warnings', warnings, 'hours', round((extract(epoch from now() - checked_at) / 3600)::numeric, 1))
@@ -528,6 +533,10 @@ def account_status(rows: dict[str, Any], _context: Context) -> dict[str, Any]:
         "latest": rows["account_status"],
         "accounts": sorted(controlbox.instagram_emulator.android_user_by_school),
     }
+
+
+def discord(rows: dict[str, Any], _context: Context) -> dict[str, Any]:
+    return rows["discord"]
 
 
 def graph_tokens(rows: dict[str, Any], _context: Context) -> dict[str, Any]:

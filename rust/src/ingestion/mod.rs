@@ -1,7 +1,7 @@
 //! The always-on ingestion processor: the `ingestion_items` queue turned into
 //! events and positions by Claude Haiku agents, the Sonnet labeler that then
 //! decides those events' labels, the directory agents that add to the queue and
-//! list what the campuses run themselves,
+//! list what the campuses run themselves, the reader of clubs' Discord announcements,
 //! and the club directory agents that queue clubs to follow.
 
 pub mod agent;
@@ -11,6 +11,7 @@ pub mod changes;
 pub mod club_directories;
 pub mod club_logos;
 pub mod directories;
+pub mod discord;
 pub mod engage;
 pub mod fetch;
 pub mod items;
@@ -24,6 +25,7 @@ pub mod processor;
 pub mod prompt;
 mod robots;
 pub mod schedule;
+mod start_gg;
 mod stated_year;
 pub mod stop;
 mod team_photos;

@@ -93,5 +93,6 @@
   "title_svg_status_max_minutes": 75,
   "title_svg_yellow_minutes": 30,
   "title_svg_red_minutes": 120,
-  "title_svg_red_count": 10
+  "title_svg_red_count": 10,
+  "discord_silence_minutes": 60
 }

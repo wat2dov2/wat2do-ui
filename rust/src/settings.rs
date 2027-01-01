@@ -32,6 +32,9 @@ pub struct Settings {
     /// `ANTHROPIC_API_KEY`: the Claude API key that answers the message bubble;
     /// empty leaves every message to a person. Only Rust reads it.
     pub anthropic_api_key: String,
+    /// `DISCORD_BOT_TOKEN`: our Discord bot, which reads the clubs' announcements in our own
+    /// server (`ingestion::discord`). Only Rust reads it.
+    pub discord_bot_token: String,
     pub event_feed_revalidation_url: String,
     pub event_feed_revalidation_secret: String,
     pub event_feed_revalidation_timeout_seconds: f64,
@@ -152,6 +155,7 @@ impl Settings {
             openai_api_key: optional("OPENAI_API_KEY"),
             openai_extraction_model: or_default("OPENAI_EXTRACTION_MODEL", "gpt-6-luna"),
             anthropic_api_key: optional("ANTHROPIC_API_KEY"),
+            discord_bot_token: optional("DISCORD_BOT_TOKEN"),
             event_feed_revalidation_url: optional("EVENT_FEED_REVALIDATION_URL"),
             event_feed_revalidation_secret: optional("EVENT_FEED_REVALIDATION_SECRET"),
             event_feed_revalidation_timeout_seconds: optional("EVENT_FEED_REVALIDATION_TIMEOUT")

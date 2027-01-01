@@ -158,7 +158,7 @@ pub(super) async fn read_events(db: &PgPool, pick: Pick<'_>, limit: usize) -> Re
          picked AS (\
              SELECT e.id, row_number() OVER (ORDER BY {order}) AS rank \
              FROM upcoming JOIN public.all_events e ON e.id = upcoming.event_id \
-             WHERE e.ingestion_source IN ('instagram_scraper', 'directory', 'campus_calendar') AND NOT e.cancelled \
+             WHERE e.ingestion_source IN ('instagram_scraper', 'directory', 'discord', 'campus_calendar') AND NOT e.cancelled \
                  AND NOT public.is_ticketed_event(e.id) {filter} \
              ORDER BY {order} LIMIT $1) \
          SELECT e.id, s.slug AS school, s.name AS school_name, e.title::text AS title, \
