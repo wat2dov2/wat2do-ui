@@ -3564,7 +3564,7 @@ fn test_following_reads_ignore_account_exclusions_and_stop_alone_when_paused() {
     assert!(claim(q).is_none());
     assert!(!paused(q));
     q.set_setting(FOLLOWING_PAUSED, json!(false)).unwrap();
-    // A read runs as whichever account Brave shows, so an excluded school never holds it.
+    // A read runs as no particular school's account, so an excluded school never holds it.
     assert_eq!(claim(q).unwrap().id, read);
 }
 

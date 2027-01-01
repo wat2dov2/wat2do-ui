@@ -5,10 +5,10 @@
 //! nor behind its open breaker, `browser_queue_guard.rs`) is served:
 //! - with `digest_engine` "lightpanda", its digests are read in its own session;
 //! - every served account reads Following lists, each at its own pace, so the crawl's
-//!   reads spread over all of them.
+//!   reads spread over all of them and Brave.
 //!
 //! The lane says which accounts it serves in the queue (`lightpanda_lane`), and Brave
-//! reads everything else (`browser_queue_lightpanda`). An account is dropped from the
+//! reads every other digest (`browser_queue_lightpanda`). An account is dropped from the
 //! lane, handing its digests back to Brave, while it is held after a 429 or refusal,
 //! while the account guard holds its Following reads or its day's share is spent,
 //! after any digest it could not read, and once Instagram ends its login (its jar

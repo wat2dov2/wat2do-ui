@@ -2,9 +2,10 @@
 //!
 //! The follow crawl (`backend/services/instagram_follow/crawl.py`) reads each club's
 //! list one page per job, so a digest never waits behind a whole list and the queue
-//! paces every request. A read runs as whichever account Brave shows and never switches
-//! accounts. Only each listed account's username, display name, ID and privacy leave
-//! the tab; credentials and the authenticated request stay inside Brave.
+//! paces every request. A read runs as the account Brave shows, which the tab pool
+//! switches beforehand when another account's visit begins (`browser_queue_guard.rs`).
+//! Only each listed account's username, display name, ID and privacy leave the tab;
+//! credentials and the authenticated request stay inside Brave.
 
 use std::sync::LazyLock;
 

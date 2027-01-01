@@ -44,6 +44,9 @@ AND json_extract(value,'$.tripped_at') IS NOT NULL)";
 const BROWSER_SCOPE: &str = "browser";
 const RETRIEVAL_SCOPE: &str = "retrieval";
 const FOLLOWING_SCOPE: &str = "following";
+/// Queue setting: the Instagram user ID (`ds_user_id`) each account was seen logged in
+/// with in Brave on a freshly loaded page, `{account: id}`.
+pub(crate) const BRAVE_ACCOUNT_IDS: &str = "brave_account_ids";
 /// Set (to a reason) to stop Following reads alone, leaving every other job running.
 pub const FOLLOWING_PAUSED: &str = "following_paused";
 
@@ -1245,7 +1248,7 @@ impl BrowserJobQueue {
     /// Queue one page of `username`'s Following list for crawl `crawl_id`: the first page
     /// without `max_id`, then each page the previous one pointed to. Without `user_id`
     /// the read looks the account up first. `account_username` (the school's account)
-    /// only names the job; the read runs as whichever account Brave shows.
+    /// only names the job; the read runs as any account whose turn it is.
     pub fn enqueue_following(
         &self,
         school: &str,
@@ -1456,26 +1459,11 @@ impl BrowserJobQueue {
                     row = select_engagement(db, now, false)?;
                 }
                 if row.is_none() {
-                    row = select_following(db, now)?;
+                    row = take_following(db, now)?;
                 }
                 let Some(row) = row else {
                     return Ok(None);
                 };
-                if row.kind == "following" {
-                    let mut reads = recent_following_reads(db, now)?;
-                    reads.push(json!(now));
-                    write_setting(db, "following_reads", &Value::from(reads))?;
-                    // Counted against the account Brave last read as; the worker binds the
-                    // read to the account Brave really shows before sending it.
-                    let charge = match brave_reader(db)? {
-                        Some(reader) => {
-                            account_guard::count_read(db, &reader, now)?;
-                            json!({"job": row.id, "account": reader})
-                        }
-                        None => Value::Null,
-                    };
-                    write_setting(db, account_guard::BRAVE_CHARGE, &charge)?;
-                }
                 if row.kind == "engagement" {
                     db.execute(
                         UPSERT_SETTING,
@@ -1932,6 +1920,7 @@ impl BrowserJobQueue {
                 "held_until": if pyjson::truthy(&following_until) { following_until } else { Value::Null },
                 "reads_last_hour": following_reads,
                 "readers": self.following_readers(self.host.time())?,
+                "visit": self.get_setting(account_guard::BRAVE_VISIT)?,
             },
             "lightpanda": lightpanda,
             "account_guard": self.guard_status(None)?,
@@ -2230,13 +2219,14 @@ pub(crate) fn read_only_kind(kind: &str) -> bool {
     matches!(kind, "digest" | "retrieval" | "following")
 }
 
-/// The oldest Following read once it may run: these reads are neither stopped
-/// (`following_paused`) nor held, the last one was claimed at least an hour divided by
-/// `following_requests_per_hour` ago, so the hour's reads are spread evenly, and its
-/// own pause has passed. A list's next page waits the page pause, a new list the list
-/// pause, both drawn when the previous read finished. A read runs as whichever account
-/// Brave shows, so `excluded_accounts` never holds it.
-fn select_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJob>> {
+/// Take the oldest Following read for Brave once it may run, counted against the account
+/// it goes out as: these reads are neither stopped (`following_paused`) nor held, the
+/// last one was claimed at least an hour divided by `following_requests_per_hour` ago, so
+/// the hour's reads are spread evenly, and its own pause has passed. A list's next page
+/// waits the page pause, a new list the list pause, both drawn when the previous read
+/// finished. A read runs as the account whose visit it is, whichever school's crawl
+/// queued it.
+fn take_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJob>> {
     let spacing = 3_600.0 / control().following_requests_per_hour as f64;
     let last_read = recent_following_reads(db, now)?
         .iter()
@@ -2248,17 +2238,10 @@ fn select_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJo
     {
         return Ok(None);
     }
-    let lane = if lane_reads_following(db, now)? {
-        format!("AND NOT {KNOWN_LIST_SQL}")
-    } else {
-        String::new()
-    };
     let Some(job) = select_optional_job(
         db,
-        &format!(
-            "SELECT * FROM jobs WHERE state='pending' AND kind='following' {lane} \
-             ORDER BY created_at,id LIMIT 1"
-        ),
+        "SELECT * FROM jobs WHERE state='pending' AND kind='following' \
+         ORDER BY created_at,id LIMIT 1",
         &[],
     )?
     else {
@@ -2273,21 +2256,18 @@ fn select_following(db: &Connection, now: f64) -> BrowserResult<Option<BrowserJo
     if now < ready_at {
         return Ok(None);
     }
-    // Guarded like any reader: the account Brave last read or did another job as, until
-    // a read shows another.
-    if let Some(reader) = brave_reader(db)?
-        && account_guard::gate(db, &reader, now)? != Gate::Open
-    {
-        return Ok(None);
+    match account_guard::next_brave_reader(db, now)? {
+        BraveReader::Waits => return Ok(None),
+        // The worker counts it once it has read which account Brave shows.
+        BraveReader::Shown => write_setting(db, account_guard::BRAVE_CHARGE, &Value::Null)?,
+        BraveReader::Account(reader) => {
+            account_guard::charge_brave_read(db, &job.id, &reader, now)?;
+        }
     }
+    let mut reads = recent_following_reads(db, now)?;
+    reads.push(json!(now));
+    write_setting(db, "following_reads", &Value::from(reads))?;
     Ok(Some(job))
-}
-
-/// The account Brave last read a Following list or finished another job as.
-fn brave_reader(db: &Connection) -> BrowserResult<Option<String>> {
-    Ok(stored_setting(db, account_guard::BRAVE_READER)?
-        .as_str()
-        .map(str::to_owned))
 }
 
 /// After Brave's Following read: the account it read as (a page names it) takes the
@@ -2304,7 +2284,10 @@ fn guard_brave_read(
     if let Some(account) = read_as {
         write_setting(db, account_guard::BRAVE_READER, &json!(account))?;
     }
-    let Some(account) = read_as.map(str::to_owned).or(brave_reader(db)?) else {
+    let Some(account) = read_as
+        .map(str::to_owned)
+        .or(account_guard::brave_reader(db)?)
+    else {
         return Ok(());
     };
     let outcome = match error {
@@ -2492,15 +2475,13 @@ fn rows_as_objects(db: &Connection, sql: &str) -> BrowserResult<Vec<Value>> {
 
 #[path = "browser_queue_guard.rs"]
 mod account_guard;
+use account_guard::BraveReader;
 pub use account_guard::{Gate, Guard, Outcome, Size, allowance};
 
 #[path = "browser_queue_lightpanda.rs"]
 mod lightpanda;
 pub use lightpanda::{AccountPace, LanePending, LaneRead};
-use lightpanda::{
-    BRAVE_DIGEST_SQL, KNOWN_LIST_SQL, lane_digest_arguments, lane_reads_following,
-    lane_running_jobs,
-};
+use lightpanda::{BRAVE_DIGEST_SQL, lane_digest_arguments, lane_running_jobs};
 
 /// The Python suite's cases, ported.
 #[cfg(test)]

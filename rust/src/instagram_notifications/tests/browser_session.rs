@@ -5663,6 +5663,9 @@ struct Login {
     loads: usize,
     /// The account Brave switches to when a page is marked for a reload.
     switch_on_mark: Option<String>,
+    /// The other accounts Switch accounts offers, each with its ID.
+    saved: Vec<(&'static str, &'static str)>,
+    chooser_open: bool,
 }
 
 fn login_page(
@@ -5698,6 +5701,36 @@ fn login_page(
                 "false"
             });
         }
+        if source == scripts::SWITCH_BUTTON_STATE {
+            return ok("ready");
+        }
+        if source == scripts::CLICK_SWITCH_ACCOUNTS {
+            login.chooser_open = true;
+            return ok("clicked");
+        }
+        if source == scripts::ACCOUNT_CHOOSER_STATE {
+            return ok(if login.chooser_open {
+                "ready"
+            } else {
+                "pending"
+            });
+        }
+        if source == scripts::CLOSE_ACCOUNT_CHOOSER {
+            login.chooser_open = false;
+            return ok("clicked");
+        }
+        if let Some(rest) = source.split_once("const username = \"") {
+            let username = rest.1.split('"').next().unwrap();
+            let offered = login.saved.iter().find(|(saved, _)| *saved == username);
+            let Some((account, id)) = offered.copied() else {
+                return ok("missing");
+            };
+            login.account = account.to_owned();
+            login.id = id.to_owned();
+            login.shown.insert(tab.to_owned(), account.to_owned());
+            login.chooser_open = false;
+            return ok("clicked");
+        }
         base(brave, tab, source)
     }
 }
@@ -5715,6 +5748,8 @@ fn identity_pool(primary: &str, secondary: &str, cookie: &str) -> (Pool, Shared<
         marked: Default::default(),
         loads: 0,
         switch_on_mark: None,
+        saved: Vec::new(),
+        chooser_open: false,
     });
     let pool = registered_pool(
         2,
@@ -5829,6 +5864,58 @@ fn test_without_a_readable_login_cookie_the_page_is_trusted_as_before() {
     let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
     assert_eq!(username, "wat2do.guelph");
     assert!(reloaded_tabs(&pool).is_empty());
+}
+
+/// Brave shows wat2do.guelph, and the read's claim was counted against wat2do.uqam.
+fn pool_reading_as_uqam(saved: Vec<(&'static str, &'static str)>) -> (Pool, Shared<Login>) {
+    let (pool, login) = identity_pool("wat2do.guelph", "wat2do.guelph", GUELPH_ID);
+    login.lock().unwrap().saved = saved;
+    pool.set(
+        "brave_account_ids",
+        json!({"wat2do.guelph": GUELPH_ID, "wat2do.uqam": UQAM_ID}),
+    );
+    pool.set(
+        "following_charge",
+        json!({"job": following_job().id, "account": "wat2do.uqam"}),
+    );
+    (pool, login)
+}
+
+#[test]
+fn test_a_following_read_switches_brave_to_the_account_it_is_counted_against() {
+    setup();
+    let (pool, _) = pool_reading_as_uqam(vec![("wat2do.uqam", UQAM_ID)]);
+    let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.uqam");
+    // The read tab still named the account before the switch, so it is loaded again.
+    assert_eq!(reloaded_tabs(&pool), strings(&["2"]));
+    // The visit's next reads switch nothing.
+    pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(reloaded_tabs(&pool), strings(&["2"]));
+    let sources = primary_sources(&pool);
+    assert_eq!(count(&sources, scripts::CLICK_SWITCH_ACCOUNTS), 1);
+}
+
+#[test]
+fn test_a_following_read_waits_when_brave_no_longer_offers_its_account() {
+    setup();
+    let (pool, login) = pool_reading_as_uqam(Vec::new());
+    let error = error_of(pool.pool.prepare(&following_job(), 1));
+    // Not the error that logs a missing account in by password.
+    assert!(error.is(SessionKind::ReaderGuarded), "{error}");
+    assert!(!login.lock().unwrap().chooser_open);
+    assert!(pool.brave.lock().unwrap().secrets.is_empty());
+}
+
+#[test]
+fn test_a_following_read_switches_nothing_within_a_day_of_a_logout() {
+    setup();
+    let (pool, _) = pool_reading_as_uqam(vec![("wat2do.uqam", UQAM_ID)]);
+    pool.set("login_recovery_attempts", json!([pool.host.time()]));
+    let (_, username) = pool.pool.prepare(&following_job(), 1).unwrap();
+    assert_eq!(username, "wat2do.guelph");
+    let sources = primary_sources(&pool);
+    assert_eq!(count(&sources, scripts::CLICK_SWITCH_ACCOUNTS), 0);
 }
 
 #[test]

@@ -102,7 +102,6 @@ def world(monkeypatch, tmp_path):
     monkeypatch.setattr(module, "_rested_until", {})
     monkeypatch.setattr(module, "_known", {})
     monkeypatch.setattr(module, "_next_check", {})
-    monkeypatch.setattr(module, "_last_turn", {})
     monkeypatch.setattr(module, "_finished_at", {})
     monkeypatch.setattr(module, "_readers_checked", {"at": float("-inf"), "count": 1})
     monkeypatch.setattr(module.school_service, "get_school_id", lambda school: 7)
@@ -598,14 +597,14 @@ def test_crawling_goes_round_every_school_in_turn(world, monkeypatch):
     # Never crawled first, then the crawl that finished longest ago.
     assert module.next_schools(1) == ["utm"]
     assert module.next_schools(4) == ["utm", "sfu", "ubc"]
-    # A crawl under way goes before the ones to start, but after a school's first.
+    # A crawl under way goes before the other schools' next ones.
     module._save("ubc", {"running": True})
     assert module.next_schools(4) == ["utm", "ubc", "sfu"]
     module._rested_until["utm"] = module.time.monotonic() + 600
     assert module.next_schools(1) == ["ubc"]
 
 
-def test_a_schools_first_crawl_goes_before_other_schools_running_crawls(world, monkeypatch):
+def test_first_crawls_and_the_other_schools_crawls_take_every_other_read(world, monkeypatch):
     monkeypatch.setattr(
         module,
         "EMULATOR",
@@ -626,13 +625,23 @@ def test_a_schools_first_crawl_goes_before_other_schools_running_crawls(world, m
     # ...without taking the place of a read already waited for...
     module._save("ubc", {"job": "read-1", "seeded": True})
     assert module.next_schools(1) == ["ubc"]
-    # ...and goes on first until its first crawl ends, even just after its turn.
-    module._save("ubc", {"job": None, "seeded": True})
-    module._save("ucf", {"job": None, "seeded": True})
-    module._last_turn["ucf"] = module.time.monotonic()
-    assert module.next_schools(1) == ["ucf"]
+    # ...and from then on the two kinds take turns, whichever schools they are.
+    queued = {"ubc": 100.0, "sfu": 90.0, "ucf": 110.0}
+    turns = []
+    for now in range(120, 180, 10):
+        for school, at in queued.items():
+            module._save(school, {"job": None, "seeded": True, "job_queued_at": at})
+        [school] = module.next_schools(1)
+        queued[school] = float(now)
+        turns.append(school)
+    assert turns == ["sfu", "ucf", "ubc", "ucf", "sfu", "ucf"]
+    # A read that waits leaves the free place to the other kind.
+    module._save("ucf", {"job": "read-2", "seeded": True, "job_queued_at": 200.0})
+    assert module.next_schools(2) == ["ucf", "ubc"]
+    # Once its first crawl ends it waits its turn among the others.
+    module._save("ucf", {"job": None, "seeded": True, "job_queued_at": 200.0})
     finished["ucf"] = datetime(2026, 12, 22, tzinfo=timezone.utc)
-    assert module.next_schools(2) == ["ubc", "sfu"]
+    assert module.next_schools(3) == ["ubc", "sfu", "ucf"]
 
 
 def test_a_crawl_that_ends_is_remembered_as_the_schools_newest(world):
@@ -656,13 +665,13 @@ def test_running_crawls_take_turns_a_read_at_a_time(world, monkeypatch):
     # With one reader, the first running crawl goes first...
     assert module.next_schools(1) == ["ubc"]
     # ...keeps its place while its read waits...
-    module._save("ubc", {"job": "read-1"})
-    module._last_turn["ubc"] = module.time.monotonic()
+    module._save("ubc", {"job": "read-1", "job_queued_at": 100.0})
     assert module.next_schools(1) == ["ubc"]
-    # ...and once it is collected the crawls that waited longest go before it again.
-    module._save("ubc", {"job": None})
+    # ...and once it is collected the crawls that waited longest go before it again, also
+    # in a crawl started afresh, which only has what the state files say.
+    module._save("ubc", {"job": None, "job_queued_at": 100.0})
     assert module.next_schools(1) == ["sfu"]
-    module._last_turn["sfu"] = module.time.monotonic()
+    module._save("sfu", {"job": None, "job_queued_at": 101.0})
     assert module.next_schools(2) == ["utm", "ubc"]
 
 
@@ -677,8 +686,7 @@ def test_a_crawl_reading_the_schools_own_list_goes_before_other_running_crawls(w
     world({})
     for school in ("ubc", "sfu"):
         module._save(school, {"job": None, "seeded": True})
-    module._save("utm", {"job": None, "seeded": False})
-    module._last_turn["utm"] = module.time.monotonic()
+    module._save("utm", {"job": None, "seeded": False, "job_queued_at": 100.0})
     assert module.next_schools(1) == ["utm"]
     assert module.next_schools(2) == ["utm", "ubc"]
     # A read still waiting keeps its place first.
@@ -701,7 +709,7 @@ def test_schools_crawl_at_once_as_many_as_the_worker_has_readers(world, monkeypa
     module.advance()
     assert [username for username, _, _ in brave.reads] == ["wat2do.ubc"]
 
-    # Two Lightpanda accounts read: a second school starts while the first one waits.
+    # A Lightpanda account reads beside Brave: a second school starts while the first waits.
     brave.status["following"]["readers"] = 2
     module._readers_checked["at"] = float("-inf")
     module._next_check.clear()

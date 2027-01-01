@@ -4,9 +4,8 @@
 //! with a heartbeat. While that heartbeat is fresh (`lane_stale_seconds`):
 //! - a digest whose account the lane names goes to that account's Lightpanda session,
 //!   and Brave reads every other digest;
-//! - Following reads go to the lane whenever it names any account, and Brave reads
-//!   them only when it names none, except a read whose list owner's ID is unknown,
-//!   which only Brave can look up.
+//! - Following reads go to the accounts it names and to Brave alike, except a read
+//!   whose list owner's ID is unknown, which only Brave can look up.
 //!
 //! Each account reads at most `following_requests_per_hour` Following pages an hour,
 //! with Brave's pauses before a list's next page and a new list, and a 429 or refusal
@@ -42,7 +41,7 @@ pub(super) const BRAVE_DIGEST_SQL: &str =
 
 /// A Following read whose list owner's Instagram ID is known. Instagram answers a
 /// lookup by name (`web_profile_info`) only to a full browser, so Lightpanda reads only
-/// these, and Brave the rest.
+/// these.
 pub(super) const KNOWN_LIST_SQL: &str = "json_extract(payload,'$.user_id') IS NOT NULL";
 
 fn account_key(account: &str) -> String {
@@ -193,11 +192,6 @@ impl LaneRead {
             None => Ok(()),
         }
     }
-}
-
-/// Whether the lane reads Following lists, so Brave leaves them to it.
-pub(super) fn lane_reads_following(db: &Connection, now: f64) -> BrowserResult<bool> {
-    Ok(!lane_accounts(db, now, "following")?.is_empty())
 }
 
 fn lane_accounts(db: &Connection, now: f64, key: &str) -> BrowserResult<Vec<String>> {
@@ -390,11 +384,11 @@ impl BrowserJobQueue {
         })
     }
 
-    /// How many Following reads may run at once: one per account the lane reads them
-    /// with, up to `max_sessions`, or Brave's one.
+    /// How many Following reads may run at once: Brave's one, and one per account the
+    /// lane reads them with, up to `max_sessions`.
     pub(super) fn following_readers(&self, now: f64) -> BrowserResult<usize> {
         let following = lane_accounts(&self.connect()?, now, "following")?;
-        Ok(following.len().clamp(1, INSTAGRAM_LIGHTPANDA.max_sessions))
+        Ok(1 + following.len().min(INSTAGRAM_LIGHTPANDA.max_sessions))
     }
 
     /// The lane as it last said, and each account it holds, for `status`.
