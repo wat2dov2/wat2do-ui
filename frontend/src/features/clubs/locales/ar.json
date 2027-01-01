@@ -89,6 +89,7 @@
     "campusOffice": "تديره الجامعة",
     "campusHostTooltip": "تديره الجامعة، وليس ناديًا طلابيًا",
     "upcomingEvents": "الفعاليات القادمة",
+    "mostUpcomingEvents": "الأكثر فعاليات قادمة",
     "positionCount_zero": "{{count}} مناصب",
     "positionCount_two": "{{count}} منصبان",
     "positionCount_few": "{{count}} مناصب",

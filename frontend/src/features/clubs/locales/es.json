@@ -80,6 +80,7 @@
     "campusOffice": "A cargo de la universidad",
     "campusHostTooltip": "A cargo de la universidad, no es un club",
     "upcomingEvents": "Próximos eventos",
+    "mostUpcomingEvents": "Con más eventos próximos",
     "eventCount_one": "{{count}} evento",
     "eventCount_many": "{{count}} eventos",
     "positionCount_one": "{{count}} puesto",

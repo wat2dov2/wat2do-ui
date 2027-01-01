@@ -79,6 +79,7 @@
     "campusOffice": "ਯੂਨੀਵਰਸਿਟੀ ਵੱਲੋਂ",
     "campusHostTooltip": "ਇਸਨੂੰ ਯੂਨੀਵਰਸਿਟੀ ਚਲਾਉਂਦੀ ਹੈ, ਇਹ ਕਲੱਬ ਨਹੀਂ ਹੈ",
     "upcomingEvents": "ਆਉਣ ਵਾਲੇ ਇਵੈਂਟ",
+    "mostUpcomingEvents": "ਸਭ ਤੋਂ ਵੱਧ ਆਉਣ ਵਾਲੇ ਇਵੈਂਟ",
     "eventCount_one": "{{count}} ਇਵੈਂਟ",
     "positionCount_one": "{{count}} ਅਹੁਦਾ",
     "minimumEvents": "ਘੱਟੋ-ਘੱਟ ਇਵੈਂਟ",

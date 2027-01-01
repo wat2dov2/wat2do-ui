@@ -79,6 +79,7 @@
     "campusOffice": "Von der Universität betrieben",
     "campusHostTooltip": "Von der Universität betrieben, kein Studierendenclub",
     "upcomingEvents": "Kommende Veranstaltungen",
+    "mostUpcomingEvents": "Meiste kommende Veranstaltungen",
     "eventCount_one": "{{count}} Veranstaltung",
     "positionCount_one": "{{count}} Position",
     "minimumEvents": "Mindestanzahl an Veranstaltungen",

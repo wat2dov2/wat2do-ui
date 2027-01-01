@@ -1,10 +1,13 @@
+import { Suspense, useMemo, useRef, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { useEnterKeySubmit } from "@/shared/hooks";
 import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress";
 import { cn } from "@/shared/lib/utils";
+import { useQuickUi } from "@/shared/store/quickUi.store";
 import { OUTLINE_CONTROL_STYLES } from "@/shared/ui/button";
+import { SearchBoxContext, type SearchBox, type SearchListHandle } from "@/shared/ui/search-box-context";
 import type { SuggestionComboboxProps } from "@/shared/ui/suggestion-input";
-import type { FocusEventHandler, KeyboardEvent, Ref } from "react";
+import { isSearchInputFocused } from "@/shared/utils/searchInput";
 
 interface SubmittedSearchInputProps {
   value: string;
@@ -16,13 +19,12 @@ interface SubmittedSearchInputProps {
   clearLabel: string;
   size?: "default" | "lg";
   className?: string;
-  /** Runs before Enter submits: preventing its default keeps the key from submitting. */
-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
-  onFocus?: FocusEventHandler<HTMLInputElement>;
-  /** The whole box, which a suggestion list sits under. */
-  boxRef?: Ref<HTMLDivElement>;
-  /** Given while the box has a suggestion list. */
-  combobox?: SuggestionComboboxProps;
+  /**
+   * The list under the box as the reader types (a `SearchSuggestions`, which may
+   * load on its own: until it has, the box works as it does without one). Enter
+   * still searches for what is typed. Shown with Quick UI alone.
+   */
+  suggestions?: ReactNode;
   disabled?: boolean;
 }
 
@@ -36,14 +38,28 @@ export function SubmittedSearchInput({
   clearLabel,
   size = "lg",
   className,
-  onKeyDown,
-  onFocus,
-  boxRef,
-  combobox,
+  suggestions,
   disabled = false,
 }: SubmittedSearchInputProps) {
+  const quickUi = useQuickUi();
+  const boxRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<SearchListHandle>(null);
+  // The reader may have been in the box before the page woke up.
+  const [used, setUsed] = useState(isSearchInputFocused);
+  const [combobox, setCombobox] = useState<SuggestionComboboxProps>();
+  const box = useMemo((): SearchBox => ({ query: value, used, boxRef, listRef, onComboboxChange: setCombobox }), [value, used]);
+  const list = quickUi ? suggestions : undefined;
+
+  const showList = () => {
+    setUsed(true);
+    listRef.current?.show();
+  };
+  const submit = () => {
+    listRef.current?.hide();
+    onSubmit();
+  };
   const handleEnterSubmit = useEnterKeySubmit<HTMLInputElement>({
-    onSubmit,
+    onSubmit: submit,
   });
 
   return (
@@ -65,11 +81,15 @@ export function SubmittedSearchInput({
         data-search-input=""
         placeholder={placeholder}
         value={value}
-        {...combobox}
-        onChange={(event) => onChange(event.target.value)}
-        onFocus={onFocus}
+        {...(list ? combobox : undefined)}
+        onChange={(event) => {
+          onChange(event.target.value);
+          showList();
+        }}
+        onFocus={showList}
+        onBlur={() => listRef.current?.leave()}
         onKeyDown={(event) => {
-          onKeyDown?.(event);
+          listRef.current?.handleKeyDown(event);
           if (!event.defaultPrevented) handleEnterSubmit(event);
         }}
         className={cn(
@@ -97,13 +117,18 @@ export function SubmittedSearchInput({
         disabled={disabled}
         {...createAdaptivePressHandlers({
           disabled,
-          onClick: (event) => { event.preventDefault(); onSubmit(); },
+          onClick: (event) => { event.preventDefault(); submit(); },
         })}
         className="absolute end-0 top-0 flex h-full w-11 items-center justify-center rounded-s-none rounded-e-xl border-s border-border bg-transparent text-muted-foreground transition-colors hover:bg-surface-hover hover:text-foreground dark:border-secondary dark:hover:bg-secondary-hover dark:hover:text-secondary-foreground"
         aria-label={submitLabel}
       >
         <Search className="size-4" />
       </button>
+      {list ? (
+        <SearchBoxContext.Provider value={box}>
+          <Suspense fallback={null}>{list}</Suspense>
+        </SearchBoxContext.Provider>
+      ) : null}
     </div>
   );
 }

@@ -398,7 +398,7 @@
     "placeholder": "イベントを検索",
     "clear": "イベントの検索をクリア",
     "ariaLabel": "イベントのリスト",
-    "suggestions": "一致するイベントとサークル"
+    "suggestions": "候補"
   },
   "schools": {
     "school": "大学",

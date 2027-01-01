@@ -38,6 +38,7 @@
     "campusOffice": "Üniversiteye bağlı",
     "campusHostTooltip": "Üniversiteye bağlı bir birim, kulüp değil",
     "upcomingEvents": "Yaklaşan etkinlikler",
+    "mostUpcomingEvents": "Yaklaşan etkinliği en çok olanlar",
     "noClubsFound": "Kulüp bulunamadı",
     "noClubsFoundDesc": "Filtrelerine uyan kulüp bulamadık. Aramanı değiştir ya da bazı filtreleri temizle.",
     "noInstitutionsFound": "Üniversite birimi bulunamadı",

@@ -1,8 +1,7 @@
+import { ClubTile } from "@/features/clubs";
 import { ProfileListSection, type ProfileListEmpty } from "@/features/profile/components/ProfileListSection";
 import type { Club } from "@/shared/types";
 import { ItemRow, type ItemRowTarget } from "@/shared/ui/item";
-import { ImageTile } from "@/shared/ui/tile";
-import { nameInitial } from "@/shared/utils/string";
 
 interface ProfileClubSectionProps {
   title: string;
@@ -24,13 +23,7 @@ export function ProfileClubSection({ title, clubs, isPending, empty, target }: P
       rowKey={(club) => club.id}
       renderRow={(club) => (
         <ItemRow
-          media={
-            <ImageTile
-              src={club.logo_url ?? null}
-              kind="logo"
-              fallback={<span className="text-sm font-medium text-muted-foreground">{nameInitial(club.club_name)}</span>}
-            />
-          }
+          media={<ClubTile club={club} />}
           title={club.club_name}
           target={target(club)}
         />

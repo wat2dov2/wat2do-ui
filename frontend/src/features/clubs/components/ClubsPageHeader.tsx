@@ -1,5 +1,7 @@
+import { lazy } from "react";
 import { useTranslation } from "react-i18next";
 import { useRequestSchool } from "@/app/client-providers";
+import type { ClubSuggestionsProps } from "@/features/clubs/components/ClubSuggestions";
 import type { useClubsPage } from "@/features/clubs/hooks/useClubsPage";
 import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
@@ -20,6 +22,10 @@ import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
 import { translateCategory } from "@/shared/utils/event";
 import type { ClubScope } from "@/features/clubs/store/clubFilters.store";
 
+const ClubSuggestions = lazy(() =>
+  import("@/features/clubs/components/ClubSuggestions").then((module) => ({ default: module.ClubSuggestions })),
+);
+
 /** The directory controls the header shows; the route's loading state passes their kept values. */
 export type ClubsHeaderState = Pick<
   ReturnType<typeof useClubsPage>,
@@ -38,6 +44,8 @@ interface ClubsPageHeaderProps {
   /** The route's loading state draws this header in the page's place. */
   placeholder?: boolean;
   disabled: boolean;
+  /** What the search box suggests; absent in the route's loading state, which suggests nothing. */
+  suggestions?: ClubSuggestionsProps;
 }
 
 /** What the count counts, as the host choice has it: clubs, institutions or both. */
@@ -51,7 +59,7 @@ function countLabelKey(count: number | null, hostScope: ClubsHeaderState["hostSc
  * The clubs page's heading, search and filter row. The route's loading state
  * renders this same header, so nothing above the directory moves when it arrives.
  */
-export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabled }: ClubsPageHeaderProps) {
+export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabled, suggestions }: ClubsPageHeaderProps) {
   const { t } = useTranslation();
   const intro = useSchoolListIntro("clubs", useRequestSchool(), updatedAtMs);
   const tabOptions = [
@@ -78,6 +86,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
         placeholder={t("clubs.searchPlaceholder")}
         submitLabel={t("common.search")}
         clearLabel={t("clubs.clearSearch")}
+        suggestions={suggestions ? <ClubSuggestions {...suggestions} /> : undefined}
       />
 
       <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" onReset={state.canReset ? state.resetFilters : undefined}

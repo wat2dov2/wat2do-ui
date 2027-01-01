@@ -13,6 +13,7 @@
     "due": "Due {{date}}",
     "dueToday": "Due today",
     "dueTomorrow": "Due tomorrow",
+    "nextDeadlines": "Next deadlines",
     "closed": "Closed",
     "closedOn": "Closed {{date}}",
     "commitmentLabel": "Time commitment",

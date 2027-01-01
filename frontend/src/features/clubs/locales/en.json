@@ -37,6 +37,7 @@
     "campusOffice": "Run by the university",
     "campusHostTooltip": "Run by the university, not a club",
     "upcomingEvents": "Upcoming events",
+    "mostUpcomingEvents": "Most upcoming events",
     "noClubsFound": "No clubs found",
     "noClubsFoundDesc": "We couldn't find any clubs matching your current filters. Try adjusting your search or clearing some filters.",
     "noInstitutionsFound": "No university groups found",

@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { useTranslation } from "react-i18next";
 import { PriceFilter, type useSearch } from "@/features/search";
 import type { CampusSeasonFilterOption } from "@/features/search/api/filterService";
@@ -12,7 +13,6 @@ import { getEventQuickFilters, START_FROM_NOW } from "@/shared/constants/eventFi
 import { PageHeader } from "@/shared/layout";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { FilterBar } from "@/shared/layout/filter-bar";
-import { useQuickUi } from "@/shared/store/quickUi.store";
 import { useUIStore } from "@/shared/store/ui.store";
 import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { Button } from "@/shared/ui/button";
@@ -21,6 +21,10 @@ import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
 import { PageCountHeading, PLACEHOLDER_COUNT, type PageCountHeadingProps } from "@/shared/ui/page-count-heading";
 import type { Event, EventBrowseView } from "@/shared/types";
+
+const EventSuggestions = lazy(() =>
+  import("@/features/events/components/EventSuggestions").then((module) => ({ default: module.EventSuggestions })),
+);
 
 // Exam de-stress leaves the season group to sit with the other one-off chips, after the campus seasons.
 const EXAM_DESTRESS_SEASON = "exam_destress";
@@ -68,7 +72,6 @@ export function EventsPageHeader({
   onEventClick,
 }: EventsPageHeaderProps) {
   const { t } = useTranslation();
-  const quickUi = useQuickUi();
   const { isAuthenticated, profileCompleted } = useAuthState();
   // Going is the reader's own list: a signed-out reader gets the sign-up popup, and it turns on once they sign in.
   const requestGoing = useAccountAction(
@@ -160,13 +163,15 @@ export function EventsPageHeader({
         searchQuery={filters.searchQuery}
         onSearchChange={filters.setSearchQuery}
         onSearchClear={() => filters.setSearchQuery("")}
-        suggestions={quickUi && onEventClick ? {
-          school,
-          hostScope: filters.hostScope,
-          nonClubs: filters.nonClubs,
-          currentTimeMs: currentTimeMs ?? null,
-          onEventClick,
-        } : undefined}
+        suggestions={onEventClick ? (
+          <EventSuggestions
+            school={school}
+            hostScope={filters.hostScope}
+            nonClubs={filters.nonClubs}
+            currentTimeMs={currentTimeMs ?? null}
+            onEventClick={onEventClick}
+          />
+        ) : undefined}
       />
       {filterBar}
     </PageHeader>

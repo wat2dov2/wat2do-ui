@@ -13,6 +13,7 @@
     "due": "Batas akhir {{date}}",
     "dueToday": "Batas akhir hari ini",
     "dueTomorrow": "Batas akhir besok",
+    "nextDeadlines": "Batas akhir terdekat",
     "closed": "Ditutup",
     "closedOn": "Ditutup {{date}}",
     "commitmentLabel": "Komitmen waktu",

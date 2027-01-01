@@ -38,6 +38,7 @@
     "campusOffice": "Az egyetem működteti",
     "campusHostTooltip": "Az egyetem működteti, nem klub",
     "upcomingEvents": "Közelgő események",
+    "mostUpcomingEvents": "Legtöbb közelgő esemény",
     "noClubsFound": "Nincs találat a klubok közt",
     "noClubsFoundDesc": "Egy klub sem felel meg a mostani szűrőidnek. Módosítsd a keresést, vagy törölj pár szűrőt.",
     "noInstitutionsFound": "Nincs ilyen egyetemi részleg",

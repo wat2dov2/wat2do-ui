@@ -112,6 +112,8 @@ export function useClubsPage({
     submitSearch,
     clearSearch,
     selectedCategories,
+    /** The clubs the directory lists before its search and filters. */
+    listedClubs,
     clubs,
     allCategories,
     isLoading: query.isLoading || (isAuthenticated && activeTab === "followed" && !isSavedLoaded),

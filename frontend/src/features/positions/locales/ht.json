@@ -15,6 +15,7 @@
     "due": "Jiska {{date}}",
     "dueToday": "Dènye jou jodi a",
     "dueTomorrow": "Dènye jou demen",
+    "nextDeadlines": "Pwochen dat limit yo",
     "closed": "Fèmen",
     "closedOn": "Fèmen: {{date}}",
     "commitmentLabel": "Tan pou w bay",

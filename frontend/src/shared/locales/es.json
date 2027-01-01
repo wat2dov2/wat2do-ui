@@ -408,7 +408,7 @@
     "placeholder": "Buscar eventos",
     "clear": "Borrar búsqueda de eventos",
     "ariaLabel": "Lista de eventos",
-    "suggestions": "Eventos y clubes que coinciden"
+    "suggestions": "Sugerencias"
   },
   "schools": {
     "school": "Universidad",

@@ -17,6 +17,7 @@
     "due": "Rok: {{date}}",
     "dueToday": "Rok je danas",
     "dueTomorrow": "Rok je sutra",
+    "nextDeadlines": "Najbliži rokovi",
     "closed": "Zatvoreno",
     "closedOn": "Zatvoreno: {{date}}",
     "commitmentLabel": "Potrebno vreme",

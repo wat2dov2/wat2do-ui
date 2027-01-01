@@ -11,6 +11,7 @@
     "due": "Do {{date}}",
     "dueToday": "Do dziś",
     "dueTomorrow": "Do jutra",
+    "nextDeadlines": "Najbliższe terminy",
     "closed": "Zamknięte",
     "closedOn": "Zamknięto {{date}}",
     "commitmentLabel": "Zaangażowanie czasowe",

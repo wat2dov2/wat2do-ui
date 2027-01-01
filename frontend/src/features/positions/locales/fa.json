@@ -11,6 +11,7 @@
     "due": "مهلت تا {{date}}",
     "dueToday": "مهلت تا امروز",
     "dueTomorrow": "مهلت تا فردا",
+    "nextDeadlines": "نزدیک‌ترین مهلت‌ها",
     "closed": "بسته شد",
     "closedOn": "{{date}} بسته شد",
     "commitmentLabel": "زمان لازم",

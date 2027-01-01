@@ -13,6 +13,7 @@
     "due": "締切：{{date}}",
     "dueToday": "今日締切",
     "dueTomorrow": "明日締切",
+    "nextDeadlines": "直近の締切",
     "closed": "募集終了",
     "closedOn": "募集終了：{{date}}",
     "commitmentLabel": "活動時間の目安",

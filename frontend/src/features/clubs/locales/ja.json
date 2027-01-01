@@ -37,6 +37,7 @@
     "campusOffice": "大学が運営",
     "campusHostTooltip": "サークルではなく、大学が運営しています",
     "upcomingEvents": "開催予定のイベント",
+    "mostUpcomingEvents": "開催予定のイベントが多いサークル",
     "noClubsFound": "サークルが見つかりません",
     "noClubsFoundDesc": "今の絞り込みに合うサークルが見つかりませんでした。検索する言葉を変えるか、絞り込みをいくつか解除してみてください。",
     "noInstitutionsFound": "大学の組織が見つかりません",

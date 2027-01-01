@@ -16,3 +16,8 @@ export function focusSearchInput(): boolean {
   input.setSelectionRange(input.value.length, input.value.length);
   return true;
 }
+
+/** Whether the reader is in the page's search input. */
+export function isSearchInputFocused(): boolean {
+  return typeof document !== "undefined" && (document.activeElement?.matches(SEARCH_INPUT_SELECTOR) ?? false);
+}

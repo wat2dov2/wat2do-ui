@@ -15,6 +15,7 @@
     "due": "Son başvuru: {{date}}",
     "dueToday": "Son gün bugün",
     "dueTomorrow": "Son gün yarın",
+    "nextDeadlines": "En yakın son tarihler",
     "closed": "Kapandı",
     "closedOn": "Kapandı: {{date}}",
     "commitmentLabel": "Ayıracağın zaman",

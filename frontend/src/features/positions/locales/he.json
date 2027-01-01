@@ -17,6 +17,7 @@
     "due": "הגשה עד {{date}}",
     "dueToday": "הגשה עד היום",
     "dueTomorrow": "הגשה עד מחר",
+    "nextDeadlines": "מועדי הגשה קרובים",
     "closed": "נסגר",
     "closedOn": "נסגר: {{date}}",
     "commitmentLabel": "כמה זמן זה דורש",

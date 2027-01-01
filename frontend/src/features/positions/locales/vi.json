@@ -13,6 +13,7 @@
     "due": "Hạn chót {{date}}",
     "dueToday": "Hạn chót hôm nay",
     "dueTomorrow": "Hạn chót ngày mai",
+    "nextDeadlines": "Hạn chót gần nhất",
     "closed": "Đã đóng",
     "closedOn": "Đã đóng {{date}}",
     "commitmentLabel": "Thời gian tham gia",

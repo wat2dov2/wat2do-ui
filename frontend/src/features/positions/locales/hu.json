@@ -15,6 +15,7 @@
     "due": "Határidő: {{date}}",
     "dueToday": "Határidő: ma",
     "dueTomorrow": "Határidő: holnap",
+    "nextDeadlines": "Következő határidők",
     "closed": "Lejárt",
     "closedOn": "Lejárt: {{date}}",
     "commitmentLabel": "Időráfordítás",

@@ -80,6 +80,7 @@
     "campusOffice": "Géré par l'université",
     "campusHostTooltip": "Géré par l'université, pas un club étudiant",
     "upcomingEvents": "Événements à venir",
+    "mostUpcomingEvents": "Le plus d'événements à venir",
     "eventCount_one": "{{count}} événement",
     "eventCount_many": "{{count}} événements",
     "positionCount_one": "{{count}} poste",

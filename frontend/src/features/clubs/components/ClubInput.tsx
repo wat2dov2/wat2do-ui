@@ -1,12 +1,11 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveClubByInstagramHandle, suggestClubsByHandle } from "@/features/clubs/api/clubService";
+import { ClubTile } from "@/features/clubs/components/ClubTile";
 import { getClubSocialHandle } from "@/features/clubs/utils/clubCardContent";
 import type { Club } from "@/shared/types";
 import { FormInput } from "@/shared/ui/form-field";
 import { ItemContent, ItemDescription, ItemTitle } from "@/shared/ui/item";
-import { ImageTile } from "@/shared/ui/tile";
-import { nameInitial } from "@/shared/utils/string";
 
 /** How many matching clubs the handle field's dropdown lists at once. */
 const MAX_SUGGESTIONS = 8;
@@ -89,11 +88,7 @@ export function ClubInput({
           key: club.id,
           content: (
             <>
-              <ImageTile
-                src={club.logo_url ?? null}
-                kind="logo"
-                fallback={<span className="text-sm font-medium text-muted-foreground">{nameInitial(club.club_name)}</span>}
-              />
+              <ClubTile club={club} />
               <ItemContent>
                 <ItemTitle dir="auto">{getClubSocialHandle(club)}</ItemTitle>
                 <ItemDescription dir="auto">{club.club_name}</ItemDescription>

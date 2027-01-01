@@ -15,6 +15,7 @@
     "due": "Έως {{date}}",
     "dueToday": "Λήγει σήμερα",
     "dueTomorrow": "Λήγει αύριο",
+    "nextDeadlines": "Επόμενες προθεσμίες",
     "closed": "Έκλεισε",
     "closedOn": "Έκλεισε: {{date}}",
     "commitmentLabel": "Απαιτούμενος χρόνος",

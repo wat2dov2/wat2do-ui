@@ -15,6 +15,7 @@
     "due": "{{date}} വരെ",
     "dueToday": "ഇന്ന് അവസാനിക്കും",
     "dueTomorrow": "നാളെ അവസാനിക്കും",
+    "nextDeadlines": "അടുത്ത അവസാന തീയതികൾ",
     "closed": "അവസാനിച്ചു",
     "closedOn": "അവസാനിച്ചത്: {{date}}",
     "commitmentLabel": "വേണ്ടിവരുന്ന സമയം",
