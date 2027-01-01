@@ -120,6 +120,7 @@
       "cta": "Події, щоб видихнути"
     },
     "localUniversity": "твого університету",
+    "newYear": "З Новим роком! 🎉",
     "partnerEvent": {
       "message": "Поп-ап <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Знижка {{discount}} за кодом {{code}}.",
       "messageWithoutVenue": "Поп-ап <partnerLink>{{partner}}</partnerLink>: {{when}}. Знижка {{discount}} за кодом {{code}}.",

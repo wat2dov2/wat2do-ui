@@ -111,6 +111,7 @@
       "cta": "ดูอีเวนต์คลายเครียด"
     },
     "localUniversity": "มหาวิทยาลัยของคุณ",
+    "newYear": "สวัสดีปีใหม่! 🎉",
     "partnerEvent": {
       "message": "ป๊อปอัป <partnerLink>{{partner}}</partnerLink>: {{when}} ที่ {{venue}} ลด {{discount}} เมื่อใช้รหัส {{code}}",
       "messageWithoutVenue": "ป๊อปอัป <partnerLink>{{partner}}</partnerLink>: {{when}} ลด {{discount}} เมื่อใช้รหัส {{code}}",

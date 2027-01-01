@@ -114,6 +114,7 @@
       "cta": "ਤਣਾਅ ਘਟਾਉਣ ਵਾਲੇ ਇਵੈਂਟ ਦੇਖੋ"
     },
     "localUniversity": "ਤੁਹਾਡੀ ਯੂਨੀਵਰਸਿਟੀ",
+    "newYear": "ਨਵਾਂ ਸਾਲ ਮੁਬਾਰਕ! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> ਪੌਪ-ਅੱਪ: {{when}}, {{venue}}। ਕੋਡ {{code}} ਨਾਲ {{discount}} ਛੋਟ।",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> ਪੌਪ-ਅੱਪ: {{when}}। ਕੋਡ {{code}} ਨਾਲ {{discount}} ਛੋਟ।",

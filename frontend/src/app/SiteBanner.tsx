@@ -1,3 +1,4 @@
+import { showsNewYearBanner } from "@/app/newYearBanner";
 import { SiteBannerStrip } from "@/app/SiteBannerStrip";
 import { getSchoolPartnerEventBanner } from "@/features/events/api/eventFeed.server";
 import { showsExamSeasonBanner } from "@/features/events/lib/examSeasonBanner";
@@ -27,7 +28,9 @@ function resolveCtaHref(href: string): string {
  * to the partner's Instagram post about it. Otherwise, during the
  * school's final exams, it wishes the school's students luck and links to the
  * events page's exam de-stress events, and in the weeks before a term it says
- * when classes start, both in place of the global announcement.
+ * when classes start, both in place of the global announcement. The first days
+ * of January open with a happy new year, before the term's first day where it is
+ * known.
  *
  * A server component, so the copy is part of the first paint rather than
  * appearing after hydration. The database stores stable translation keys while
@@ -61,6 +64,9 @@ export async function SiteBanner({ school }: { school?: SchoolSummary }) {
   }
 
   const termStart = school ? upcomingTermStart(school) : null;
+  if (showsNewYearBanner(school?.timezone)) {
+    return <SiteBannerStrip content={{ kind: "newYear", termStart }} ctaHref={ROUTES.CLUBS} />;
+  }
   if (termStart) {
     return <SiteBannerStrip content={{ kind: "termStart", ...termStart }} ctaHref={ROUTES.CLUBS} />;
   }

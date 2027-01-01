@@ -111,6 +111,7 @@
       "cta": "See de-stress events"
     },
     "localUniversity": "your university",
+    "newYear": "Happy New Year! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}} at {{venue}}. {{discount}} off with code {{code}}.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. {{discount}} off with code {{code}}.",

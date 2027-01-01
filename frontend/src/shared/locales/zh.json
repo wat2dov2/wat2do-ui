@@ -111,6 +111,7 @@
       "cta": "查看考试减压活动"
     },
     "localUniversity": "你的大学",
+    "newYear": "新年快乐！🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快闪店：{{when}}，地点：{{venue}}。使用优惠码 {{code}} 立省 {{discount}}。",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 快闪店：{{when}}。使用优惠码 {{code}} 立省 {{discount}}。",

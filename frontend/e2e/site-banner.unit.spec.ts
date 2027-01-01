@@ -58,6 +58,11 @@ const termModule = require.cache[require.resolve("../src/features/events/lib/ter
 let termStart: ReturnType<typeof termApi.upcomingTermStart> = null;
 termModule.exports = { ...termApi, upcomingTermStart: () => termStart };
 
+const newYearApi: typeof import("../src/app/newYearBanner") = require("../src/app/newYearBanner");
+const newYearModule = require.cache[require.resolve("../src/app/newYearBanner")]!;
+let newYear = false;
+newYearModule.exports = { ...newYearApi, showsNewYearBanner: () => newYear };
+
 require("../src/app/english-locale");
 const i18n: typeof import("../src/shared/lib/i18n").default = require("../src/shared/lib/i18n").default;
 const { Trans }: typeof import("react-i18next") = require("react-i18next");
@@ -138,6 +143,7 @@ test.beforeEach(async () => {
   banner = { ...campaign };
   partnerEvent = null;
   termStart = null;
+  newYear = false;
   partnerLookups.length = 0;
   linkClicks.clear();
   useSearchStore.getState().resetFilters();
@@ -149,6 +155,7 @@ test.afterAll(() => {
   bannerModule.exports = bannerApi;
   feedModule.exports = feedApi;
   termModule.exports = termApi;
+  newYearModule.exports = newYearApi;
 });
 
 test("the current school's full name and form link reach the banner", async () => {
@@ -297,6 +304,41 @@ test("before a term the strip names its first day in place of the global banner,
   i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
   await i18n.changeLanguage("fr");
   expect(renderStrip({ kind: "termStart", ...termStart }, "/clubs")).toContain("commence le lundi 11 janvier.");
+});
+
+test("the new year is the first days of January on the school's own clock, every year", () => {
+  const shown = (iso: string, timeZone?: string) => newYearApi.showsNewYearBanner(timeZone, Date.parse(iso));
+  expect(shown("2027-01-01T04:59:00Z")).toBe(false);
+  expect(shown("2027-01-01T05:00:00Z")).toBe(true);
+  expect(shown("2027-01-04T04:59:00Z")).toBe(true);
+  expect(shown("2027-01-04T05:00:00Z")).toBe(false);
+  // Vancouver's January 3 ends three hours after Toronto's.
+  expect(shown("2027-01-04T05:00:00Z", "America/Vancouver")).toBe(true);
+  expect(shown("2028-01-02T17:00:00Z")).toBe(true);
+  expect(shown("2027-02-02T17:00:00Z")).toBe(false);
+});
+
+test("the new year's strip greets every school before naming its term, after any partner event and exam season", async () => {
+  newYear = true;
+  termStart = { term: "winter", firstDay: "2027-01-11" };
+  expect((await SiteBanner({ school: mcgill }))?.props).toEqual({ content: { kind: "newYear", termStart }, ctaHref: "/clubs" });
+  expect((await SiteBanner({ school: inFinals(mcgill) }))?.props.content.kind).toBe("examSeason");
+  partnerEvent = popUp;
+  expect((await SiteBanner({ school: mcgill }))?.props.content.kind).toBe("partnerEvent");
+  partnerEvent = null;
+  // Shown while the global banner is off, and where no school or no first day is known.
+  banner = null;
+  expect((await SiteBanner({}))?.props).toEqual({ content: { kind: "newYear", termStart: null }, ctaHref: "/clubs" });
+
+  expect(renderStrip({ kind: "newYear", termStart }, "/clubs")).toContain(
+    '<p>Happy New Year! 🎉 Winter term starts Monday, January 11. Look out for events to start piling in! 🎒 <a href="/clubs">Browse clubs</a></p>',
+  );
+  expect(renderStrip({ kind: "newYear", termStart: null }, "/clubs")).toContain(
+    '<p>Happy New Year! 🎉 <a href="/clubs">Browse clubs</a></p>',
+  );
+  i18n.addResourceBundle("fr", "translation", frenchCopy, true, true);
+  await i18n.changeLanguage("fr");
+  expect(renderStrip({ kind: "newYear", termStart }, "/clubs")).toContain("Bonne année ! 🎉 Le trimestre d");
 });
 
 test("the exam strip wishes luck without the school's name and its call to action opens the events page on its exam de-stress events", async () => {

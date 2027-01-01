@@ -21,8 +21,8 @@ const BANNER_ROUTES = new Set<string>([ROUTES.EVENTS, ROUTES.CLUBS, ROUTES.POSIT
 
 /**
  * What the strip says: the site-wide announcement, a partner business's next
- * event at this school, good luck to the school's students on their exams, or
- * when their next term starts.
+ * event at this school, good luck to the school's students on their exams, when
+ * their next term starts, or a happy new year.
  */
 export type SiteBannerContent =
   | {
@@ -48,7 +48,12 @@ export type SiteBannerContent =
       /** No school name: the strip says it on the school's own site (Tony, 2026-12-12). */
       kind: "examSeason";
     }
-  | ({ kind: "termStart" } & TermStart);
+  | ({ kind: "termStart" } & TermStart)
+  | {
+      kind: "newYear";
+      /** The school's next term, named after the greeting, or null when none is due or known. */
+      termStart: TermStart | null;
+    };
 
 interface SiteBannerStripProps {
   content: SiteBannerContent;
@@ -83,11 +88,17 @@ function useStripCopy(
       ctaLabel: t("siteBanner.examSeason.cta"),
     };
   }
-  if (content.kind === "termStart") {
+  if (content.kind === "termStart" || content.kind === "newYear") {
+    const termStart = content.kind === "newYear" ? content.termStart : content;
+    const sentences = [
+      content.kind === "newYear" && t("siteBanner.newYear"),
+      termStart &&
+        t(`siteBanner.termStart.${termStart.term}`, {
+          date: formatCalendarDay(termStart.firstDay, i18n.language, { year: undefined }),
+        }),
+    ];
     return {
-      message: t(`siteBanner.termStart.${content.term}`, {
-        date: formatCalendarDay(content.firstDay, i18n.language, { year: undefined }),
-      }),
+      message: sentences.filter(Boolean).join(" "),
       ctaLabel: t("notFound.browseClubs"),
     };
   }
