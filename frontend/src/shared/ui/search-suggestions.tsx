@@ -50,7 +50,8 @@ export function SearchSuggestions<Item extends { id: number }>({ findable, start
             {image}
             <ItemContent>
               <ItemTitle><span dir="auto" className="line-clamp-1">{title}</span></ItemTitle>
-              {line ? <ItemDescription>{line}</ItemDescription> : null}
+              {/* One line that cuts itself: clamped as well, Safari draws "…" in place of its dot. */}
+              {line ? <ItemDescription className="line-clamp-none">{line}</ItemDescription> : null}
             </ItemContent>
           </>
         ),
