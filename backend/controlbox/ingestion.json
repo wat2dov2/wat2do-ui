@@ -16,6 +16,7 @@
   "fetch_lanes": 8,
   "fetch_impersonate": "chrome",
   "fetch_block_pause_seconds": 600,
+  "fetch_block_longest_pause_seconds": 10800,
   "retry_backoff_seconds": 120,
   "database_retry_seconds": 5,
   "listener_probe_seconds": 30,

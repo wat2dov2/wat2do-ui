@@ -63,6 +63,7 @@ def _ingestion(**changes):
         "day_now": 2000,
         "day_baseline": [2100, 1900, 2200, 1800, 2000, 2300, 2050],
         "last_item_minutes": 3,
+        "wall_retry_hours": 3,
         "no_digest": [],
         "schools": {
             "uwaterloo": {"today": 60, "baseline": [62, 60, 64, 58, 61, 66, 59]},
@@ -157,6 +158,7 @@ def _post_sweep(**changes):
         "refusals_day": 1,
         "refusals_recent": 1,
         "refusal_age_hours": 0.5,
+        "wall_retry_hours": 3,
         "coverage": [_coverage_day("2026-11-28", final=True)],
         "digests_off": False,
     }
@@ -232,12 +234,15 @@ def test_a_login_wall_the_agent_waits_for_is_yellow_only_while_it_stands():
     waiting = _post_sweep(**walled, wall_waiting="up since 20:35")
     assert waiting.status == "yellow"
     assert "while 5000 are due, waiting: up since 20:35" in waiting.summary
-    # Nothing refused for a while and still no reads: the sweep itself is stuck.
-    stuck = _post_sweep(**{**walled, "refusal_age_hours": 0.6}, wall_waiting="up since 20:35")
+    # The sweep waits hours between its tries of a wall that stands.
+    pausing = _post_sweep(**{**walled, "refusal_age_hours": 2.9}, wall_waiting="up since 20:35")
+    assert pausing.status == "yellow"
+    # No read and no refusal once its longest pause is over: the sweep itself is stuck.
+    stuck = _post_sweep(**{**walled, "refusal_age_hours": 3.6}, wall_waiting="up since 20:35")
     assert stuck.status == "red"
     assert stuck.problems[0] == "post sweep read 0 profiles in the last hour while 5000 are due"
     # Reading again: the ended wall's refusals do not start the agent either.
-    reading = {**walled, "reads_hour": 420, "refusal_age_hours": 0.6}
+    reading = {**walled, "reads_hour": 420, "refusal_age_hours": 3.6}
     assert _post_sweep(**reading, wall_waiting="up since 20:35").status == "yellow"
 
 
@@ -246,7 +251,7 @@ def test_the_silence_a_login_wall_causes_is_yellow_only_while_it_stands():
     check = _ingestion(**walled, refusal_age_hours=0.2)
     assert check.status == "yellow"
     assert "no Instagram item for 180 min, waiting: up since 20:35" in check.summary
-    assert _ingestion(**walled, refusal_age_hours=0.6).status == "red"
+    assert _ingestion(**walled, refusal_age_hours=3.6).status == "red"
     assert _ingestion(last_item_minutes=180, refusal_age_hours=0.2).status == "red"
     assert _ingestion(**walled, refusal_age_hours=0.2, day_now=700).status == "red"
 
@@ -287,6 +292,7 @@ def test_post_sweep_readings_take_the_step_and_the_days_refusals_from_its_state(
         "refusals_recent": 1,
         "refusal_age_hours": pytest.approx(1),
         "wall_waiting": "up since 20:35",
+        "wall_retry_hours": controlbox.ingestion.fetch_block_longest_pause_seconds / 3600,
         "digests_off": controlbox.instagram_digest.sweep_replaces_digests,
     }
 

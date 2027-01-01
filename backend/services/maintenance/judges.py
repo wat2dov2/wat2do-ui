@@ -57,15 +57,15 @@ def _median(values: list[float]) -> float:
     return statistics.median(values) if values else 0.0
 
 
-# A walled sweep tries again about every 12 minutes, so a refusal this recent means the
-# wall still stands.
-_WALL_STANDS_HOURS = 0.5
+# A walled sweep tries again after a pause of up to `wall_retry_hours`, so a refusal no
+# older than that, and the time a read takes, means the wall still stands.
+_WALL_RETRY_SLACK_HOURS = 0.5
 
 
 def _standing_wall(reading: dict[str, Any]) -> str | None:
     """Why the agent waits for a login wall, while Instagram still refuses reads."""
     age = reading.get("refusal_age_hours")
-    if age is None or age > _WALL_STANDS_HOURS:
+    if age is None or age > reading["wall_retry_hours"] + _WALL_RETRY_SLACK_HOURS:
         return None
     return reading.get("wall_waiting")
 

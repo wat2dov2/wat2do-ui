@@ -204,6 +204,7 @@ pub struct Ingestion {
     pub fetch_lanes: usize,
     pub fetch_impersonate: String,
     pub fetch_block_pause_seconds: u64,
+    pub fetch_block_longest_pause_seconds: u64,
     pub retry_backoff_seconds: u64,
     pub database_retry_seconds: f64,
     pub listener_probe_seconds: f64,
