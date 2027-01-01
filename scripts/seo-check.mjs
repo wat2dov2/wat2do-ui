@@ -4,7 +4,7 @@
  * way a crawler sees it: plain HTTP requests, no browser and no script run.
  *
  * For each school it reads /events, /clubs, /positions, two events and one
- * club from the school's own sitemap, as desktop Chrome, Googlebot and GPTBot,
+ * club from the school's own sitemap, as desktop Chrome, Googlebot and OAI-SearchBot,
  * once more as Chrome with a cache-busting query (so CloudFront renders a
  * fresh copy), plus its robots.txt, sitemap, a missing event (404) and an
  * event asked for on another school's site (308). Once per run it reads the
@@ -21,7 +21,7 @@
  *   node scripts/seo-check.mjs --report ~/Desktop/wat2do-reports/seo-2026-12-09.md
  *
  * Options: --origin (default https://wat2do.io), --delay-ms (default 1000),
- * --agents chrome,googlebot,gptbot, --require all.
+ * --agents chrome,googlebot,oai-searchbot, --require all.
  */
 
 import { writeFileSync } from "node:fs";
@@ -35,7 +35,7 @@ const { values: options } = parseArgs({
     report: { type: "string" },
     origin: { type: "string", default: "https://wat2do.io" },
     "delay-ms": { type: "string", default: "1000" },
-    agents: { type: "string", default: "chrome,googlebot,gptbot" },
+    agents: { type: "string", default: "chrome,googlebot,oai-searchbot" },
   },
 });
 
@@ -45,14 +45,17 @@ const DELAY_MS = Number(options["delay-ms"]);
 const USER_AGENTS = {
   chrome: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
   googlebot: "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-  gptbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot",
+  "oai-searchbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot",
 };
 const AGENTS = options.agents.split(",").map((agent) => agent.trim()).filter(Boolean);
 for (const agent of AGENTS) if (!(agent in USER_AGENTS)) throw new Error(`Unknown agent ${agent}; use ${Object.keys(USER_AGENTS).join(", ")}`);
 const REQUIRED = new Set(options.require.split(",").map((rule) => rule.trim().toUpperCase()).filter(Boolean));
 
-// S5: the only paths robots.txt keeps crawlers out of.
+// S5: the only paths robots.txt keeps every crawler out of; the crawlers it names beside them
+// (frontend/src/app/robots.ts, those that collect text for AI training) are kept out of it all,
+// and none that answers a search or draws a link's preview may be among them.
 const DISALLOWED_PATHS = ["/admin/", "/api/", "/auth/", "/claim/", "/club-panel/", "/design-system", "/invite/"];
+const WELCOME_CRAWLERS = ["Googlebot", "Bingbot", "Applebot", "DuckDuckBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "facebookexternalhit", "Twitterbot", "Discordbot"];
 // A record id no school will reach, for the missing-page check.
 const MISSING_RECORD_ID = 999999998;
 // G13: a made-up subdomain answers 404 on every page; a hidden school's site
@@ -289,14 +292,22 @@ async function checkSchool(school, otherSchool) {
   console.log(`\n## ${school.slug} (${school.name})`);
 
   const robots = await get(siteUrl(host, "/robots.txt"));
-  const disallowed = [...robots.body.matchAll(/^Disallow:\s*(\S+)/gim)].map((match) => match[1]);
-  const agents = [...robots.body.matchAll(/^User-agent:\s*(.+)$/gim)].map((match) => match[1].trim());
+  const groups = robots.body.split(/\n\s*\n/).map((group) => ({
+    agents: [...group.matchAll(/^User-agent:\s*(.+)$/gim)].map((match) => match[1].trim()),
+    disallowed: [...group.matchAll(/^Disallow:\s*(\S+)/gim)].map((match) => match[1]),
+  })).filter((group) => group.agents.length > 0);
+  const everyone = groups.filter((group) => group.agents.includes("*"));
+  const keptOut = groups.filter((group) => !group.agents.includes("*"));
+  const disallowed = everyone.flatMap((group) => group.disallowed);
+  const welcome = new Set(WELCOME_CRAWLERS.map((name) => name.toLowerCase()));
+  const unwelcome = keptOut.flatMap((group) => group.agents).filter((agent) => welcome.has(agent.toLowerCase()));
   const sitemapLine = robots.body.match(/^Sitemap:\s*(\S+)/im)?.[1] ?? null;
   const robotsProblems = [
     robots.status !== 200 ? `HTTP ${robots.status}` : null,
     !/^Allow:\s*\/api\/discovery\s*$/im.test(robots.body) ? "no Allow: /api/discovery" : null,
     [...disallowed].sort().join(" ") !== [...DISALLOWED_PATHS].sort().join(" ") ? `disallows ${disallowed.join(" ")}` : null,
-    agents.some((agent) => agent !== "*") ? `rules for ${agents.join(", ")}` : null,
+    keptOut.some((group) => group.disallowed.join(" ") !== "/") ? `a part of the site only for ${keptOut.flatMap((group) => group.agents).join(", ")}` : null,
+    unwelcome.length > 0 ? `keeps out ${unwelcome.join(", ")}` : null,
     sitemapLine !== siteUrl(host, "/sitemap.xml") ? `Sitemap: ${sitemapLine}` : null,
   ].filter(Boolean);
   check("S5", `${school.slug} /robots.txt`, robotsProblems.length === 0, robotsProblems.length ? robotsProblems.join(", ") : `names ${sitemapLine}`);
