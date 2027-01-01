@@ -774,6 +774,38 @@ async fn the_post_sweep_reads_every_followed_handle_never_read_first_then_the_mo
 }
 
 #[tokio::test]
+async fn an_account_several_schools_follow_is_read_for_one_that_lists_it_as_a_club() {
+    let Some(db) = database() else { return };
+    let (first, _) = school(&db).await;
+    let (own, own_slug) = school(&db).await;
+    let handle = format!("away{}", &Uuid::new_v4().simple().to_string()[..10]);
+    follow(&db, first, &handle, "followed", 30).await;
+    follow(&db, own, &handle, "followed", 2).await;
+    // The first to follow it took it for one of its clubs, whose account is another one.
+    let corrected = sqlx::query(
+        "UPDATE public.clubs SET ig = $3 WHERE school_id = $1 AND public.club_handle_key(ig) = $2",
+    )
+    .bind(first)
+    .bind(&handle)
+    .bind(format!("other{handle}"))
+    .execute(&db)
+    .await
+    .unwrap();
+    assert_eq!(corrected.rows_affected(), 1);
+
+    let day = due_handles(&db).await.unwrap();
+    let day: Vec<_> = day.iter().filter(|due| due.handle == handle).collect();
+    assert_eq!(day.len(), 1);
+    assert_eq!(day[0].school, own_slug);
+    let night = night_plan_in(&db, Utc::now(), true, false, None)
+        .await
+        .unwrap();
+    let night: Vec<_> = night.iter().filter(|due| due.handle == handle).collect();
+    assert_eq!(night.len(), 1);
+    assert_eq!(night[0].school, own_slug);
+}
+
+#[tokio::test]
 async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
     let Some(db) = database() else { return };
     let (new, new_slug) = school(&db).await;

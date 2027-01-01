@@ -510,7 +510,8 @@ fn older_posts_to_come(
 }
 
 /// Every account of `instagram_swept_accounts` that is due a read, each with one of its
-/// schools (the first to follow it). Within a school, never read first (newest follows
+/// schools: one that lists it as an approved club's account, since its posts are about that
+/// campus, else the first to follow it. Within a school, never read first (newest follows
 /// first), then the most overdue; the schools share the reads in proportion to how many
 /// handles each has due, so a school whose clubs were all read before is not held behind
 /// another school's never-read backlog (2026-11-29: umanitoba got 1 read in 8 h while
@@ -518,9 +519,11 @@ fn older_posts_to_come(
 pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
     let rows: Vec<Due> = sqlx::query_as(
         "WITH accounts AS ( \
-           SELECT DISTINCT ON (handle) handle, slug AS school, followed_at \
-           FROM public.instagram_swept_accounts \
-           ORDER BY handle, followed_at NULLS LAST, slug \
+           SELECT DISTINCT ON (account.handle) account.handle, account.slug AS school, account.followed_at \
+           FROM public.instagram_swept_accounts AS account \
+           LEFT JOIN public.clubs AS own ON own.school_id = account.school_id \
+             AND own.status = 'approved' AND public.club_handle_key(own.ig) = account.handle \
+           ORDER BY account.handle, own.id IS NULL, account.followed_at NULLS LAST, account.slug \
          ), due AS ( \
            SELECT a.handle, a.school, r.read_at, r.newest_post_at, r.due_at, \
              row_number() OVER (PARTITION BY a.school ORDER BY r.handle IS NOT NULL, \
@@ -549,7 +552,7 @@ pub async fn due_handles(pool: &PgPool) -> Result<Vec<Due>> {
 /// for its retry), plus anything the day's schedule has due, but a quiet club read in the
 /// last `$7` nights, this one included, waits its turn. With `by_school`, school by school: a handle several schools
 /// follow is ordered with the one whose wat2do account has the most followers (and still
-/// queued for the first to follow it, like the day's list); without it, all schools mixed.
+/// queued for the school the day's list gives it); without it, all schools mixed.
 /// Then by tier, most recent posters first, or last with `active_last`; oldest read first.
 /// Before all of that go the clubs of the first schedule tier not read since `$8`.
 pub const NIGHT_DUE_SQL: &str = r#"
@@ -559,13 +562,15 @@ WITH audience AS (
   JOIN public.instagram_account_snapshots AS snapshot ON snapshot.account_key = a.account_key
   ORDER BY a.school_id, snapshot.captured_on DESC
 ), accounts AS (
-  SELECT handle,
-    (array_agg(slug ORDER BY followed_at NULLS LAST, slug))[1] AS school,
-    (array_agg(slug ORDER BY followers_count DESC NULLS LAST, slug))[1] AS audience_school,
-    max(followers_count) AS audience
-  FROM public.instagram_swept_accounts
-  LEFT JOIN audience USING (school_id)
-  GROUP BY handle
+  SELECT account.handle,
+    (array_agg(account.slug ORDER BY own.id IS NULL, account.followed_at NULLS LAST, account.slug))[1] AS school,
+    (array_agg(account.slug ORDER BY audience.followers_count DESC NULLS LAST, account.slug))[1] AS audience_school,
+    max(audience.followers_count) AS audience
+  FROM public.instagram_swept_accounts AS account
+  LEFT JOIN audience ON audience.school_id = account.school_id
+  LEFT JOIN public.clubs AS own ON own.school_id = account.school_id
+    AND own.status = 'approved' AND public.club_handle_key(own.ig) = account.handle
+  GROUP BY account.handle
 ), due AS (
 SELECT a.handle, a.school, a.audience_school, a.audience, r.read_at, r.newest_post_at,
   CASE
