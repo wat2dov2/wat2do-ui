@@ -406,8 +406,11 @@ test.describe("The career tier, whatever happens", () => {
   test("a plan that ends while the page is open turns the list back into the offer", async ({ page, next }) => {
     const tier = await open(page, next, PAGE, { membership: paidPlan("month") });
     await expect(countHeading(page)).toContainText(`${CAREER_EVENTS.length} career events`);
-    tier.membership = paidPlan("month", { status: "canceled", renews_at: null, ends_at: inDays(0) });
-    await withFilter(page, "Online", (chip) => chip.click());
+    await withFilter(page, "Online", (chip) => {
+      // Only now: any read after the plan ends turns the page, and its filters would be gone before the chip is found.
+      tier.membership = paidPlan("month", { status: "canceled", renews_at: null, ends_at: inDays(0) });
+      return chip.click();
+    });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(QUESTION);
     await expect(page.getByRole("button", { name: JOIN }).first()).toBeVisible();
   });
