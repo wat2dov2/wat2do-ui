@@ -1,6 +1,7 @@
 import * as React from "react"
 import Link from "next/link"
 
+import { ScrolledUnderFade } from "@/shared/layout/scrolled-under-fade"
 import { Stack } from "@/shared/layout/stack"
 import { KEPT_FILTERS_PENDING_HIDES_RESULTS } from "@/shared/lib/keptFiltersInitScript"
 import { cn } from "@/shared/lib/utils"
@@ -202,6 +203,7 @@ function PageHeader({
         ) : null}
         {children}
       </Stack>
+      {variant === "listing" && !overlaysContent ? <ScrolledUnderFade /> : null}
     </header>
   )
   if (!listingIntro) return header
