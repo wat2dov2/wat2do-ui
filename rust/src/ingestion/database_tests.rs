@@ -766,7 +766,8 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
     let tag = &Uuid::new_v4().simple().to_string()[..10];
     let handle = |name: &str| format!("{name}{tag}");
     follow(&db, running, &handle("followed"), "followed", 3).await;
-    // Only a club students run, listed, that has an account and did not ask to be left out.
+    // Only a listed club that has an account and did not ask to be left out; of a school that
+    // follows somebody already, only the campus's own.
     for (school_id, ig, status, kind) in [
         (new, format!("@Club{tag}"), "approved", "student_club"),
         (new, handle("union"), "approved", "student_gov"),
@@ -775,6 +776,7 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
         (new, handle("asked"), "approved", "student_club"),
         (new, " ".into(), "approved", "student_club"),
         (running, handle("unfollowed"), "approved", "student_club"),
+        (running, handle("faculty"), "approved", "campus"),
     ] {
         sqlx::query(
             "INSERT INTO public.clubs (club_name, ig, school_id, status, organizer_kind) \
@@ -799,7 +801,9 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
 
     let expected = [
         (handle("club"), new_slug.clone()),
+        (handle("faculty"), running_slug.clone()),
         (handle("followed"), running_slug.clone()),
+        (handle("office"), new_slug.clone()),
         (handle("union"), new_slug.clone()),
     ];
     let mine = |rows: Vec<(String, String)>| {
@@ -832,8 +836,10 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
         expected
     );
 
-    // From its account's first follow on, only the accounts it follows are read.
+    // From its account's first follow on, only the accounts it follows are read, and the campus's
+    // own, each once whether followed or not.
     follow(&db, new, &handle("first"), "followed", 0).await;
+    follow(&db, running, &handle("faculty"), "followed", 3).await;
     let day = due_handles(&db).await.unwrap();
     assert_eq!(
         mine(
@@ -842,8 +848,10 @@ async fn a_school_that_follows_nobody_yet_has_its_listed_clubs_read() {
                 .collect()
         ),
         [
-            (handle("first"), new_slug),
-            (handle("followed"), running_slug)
+            (handle("faculty"), running_slug.clone()),
+            (handle("first"), new_slug.clone()),
+            (handle("followed"), running_slug),
+            (handle("office"), new_slug)
         ]
     );
 }
