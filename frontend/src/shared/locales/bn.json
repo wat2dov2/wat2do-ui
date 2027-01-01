@@ -114,6 +114,7 @@
       "cta": "চাপ কমানোর ইভেন্ট দেখো"
     },
     "localUniversity": "তোমার ইউনিভার্সিটি",
+    "newYear": "নতুন বছরের শুভেচ্ছা! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> পপ-আপ: {{when}}, {{venue}}। {{code}} কোড দিলে {{discount}} ছাড়।",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> পপ-আপ: {{when}}। {{code}} কোড দিলে {{discount}} ছাড়।",

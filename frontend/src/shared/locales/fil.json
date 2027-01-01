@@ -114,6 +114,7 @@
       "cta": "Tingnan ang mga pang-destress na event"
     },
     "localUniversity": "unibersidad mo",
+    "newYear": "Manigong Bagong Taon! 🎉",
     "partnerEvent": {
       "message": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}, sa {{venue}}. {{discount}} off gamit ang code na {{code}}.",
       "messageWithoutVenue": "Pop-up ng <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} off gamit ang code na {{code}}.",

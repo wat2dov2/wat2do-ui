@@ -114,6 +114,7 @@
       "cta": "तनाव कम करने वाले इवेंट देखें"
     },
     "localUniversity": "आपकी यूनिवर्सिटी",
+    "newYear": "नए साल की शुभकामनाएँ! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}, {{venue}}। कोड {{code}} से {{discount}} की छूट।",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}। कोड {{code}} से {{discount}} की छूट।",

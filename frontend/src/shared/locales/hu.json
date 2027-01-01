@@ -114,6 +114,7 @@
       "cta": "Stresszoldó események"
     },
     "localUniversity": "az egyetemed",
+    "newYear": "Boldog új évet! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. {{discount}} kedvezmény ezzel a kóddal: {{code}}.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up ({{when}}): {{discount}} kedvezmény ezzel a kóddal: {{code}}.",

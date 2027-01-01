@@ -114,6 +114,7 @@
       "cta": "مشاهده رویدادهای کاهش استرس"
     },
     "localUniversity": "دانشگاه شما",
+    "newYear": "سال نو میلادی مبارک! 🎉",
     "partnerEvent": {
       "message": "فروشگاه موقت <partnerLink>{{partner}}</partnerLink>: {{when}}، {{venue}}. {{discount}} تخفیف با کد {{code}}.",
       "messageWithoutVenue": "فروشگاه موقت <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} تخفیف با کد {{code}}.",

@@ -114,6 +114,7 @@
       "cta": "Δες εκδηλώσεις για να χαλαρώσεις"
     },
     "localUniversity": "πανεπιστήμιό σου",
+    "newYear": "Καλή χρονιά! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Έκπτωση {{discount}} με τον κωδικό {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. Έκπτωση {{discount}} με τον κωδικό {{code}}.",

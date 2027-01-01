@@ -114,6 +114,7 @@
       "cta": "ಸ್ಟ್ರೆಸ್ ಕಡಿಮೆ ಮಾಡುವ ಈವೆಂಟ್‌ಗಳನ್ನು ನೋಡಿ"
     },
     "localUniversity": "ನಿಮ್ಮ ಯೂನಿವರ್ಸಿಟಿ",
+    "newYear": "ಹೊಸ ವರ್ಷದ ಶುಭಾಶಯಗಳು! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> ಪಾಪ್-ಅಪ್: {{when}}, {{venue}}. {{code}} ಕೋಡ್ ಬಳಸಿದರೆ {{discount}} ಡಿಸ್ಕೌಂಟ್.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> ಪಾಪ್-ಅಪ್: {{when}}. {{code}} ಕೋಡ್ ಬಳಸಿದರೆ {{discount}} ಡಿಸ್ಕೌಂಟ್.",

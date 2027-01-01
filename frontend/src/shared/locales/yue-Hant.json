@@ -111,6 +111,7 @@
       "cta": "睇考試減壓活動"
     },
     "localUniversity": "你嘅大學",
+    "newYear": "新年快樂！🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}，地點：{{venue}}。用優惠碼 {{code}} 即慳 {{discount}}。",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 快閃店：{{when}}。用優惠碼 {{code}} 即慳 {{discount}}。",

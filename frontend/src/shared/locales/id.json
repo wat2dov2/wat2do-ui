@@ -111,6 +111,7 @@
       "cta": "Lihat acara pelepas stres"
     },
     "localUniversity": "universitasmu",
+    "newYear": "Selamat Tahun Baru! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}} di {{venue}}. Diskon {{discount}} dengan kode {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. Diskon {{discount}} dengan kode {{code}}.",

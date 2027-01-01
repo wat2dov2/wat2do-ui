@@ -114,6 +114,7 @@
       "cta": "ടെൻഷൻ കുറയ്ക്കുന്ന ഇവന്റുകൾ കാണുക"
     },
     "localUniversity": "നിങ്ങളുടെ യൂണിവേഴ്സിറ്റി",
+    "newYear": "പുതുവത്സരാശംസകൾ! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> പോപ്പ്-അപ്പ്: {{when}}, {{venue}}. {{code}} എന്ന കോഡ് ഉപയോഗിച്ചാൽ {{discount}} കിഴിവ്.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> പോപ്പ്-അപ്പ്: {{when}}. {{code}} എന്ന കോഡ് ഉപയോഗിച്ചാൽ {{discount}} കിഴിവ്.",

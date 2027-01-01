@@ -114,6 +114,7 @@
       "cta": "Stres atma etkinliklerini gör"
     },
     "localUniversity": "üniversitenin",
+    "newYear": "Mutlu yıllar! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. {{code}} koduyla {{discount}} indirim.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. {{code}} koduyla {{discount}} indirim.",

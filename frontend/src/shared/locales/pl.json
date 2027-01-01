@@ -120,6 +120,7 @@
       "cta": "Zobacz wydarzenia na odstresowanie"
     },
     "localUniversity": "Twojej uczelni",
+    "newYear": "Szczęśliwego Nowego Roku! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} zniżki z kodem {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} zniżki z kodem {{code}}.",
