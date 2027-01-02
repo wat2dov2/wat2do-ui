@@ -6,6 +6,7 @@
 
 pub(in crate::api) mod address;
 mod answer;
+mod credit;
 mod matching;
 mod prompt;
 mod proof;

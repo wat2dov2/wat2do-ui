@@ -20,7 +20,7 @@ use anthropic::types::messages::{
 };
 use anthropic::{CallError, Client, ClientBuilder, StreamError};
 use anyhow::{Result, anyhow, bail, ensure};
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Utc};
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::de::{Deserializer, IntoDeserializer};
@@ -28,6 +28,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
 
+use super::credit::Credit;
 use super::search::{self, Found, Search};
 use super::steps::{Listener, SiteMessageEvent};
 use super::{SavedMessage, address, prompt};
@@ -173,13 +174,13 @@ async fn answer_with(
         "its conversation had all its answers"
     );
     let system = prompt::system(db, &message.school, message.can_write_back).await?;
-    ensure!(
-        claim_answer(db, now.date_naive()).await?,
-        "today's answers are used up"
-    );
     let ai = &SITE_MESSAGES.ai;
     let conversation = Conversation {
         claude,
+        credit: Credit::Ours {
+            db,
+            day: now.date_naive(),
+        },
         db,
         listener,
         school: &message.school,
@@ -213,20 +214,6 @@ async fn earlier_turns(db: &PgPool, message: &SavedMessage) -> sqlx::Result<Vec<
     .bind(i64::try_from(SITE_MESSAGES.ai.maximum_turns).unwrap_or(i64::MAX))
     .fetch_all(db)
     .await
-}
-
-/// Counts one more answer on `day`, or says false when the day has had all of
-/// its own. The count is in the database, so a restart never resets it.
-async fn claim_answer(db: &PgPool, day: NaiveDate) -> sqlx::Result<bool> {
-    let claimed = sqlx::query(
-        "INSERT INTO public.site_message_ai_days AS days (day, answers) VALUES ($1, 1) \
-         ON CONFLICT (day) DO UPDATE SET answers = days.answers + 1 WHERE days.answers < $2",
-    )
-    .bind(day)
-    .bind(SITE_MESSAGES.ai.maximum_answers_per_day)
-    .execute(db)
-    .await?;
-    Ok(claimed.rows_affected() == 1)
 }
 
 /// What one answer took.
@@ -278,6 +265,7 @@ struct Answered {
 /// One message to answer and what came before it.
 struct Conversation<'a> {
     claude: &'a Client,
+    credit: Credit<'a>,
     db: &'a PgPool,
     listener: &'a Listener,
     school: &'a School,
@@ -303,7 +291,6 @@ impl Conversation<'_> {
     async fn search_and_reply(&self) -> Result<Answered> {
         let ai = &SITE_MESSAGES.ai;
         let started = Instant::now();
-        self.listener.tell(&SiteMessageEvent::Reading);
         let mut cost = Cost::default();
         let mut searched: Vec<(Search, Found)> = Vec::new();
         for round in 0..=ai.maximum_search_rounds {
@@ -345,7 +332,7 @@ impl Conversation<'_> {
         earlier.chain([self.body]).collect()
     }
 
-    /// One request, whose usage is added to `cost`.
+    /// One request, if the credit allows it, whose usage is added to `cost`.
     async fn ask(
         &self,
         searched: &[(Search, Found)],
@@ -368,9 +355,16 @@ impl Conversation<'_> {
                     .effort(EffortLevel::Low)
                     .format(JsonOutputFormat::for_type::<Answer>()),
             );
+        let is_first = searched.is_empty();
+        let reserved = self.credit.reserve(&request, is_first).await?;
+        if is_first {
+            self.listener.tell(&SiteMessageEvent::Reading);
+        }
+        // One that fails here keeps what was set aside for it.
         let message = tokio::time::timeout(self.request_limit, self.read(request, is_last))
             .await
             .map_err(|_| anyhow!("the Claude API took too long"))??;
+        self.credit.settle(reserved, &message.usage).await?;
         cost.add(&message.usage);
         message.parse_output().map_err(unfinished)
     }
@@ -707,12 +701,15 @@ pub mod tests {
         /// here gets as far as to read it.
         async fn answer(&self, earlier: Vec<Turn>, body: &str) -> Result<Answered> {
             let limit = Duration::from_secs(10);
-            self.follow(earlier, body, limit, limit).await.0
+            self.follow(Credit::Endless, earlier, body, limit, limit)
+                .await
+                .0
         }
 
-        /// The same, within limits of its own, with the steps told meanwhile.
+        /// The same, with a credit and limits of its own, and the steps told meanwhile.
         async fn follow(
             &self,
+            credit: Credit<'_>,
             earlier: Vec<Turn>,
             body: &str,
             request_limit: Duration,
@@ -730,6 +727,7 @@ pub mod tests {
             };
             let conversation = Conversation {
                 claude: &self.client,
+                credit,
                 db: &PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap(),
                 listener: &Listener(sender),
                 school: &school,
@@ -995,7 +993,10 @@ pub mod tests {
     /// The steps told while `claude` answers `body`.
     async fn steps(claude: MockClaude, body: &str) -> Vec<Value> {
         let limit = Duration::from_secs(10);
-        claude.follow(Vec::new(), body, limit, limit).await.1
+        claude
+            .follow(Credit::Endless, Vec::new(), body, limit, limit)
+            .await
+            .1
     }
 
     #[tokio::test]
@@ -1185,7 +1186,7 @@ pub mod tests {
         let delay = Duration::from_millis(300);
         let claude = MockClaude::slow(answers(), delay * 10).await;
         let (reason, _) = claude
-            .follow(Vec::new(), "My secret", delay, delay * 20)
+            .follow(Credit::Endless, Vec::new(), "My secret", delay, delay * 20)
             .await;
         assert_eq!(
             format!("{:?}", reason.unwrap_err()),
@@ -1196,12 +1197,36 @@ pub mod tests {
         // Each request is in time, but together they are not.
         let claude = MockClaude::slow(answers(), delay).await;
         let (reason, _) = claude
-            .follow(Vec::new(), "My secret", delay * 10, delay * 2)
+            .follow(
+                Credit::Endless,
+                Vec::new(),
+                "My secret",
+                delay * 10,
+                delay * 2,
+            )
             .await;
         assert_eq!(
             format!("{:?}", reason.unwrap_err()),
             "the answer took too long"
         );
+    }
+
+    #[tokio::test]
+    async fn nothing_is_sent_when_its_cost_cannot_be_counted() {
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let nowhere = sqlx::postgres::PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(100))
+            .connect_lazy("postgres://nobody@127.0.0.1:1/none")
+            .unwrap();
+        let credit = Credit::Ours {
+            db: &nowhere,
+            day: Utc::now().date_naive(),
+        };
+        let limit = Duration::from_secs(10);
+        let (answered, steps) = claude.follow(credit, Vec::new(), "?", limit, limit).await;
+        assert!(answered.is_err());
+        assert!(steps.is_empty());
+        assert!(claude.requests.lock().unwrap().is_empty());
     }
 
     #[test]
@@ -1215,35 +1240,117 @@ pub mod tests {
 /// Against a real Postgres loaded with our schema (`test_database`).
 #[cfg(test)]
 mod database_tests {
+    use chrono::NaiveDate;
+    use serde_json::{Value, json};
+    use uuid::Uuid;
+
+    use super::super::credit::database_tests::{counted, limits, own_day, set_spent};
+    use super::super::search::database_tests::TestSchool;
+    use super::tests::{MockClaude, answer_json, says, searches_json};
     use super::*;
     use crate::api::test_database::database;
 
+    /// What comes of a new message at `school` on `day`, and the steps told meanwhile.
+    async fn answer_on(
+        day: NaiveDate,
+        school: &School,
+        claude: &MockClaude,
+        db: &PgPool,
+    ) -> (Result<Shown>, Vec<String>) {
+        let message = SavedMessage {
+            id: Uuid::new_v4(),
+            conversation_id: Uuid::new_v4(),
+            user_id: None,
+            body: "chess?".into(),
+            school: school.clone(),
+            can_write_back: false,
+        };
+        let (sender, mut told) = tokio::sync::mpsc::unbounded_channel();
+        let now = day.and_hms_opt(12, 0, 0).unwrap().and_utc();
+        let shown = answer_with(&claude.client, db, &message, &Listener(sender), now).await;
+        let mut steps = Vec::new();
+        while let Ok(step) = told.try_recv() {
+            let step: Value = serde_json::from_str(&step).unwrap();
+            steps.push(step["type"].as_str().unwrap().to_owned());
+        }
+        (shown, steps)
+    }
+
+    /// What is set aside for the request that `claude` was sent first.
+    fn set_aside(claude: &MockClaude) -> i64 {
+        let requests = claude.requests.lock().unwrap();
+        let sent = requests[0].1.to_string().replace(",\"stream\":true", "");
+        // At the prices of Claude Sonnet 5.6: 2.50 to write to the cache, 10 for output.
+        (sent.len() as f64 * 2.5).ceil() as i64 + 2000 * 10
+    }
+
     #[tokio::test]
-    async fn a_day_has_only_so_many_answers_even_after_a_restart() {
+    async fn a_request_that_fails_keeps_what_was_set_aside_for_it() {
         let Some(db) = database() else { return };
-        // A day of this run's own, long before any message.
-        let day = NaiveDate::from_num_days_from_ce_opt(fastrand::i32(1..700_000)).unwrap();
-        assert!(claim_answer(&db, day).await.unwrap());
-        let limit = SITE_MESSAGES.ai.maximum_answers_per_day;
-        sqlx::query("UPDATE public.site_message_ai_days SET answers = $2 WHERE day = $1")
-            .bind(day)
-            .bind(limit - 3)
-            .execute(&db)
+        // No other test changes what the prompt says of it, so each request is as long.
+        let school = TestSchool::new(&db, "Chess").await.school;
+        let day = own_day(&db).await;
+        let whole = says(&answer_json("Thanks!").to_string(), "end_turn");
+        let begun = whole[..whole.find("event: content_block_stop").unwrap()].to_owned();
+        let broken = MockClaude::slow(vec![String::new(), begun], Duration::ZERO).await;
+        for failed in 1..=2 {
+            assert!(answer_on(day, &school, &broken, &db).await.0.is_err());
+            let all = i64::from(failed) * set_aside(&broken);
+            assert_eq!(counted(&db, day).await, Some((failed, all)));
+        }
+
+        // The visitor leaves, or we stop, while the AI still thinks.
+        let slow = MockClaude::slow(vec![whole.clone()], Duration::from_secs(60)).await;
+        let asked = async {
+            while slow.requests.lock().unwrap().is_empty() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+        };
+        tokio::select! {
+            _ = answer_on(day, &school, &slow, &db) => panic!("it was answered"),
+            () = asked => {}
+        }
+        let all = 3 * set_aside(&slow);
+        assert_eq!(counted(&db, day).await, Some((3, all)));
+
+        // One that does not fail costs what it used: 700 in, 4000 from cache, 60 out.
+        let claude = MockClaude::slow(vec![whole], Duration::ZERO).await;
+        answer_on(day, &school, &claude, &db).await.0.unwrap();
+        assert_eq!(counted(&db, day).await, Some((4, all + 2400)));
+    }
+
+    #[tokio::test]
+    async fn the_brake_stops_an_answer_between_its_requests_and_then_every_other() {
+        let Some(db) = database() else { return };
+        let school = TestSchool::new(&db, "Chess").await.school;
+        let answers = [
+            searches_json(&[json!({"words": "chess", "from": "soon"})]),
+            answer_json("Which day?"),
+        ];
+        let claude = MockClaude::says(&answers).await;
+        answer_on(own_day(&db).await, &school, &claude, &db)
             .await
+            .0
             .unwrap();
-        // Another pool holds nothing the first one knew, as after a restart.
-        let restarted = database().unwrap();
-        let claims =
-            futures_util::future::join_all((0..8).map(|_| claim_answer(&restarted, day))).await;
-        let granted = claims.into_iter().filter(|claim| *claim.as_ref().unwrap());
-        assert_eq!(granted.count(), 3);
-        let answers: i32 =
-            sqlx::query_scalar("SELECT answers FROM public.site_message_ai_days WHERE day = $1")
-                .bind(day)
-                .fetch_one(&db)
-                .await
-                .unwrap();
-        assert_eq!(answers, limit);
-        assert!(claim_answer(&db, day.succ_opt().unwrap()).await.unwrap());
+        let first = set_aside(&claude);
+
+        // Enough for the first request, and once it has cost its 2400, not for the second.
+        let day = own_day(&db).await;
+        let (a_month, _) = limits();
+        set_spent(&db, day.pred_opt().unwrap(), a_month - first - 500).await;
+        let claude = MockClaude::says(&answers).await;
+        let (stopped, steps) = answer_on(day, &school, &claude, &db).await;
+        let reason = "the brake on the AI's cost is on, as one more request could pass $50 a day \
+                      or leave less than $5 of the month's $500";
+        assert_eq!(stopped.unwrap_err().to_string(), reason);
+        assert_eq!(steps, ["reading", "searching", "found"]);
+        assert_eq!(counted(&db, day).await, Some((1, 2400)));
+
+        // From then on nobody is told a step that is not done.
+        let (stopped, steps) = answer_on(day, &school, &claude, &db).await;
+        assert_eq!(stopped.unwrap_err().to_string(), reason);
+        assert!(steps.is_empty());
+        assert_eq!(claude.requests.lock().unwrap().len(), 1);
+        assert_eq!(counted(&db, day).await, Some((1, 2400)));
     }
 }

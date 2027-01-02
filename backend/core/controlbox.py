@@ -606,11 +606,44 @@ class ProofOfWorkControl(_ControlModel):
         return self
 
 
+class TokenPricesControl(_ControlModel):
+    """What a million tokens of one model cost, in dollars."""
+
+    input: float = Field(gt=0, allow_inf_nan=False)
+    output: float = Field(gt=0, allow_inf_nan=False)
+    cache_read: float = Field(gt=0, allow_inf_nan=False)
+    # For the five minutes our cache lasts. Nothing costs more to send.
+    cache_write: float = Field(gt=0, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_dearest_input(self) -> "TokenPricesControl":
+        if self.cache_write < max(self.input, self.cache_read):
+            raise ValueError("cache_write must be the highest price of input")
+        return self
+
+
+class AiCreditControl(_ControlModel):
+    """The Claude API credit we get each month, and where the AI stops to keep some of it."""
+
+    dollars: int = Field(gt=0, le=100_000)
+    renews_on_day: int = Field(ge=1, le=28)
+    stop_with_dollars_left: int = Field(gt=0)
+    # For each UTC day, so that one bad day cannot take the whole month.
+    maximum_dollars_per_day: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_stop(self) -> "AiCreditControl":
+        if self.stop_with_dollars_left >= self.dollars:
+            raise ValueError("stop_with_dollars_left must be less than dollars")
+        return self
+
+
 class SiteMessagesAiControl(_ControlModel):
     """The AI that answers the message bubble, and what it may cost."""
 
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
-    maximum_answers_per_day: int = Field(gt=0, le=10_000)
+    dollars_per_million_tokens: dict[str, TokenPricesControl]
+    credit: AiCreditControl
     maximum_turns: int = Field(gt=0, le=50)
     # How often one answer may ask for searches, and how many it gets in all.
     maximum_search_rounds: int = Field(gt=0, le=5)
@@ -625,6 +658,12 @@ class SiteMessagesAiControl(_ControlModel):
     def validate_timeouts(self) -> "SiteMessagesAiControl":
         if self.request_timeout_seconds > self.answer_timeout_seconds:
             raise ValueError("request_timeout_seconds must not exceed answer_timeout_seconds")
+        return self
+
+    @model_validator(mode="after")
+    def validate_model_has_prices(self) -> "SiteMessagesAiControl":
+        if self.model not in self.dollars_per_million_tokens:
+            raise ValueError("dollars_per_million_tokens must have the prices of the model")
         return self
 
 

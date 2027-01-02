@@ -138,7 +138,8 @@ pub struct ProofOfWork {
 #[derive(Debug, Deserialize)]
 pub struct SiteMessagesAi {
     pub model: String,
-    pub maximum_answers_per_day: i32,
+    dollars_per_million_tokens: HashMap<String, TokenPrices>,
+    pub credit: AiCredit,
     /// Messages of one conversation that get an answer.
     pub maximum_turns: usize,
     /// How often one answer may ask for searches, and how many it gets in all.
@@ -149,6 +150,34 @@ pub struct SiteMessagesAi {
     /// For one request to the Claude API, and for a whole answer with its searches.
     pub request_timeout_seconds: u64,
     pub answer_timeout_seconds: u64,
+}
+
+impl SiteMessagesAi {
+    /// What `model` costs. `core.controlbox` refuses a model without prices.
+    pub fn prices(&self) -> &TokenPrices {
+        &self.dollars_per_million_tokens[&self.model]
+    }
+}
+
+/// What a million tokens of one model cost, in dollars.
+#[derive(Debug, Deserialize)]
+pub struct TokenPrices {
+    pub input: f64,
+    pub output: f64,
+    pub cache_read: f64,
+    /// The highest price of input.
+    pub cache_write: f64,
+}
+
+/// The Claude API credit we get each month, and where the AI stops to keep some of it.
+#[derive(Debug, Deserialize)]
+pub struct AiCredit {
+    pub dollars: i64,
+    /// A day every month has.
+    pub renews_on_day: u32,
+    pub stop_with_dollars_left: i64,
+    /// For each UTC day.
+    pub maximum_dollars_per_day: i64,
 }
 
 /// The read retry policy in `controlbox/database.json`.
@@ -1551,7 +1580,8 @@ mod tests {
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);
         assert!(SITE_MESSAGES.maximum_body_length > 0);
-        assert!(SITE_MESSAGES.ai.maximum_answers_per_day > 0);
+        assert!(SITE_MESSAGES.ai.prices().output > 0.0);
+        assert!(SITE_MESSAGES.ai.credit.stop_with_dollars_left < SITE_MESSAGES.ai.credit.dollars);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);
