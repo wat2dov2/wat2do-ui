@@ -101,14 +101,14 @@ impl BlockingPool {
     }
 }
 
-/// A `LISTEN`/`NOTIFY` listener on its own connection to `DATABASE_URL`.
-pub async fn listener() -> Result<PgListener> {
+/// A `LISTEN`/`NOTIFY` listener on its own connection to `database`.
+pub async fn listener(database: &PgConnectOptions) -> Result<PgListener> {
     // One connection that is never retired, as `PgListener::connect` sets up.
     let pool = PgPoolOptions::new()
         .max_connections(1)
         .max_lifetime(None)
         .idle_timeout(None)
-        .connect_with(connect_options()?)
+        .connect_with(database.clone())
         .await
         .context("could not connect to the database")?;
     Ok(PgListener::connect_with(&pool).await?)

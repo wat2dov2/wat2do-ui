@@ -39,11 +39,10 @@ use super::items::{self, Item, Stage};
 use super::post_sweep::{self, Lanes, PostSweep, Read as SweepRead, epoch_seconds};
 use super::presort::{self, Batches, Verdict, Waiting};
 use super::stop::Stop;
-use super::{
-    agent, career_labels, changes, discord, labels, notify, source_checks, state_directory,
-};
+use super::{agent, career_labels, changes, discord, labels, source_checks, state_directory};
 use crate::claude::{Limited, remove_leftovers};
 use crate::controlbox::{self, DISCORD_ANNOUNCEMENTS, INGESTION, PREMIUM};
+use crate::notify;
 
 /// Counts wake-ups so a task never sleeps through one that arrived meanwhile.
 #[derive(Default)]
@@ -686,8 +685,9 @@ pub async fn process_queue(
         tokio::spawn(async move {
             let waker = Arc::clone(&listener);
             notify::listen_for_changes(
+                &listener.pool.connect_options(),
                 "ingestion_items",
-                move || waker.wake.notify(),
+                move |_| waker.wake.notify(),
                 listener.stopping.clone(),
             )
             .await;

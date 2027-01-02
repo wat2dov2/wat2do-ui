@@ -17,12 +17,14 @@ pub mod cookies;
 pub mod cors;
 pub mod email_address;
 pub mod errors;
+pub mod event_chats;
 pub mod events;
 pub mod json;
 pub mod messages;
 pub mod multipart;
 pub mod pagination;
 pub mod premium;
+pub mod preview;
 pub mod proxy;
 pub mod rate_limit;
 pub mod replay;
@@ -47,7 +49,7 @@ use tower_http::compression::CompressionLayer;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
-use crate::controlbox::PREMIUM;
+use crate::controlbox::{EVENT_CHATS, PREMIUM};
 use crate::settings::Settings;
 use auth::AccessTokens;
 use client_ip::ProxyTrust;
@@ -68,6 +70,10 @@ pub struct AppState {
     pub claude: Option<anthropic::Client>,
     /// Whether everybody can use the career tier (`open` in `premium.json`).
     pub premium_open: bool,
+    /// Whether everybody can use the event chats (`open` in `event_chats.json`).
+    pub event_chats_open: bool,
+    /// Who has which event's chat open on this server.
+    pub chat_rooms: Arc<event_chats::rooms::Rooms>,
 }
 
 impl AppState {
@@ -100,6 +106,8 @@ impl AppState {
             storage: Arc::new(crate::storage::Storage::new(settings)),
             claude: routes::site_messages::claude_client(&settings.anthropic_api_key),
             premium_open: PREMIUM.open,
+            event_chats_open: EVENT_CHATS.open,
+            chat_rooms: Arc::default(),
         })
     }
 }
@@ -303,6 +311,31 @@ fn rust_routes() -> OpenApiRouter<AppState> {
             routes::submissions::positions::list_submissions
         ))
         .routes(routes!(routes::submissions::positions::review_submission))
+        // The chat on every event (api/event_chats)
+        .routes(routes!(
+            routes::event_chats::get_event_chat,
+            routes::event_chats::update_event_chat
+        ))
+        .routes(routes!(routes::event_chats::listen_to_event_chat))
+        .routes(routes!(
+            routes::event_chats::list_event_chat_messages,
+            routes::event_chats::send_event_chat_message
+        ))
+        .routes(routes!(
+            routes::event_chats::edit_event_chat_message,
+            routes::event_chats::delete_event_chat_message
+        ))
+        .routes(routes!(routes::event_chats::keep_event_chat_message))
+        .routes(routes!(routes::event_chats::react_to_event_chat_message))
+        .routes(routes!(routes::event_chats::report_event_chat_message))
+        .routes(routes!(routes::event_chats::type_in_event_chat))
+        .routes(routes!(routes::event_chats::read_event_chat))
+        .routes(routes!(routes::event_chats::mute_in_event_chat))
+        .routes(routes!(routes::event_chats::update_event_chat_profile))
+        .routes(routes!(
+            routes::event_chats::block_in_event_chats,
+            routes::event_chats::unblock_in_event_chats
+        ))
         // The career tier (api/premium)
         .routes(routes!(routes::premium::get_premium))
         .routes(routes!(routes::premium::list_career_events))

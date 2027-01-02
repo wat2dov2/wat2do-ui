@@ -24,6 +24,7 @@ use tokio::sync::Notify;
 use super::AppState;
 use super::proxy::Upstream;
 use crate::controlbox::API_SERVER;
+use crate::ingestion::stop::Stop;
 
 /// The uvicorn command for the Python app on loopback.
 fn python_command(reload: bool) -> Command {
@@ -127,6 +128,13 @@ pub async fn serve(host: IpAddr, port: u16, reload: bool) -> Result<i32> {
         lookups_stopping,
     ));
 
+    let chats_stopping = Stop::default();
+    let chat_rooms = state.chat_rooms.clone();
+    let chats = tokio::spawn(super::event_chats::live::run(
+        state.clone(),
+        chats_stopping.clone(),
+    ));
+
     let app = super::app(super::router(state));
     let stop_accepting = Arc::new(Notify::new());
     let stopped = stop_accepting.clone();
@@ -148,6 +156,7 @@ pub async fn serve(host: IpAddr, port: u16, reload: bool) -> Result<i32> {
             let status = status.context("could not wait for the Python app")?;
             tracing::error!("Python app exited unexpectedly ({status}); stopping");
             stop_accepting.notify_one();
+            chat_rooms.close();
             let _ = tokio::time::timeout(drain, &mut server).await;
             status.code().filter(|code| *code != 0).unwrap_or(1)
         }
@@ -155,6 +164,8 @@ pub async fn serve(host: IpAddr, port: u16, reload: bool) -> Result<i32> {
             tracing::info!("{signal} received; draining requests");
             let _ = stop_lookups.send(true);
             stop_accepting.notify_one();
+            // Open chats would hold the drain up to its end.
+            chat_rooms.close();
             // Requests, then the emails they queued (login codes), share one drain.
             let deadline = tokio::time::Instant::now() + drain;
             if tokio::time::timeout_at(deadline, &mut server).await.is_err() {
@@ -174,6 +185,8 @@ pub async fn serve(host: IpAddr, port: u16, reload: bool) -> Result<i32> {
         }
     };
     readiness.abort();
+    chats_stopping.set();
+    chats.abort();
     // A drawing cut short is drawn again by the next server.
     if let Some(titles) = titles {
         titles.abort();

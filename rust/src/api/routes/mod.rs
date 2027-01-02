@@ -11,6 +11,7 @@ pub mod clubs;
 pub mod competitor_pain_points;
 pub mod contact;
 pub mod discovery_queries;
+pub mod event_chats;
 pub mod event_ticketing;
 pub mod events;
 pub mod going_events;

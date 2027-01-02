@@ -6762,6 +6762,787 @@
         }
       }
     },
+    "/event-chats/{event_id}": {
+      "get": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Get Event Chat",
+        "description": "An event's chat with its newest messages. Somebody who is not signed in gets no message.",
+        "operationId": "get_event_chat_event_chats__event_id__get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Update Event Chat",
+        "description": "A host sets slow mode, and whether only hosts can write.",
+        "operationId": "update_event_chat_event_chats__event_id__patch",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatRoomUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/stream": {
+      "get": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Listen To Event Chat",
+        "description": "The chat as it stands, then everything that happens in it, as server-sent events. With `after`, a revision, only what changed since, unless that is too much.",
+        "operationId": "listen_to_event_chat_event_chats__event_id__stream_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatEvent"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/messages": {
+      "get": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "List Event Chat Messages",
+        "description": "The messages before one place in the chat.",
+        "operationId": "list_event_chat_messages_event_chats__event_id__messages_get",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatMessagesResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Send Event Chat Message",
+        "description": "Sends a message. Sending one with the same id again changes nothing and returns it.",
+        "operationId": "send_event_chat_message_event_chats__event_id__messages_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatMessageCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatSentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/messages/{message_id}": {
+      "delete": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Delete Event Chat Message",
+        "description": "Deletes one's own message, or removes anybody's as a host of the event.",
+        "operationId": "delete_event_chat_message_event_chats__event_id__messages__message_id__delete",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Edit Event Chat Message",
+        "description": "Gives one's own message other words.",
+        "operationId": "edit_event_chat_message_event_chats__event_id__messages__message_id__patch",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatMessageUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatSentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/messages/{message_id}/keep": {
+      "post": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Keep Event Chat Message",
+        "description": "Wat2Do's own team settles a message's reports and shows it again.",
+        "operationId": "keep_event_chat_message_event_chats__event_id__messages__message_id__keep_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/messages/{message_id}/reaction": {
+      "put": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "React To Event Chat Message",
+        "description": "Sets, changes or takes back one's reaction to a message.",
+        "operationId": "react_to_event_chat_message_event_chats__event_id__messages__message_id__reaction_put",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatReactionUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/messages/{message_id}/report": {
+      "post": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Report Event Chat Message",
+        "description": "Asks Wat2Do to look at a message, which the sender of the report no longer sees.",
+        "operationId": "report_event_chat_message_event_chats__event_id__messages__message_id__report_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatReportCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatMessage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/typing": {
+      "post": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Type In Event Chat",
+        "description": "Tells the others who have the chat open that one is typing.",
+        "operationId": "type_in_event_chat_event_chats__event_id__typing_post",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/read": {
+      "put": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Read Event Chat",
+        "description": "Remembers how far one has read, on all of one's devices. It is told to nobody.",
+        "operationId": "read_event_chat_event_chats__event_id__read_put",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatReadUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chats/{event_id}/people/{person_id}/mute": {
+      "put": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Mute In Event Chat",
+        "description": "A host stops somebody from writing in the event's chat, or lets them again.",
+        "operationId": "mute_in_event_chat_event_chats__event_id__people__person_id__mute_put",
+        "parameters": [
+          {
+            "name": "event_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatMuteUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chat-profile": {
+      "put": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Update Event Chat Profile",
+        "description": "Sets the name, and whether the photo shows, that others see in every chat.",
+        "operationId": "update_event_chat_profile_event_chat_profile_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventChatPersonUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventChatPerson"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/event-chat-blocks/{person_id}": {
+      "put": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Block In Event Chats",
+        "description": "Hides what somebody writes from oneself, in every chat. They are not told.",
+        "operationId": "block_in_event_chats_event_chat_blocks__person_id__put",
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "event-chats"
+        ],
+        "summary": "Unblock In Event Chats",
+        "description": "Shows what somebody writes again.",
+        "operationId": "unblock_in_event_chats_event_chat_blocks__person_id__delete",
+        "parameters": [
+          {
+            "name": "person_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/premium": {
       "get": {
         "tags": [
@@ -12090,6 +12871,679 @@
         ],
         "title": "EventAttendeesResponse",
         "description": "Public who's-going summary: the count and profile photos, never names or emails."
+      },
+      "EventChatEvent": {
+        "oneOf": [
+          {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EventChatResponse",
+                "description": "Always the first one."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "enum": [
+                      "joined"
+                    ]
+                  }
+                }
+              }
+            ],
+            "description": "Always the first one."
+          },
+          {
+            "type": "object",
+            "description": "New and changed messages.",
+            "required": [
+              "messages",
+              "message_count",
+              "type"
+            ],
+            "properties": {
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EventChatMessage"
+                }
+              },
+              "message_count": {
+                "type": "integer",
+                "format": "int64",
+                "description": "How many messages everybody can read now."
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "messages"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Somebody else began to type, or goes on.",
+            "required": [
+              "person_id",
+              "name",
+              "type"
+            ],
+            "properties": {
+              "person_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "typing"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "The chat runs differently, or what the reader may do there changed.",
+            "required": [
+              "room",
+              "viewer",
+              "type"
+            ],
+            "properties": {
+              "room": {
+                "$ref": "#/components/schemas/EventChatRoom"
+              },
+              "viewer": {
+                "$ref": "#/components/schemas/EventChatViewer"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "room"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Nothing happened, and the connection is alive.",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "ping"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "What a page that has the chat open is told, as server-sent events."
+      },
+      "EventChatMessage": {
+        "type": "object",
+        "description": "One message as one reader sees it.",
+        "required": [
+          "id",
+          "position",
+          "revision",
+          "state",
+          "author",
+          "role",
+          "mine",
+          "body",
+          "reply",
+          "reactions",
+          "reports",
+          "created_at",
+          "edited_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Its place in the chat: later messages have higher ones."
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The chat's revision when it last changed. Of two copies the higher one counts."
+          },
+          "state": {
+            "$ref": "#/components/schemas/EventChatMessageState"
+          },
+          "author": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventChatPerson",
+                "description": "None when the reader blocked them."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "role": {
+            "$ref": "#/components/schemas/EventChatRole"
+          },
+          "mine": {
+            "type": "boolean"
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "None unless `state` is `shown`; Wat2Do's own team also reads a held one."
+          },
+          "reply": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventChatReply"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventChatReaction"
+            }
+          },
+          "reports": {
+            "type": "integer",
+            "format": "int64",
+            "description": "How many reports wait for us, which only Wat2Do's own team is told."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edited_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "EventChatMessageCreate": {
+        "type": "object",
+        "required": [
+          "id",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Made by the sender. Sending it again changes nothing and returns the message."
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          },
+          "reply_to": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The message it answers."
+          }
+        }
+      },
+      "EventChatMessageState": {
+        "type": "string",
+        "description": "What the reader sees of a message.",
+        "enum": [
+          "shown",
+          "held",
+          "deleted",
+          "removed",
+          "blocked",
+          "reported"
+        ]
+      },
+      "EventChatMessageUpdate": {
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1
+          }
+        }
+      },
+      "EventChatMessagesResponse": {
+        "type": "object",
+        "required": [
+          "messages",
+          "earlier"
+        ],
+        "properties": {
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventChatMessage"
+            }
+          },
+          "earlier": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventChatMove": {
+        "type": "object",
+        "description": "Where and when the event was when its chat began, as far as that changed.",
+        "required": [
+          "starts_at",
+          "location"
+        ],
+        "properties": {
+          "starts_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EventChatMuteUpdate": {
+        "type": "object",
+        "required": [
+          "muted"
+        ],
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventChatPerson": {
+        "type": "object",
+        "description": "Somebody as the others see them: the name they typed for it, and never\nanything of their account but the photo they chose to show.",
+        "required": [
+          "id",
+          "name",
+          "photo_url"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stands for the person in every chat; it is not their account's id."
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EventChatPersonUpdate": {
+        "type": "object",
+        "required": [
+          "name",
+          "shows_photo"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 24,
+            "minLength": 2
+          },
+          "shows_photo": {
+            "type": "boolean",
+            "description": "Show the account's own photo beside the name, if it has one."
+          }
+        }
+      },
+      "EventChatReaction": {
+        "type": "object",
+        "required": [
+          "emoji",
+          "count",
+          "mine"
+        ],
+        "properties": {
+          "emoji": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "The reader is one of them."
+          }
+        }
+      },
+      "EventChatReactionUpdate": {
+        "type": "object",
+        "required": [
+          "emoji"
+        ],
+        "properties": {
+          "emoji": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "One of `reactions` in `controlbox/event_chats.json`, or null to take it back."
+          }
+        }
+      },
+      "EventChatReadUpdate": {
+        "type": "object",
+        "required": [
+          "position"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The place of the last message seen.",
+            "minimum": 0
+          }
+        }
+      },
+      "EventChatReply": {
+        "type": "object",
+        "description": "The message another one answers.",
+        "required": [
+          "id",
+          "position",
+          "name",
+          "body"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Its place in the chat."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its writer and the start of its words; none when the reader sees neither."
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EventChatReportCreate": {
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "harassment",
+              "sexual",
+              "spam",
+              "danger",
+              "other"
+            ]
+          }
+        }
+      },
+      "EventChatResponse": {
+        "type": "object",
+        "description": "An event's chat as its reader sees it.",
+        "required": [
+          "room",
+          "viewer",
+          "messages",
+          "earlier",
+          "fresh"
+        ],
+        "properties": {
+          "room": {
+            "$ref": "#/components/schemas/EventChatRoom"
+          },
+          "viewer": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventChatViewer",
+                "description": "None when nobody is signed in, who gets no message either."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventChatMessage"
+            },
+            "description": "In their places, first to last."
+          },
+          "earlier": {
+            "type": "boolean",
+            "description": "There are messages before these."
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "`messages` are the newest page, to replace what the page holds, and not only what it missed."
+          }
+        }
+      },
+      "EventChatRole": {
+        "type": "string",
+        "description": "Whom somebody speaks for in one event's chat.",
+        "enum": [
+          "person",
+          "host",
+          "team"
+        ]
+      },
+      "EventChatRoom": {
+        "type": "object",
+        "required": [
+          "revision",
+          "message_count",
+          "over",
+          "closes_at",
+          "cancelled",
+          "moved",
+          "slow_seconds",
+          "hosts_only",
+          "host_here"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The number of its latest change: what to ask the stream to go on from."
+          },
+          "message_count": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Messages everybody can read."
+          },
+          "over": {
+            "type": "boolean",
+            "description": "Nobody can write any more."
+          },
+          "closes_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When that is, or was."
+          },
+          "cancelled": {
+            "type": "boolean"
+          },
+          "moved": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventChatMove"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "slow_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The seconds between two messages of one person; 0 without slow mode."
+          },
+          "hosts_only": {
+            "type": "boolean",
+            "description": "Only hosts can write."
+          },
+          "host_here": {
+            "type": "boolean",
+            "description": "A club hosting the event has a team on Wat2Do, who can answer."
+          }
+        }
+      },
+      "EventChatRoomUpdate": {
+        "type": "object",
+        "required": [
+          "slow_seconds",
+          "hosts_only"
+        ],
+        "properties": {
+          "slow_seconds": {
+            "type": "integer",
+            "format": "int32",
+            "description": "One of `slow_mode_seconds` in `controlbox/event_chats.json`."
+          },
+          "hosts_only": {
+            "type": "boolean"
+          }
+        }
+      },
+      "EventChatSentResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "offer_help"
+        ],
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/EventChatMessage"
+          },
+          "offer_help": {
+            "type": "boolean",
+            "description": "Its words sound like somebody in danger: its writer should see where help is."
+          }
+        }
+      },
+      "EventChatViewer": {
+        "type": "object",
+        "description": "The reader, who is signed in.",
+        "required": [
+          "person",
+          "suggested_name",
+          "photo_url",
+          "role",
+          "muted",
+          "read_position",
+          "blocked",
+          "muted_people"
+        ],
+        "properties": {
+          "person": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EventChatPerson",
+                "description": "None until they have picked a name."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggested_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Their account's first name, to start from."
+          },
+          "photo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The photo they could show."
+          },
+          "role": {
+            "$ref": "#/components/schemas/EventChatRole"
+          },
+          "muted": {
+            "type": "boolean",
+            "description": "The hosts stopped them from writing here."
+          },
+          "read_position": {
+            "type": "integer",
+            "format": "int64",
+            "description": "The place of the last message they have seen."
+          },
+          "blocked": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EventChatPerson"
+            },
+            "description": "Whom they blocked, in every chat."
+          },
+          "muted_people": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Who cannot write here, which only those who can change it are told."
+          }
+        }
       },
       "EventCreate": {
         "properties": {

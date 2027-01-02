@@ -24,6 +24,7 @@ pub mod logs;
 pub mod map_locations;
 pub mod notification_retry;
 pub mod notifications;
+pub mod notify;
 pub mod openai;
 pub mod poster_payouts;
 pub mod prompts;

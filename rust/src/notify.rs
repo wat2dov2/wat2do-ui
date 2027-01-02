@@ -1,10 +1,9 @@
-//! Waking the processor whenever its queue changes.
+//! Hearing of a change in the database as soon as it is committed, through
+//! Postgres' `LISTEN`/`NOTIFY`: the ingestion processor's queue (a trigger on
+//! `public.ingestion_items`) and the event chats (`api::event_chats`).
 //!
-//! A trigger on `public.ingestion_items` sends a Postgres notification on the
-//! `ingestion_items` channel for every inserted or updated row, so a notified
-//! post is fetched, and a ready row processed, as soon as it appears.
-//! Notifications reach only a connected listener, so every (re)subscription also
-//! wakes the processor to catch up. A connection can die without a word (a
+//! Notifications reach only a connected listener, so every (re)subscription is
+//! told too, for its owner to catch up. A connection can die without a word (a
 //! dropped network route, a pooler restart), so the listener also notifies
 //! itself every `listener_probe_seconds`; a probe that has not come back by the
 //! next one means nothing is being delivered, and the listener reconnects.
@@ -15,21 +14,28 @@ use std::time::Duration;
 use anyhow::{Context, Result, bail, ensure};
 use tokio::time::{Instant, MissedTickBehavior, interval_at, timeout};
 
-use super::stop::Stop;
+use sqlx::postgres::PgConnectOptions;
+
 use crate::controlbox::INGESTION;
 use crate::db;
+use crate::ingestion::stop::Stop;
 
-/// The payload of the listener's own probe; the queue trigger sends ''.
+/// The payload of the listener's own probe, which no channel sends itself.
 const PROBE: &str = "probe";
 
-/// Call `on_change` for each notification on `channel` and after every
-/// (re)subscription, until `stopping` is set.
-pub async fn listen_for_changes(channel: &str, on_change: impl Fn(), stopping: Stop) {
+/// Call `on_change` with the payload of each notification on `channel`, and with
+/// none after every (re)subscription, until `stopping` is set.
+pub async fn listen_for_changes(
+    database: &PgConnectOptions,
+    channel: &str,
+    on_change: impl Fn(Option<&str>),
+    stopping: Stop,
+) {
     while !stopping.is_set() {
         tokio::select! {
-            result = listen(channel, &on_change) => {
+            result = listen(database, channel, &on_change) => {
                 let Err(error) = result;
-                tracing::warn!("Ingestion queue listener disconnected ({error:#})");
+                tracing::warn!("The listener for {channel} disconnected ({error:#})");
             }
             _ = stopping.stopped() => return,
         }
@@ -40,13 +46,17 @@ pub async fn listen_for_changes(channel: &str, on_change: impl Fn(), stopping: S
 }
 
 /// Listen on a fresh connection until it fails.
-async fn listen(channel: &str, on_change: &impl Fn()) -> Result<Infallible> {
-    let mut listener = db::listener().await?;
+async fn listen(
+    database: &PgConnectOptions,
+    channel: &str,
+    on_change: &impl Fn(Option<&str>),
+) -> Result<Infallible> {
+    let mut listener = db::listener(database).await?;
     // A lost connection ends this listener; the caller starts a fresh one.
     listener.eager_reconnect(false);
     listener.listen(channel).await?;
     tracing::info!("Listening for {channel} changes");
-    on_change();
+    on_change(None);
 
     let probe_every = Duration::from_secs_f64(INGESTION.listener_probe_seconds);
     let mut probe_due = interval_at(Instant::now() + probe_every, probe_every);
@@ -69,7 +79,7 @@ async fn listen(channel: &str, on_change: &impl Fn()) -> Result<Infallible> {
                 if notification.payload() == PROBE {
                     probe.echoed();
                 } else {
-                    on_change();
+                    on_change(Some(notification.payload()));
                 }
             }
         }

@@ -635,6 +635,27 @@ An event whose post does not say who may come is never counted among the ones a 
 Every number on the pages comes from `GET /premium`; a text never holds one.
 `wat2do-ingest career-labels --dry-run` shows what the next batch would get, and `--load <file>` keeps the labels of a run made outside.
 
+### Event chats
+
+Every event has a chat (`rust/src/api/event_chats`, `routes/event_chats.rs`; settings in `controlbox/event_chats.json`; Tony, 2027-01-01).
+Until `open` there is true it exists only for the accounts in `preview_email_hashes`: every route takes `Reader` or `Member` (`event_chats/access.rs`) before anything else, which answers everybody else, signed in or not, with the 404 of a path the API does not have (`api/preview.rs`, shared with the career tier).
+Tony opens it, nobody else, and before that the privacy page has to say what a chat keeps, reports have to reach a person, and answers have to reach people by email.
+Messages go up as normal requests and come down as server-sent events (`GET /event-chats/{event_id}/stream`), with Postgres `LISTEN`/`NOTIFY` between them: no WebSocket, no Redis, no second vendor.
+The site asks `api.wat2do.io` itself for the chats, which is about 100 ms nearer than `/api` on the site's own address.
+Whoever changes a chat takes its next number first (`store::next_revision`), which locks the chat until the commit, so changes become visible in the order of their numbers; a page that missed something says the last number it has (`after`) and gets exactly what has a higher one.
+A change that gives its rows no new number is never seen by an open page, so go through `next_revision`, and tell it with `store::tell` in the same transaction.
+The sender makes a message's id, so sending it again changes nothing; check for the id before any rule or limit, or a second try of a message that did arrive is refused.
+One connection to the database listens for every chat (`live::deliver`) and reads a change once for all pages; a page's own connection holds none, so never query from `Listening::next`.
+On a release `Rooms::close` ends the open chats at once, which would otherwise hold the old server for its whole drain.
+What others get of a person is the name they typed for the chats, their photo if they switched it on, and `event_chat_people.id`; never send a user id, an email address or the account's name.
+What a reader sees of a message is decided in one place, `event_chats/view.rs`: blocked, reported, held, deleted and removed messages keep their place and lose their words.
+Three people's reports hide a message until one of us has looked (`POST .../keep` or a delete); a host's own delete settles no report.
+Words that sound like danger (`danger` in the control file) never stop a message: its writer is shown where help is, and we get a report.
+The refused words are kept as hashes of the form `rules::plain` gives them, so they stand nowhere in this public repository.
+A chat is read only `read_only_after_days` after its event's last date and deleted `delete_after_days` later (`store::clean_up`, hourly), and deleting an account or an event takes its messages along; only a report's copy of the words stays until it is settled.
+There are no pictures in chats, since nothing here can tell what is on one.
+What students write is never sold or shown to a club as data.
+
 ### Bug fixes and testing
 
 When doing bug fixes, always start with reproducing the bug in an E2E setting as
