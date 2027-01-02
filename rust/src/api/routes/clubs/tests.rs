@@ -312,9 +312,9 @@ fn club_urls_must_be_http() {
 }
 
 #[test]
-fn admin_search_keeps_postgrest_wildcards() {
-    let filters = AdminFilters::new("claims", Some("  a*b  ".into()), Some(String::new()), None);
-    assert_eq!(filters.search.as_deref(), Some("%a%b%"));
+fn an_empty_admin_filter_is_none() {
+    let filters = AdminFilters::new("claims", Some("  a b  ".into()), Some(String::new()), None);
+    assert_eq!(filters.search.as_deref(), Some(r"a[\W_]*b"));
     assert_eq!(filters.school, None);
     assert_eq!(
         AdminFilters::new("claims", Some("   ".into()), None, None).search,

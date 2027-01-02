@@ -157,6 +157,102 @@ async fn only_admins_read_who_owns_a_club() {
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
 
+/// The admin lists' search finds what an event says anywhere, as the public search does,
+/// its id and its post's link, and a submission by what it says and the email given with it.
+#[tokio::test]
+async fn the_admin_search_reads_all_a_row_says() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let (host, school) = club(&db, "Data Science").await;
+    let [company, post, guest] = [(); 3].map(|()| Uuid::new_v4().simple().to_string());
+    let (cohost, _) = club(&db, &format!("Cohost {guest}")).await;
+    // Its description alone names the company.
+    let description = format!("Meet the engineers of Stripe-{company} over pizza.");
+    let event: i32 = sqlx::query_scalar(
+        "INSERT INTO public.events \
+             (title, description, club, school_id, club_id, cohost_club_ids, source_url) \
+         VALUES ('Info Session', $1, 'Data Science Club', $2, $3, $4, $5) RETURNING id",
+    )
+    .bind(&description)
+    .bind(school)
+    .bind(host)
+    .bind([cohost])
+    .bind(format!("https://www.instagram.com/p/{post}/"))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO public.event_dates (event_id, dtstart_utc) \
+         VALUES ($1, now() + interval '9 days'), ($1, now() + interval '2 days')",
+    )
+    .bind(event)
+    .execute(&db)
+    .await
+    .unwrap();
+    let report: Uuid = sqlx::query_scalar(
+        "INSERT INTO public.reported_events (event_id, reason) VALUES ($1, 'Wrong room') \
+         RETURNING id",
+    )
+    .bind(event)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let submission: Uuid = sqlx::query_scalar(
+        "INSERT INTO public.event_submissions (event_data, school_id, submitted_by_email) \
+         VALUES ($1, $2, $3) RETURNING id",
+    )
+    .bind(json!({"title": "Info Session", "club_id": host, "description": description}))
+    .bind(school)
+    .bind(format!("{guest}@example.com"))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    let submitted_club: i32 = sqlx::query_scalar(
+        "INSERT INTO public.clubs (club_name, ig, school_id, submitted, submitted_by_email) \
+         VALUES ($1, $2, $3, true, $4) RETURNING id",
+    )
+    .bind(format!("Submitted club {}", Uuid::new_v4().simple()))
+    .bind(format!("club.{post}"))
+    .bind(school)
+    .bind(format!("{guest}@example.com"))
+    .fetch_one(&db)
+    .await
+    .unwrap();
+
+    let (event, report) = (json!(event), json!(report));
+    let (submission, submitted_club) = (json!(submission), json!(submitted_club));
+    for (list, search, found) in [
+        ("/events/admin", format!("stripe-{company}"), &event),
+        ("/events/admin", format!("STRIPE%20{company}"), &event),
+        ("/events/admin", format!("stripe{company}"), &event),
+        ("/events/admin", format!("instagram.com/p/{post}"), &event),
+        ("/events/admin", format!("cohost%20{guest}"), &event),
+        ("/reports/", format!("stripe-{company}"), &report),
+        ("/submissions/", format!("stripe-{company}"), &submission),
+        ("/submissions/", format!("{guest}@example.com"), &submission),
+        (
+            "/clubs/review",
+            format!("{guest}@example.com"),
+            &submitted_club,
+        ),
+        ("/clubs/review", format!("@club.{post}"), &submitted_club),
+    ] {
+        let path = format!("{list}?search={search}");
+        let (status, page) = get(&state, &path, Some(&admin_token)).await;
+        assert_eq!(status, StatusCode::OK, "{path} {page}");
+        assert_eq!(page["total"], 1, "{path} {page}");
+        assert_eq!(&page["items"][0]["id"], found, "{path} {page}");
+    }
+
+    // Its id finds it, among whatever else holds those digits.
+    let path = format!("/events/admin?page_size=100&search={event}");
+    let (status, page) = get(&state, &path, Some(&admin_token)).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    let found = page["items"].as_array().unwrap();
+    assert!(found.iter().any(|item| item["id"] == event), "{page}");
+}
+
 /// An approved club at Waterloo, and the school's id.
 async fn club(db: &PgPool, name: &str) -> (i32, i32) {
     sqlx::query_as(
