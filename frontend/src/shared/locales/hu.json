@@ -508,27 +508,27 @@
       "title": "Mire jó a Wat2Do?",
       "schools": {
         "title": "Válts egyetemet",
-        "desc": "A bal felső sarokban lévő egyetemválasztóval megnézheted, mi történik bármelyik egyetemen."
+        "desc": "{{schools}} Kanadában és az USA-ban."
       },
       "discover": {
         "title": "Nézd meg, mi történik",
-        "desc": "Nézd meg a kiemelt és az új eseményeket, szűrj kajára, árra és másra, válts rács, térkép és naptár között, és oszd meg őket a barátaiddal."
+        "desc": "Listában, térképen vagy naptárban. Szűrj kajára, árra és napra."
       },
       "positions": {
-        "title": "Nyitott pozíciók",
-        "desc": "Nézz szét a kampusz nyitott pozíciói és lehetőségei között."
+        "title": "Nyitott pozíciók"
       },
       "clubs": {
         "title": "Klubok listája",
-        "desc": "Nézd meg az egyetemed összes klubját, és ha vezetőségi tag vagy, vedd át a klubod oldalát, hogy te kezelhesd."
+        "count": "Mind a {{clubs}} klub: {{school}}.",
+        "desc": "Te vezeted az egyiket? Vedd át."
       },
       "submit": {
-        "title": "Küldd be a sajátod!",
-        "desc": "Adj hozzá egy eseményt, pozíciót vagy klubot, ami még nincs fent."
+        "title": "Küldd be a sajátod",
+        "desc": "Töltsd fel a plakátot. A többit a Wat2Do kitölti."
       },
       "account": {
         "title": "Fiókkal többre mész",
-        "desc": "Ha van fiókod, elmentheted az eseményeket, jelezheted, hol leszel ott, hogy emlékeztetőt kapj, és értesülj a változásokról, és használhatod a klubok kezeléséhez készült eszközöket."
+        "desc": "Ments el eseményeket, és kapj emlékeztetőt."
       }
     },
     "help": {

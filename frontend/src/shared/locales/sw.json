@@ -508,27 +508,27 @@
       "title": "Unachoweza kufanya kwenye Wat2Do",
       "schools": {
         "title": "Badilisha chuo",
-        "desc": "Tumia menyu ya vyuo iliyo juu kushoto uone kinachoendelea kwenye chuo chochote."
+        "desc": "{{schools}} Kanada na Marekani."
       },
       "discover": {
         "title": "Ona kinachoendelea",
-        "desc": "Ona matukio yaliyoangaziwa na matukio mapya, yachuje kwa chakula, bei na mengine, yatazame kwenye gridi, ramani au kalenda, na uwasambazie marafiki zako."
+        "desc": "Kama orodha, ramani au kalenda. Chuja kwa chakula, bei na siku."
       },
       "positions": {
-        "title": "Nafasi zilizo wazi",
-        "desc": "Tazama nafasi zilizo wazi na fursa mbalimbali chuoni."
+        "title": "Nafasi zilizo wazi"
       },
       "clubs": {
         "title": "Orodha ya klabu",
-        "desc": "Ona klabu zote za chuo chako. Kama wewe ni kiongozi wa klabu, dai umiliki wa ukurasa wake ili uusimamie."
+        "count": "Klabu zote {{clubs}} za {{school}}.",
+        "desc": "Unaongoza moja? Dai umiliki wake."
       },
       "submit": {
-        "title": "Ongeza la kwako!",
-        "desc": "Ongeza tukio, nafasi au klabu ambayo bado haipo kwenye orodha."
+        "title": "Ongeza la kwako",
+        "desc": "Pakia bango. Wat2Do inajaza mengine."
       },
       "account": {
         "title": "Ingia upate zaidi",
-        "desc": "Ukiwa na akaunti unaweza kuhifadhi matukio, kuonyesha utakayoenda ili upate vikumbusho na habari mpya, na kutumia zana za kuendesha klabu."
+        "desc": "Hifadhi matukio na upate vikumbusho."
       }
     },
     "help": {

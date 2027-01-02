@@ -517,27 +517,27 @@
       "title": "Qué puedes hacer en Wat2Do",
       "schools": {
         "title": "Cambia de universidad",
-        "desc": "Usa el menú de universidades de la esquina superior izquierda para ver qué pasa en cualquier universidad."
+        "desc": "{{schools}} en Canadá y Estados Unidos."
       },
       "discover": {
         "title": "Mira qué está pasando",
-        "desc": "Mira los eventos destacados y los nuevos, filtra por comida, precio y más, míralos en vista de cuadrícula, mapa o calendario y compártelos con tus amigos."
+        "desc": "En lista, mapa o calendario. Filtra por comida, precio y día."
       },
       "positions": {
-        "title": "Puestos abiertos",
-        "desc": "Explora los puestos y oportunidades abiertos en el campus."
+        "title": "Puestos abiertos"
       },
       "clubs": {
         "title": "Directorio de clubes",
-        "desc": "Mira todos los clubes de tu universidad y, si estás en la directiva de uno, reclámalo para administrar su página."
+        "count": "Los {{clubs}} de {{school}}.",
+        "desc": "¿Diriges uno? Reclámalo."
       },
       "submit": {
-        "title": "¡Envía el tuyo!",
-        "desc": "Agrega un evento, un puesto o un club que todavía no aparezca."
+        "title": "Envía el tuyo",
+        "desc": "Sube el cartel. Wat2Do completa el resto."
       },
       "account": {
         "title": "Inicia sesión para más",
-        "desc": "Una cuenta te permite guardar eventos, marcar los eventos a los que vas para recibir recordatorios y novedades, y usar las herramientas para administrar un club."
+        "desc": "Guarda eventos y recibe recordatorios."
       }
     },
     "help": {

@@ -1,10 +1,8 @@
-import { getClubDirectorySnapshot } from "@/features/clubs/api/clubDirectory.server";
-import { isClubInHostScope, openNonClubHosts } from "@/features/clubs/lib/nonClubHosts";
+import { getDefaultListClubs } from "@/features/clubs/api/clubDirectory.server";
 import { getDefaultListEvents } from "@/features/events/api/eventFeed.server";
 import { getPositionDirectorySnapshot } from "@/features/positions/api/positionDirectory.server";
 import { FREE_FOOD_PREVIEW_COUNT, isFreeFoodEvent, nicheClubs, upcomingEvents } from "@/features/landing/lib/landingEvents";
-import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
-import { resolveSchool } from "@/shared/constants/schools";
+import { readOrNull } from "@/shared/services/readOrNull.server";
 import type { Club, Event } from "@/shared/types";
 import { isNetworkingEvent } from "@/shared/utils/event";
 
@@ -38,16 +36,6 @@ export interface LandingSnapshot {
   positionCount: number | null;
 }
 
-/** Reads a published feed, or null with the failure logged when it is unavailable. */
-async function readOrNull<T>(label: string, read: () => Promise<T>): Promise<T | null> {
-  try {
-    return await read();
-  } catch (error) {
-    console.error(`Landing page ${label} fetch failed:`, error);
-    return null;
-  }
-}
-
 /**
  * Reads the same published snapshots as the events, clubs and positions pages,
  * so the landing page's views and numbers always match what students will find
@@ -56,13 +44,9 @@ async function readOrNull<T>(label: string, read: () => Promise<T>): Promise<T |
 export async function getLandingSnapshot(school: string): Promise<LandingSnapshot> {
   const now = Date.now();
   const [events, clubs, positions] = await Promise.all([
-    readOrNull("event feed", async () => upcomingEvents(await getDefaultListEvents(school), now)),
-    readOrNull("club directory", async () => {
-      const [directory, schools] = await Promise.all([getClubDirectorySnapshot(school), getSchoolDirectoryOrNone()]);
-      const nonClubs = openNonClubHosts(schools.find((record) => record.slug === resolveSchool(school)));
-      return directory.items.filter((club) => isClubInHostScope(club.id, "clubs", nonClubs));
-    }),
-    readOrNull("position directory", async () => (await getPositionDirectorySnapshot(school)).items),
+    readOrNull("Landing page event feed", async () => upcomingEvents(await getDefaultListEvents(school), now)),
+    readOrNull("Landing page club directory", () => getDefaultListClubs(school)),
+    readOrNull("Landing page position directory", async () => (await getPositionDirectorySnapshot(school)).items),
   ]);
   const countEvents = (matches: (event: Event) => boolean) => (events ? events.filter(matches).length : null);
   return {

@@ -508,27 +508,27 @@
       "title": "Wat je kunt doen op Wat2Do",
       "schools": {
         "title": "Wisselen van universiteit",
-        "desc": "Kies linksboven in het menu een universiteit en zie wat daar te doen is."
+        "desc": "{{schools}} in Canada en de VS."
       },
       "discover": {
         "title": "Zien wat er te doen is",
-        "desc": "Bekijk uitgelichte en nieuwe events, filter op eten, prijs en meer, zie ze in een raster, op de kaart of in de agenda, en deel ze met vrienden."
+        "desc": "Als lijst, kaart of agenda. Filter op eten, prijs en dag."
       },
       "positions": {
-        "title": "Openstaande vacatures",
-        "desc": "Bekijk openstaande vacatures en andere kansen op de hele campus."
+        "title": "Openstaande vacatures"
       },
       "clubs": {
         "title": "Cluboverzicht",
-        "desc": "Bekijk alle clubs van je universiteit. Zit je in het bestuur? Claim dan je club en beheer de clubpagina."
+        "count": "Alle {{clubs}} clubs van {{school}}.",
+        "desc": "Run je er een? Claim hem."
       },
       "submit": {
-        "title": "Stuur zelf iets in!",
-        "desc": "Voeg een event, vacature of club toe die er nog niet op staat."
+        "title": "Stuur zelf iets in",
+        "desc": "Upload de poster. Wat2Do vult de rest in."
       },
       "account": {
         "title": "Log in voor meer",
-        "desc": "Met een account kun je events opslaan, aangeven waar je heen gaat zodat je herinneringen en updates krijgt, en de tools gebruiken om een club te runnen."
+        "desc": "Sla events op en krijg herinneringen."
       }
     },
     "help": {

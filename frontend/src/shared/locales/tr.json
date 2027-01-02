@@ -508,27 +508,27 @@
       "title": "Wat2Do'da neler yapabilirsin?",
       "schools": {
         "title": "Okul değiştir",
-        "desc": "Sol üstteki okul menüsünden istediğin okulda neler olduğuna bak."
+        "desc": "Kanada ve ABD'de {{schools}} okul."
       },
       "discover": {
         "title": "Neler olduğunu gör",
-        "desc": "Öne çıkan ve yeni etkinliklere bak, yemeğe, fiyata ve daha fazlasına göre filtrele, ızgara, harita ya da takvim olarak görüntüle, arkadaşlarınla paylaş."
+        "desc": "Liste, harita ya da takvim olarak. Yemeğe, fiyata ve güne göre filtrele."
       },
       "positions": {
-        "title": "Açık pozisyonlar",
-        "desc": "Kampüsteki açık pozisyonlara ve fırsatlara göz at."
+        "title": "Açık pozisyonlar"
       },
       "clubs": {
         "title": "Kulüp rehberi",
-        "desc": "Okulundaki tüm kulüpleri gör. Yönetim kurulu üyesiysen kulübünü sahiplen ve sayfasını yönet."
+        "count": "{{school}}: {{clubs}} kulübün hepsi.",
+        "desc": "Birini sen mi yönetiyorsun? Sahiplen."
       },
       "submit": {
-        "title": "Sen de ekle!",
-        "desc": "Henüz listede olmayan bir etkinliği, pozisyonu ya da kulübü ekle."
+        "title": "Sen de ekle",
+        "desc": "Afişi yükle. Gerisini Wat2Do doldurur."
       },
       "account": {
         "title": "Daha fazlası için giriş yap",
-        "desc": "Hesabınla etkinlikleri kaydedebilir, “Katılıyorum” dediklerin için hatırlatma ve güncelleme alabilir, kulüp yönetme araçlarını kullanabilirsin."
+        "desc": "Etkinlikleri kaydet, hatırlatma al."
       }
     },
     "help": {

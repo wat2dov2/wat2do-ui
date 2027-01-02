@@ -517,27 +517,27 @@
       "title": "Šta sve možeš na sajtu Wat2Do",
       "schools": {
         "title": "Promeni univerzitet",
-        "desc": "U meniju gore levo izaberi bilo koji univerzitet i vidi šta se tamo dešava."
+        "desc": "{{schools}} u Kanadi i SAD."
       },
       "discover": {
         "title": "Vidi šta se dešava",
-        "desc": "Pogledaj izdvojene i nove događaje, filtriraj ih po hrani, ceni i još mnogo čemu, prikaži ih kao mrežu, na mapi ili u kalendaru i podeli ih s društvom."
+        "desc": "Kao lista, mapa ili kalendar. Filtriraj po hrani, ceni i danu."
       },
       "positions": {
-        "title": "Otvorene pozicije",
-        "desc": "Pogledaj otvorene pozicije i prilike širom kampusa."
+        "title": "Otvorene pozicije"
       },
       "clubs": {
         "title": "Svi klubovi",
-        "desc": "Pogledaj sve klubove na svom univerzitetu, a ako si u upravi, preuzmi svoj klub i uređuj njegovu stranicu."
+        "count": "Svi klubovi ({{clubs}}): {{school}}.",
+        "desc": "Vodiš neki? Preuzmi ga."
       },
       "submit": {
-        "title": "Pošalji nešto svoje!",
-        "desc": "Dodaj događaj, poziciju ili klub kojih još nema na listi."
+        "title": "Pošalji nešto svoje",
+        "desc": "Otpremi plakat. Wat2Do popunjava ostalo."
       },
       "account": {
         "title": "Uloguj se za još mogućnosti",
-        "desc": "Uz nalog možeš da sačuvaš događaje, označiš one na koje dolaziš da bi ti stizali podsetnici i novosti, i koristiš alate za vođenje kluba."
+        "desc": "Sačuvaj događaje i primaj podsetnike."
       }
     },
     "help": {

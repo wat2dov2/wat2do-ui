@@ -166,6 +166,8 @@ jobs:
             e2e/open-school.spec.ts \
             e2e/cookie-choice.spec.ts \
             e2e/about-page.spec.ts \
+            e2e/about-cards.spec.ts \
+            e2e/tmp-real-cards.spec.ts \
             e2e/theme.spec.ts \
             e2e/code-wait.spec.ts \
             e2e/message-bubble.spec.ts \
