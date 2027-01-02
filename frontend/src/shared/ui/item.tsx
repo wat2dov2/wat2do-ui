@@ -222,7 +222,7 @@ function ItemSteps({ steps }: { steps: readonly string[] }) {
           <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-medium text-secondary-foreground tabular-nums">
             {index + 1}
           </span>
-          <span dir="auto" className="min-w-0 text-muted-foreground">{step}</span>
+          <span className="min-w-0 text-muted-foreground">{step}</span>
         </li>
       ))}
     </ol>

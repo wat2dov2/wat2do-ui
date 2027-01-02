@@ -231,6 +231,8 @@ interface MockOptions {
   nonClubHosts?: { campus: number[] };
   /** The ids of the events that are varsity games in this test only. */
   varsityGames?: number[];
+  /** The ids of the events with free food on campus in this test only. */
+  freeFood?: number[];
   /** Every school the site lists; the page's own school alone without it. */
   directory?: readonly { slug: string }[];
   /** What answers a message from the bubble, read at each one, so a test can change it in between. */
@@ -256,7 +258,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { campus, visitor, clubs = CLUBS, positions = POSITIONS, firstEvent, nonClubHosts, varsityGames = [], directory, messageAnswer = {} }: MockOptions = {},
+  { campus, visitor, clubs = CLUBS, positions = POSITIONS, firstEvent, nonClubHosts, varsityGames = [], freeFood = [], directory, messageAnswer = {} }: MockOptions = {},
 ) {
   const { events: campusEvents, ...campusSchool } = campus ?? { events: EVENTS };
   const school = { ...SCHOOL, ...campusSchool };
@@ -343,7 +345,11 @@ export async function installMocks(
       const clubId = url.searchParams.get("club_ids");
       const items = clubId
         ? campusEvents.slice(0, 30).map(event => ({ ...event, club_id: Number(clubId) }))
-        : campusEvents.map(event => varsityGames.includes(event.id) ? { ...event, sports_game: true } : event);
+        : campusEvents.map(event => ({
+          ...event,
+          ...(varsityGames.includes(event.id) && { sports_game: true }),
+          ...(freeFood.includes(event.id) && { free_food_on_campus: true }),
+        }));
       const latest = campusEvents[0]!;
       return json(paginated(items, { latest_added_event: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club, club_logo_url: latest.club_logo_url } }));
     }

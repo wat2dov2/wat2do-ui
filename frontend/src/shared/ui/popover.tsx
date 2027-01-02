@@ -3,7 +3,7 @@ import * as PopoverPrimitive from "@radix-ui/react-popover"
 
 import { useDrawerPortalContainer } from "@/shared/ui/drawer-portal-context"
 import { cn } from "@/shared/lib/utils"
-import { useExclusiveDisclosure } from "@/shared/hooks/useExclusiveDisclosure"
+import { DisclosurePathContext, useExclusiveDisclosure } from "@/shared/hooks/useExclusiveDisclosure"
 import { createAdaptivePressHandlers } from "@/shared/hooks/useMouseDownPress"
 
 const PopoverDisclosureContext = React.createContext<{
@@ -15,10 +15,12 @@ function Popover({
   open, defaultOpen, onOpenChange,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Root>) {
-  const [exclusiveOpen, setOpen] = useExclusiveDisclosure({ open, defaultOpen, onOpenChange })
+  const [exclusiveOpen, setOpen, path] = useExclusiveDisclosure({ open, defaultOpen, onOpenChange })
   return (
     <PopoverDisclosureContext.Provider value={{ open: exclusiveOpen, setOpen }}>
-      <PopoverPrimitive.Root data-slot="popover" open={exclusiveOpen} onOpenChange={setOpen} {...props} />
+      <DisclosurePathContext.Provider value={path}>
+        <PopoverPrimitive.Root data-slot="popover" open={exclusiveOpen} onOpenChange={setOpen} {...props} />
+      </DisclosurePathContext.Provider>
     </PopoverDisclosureContext.Provider>
   )
 }

@@ -113,7 +113,7 @@ export function placeCard(place: SiteMessagePlace, reader: PlaceReader, t: TFunc
         kind: "link",
         icon: InstagramIcon,
         title: t("siteMessage.places.onPlatform", { platform: "Instagram" }),
-        line: `@${schoolInstagramHandle(school)}`,
+        line: `\u2068@${schoolInstagramHandle(school)}\u2069`,
         href: schoolInstagramUrl(school),
         newTab: true,
       };

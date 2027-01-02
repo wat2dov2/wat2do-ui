@@ -61,7 +61,12 @@ export function CampusPicture({ school }: { school: string }) {
           ))}
         </svg>
       ) : null}
-      <span className="absolute end-1.5 bottom-1 text-[9px] leading-none font-medium" style={{ color: kit.label.text }}>{t("events.views.mapCredit")}</span>
+      <span
+        className="absolute end-0 bottom-0 rounded-ss-md px-1.5 py-1 text-[9px] leading-none font-medium"
+        style={{ color: kit.label.text, background: `color-mix(in srgb, ${kit.ground.land} 80%, transparent)` }}
+      >
+        {t("events.views.mapCredit")}
+      </span>
     </div>
   );
 }

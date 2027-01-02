@@ -37,6 +37,8 @@ const card = (page: Page, name: string | RegExp) => conversation(page).getByRole
 const list = (filters: Partial<SiteMessageList>): SiteMessageList => ({
   in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", ...filters,
 });
+/** The events that have free food, more of them than an answer shows. */
+const FREE_FOOD = [1, 5, 9, 13, 17];
 const LONG_CLUB = "Society of Undergraduate Engineers and Computer Scientists for Autonomous Underwater Robotics";
 const ROBOTICS: SiteMessageCards["clubs"] = [
   { club: { ...CLUBS[6]!, verified: false }, next_event: { title: "Open Lab Night", dtstart_utc: EVENTS[0]!.occurrences[0]!.dtstart_utc } },
@@ -147,7 +149,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
       });
 
       test("a visitor sends a message and closes the panel by keyboard", async ({ page, next }) => {
-        await installMocks(page, next, openGates(), () => false);
+        await installMocks(page, next, openGates(), () => false, { freeFood: FREE_FOOD });
         await page.goto(`${BASE}/events`);
         await expect(bubble(page)).toBeVisible();
         await settle(page);
@@ -273,7 +275,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
       test("what an answer names comes as a card", async ({ page, next }) => {
         test.slow();
         const messageAnswer: MessageAnswer = {};
-        await installMocks(page, next, openGates(), () => false, { messageAnswer });
+        await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
         await page.goto(`${BASE}/events`);
         await bubble(page).click();
         for (const { name, question, answer } of ANSWERS) {
@@ -282,6 +284,8 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
           if (name === "map") await conversation(page).getByRole("button", { name: "Where's the map?" }).click();
           else await say(page, question);
           await expect(waiting(page)).toHaveCount(1);
+          // On a phone, its keyboard would cover the answer.
+          if (name === "map" && viewport === SCREENS.desktop) await expect(textBox(page)).toBeFocused();
           await settle(page);
           const line = conversation(page).getByText(name === "map" ? "Where's the map?" : question, { exact: true });
           const before = { panel: await panel(page).boundingBox(), line: await line.boundingBox() };
@@ -289,7 +293,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
           await expect(conversation(page).getByText(answer.reply!)).toBeVisible();
           if (name === "map") await expect(conversation(page).locator("[data-slot=campus-picture][data-ready]")).toBeVisible();
           if (name === "clubs") await expect(card(page, "Show all (140)")).toBeVisible();
-          if (name === "see-all") await expect(card(page, /^Show all \(\d+\)$/)).toBeVisible();
+          if (name === "see-all") await expect(card(page, `Show all (${FREE_FOOD.length})`)).toBeVisible();
           await settle(page);
           expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }, `${name}: nothing moved`).toEqual(before);
           expect(await conversation(page).evaluate(log => log.scrollWidth - log.clientWidth), `${name}: nothing runs off its side`).toBe(0);
@@ -434,7 +438,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
     test("a list opens with the filters and the number its card gives", async ({ page, next }) => {
       await previewing(page);
       const messageAnswer: MessageAnswer = { ...ANSWERS[2]!.answer };
-      await installMocks(page, next, openGates(), () => false, { messageAnswer });
+      await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
       await page.goto(`${BASE}/clubs`);
       for (const [filters, path, results] of [
         [{ free_food: true }, "/events", "events found"],
@@ -602,7 +606,7 @@ test.describe("the cards in Arabic", () => {
     await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: "dark", url: BASE }]);
     await page.addInitScript(key => localStorage.setItem(key, JSON.stringify("ar")), STORAGE_KEYS.LANGUAGE);
     const messageAnswer: MessageAnswer = {};
-    await installMocks(page, next, openGates(), () => false, { messageAnswer });
+    await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
     await page.goto(`${BASE}/events`);
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await settle(page);

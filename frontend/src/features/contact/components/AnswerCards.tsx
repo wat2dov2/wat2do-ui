@@ -29,7 +29,7 @@ function ClubCard({ card: { club, next_event: nextEvent }, onFollow }: { card: S
   const { getSchoolTimezone } = useSchoolDirectory();
   const handle = normalizeInstagramHandle(club.ig);
   const category = club.categories?.[0];
-  const next = nextEvent && `${nextEvent.title} · ${formatOccurrence(nextEvent, getSchoolTimezone(club.school), i18n.language)}`;
+  const next = nextEvent && `\u2068${nextEvent.title}\u2069 · ${formatOccurrence(nextEvent, getSchoolTimezone(club.school), i18n.language)}`;
   return (
     <ItemRow
       variant="card"
@@ -38,7 +38,7 @@ function ClubCard({ card: { club, next_event: nextEvent }, onFollow }: { card: S
       title={<span className="line-clamp-2">{club.club_name}</span>}
       facts={[
         category ? translateCategory(category, t) : handle && `@${handle}`,
-        next && <span className="line-clamp-2">{t("siteMessage.nextEvent", { event: `\u2068${next}\u2069` })}</span>,
+        next && <span className="line-clamp-2">{t("siteMessage.nextEvent", { event: next })}</span>,
       ].filter(Boolean)}
       target={{ href: clubPagePath(club.id), onFollow }}
       actions={handle ? (
