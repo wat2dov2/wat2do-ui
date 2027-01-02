@@ -203,6 +203,50 @@ async function throttleCpu(page: Page) {
   await session.send("Emulation.setCPUThrottlingRate", { rate });
 }
 
+/** A mid-range phone on Lighthouse's BenchmarkIndex, where those reach from 125 to 800. */
+const PHONE_SPEED = 570;
+
+/**
+ * Slows whatever machine runs the test to a phone's speed, and returns by how much. A fixed
+ * slowdown left some of GitHub's machines 1.6 times as fast as others, so the same page
+ * passed or failed by the machine it got (2027-01-01).
+ */
+async function slowToPhone(page: Page) {
+  // Lighthouse's own two loops (`computeBenchmarkIndex`): written another way, they measure another speed.
+  const speed = await page.evaluate(() => {
+    const building = () => {
+      const start = performance.now();
+      let times = 0;
+      while (performance.now() - start < 500) {
+        let text = "";
+        for (let i = 0; i < 10_000; i++) text += "a";
+        if (text.length === 1) throw new Error("never happens, and keeps the work from being optimized away");
+        times++;
+      }
+      return times / 10 / ((performance.now() - start) / 1000);
+    };
+    const copying = () => {
+      const a: number[] = [];
+      const b: number[] = [];
+      for (let i = 0; i < 100_000; i++) a[i] = b[i] = i;
+      const start = performance.now();
+      let times = 0;
+      while (times % 10 !== 0 || performance.now() - start < 500) {
+        const from = times % 2 === 0 ? a : b;
+        const to = times % 2 === 0 ? b : a;
+        for (let i = 0; i < from.length; i++) to[i] = from[i]!;
+        times++;
+      }
+      return times / 10 / ((performance.now() - start) / 1000);
+    };
+    return (building() + copying()) / 2;
+  });
+  const rate = Math.max(1, speed / PHONE_SPEED);
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate });
+  return rate;
+}
+
 /** Where the HTML pauses: right after the top bar's primary navigation. */
 function insideTopBar(html: string) {
   const header = html.indexOf('data-slot="top-nav"');
@@ -690,7 +734,7 @@ for (const list of LONG_LISTS) {
         await page.setViewportSize(viewport);
         await installMocks(page, next, openGates(), () => false, { clubs: MANY_CLUBS });
         // A phone's processor on a phone's screen; a wide window belongs to a computer.
-        if (viewport === VIEWPORTS.mobile) await throttleCpu(page);
+        const slowdown = viewport === VIEWPORTS.mobile ? await slowToPhone(page) : 1;
         await page.addInitScript(OBSERVE_SHIFTS);
         const wholeList = list.asksForRest ? page.waitForResponse(response => new URL(response.url()).pathname === "/api/discovery") : null;
         await page.goto(`${BASE}${list.path}`);
@@ -714,7 +758,7 @@ for (const list of LONG_LISTS) {
           setTimeout(() => resolve(0), 500);
         }));
         console.log(`[long-list] ${list.path} ${viewportName}: ${firstCards.length} cards at first, ${mountedAtStart} when scrolling began, ${await cards.count()} at the end; `
-          + `loading cards on screen ${placeholderMs} of ${scrollMs} ms, CLS ${cls.toFixed(4)}, longest task ${longestTaskMs} ms`);
+          + `loading cards on screen ${placeholderMs} of ${scrollMs} ms, CLS ${cls.toFixed(4)}, longest task ${longestTaskMs} ms, machine slowed ${slowdown.toFixed(1)} times`);
 
         expect(placeholderMs, "time the loading cards were on screen while scrolling").toBe(0);
         await expect(cards).toHaveCount(list.total);
