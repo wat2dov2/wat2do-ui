@@ -11,7 +11,7 @@ use std::time::Duration;
 use regex::Regex;
 use url::Url;
 
-use super::page_image::{USER_AGENT, download_as};
+use super::page_image::{USER_AGENT, download_from, public_hop};
 
 const FETCH_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_BYTES: usize = 500_000;
@@ -19,17 +19,17 @@ const MAX_BYTES: usize = 500_000;
 /// One site's rules for `User-agent: *`.
 #[derive(Debug, Clone, Default)]
 pub struct Rules {
-    /// Whether nothing on the site may be read.
-    closed: bool,
+    /// When nothing on the site may be read: what came in place of its rules.
+    pub closed: Option<String>,
     /// Path patterns, and whether each allows.
     paths: Vec<(String, bool)>,
     pub crawl_delay: Duration,
 }
 
 impl Rules {
-    fn closed() -> Self {
+    fn closed(why: impl Into<String>) -> Self {
         Self {
-            closed: true,
+            closed: Some(why.into()),
             ..Self::default()
         }
     }
@@ -80,7 +80,7 @@ impl Rules {
         let Ok(url) = Url::parse(url) else {
             return false;
         };
-        if self.closed {
+        if self.closed.is_some() {
             return false;
         }
         let target = match url.query() {
@@ -131,24 +131,41 @@ impl Robots {
 
     /// The rules of the site `url` is on.
     pub async fn rules(&mut self, url: &str) -> Rules {
+        self.rules_within(url, public_hop).await
+    }
+
+    /// [`Self::rules`], asked for only where `allowed` lets each hop go.
+    pub async fn rules_within<F, Allowed>(&mut self, url: &str, allowed: F) -> Rules
+    where
+        F: Fn(Url) -> Allowed,
+        Allowed: Future<Output = bool>,
+    {
         let Some(site) = Url::parse(url)
             .ok()
             .map(|url| url.origin().ascii_serialization())
         else {
-            return Rules::closed();
+            return Rules::closed("no address");
         };
         if let Some(rules) = self.sites.get(&site) {
             return rules.clone();
         }
         let address = format!("{site}/robots.txt");
-        let answer = download_as(self.user_agent, &address, FETCH_TIMEOUT, MAX_BYTES).await;
+        let answer = download_from(
+            self.user_agent,
+            &address,
+            None,
+            FETCH_TIMEOUT,
+            MAX_BYTES,
+            allowed,
+        )
+        .await;
         let rules = match answer {
             // A site's own "not found" page served as a success is no robots.txt.
             Ok(body) => Rules::parse(&String::from_utf8_lossy(&body)),
             Err(error) if ["HTTP 404", "HTTP 410"].contains(&error.to_string().as_str()) => {
                 Rules::default()
             }
-            Err(_) => Rules::closed(),
+            Err(error) => Rules::closed(error.to_string()),
         };
         self.sites.insert(site, rules.clone());
         rules
@@ -157,6 +174,8 @@ impl Robots {
 
 #[cfg(test)]
 mod tests {
+    use super::super::page_image::NOT_ALLOWED;
+    use super::super::page_image::download_tests::serve;
     use super::*;
 
     const FILE: &str = "# Everyone\nUser-agent: GPTBot\nDisallow: /\n\nUser-agent: Bingbot\nUser-agent: *\n\
@@ -185,11 +204,26 @@ User-agent: Slurp\nCrawl-delay: 600\nDisallow: /events/";
         assert!(!rules.allows("not an address"));
     }
 
+    #[tokio::test]
+    async fn a_robots_txt_that_is_refused_or_leads_where_we_do_not_go_closes_its_site() {
+        let (refusing, _) = serve(|_| ("403 Forbidden", vec![], vec![])).await;
+        let (leading, _) = serve(|request| match request {
+            "GET /robots.txt" => ("302 Found", vec![("Location", "/closed".into())], vec![]),
+            _ => ("200 OK", vec![], b"User-agent: *".to_vec()),
+        })
+        .await;
+        let allowed = async |hop: Url| hop.path() != "/closed";
+        for (site, why) in [(refusing, "HTTP 403"), (leading, NOT_ALLOWED)] {
+            let rules = Robots::default().rules_within(&site, allowed).await;
+            assert_eq!(rules.closed.as_deref(), Some(why));
+        }
+    }
+
     #[test]
     fn a_site_without_rules_for_everyone_is_open_and_one_that_refuses_is_closed() {
         let page = Rules::parse("<!doctype html><p>Page not found</p>");
         assert!(page.allows("https://campus.example.edu/events"));
         assert_eq!(page.crawl_delay, Duration::ZERO);
-        assert!(!Rules::closed().allows("https://campus.example.edu/events"));
+        assert!(!Rules::closed("HTTP 403").allows("https://campus.example.edu/events"));
     }
 }

@@ -500,8 +500,9 @@ Gone takes two misses in a row at least `confirm_after_hours` apart; only Instag
 Instagram's post embed never tells: a club can turn embedding off on a post that is there, so the post's own page is read (`fetch.rs` `post_page`).
 The post sweep says most of it for free: a post in a profile's grid is there, and a listed one missing from the time the grid covers is asked next (`read_by_sweep`), so about a third of the posts need a request of their own.
 Those go out signed out, one at a time, `posts_per_hour` (past events' `past_posts_per_hour`), and stop with the sweep whenever Instagram refuses.
-Pages elsewhere are asked under our own name, each host `page_delay_seconds` apart or its robots.txt's `Crawl-delay`, never one it leaves out; a Discord invite is asked about at Discord's public API, since its page looks the same for a dead one.
-A Discord message is never asked about: signed out its page is the same for every message, and a deleted one says nothing of what it announced.
+Pages elsewhere are asked under our own name, each host `page_delay_seconds` apart or its robots.txt's `Crawl-delay`, never one it leaves out.
+A site that closed itself to us is never asked, not even at the end of a redirect: those in `hosts_not_asked`, Discord among them because its terms forbid automatic collection, and for `refused_host_days` any host that answers 401, 403, 406 or 451 or with a robot check.
+The watchdog names a host the day it refuses, so that it can be added to `hosts_not_asked`; never ask such a site another way or under another name.
 An open role or an event to come whose post is gone moves to another live post of the same account about it, at once (`follow_repost`) or when the club posts it again (`post_read`); only its link changes.
 Without one the role is closed (`OpenWindow`) and the event leaves every list, email and carousel (`unlisted_event!`).
 The event's own page stays and says that the club took its post down; it is never marked cancelled and nobody is alerted.
