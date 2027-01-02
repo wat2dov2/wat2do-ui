@@ -369,10 +369,8 @@
       "uploading": "포스터를 올리는 중",
       "reading": "포스터를 읽는 중",
       "filled": "이 내용을 채워 두었어요. 확인한 뒤 제출해 주세요.",
-      "title": "제목",
       "date": "날짜",
       "place": "장소",
-      "deadline": "지원 마감",
       "missing": "포스터에 없음",
       "unsure": "{{value}}. 포스터에 없는 내용일 수 있으니 확인해 주세요."
     },
@@ -412,11 +410,13 @@
     "occurrenceRequired": "올바른 날짜와 시간을 하나 이상 입력해 주세요. 종료 시간은 시작 시간보다 늦어야 해요.",
     "locationRequired": "장소를 입력해 주세요",
     "schoolRequired": "학교를 선택해 주세요",
+    "fieldRequired": "이 항목을 입력해 주세요.",
+    "emailNeeded": "올바른 이메일 주소를 입력해 주세요.",
     "pickDate": "날짜를 선택하세요",
     "time": "시간",
     "occurrences": "날짜",
     "startDateTime": "시작 날짜 및 시간",
-    "endDateTime": "종료 날짜 및 시간",
+    "endDateTime": "종료 날짜 및 시간 (선택)",
     "addDate": "날짜 추가",
     "removeDate": "날짜 제거",
     "foodProvided": "음식 제공",
@@ -564,11 +564,11 @@
           "label": "가게 위치 또는 주소"
         },
         "website": {
-          "label": "웹사이트 또는 소셜 미디어 링크 (선택)",
+          "label": "웹사이트 또는 소셜 미디어 링크",
           "hint": "https:// 또는 http:// 형식으로 시작하는 전체 링크를 입력해 주세요."
         },
         "discount": {
-          "label": "Wat2Do 사용자 할인 (선택)",
+          "label": "Wat2Do 사용자 할인",
           "hint": "예: 10% 할인. 이용 방법과 조건을 알려주세요."
         },
         "reasonForSupport": {
@@ -594,8 +594,6 @@
       "sendAnother": "다른 가게 추천하기",
       "error": "추천을 보내지 못했어요. 입력한 내용은 여기에 남아 있으니 다시 시도해 주세요.",
       "validation": {
-        "required": "이 항목을 입력해 주세요.",
-        "email": "올바른 이메일 주소를 입력해 주세요.",
         "website": "올바른 http:// 또는 https:// 링크를 입력해 주세요.",
         "tooLong": "{{maximum}}자 이내로 입력해 주세요.",
         "messageTooLong": "추천 내용이 너무 길어요. 답변을 줄여 주세요."

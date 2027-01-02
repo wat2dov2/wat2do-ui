@@ -7,6 +7,7 @@
     "searchPlaceholder": "搜索职位、技能或地点...",
     "clearSearch": "清除职位搜索",
     "filterByType": "按职位类型筛选",
+    "typeLabel": "职位类型",
     "openDetails": "查看 {{title}} 职位详情",
     "drawerDescription": "{{club}} 的 {{title}} 职位详情",
     "deadlineLabel": "申请截止日期",
@@ -57,10 +58,8 @@
       "requirements": "每行填写一项要求，例如：\n乐于团队合作\n能够参加每周例会"
     },
     "uploadImage": "上传职位海报",
-    "processingImage": "正在处理职位图片",
     "imageParseFailed": "图片读取失败",
     "imageParseFailedDescription": "我们无法从图片中读取职位信息。",
-    "imageExtracted": "已成功提取职位信息。",
     "saved": {
       "save": "收藏",
       "saved": "已收藏",

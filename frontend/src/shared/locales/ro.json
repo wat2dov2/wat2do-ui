@@ -385,10 +385,8 @@
       "uploading": "Se încarcă afișul",
       "reading": "Citim afișul",
       "filled": "Am completat noi câmpurile astea. Verifică-le, apoi trimite.",
-      "title": "Titlu",
       "date": "Dată",
       "place": "Loc",
-      "deadline": "Deadline",
       "missing": "Nu apare pe afiș",
       "unsure": "{{value}}. Verifică, poate că afișul nu spune asta."
     },
@@ -428,11 +426,13 @@
     "occurrenceRequired": "Pune cel puțin o dată și o oră valide. Sfârșitul trebuie să fie după început.",
     "locationRequired": "Scrie locul",
     "schoolRequired": "Alege o universitate",
+    "fieldRequired": "Completează acest câmp.",
+    "emailNeeded": "Scrie o adresă de e-mail validă.",
     "pickDate": "Alege o dată",
     "time": "Oră",
     "occurrences": "Date",
     "startDateTime": "Data și ora de început",
-    "endDateTime": "Data și ora de sfârșit",
+    "endDateTime": "Data și ora de sfârșit (opțional)",
     "addDate": "Adaugă o dată",
     "removeDate": "Scoate data",
     "foodProvided": "Cu mâncare",
@@ -582,11 +582,11 @@
           "label": "Locul sau adresa afacerii"
         },
         "website": {
-          "label": "Site sau link de social media (opțional)",
+          "label": "Site sau link de social media",
           "hint": "Pune https:// sau http:// la începutul linkului."
         },
         "discount": {
-          "label": "Reducere pentru cei de pe wat2do (opțional)",
+          "label": "Reducere pentru cei de pe wat2do",
           "hint": "De exemplu, 10% reducere. Spune cum se folosește și ce condiții are."
         },
         "reasonForSupport": {
@@ -612,8 +612,6 @@
       "sendAnother": "Propune altă afacere",
       "error": "Nu am putut trimite propunerea. Răspunsurile tale sunt salvate aici, ca să poți încerca din nou.",
       "validation": {
-        "required": "Completează acest câmp.",
-        "email": "Scrie o adresă de e-mail validă.",
         "website": "Pune un link http:// sau https:// valid.",
         "tooLong": "Numărul maxim de caractere: {{maximum}}.",
         "messageTooLong": "Propunerea ta e prea lungă. Scurtează răspunsurile."

@@ -18,8 +18,6 @@
     "submitEventForReview": "Gửi sự kiện để xem xét",
     "submitForReview": "Gửi để xem xét",
     "uploadEventFlyer": "Tải lên poster sự kiện",
-    "processingEventImage": "Đang xử lý hình ảnh sự kiện",
-    "flyerExtracted": "Đã đọc xong thông tin trên poster.",
     "flyerParseFailed": "Không đọc được poster",
     "flyerParseFailedDescription": "Chúng tôi không đọc được thông tin sự kiện từ poster.",
     "updateEvent": "Cập nhật sự kiện",

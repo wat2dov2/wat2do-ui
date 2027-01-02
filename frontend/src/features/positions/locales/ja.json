@@ -7,6 +7,7 @@
     "searchPlaceholder": "役割、スキル、場所で検索...",
     "clearSearch": "ポジションの検索をクリア",
     "filterByType": "ポジションを種類で絞り込む",
+    "typeLabel": "ポジションの種類",
     "openDetails": "「{{title}}」の詳細を見る",
     "drawerDescription": "{{club}}のポジション「{{title}}」の詳細",
     "deadlineLabel": "応募締切",
@@ -57,10 +58,8 @@
     "published": "ポジションを追加しました。",
     "submissions": "投稿されたポジション",
     "uploadImage": "募集ポスターをアップロード",
-    "processingImage": "募集の画像を処理中",
     "imageParseFailed": "画像を読み込めませんでした",
     "imageParseFailedDescription": "画像からポジションの情報を読み込めませんでした。",
-    "imageExtracted": "画像からポジションの情報を入力しました。",
     "saved": {
       "save": "保存",
       "saved": "保存済み",

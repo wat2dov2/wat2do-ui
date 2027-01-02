@@ -59,6 +59,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/EventFormDataResponse"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPosterEvent"
+                }
               }
             }
           },
@@ -72,7 +77,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Answers with the form, or, for a page that accepts text/event-stream, with each detail as it is read."
       }
     },
     "/ai/parse-position-image": {
@@ -113,6 +119,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/PositionImageResponse"
                 }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionPosterEvent"
+                }
               }
             }
           },
@@ -126,7 +137,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Answers with the form, or, for a page that accepts text/event-stream, with each detail as it is read."
       }
     },
     "/auth/google": {
@@ -13802,6 +13814,18 @@
             "title": "Title",
             "default": ""
           },
+          "club_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Id",
+            "description": "The school's club the poster names, when one has that name."
+          },
           "description": {
             "type": "string",
             "title": "Description",
@@ -13861,7 +13885,8 @@
           "dtstart_local": {
             "type": "string",
             "title": "Dtstart Local",
-            "default": ""
+            "default": "",
+            "description": "At midnight when the poster prints no hour."
           },
           "dtend_local": {
             "type": "string",
@@ -13871,6 +13896,90 @@
         },
         "type": "object",
         "title": "EventFormOccurrenceResponse"
+      },
+      "EventPosterEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "form"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reading"
+                ]
+              },
+              "form": {
+                "$ref": "#/components/schemas/EventFormDataResponse"
+              }
+            },
+            "description": "The form with everything read so far."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "form"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "read"
+                ]
+              },
+              "form": {
+                "$ref": "#/components/schemas/EventFormDataResponse"
+              }
+            },
+            "description": "The form with everything the poster says."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "url"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "stored"
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Always the last one after `read`: where the poster is stored, or null when the page has to upload it itself."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "failed"
+                ]
+              }
+            },
+            "description": "Always the last one: nothing could be read."
+          }
+        ],
+        "description": "What a page is told while its poster is read."
       },
       "EventPublicResponse": {
         "properties": {
@@ -19078,6 +19187,18 @@
             "minLength": 1,
             "title": "Title"
           },
+          "club_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Club Id",
+            "description": "The school's club the poster names, when one has that name."
+          },
           "description": {
             "type": "string",
             "maxLength": 4000,
@@ -19208,6 +19329,90 @@
           "position_type"
         ],
         "title": "PositionImageResponse"
+      },
+      "PositionPosterEvent": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "form"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reading"
+                ]
+              },
+              "form": {
+                "$ref": "#/components/schemas/PositionImageResponse"
+              }
+            },
+            "description": "The form with everything read so far."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "form"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "read"
+                ]
+              },
+              "form": {
+                "$ref": "#/components/schemas/PositionImageResponse"
+              }
+            },
+            "description": "The form with everything the poster says."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type",
+              "url"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "stored"
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "Always the last one after `read`: where the poster is stored, or null when the page has to upload it itself."
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "failed"
+                ]
+              }
+            },
+            "description": "Always the last one: nothing could be read."
+          }
+        ],
+        "description": "What a page is told while its poster is read."
       },
       "PositionResponse": {
         "type": "object",

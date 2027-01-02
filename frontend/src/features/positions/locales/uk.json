@@ -13,6 +13,7 @@
     "searchPlaceholder": "Роль, навичка або місце...",
     "clearSearch": "Очистити пошук вакансій",
     "filterByType": "Фільтрувати за типом вакансії",
+    "typeLabel": "Тип вакансії",
     "openDetails": "Переглянути вакансію «{{title}}»",
     "drawerDescription": "Подробиці вакансії «{{title}}» у клубі {{club}}",
     "deadlineLabel": "Дедлайн подання заявок",
@@ -63,10 +64,8 @@
     "published": "Вакансію додано.",
     "submissions": "Надіслані вакансії",
     "uploadImage": "Завантажити постер вакансії",
-    "processingImage": "Обробляємо зображення вакансії",
     "imageParseFailed": "Не вдалося прочитати зображення",
     "imageParseFailedDescription": "Нам не вдалося прочитати подробиці вакансії на зображенні.",
-    "imageExtracted": "Подробиці вакансії зчитано із зображення.",
     "saved": {
       "save": "Зберегти",
       "saved": "Збережено",

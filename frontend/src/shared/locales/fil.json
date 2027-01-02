@@ -377,10 +377,8 @@
       "uploading": "Ina-upload ang poster",
       "reading": "Binabasa ang poster",
       "filled": "Pinunan namin ang mga ito. Tingnan muna, saka i-submit.",
-      "title": "Title",
       "date": "Petsa",
       "place": "Lugar",
-      "deadline": "Deadline",
       "missing": "Wala sa poster",
       "unsure": "{{value}}. Suriin ito, baka wala ito sa poster."
     },
@@ -420,11 +418,13 @@
     "occurrenceRequired": "Maglagay ng kahit isang wastong petsa at oras. Dapat mas huli ang pagtatapos kaysa sa simula.",
     "locationRequired": "Kailangan ang lugar",
     "schoolRequired": "Kailangan ang school",
+    "fieldRequired": "Pakisagutan ang bahaging ito.",
+    "emailNeeded": "Maglagay ng wastong email address.",
     "pickDate": "Pumili ng petsa",
     "time": "Oras",
     "occurrences": "Mga Petsa",
     "startDateTime": "Petsa at oras ng pagsisimula",
-    "endDateTime": "Petsa at oras ng pagtatapos",
+    "endDateTime": "Petsa at oras ng pagtatapos (opsyonal)",
     "addDate": "Magdagdag ng petsa",
     "removeDate": "Alisin ang petsa",
     "foodProvided": "Pagkain",
@@ -573,11 +573,11 @@
           "label": "Lokasyon o address ng negosyo"
         },
         "website": {
-          "label": "Website o link sa social media (opsyonal)",
+          "label": "Website o link sa social media",
           "hint": "Ilagay ang https:// o http:// sa simula ng kumpletong link."
         },
         "discount": {
-          "label": "Discount para sa mga user ng wat2do (opsyonal)",
+          "label": "Discount para sa mga user ng wat2do",
           "hint": "Halimbawa, 10% off. Isama kung paano ito makukuha at ang mga kondisyon."
         },
         "reasonForSupport": {
@@ -603,8 +603,6 @@
       "sendAnother": "Magmungkahi ng ibang negosyo",
       "error": "Hindi namin maipadala ang iyong mungkahi. Nananatili rito ang iyong mga sagot para makasubok kang muli.",
       "validation": {
-        "required": "Pakisagutan ang bahaging ito.",
-        "email": "Maglagay ng wastong email address.",
         "website": "Maglagay ng wastong link na may http:// o https:// sa simula.",
         "tooLong": "Gumamit ng {{maximum}} character o mas kaunti.",
         "messageTooLong": "Masyadong mahaba ang iyong mungkahi. Pakipaikli ang iyong mga sagot."

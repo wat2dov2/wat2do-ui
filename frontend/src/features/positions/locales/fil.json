@@ -5,6 +5,7 @@
     "searchPlaceholder": "Maghanap ng role, skill o lugar...",
     "clearSearch": "I-clear ang paghahanap ng posisyon",
     "filterByType": "I-filter ang mga posisyon ayon sa uri",
+    "typeLabel": "Uri ng posisyon",
     "openDetails": "Tingnan ang mga detalye ng posisyong {{title}}",
     "drawerDescription": "Mga detalye ng posisyong {{title}} sa {{club}}",
     "deadlineLabel": "Deadline ng application",
@@ -59,10 +60,8 @@
       "requirements": "Isang requirement bawat linya, halimbawa:\nKomportableng magtrabaho sa team\nPuwede sa lingguhang meeting"
     },
     "uploadImage": "Mag-upload ng Poster ng Posisyon",
-    "processingImage": "Pinoproseso ang larawan ng posisyon",
     "imageParseFailed": "Hindi nabasa ang larawan",
     "imageParseFailedDescription": "Hindi namin nabasa ang mga detalye ng posisyon mula sa larawan.",
-    "imageExtracted": "Nakuha ang mga detalye ng posisyon.",
     "saved": {
       "save": "I-save",
       "saved": "Naka-save",

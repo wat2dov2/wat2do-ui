@@ -18,8 +18,6 @@
     "submitEventForReview": "Prześlij wydarzenie do zatwierdzenia",
     "submitForReview": "Prześlij do zatwierdzenia",
     "uploadEventFlyer": "Prześlij plakat wydarzenia",
-    "processingEventImage": "Przetwarzanie obrazu wydarzenia",
-    "flyerExtracted": "Odczytaliśmy szczegóły z plakatu.",
     "flyerParseFailed": "Nie udało się odczytać plakatu",
     "flyerParseFailedDescription": "Nie udało się odczytać szczegółów wydarzenia z plakatu.",
     "updateEvent": "Aktualizuj wydarzenie",

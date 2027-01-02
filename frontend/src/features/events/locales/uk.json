@@ -18,8 +18,6 @@
     "submitEventForReview": "Надіслати подію на перевірку",
     "submitForReview": "Надіслати на перевірку",
     "uploadEventFlyer": "Завантажити постер події",
-    "processingEventImage": "Обробляємо зображення події",
-    "flyerExtracted": "Дані з постера зчитано.",
     "flyerParseFailed": "Не вдалося розпізнати постер",
     "flyerParseFailedDescription": "Ми не змогли прочитати деталі події на постері.",
     "updateEvent": "Оновити подію",

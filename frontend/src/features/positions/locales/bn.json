@@ -9,6 +9,7 @@
     "searchPlaceholder": "পদ, স্কিল বা জায়গা দিয়ে সার্চ করো...",
     "clearSearch": "পদের সার্চ মুছে দাও",
     "filterByType": "ধরন দিয়ে পদ ফিল্টার করো",
+    "typeLabel": "পদের ধরন",
     "openDetails": "{{title}} পদের বিস্তারিত দেখো",
     "drawerDescription": "{{club}}-এ {{title}} পদের বিস্তারিত",
     "deadlineLabel": "আবেদনের ডেডলাইন",
@@ -59,10 +60,8 @@
     "published": "পদ যোগ হয়েছে।",
     "submissions": "জমা দেওয়া পদ",
     "uploadImage": "পদের পোস্টার আপলোড করো",
-    "processingImage": "পদের ছবি প্রসেস হচ্ছে",
     "imageParseFailed": "ছবিটা পড়া যায়নি",
     "imageParseFailedDescription": "ছবি থেকে পদের তথ্য পড়তে পারিনি।",
-    "imageExtracted": "ছবি থেকে পদের তথ্য নেওয়া হয়েছে।",
     "saved": {
       "save": "সেভ করো",
       "saved": "সেভ করা",

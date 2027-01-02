@@ -127,6 +127,14 @@ pub struct SiteMessages {
     pub ai: SiteMessagesAi,
 }
 
+/// `controlbox/poster_reading.json`: how the model reads the posters of the submit forms.
+#[derive(Debug, Deserialize)]
+pub struct PosterReading {
+    pub reasoning_effort: String,
+    pub service_tier: String,
+    pub answer_timeout_seconds: u64,
+}
+
 /// What a browser computes before it sends a message: a counter between the
 /// two bounds, each try costing `iterations` rounds of PBKDF2.
 #[derive(Debug, Deserialize)]
@@ -1297,6 +1305,12 @@ pub static SITE_MESSAGES: LazyLock<SiteMessages> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/site_messages.json"),
     )
 });
+pub static POSTER_READING: LazyLock<PosterReading> = LazyLock::new(|| {
+    parse(
+        "poster_reading",
+        include_str!("../../backend/controlbox/poster_reading.json"),
+    )
+});
 pub static DATABASE: LazyLock<Database> = LazyLock::new(|| {
     parse(
         "database",
@@ -1749,6 +1763,7 @@ mod tests {
         assert!(SITE_MESSAGES.maximum_body_length > 0);
         assert!(SITE_MESSAGES.ai.prices().output > 0.0);
         assert!(SITE_MESSAGES.ai.credit.stop_with_dollars_left < SITE_MESSAGES.ai.credit.dollars);
+        assert!(POSTER_READING.answer_timeout_seconds > 0);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);

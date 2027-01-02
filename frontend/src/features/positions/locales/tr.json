@@ -9,6 +9,7 @@
     "searchPlaceholder": "Rol, beceri ya da yer ara…",
     "clearSearch": "Pozisyon aramasını temizle",
     "filterByType": "Pozisyonları türüne göre filtrele",
+    "typeLabel": "Pozisyon türü",
     "openDetails": "{{title}} pozisyonunun ayrıntılarını gör",
     "drawerDescription": "{{title}} pozisyonunun ayrıntıları, kulüp: {{club}}",
     "deadlineLabel": "Son başvuru tarihi",
@@ -59,10 +60,8 @@
     "published": "Pozisyon eklendi.",
     "submissions": "Gönderilen pozisyonlar",
     "uploadImage": "Pozisyon afişini yükle",
-    "processingImage": "Pozisyon görseli işleniyor",
     "imageParseFailed": "Görsel okunamadı",
     "imageParseFailedDescription": "Görseldeki pozisyon bilgilerini okuyamadık.",
-    "imageExtracted": "Pozisyon bilgilerini görselden aldık.",
     "saved": {
       "save": "Kaydet",
       "saved": "Kaydedildi",

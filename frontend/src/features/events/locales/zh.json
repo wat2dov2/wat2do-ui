@@ -18,8 +18,6 @@
     "submitEventForReview": "提交活动以供审核",
     "submitForReview": "提交审核",
     "uploadEventFlyer": "上传活动海报",
-    "processingEventImage": "正在处理活动图片",
-    "flyerExtracted": "已成功提取海报详情。",
     "flyerParseFailed": "海报解析失败",
     "flyerParseFailedDescription": "无法从海报中读取活动详情。",
     "updateEvent": "更新活动",

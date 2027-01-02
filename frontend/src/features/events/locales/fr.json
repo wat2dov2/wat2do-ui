@@ -18,8 +18,6 @@
     "submitEventForReview": "Soumettre l'événement pour vérification",
     "submitForReview": "Soumettre pour vérification",
     "uploadEventFlyer": "Téléverser l'affiche de l'événement",
-    "processingEventImage": "Traitement de l'image de l'événement",
-    "flyerExtracted": "Nous avons rempli les détails à partir de l'affiche.",
     "flyerParseFailed": "Impossible de lire l'affiche",
     "flyerParseFailedDescription": "Nous n'avons pas pu lire les détails de l'événement sur l'affiche.",
     "updateEvent": "Mettre à jour l'événement",

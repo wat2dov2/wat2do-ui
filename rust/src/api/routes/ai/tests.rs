@@ -1,10 +1,6 @@
-//! The image parsing routes (`backend/tests/routers/test_ai.py`,
-//! `tests/services/scraper/test_extractor.py`): the prompt the Python
-//! extractor renders, every model answer in `testdata/extractions.json` read
-//! to the same event form or position, and the routes' checks before any
-//! database read.
+//! The image parsing routes: what the forms take from the model's lines, the
+//! prompts, and the routes' checks before any database read.
 
-use std::sync::Mutex;
 use std::time::Duration;
 
 use axum::body::Body as HttpBody;
@@ -15,36 +11,184 @@ use serde_json::{Value, json};
 use tower::ServiceExt;
 
 use super::extractor::*;
+use super::{PosterEvent, accepts_events};
 use crate::api::client_ip::Peer;
-use crate::api::messages::{EVENT_IMAGE_NO_EVENT, POSITION_IMAGE_NO_POSITION};
 use crate::api::{AppState, router};
 use crate::schools::School;
 use crate::settings::{Settings, test_settings};
+use crate::time_zones::Tz;
 
-/// A model that answers `answer` and remembers what it was asked.
-struct Fake {
-    answer: Option<String>,
-    asked: Mutex<Vec<(String, String, Vec<String>)>>,
+/// The form after `lines`, as the page gets it, and the clubs they named.
+fn read<F: Form>(lines: &[&str]) -> (Value, Vec<String>) {
+    let mut form = F::default();
+    let clubs = lines
+        .iter()
+        .filter_map(|line| form.take_line(line, Tz::AMERICA_TORONTO))
+        .collect();
+    (serde_json::to_value(&form).unwrap(), clubs)
 }
 
-impl Fake {
-    fn new(answer: Option<&str>) -> Self {
-        Self {
-            answer: answer.map(str::to_owned),
-            asked: Mutex::new(Vec::new()),
-        }
-    }
+fn occurrences(dates: Value) -> Value {
+    let line = json!({ "dates": dates }).to_string();
+    read::<EventForm>(&[&line]).0["occurrences"].clone()
 }
 
-impl Completion for Fake {
-    async fn complete(&self, system: &str, prompt: &str, image_urls: &[String]) -> Option<String> {
-        self.asked.lock().unwrap().push((
-            system.to_owned(),
-            prompt.to_owned(),
-            image_urls.to_vec(),
-        ));
-        self.answer.clone()
+#[test]
+fn an_events_form_fills_in_line_by_line() {
+    let (form, clubs) = read::<EventForm>(&[
+        "{\"title\": \" Winter Kickoff Social \"}\n",
+        r#"{"club": "UW Board Games Club"}"#,
+        r#"{"dates": [{"start": "2027-01-14T18:00", "end": "2027-01-14T20:00"}]}"#,
+        r#"{"location": "SLC Great Hall"}"#,
+        r#"{"price": 5.5}"#,
+        r#"{"registration": true}"#,
+        r#"{"food": ["Pizza", "", "Pizza", "Hot chocolate"]}"#,
+        r#"{"category": "Games & Recreation"}"#,
+        r#"{"description": "Board games and snacks."}"#,
+    ]);
+    assert_eq!(
+        form,
+        json!({
+            "title": "Winter Kickoff Social",
+            "description": "Board games and snacks.",
+            "occurrences": [{"dtstart_local": "2027-01-14T18:00", "dtend_local": "2027-01-14T20:00"}],
+            "location": "SLC Great Hall",
+            "category": "Games & Recreation",
+            "price": 5.5,
+            "food": ["Pizza", "Hot chocolate"],
+            "registration": true,
+            "source_image_url": null,
+        })
+    );
+    assert_eq!(clubs, ["UW Board Games Club"]);
+}
+
+#[test]
+fn a_detail_the_form_cannot_hold_stays_empty_and_the_others_count() {
+    let empty = read::<EventForm>(&[]).0;
+    for nothing in [
+        "```json",
+        "",
+        "null",
+        "[1]",
+        r#"{"title": 5}"#,
+        r#"{"title": "  "}"#,
+        r#"{"club": ""}"#,
+        r#"{"price": null, "registration": "maybe", "food": "Pizza"}"#,
+        r#"{"price": -3, "category": "Parties", "dates": "soon"}"#,
+        r#"{"event": false}"#,
+    ] {
+        assert_eq!(
+            read::<EventForm>(&[nothing]),
+            (empty.clone(), vec![]),
+            "{nothing}"
+        );
     }
+    let (form, _) = read::<EventForm>(&[r#"{"title": "Gala", "price": "ten", "location": "SLC"}"#]);
+    assert_eq!(
+        (&form["title"], &form["location"]),
+        (&json!("Gala"), &json!("SLC"))
+    );
+    assert_eq!(form["price"], json!(0.0));
+}
+
+#[test]
+fn dates_stay_as_the_poster_prints_them() {
+    let one = |start: &str, end: &str| json!([{"dtstart_local": start, "dtend_local": end}]);
+    // Without an hour the day starts at midnight, as an event without one is stored.
+    assert_eq!(
+        occurrences(json!([{"start": "2027-01-29", "end": null}])),
+        one("2027-01-29T00:00", "")
+    );
+    assert_eq!(
+        occurrences(json!([{"start": "2027-01-29", "end": "2027-01-29"}])),
+        one("2027-01-29T00:00", "")
+    );
+    // A trip of several days lasts to the end of its last one.
+    assert_eq!(
+        occurrences(json!([{"start": "2027-01-29", "end": "2027-01-31"}])),
+        one("2027-01-29T00:00", "2027-01-31T23:59")
+    );
+    assert_eq!(
+        occurrences(json!([{"start": "2027-01-29T22:00", "end": "2027-01-30T02:00"}])),
+        one("2027-01-29T22:00", "2027-01-30T02:00")
+    );
+    // An end before its start is no end.
+    assert_eq!(
+        occurrences(json!([{"start": "2027-01-29T22:00", "end": "2027-01-29T02:00"}])),
+        one("2027-01-29T22:00", "")
+    );
+    // In order, each once, without what is no date.
+    assert_eq!(
+        occurrences(json!([
+            {"start": "2027-02-05T19:00"}, {"start": "TBA"}, {}, "2027-02-06",
+            {"start": "2027-01-29T19:00:00"}, {"start": "2027-02-05T19:00"},
+        ])),
+        json!([
+            {"dtstart_local": "2027-01-29T19:00", "dtend_local": ""},
+            {"dtstart_local": "2027-02-05T19:00", "dtend_local": ""},
+        ])
+    );
+}
+
+#[test]
+fn a_positions_form_fills_in_line_by_line() {
+    let (form, clubs) = read::<PositionForm>(&[
+        r#"{"title": "Events Lead"}"#,
+        r#"{"club": "UW Board Games Club"}"#,
+        r#"{"deadline": "2027-01-29T23:59"}"#,
+        r#"{"position_type": "executive"}"#,
+        r#"{"is_paid": false}"#,
+        r#"{"commitment": "3 hours a week"}"#,
+        r#"{"contact_email": "hi@example.com"}"#,
+        r#"{"requirements": ["Free on Thursdays", "Free on Thursdays"]}"#,
+        r#"{"description": "Plan our events."}"#,
+    ]);
+    assert_eq!(
+        form,
+        json!({
+            "title": "Events Lead",
+            "description": "Plan our events.",
+            "position_type": "executive",
+            "requirements": ["Free on Thursdays"],
+            "commitment": "3 hours a week",
+            "compensation": null,
+            "is_paid": false,
+            "location": null,
+            "contact_email": "hi@example.com",
+            "deadline_date": "2027-01-29",
+            "deadline_at": "2027-01-29T23:59:00-05:00",
+            "source_image_url": null,
+        })
+    );
+    assert_eq!(clubs, ["UW Board Games Club"]);
+
+    let (form, _) = read::<PositionForm>(&[
+        r#"{"deadline": "2027-07-01", "position_type": "boss", "contact_email": "DM us"}"#,
+    ]);
+    assert_eq!(form["deadline_date"], "2027-07-01");
+    assert_eq!(form["deadline_at"], Value::Null);
+    assert_eq!(form["position_type"], "general");
+    assert_eq!(form["contact_email"], Value::Null);
+}
+
+#[test]
+fn a_long_detail_is_cut_to_what_the_position_form_holds() {
+    use crate::constants::*;
+    let long = "é".repeat(5000);
+    let many: Vec<String> = (0..20).map(|n| format!("{n} {long}")).collect();
+    let line = json!({"title": long, "description": long, "location": long, "requirements": many});
+    let (form, _) = read::<PositionForm>(&[&line.to_string()]);
+    let length = |value: &Value| value.as_str().unwrap().chars().count();
+    assert_eq!(length(&form["title"]), MAX_POSITION_TITLE_LENGTH);
+    assert_eq!(
+        length(&form["description"]),
+        MAX_POSITION_DESCRIPTION_LENGTH as usize
+    );
+    assert_eq!(length(&form["location"]), MAX_POSITION_DETAIL_LENGTH);
+    let requirements = form["requirements"].as_array().unwrap();
+    assert_eq!(requirements.len(), MAX_POSITION_REQUIREMENT_COUNT);
+    assert_eq!(length(&requirements[0]), MAX_POSITION_REQUIREMENT_LENGTH);
 }
 
 fn waterloo() -> School {
@@ -60,167 +204,60 @@ fn waterloo() -> School {
 }
 
 #[test]
-fn prompts_render_like_the_python_extractor() {
-    let fixtures: Vec<Value> = serde_json::from_str(include_str!("testdata/prompts.json")).unwrap();
-    for fixture in &fixtures {
-        let inputs = &fixture["inputs"];
-        let text = |name: &str| inputs[name].as_str().unwrap();
-        let prompt = build_prompt(&PromptInputs {
-            caption: inputs["caption_text"].as_str(),
-            image_count: inputs["image_urls"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .filter(|url| url.as_str() != Some(""))
-                .count(),
-            school: text("school"),
-            local_tz_key: text("local_tz_key"),
-            current_date: text("current_date"),
-            current_day: text("current_day"),
-            post_date: text("post_date"),
-            post_day: text("post_day"),
-            post_time: text("post_time"),
-            semester_line: text("semester_line"),
-        })
-        .unwrap();
-        assert_eq!(prompt, fixture["prompt"].as_str().unwrap());
+fn a_prompt_says_where_and_when_the_poster_was_sent_in() {
+    let at = |now: &str| now.parse::<DateTime<Utc>>().unwrap();
+    let event = prompt::<EventForm>(&waterloo(), at("2026-12-22T03:30:00Z")).unwrap();
+    assert!(!event.contains("{{"), "{event}");
+    // The evening before in Waterloo, in its last week of the semester.
+    for said in [
+        "University of Waterloo",
+        "Monday, 2026-12-21, 22:30",
+        "America/Toronto",
+        "The semester runs from 2026-09-01 to 2026-12-22.",
+        "December 7 to December 31 is 2026, January 1 to December 6 is 2027.",
+        "Games & Recreation",
+    ] {
+        assert!(event.contains(said), "{said}: {event}");
     }
-    assert_eq!(fixtures.len(), 2);
+    let later = prompt::<EventForm>(&waterloo(), at("2027-01-15T12:00:00Z")).unwrap();
+    assert!(!later.contains("The semester runs"), "{later}");
+    assert!(later.contains("the date is in 2027."), "{later}");
+    let position = prompt::<PositionForm>(&waterloo(), at("2026-12-22T03:30:00Z")).unwrap();
+    assert!(!position.contains("{{"), "{position}");
 }
 
-fn event_outcome(content: &Result<PostContent, ExtractionFailed>, now: DateTime<Utc>) -> Value {
-    let Ok(content) = content else {
-        return json!({"error": "failed"});
-    };
-    match content
-        .events
-        .first()
-        .and_then(|event| event_form(event, "America/Toronto", now))
-    {
-        None => json!({"error": EVENT_IMAGE_NO_EVENT}),
-        Some(form) => json!({
-            "title": form.title,
-            "description": form.description,
-            "occurrences": form.occurrences,
-            "location": form.location,
-            "category": form.category,
-            "price": form.price,
-            "food": form.food,
-            "registration": form.registration,
+#[test]
+fn a_page_is_told_the_form_so_far_then_where_the_poster_is() {
+    let told = |event: PosterEvent<'_, EventForm>| serde_json::to_value(event).unwrap();
+    let mut form = EventForm::default();
+    form.take_line(r#"{"title": "Gala"}"#, Tz::UTC);
+    form.set_club(7);
+    let reading = told(PosterEvent::Reading { form: &form });
+    assert_eq!(reading["type"], "reading");
+    assert_eq!(reading["form"]["title"], "Gala");
+    assert_eq!(reading["form"]["club_id"], 7);
+    assert_eq!(told(PosterEvent::Read { form: &form })["type"], "read");
+    assert_eq!(
+        told(PosterEvent::Stored {
+            url: Some("https://x/a.jpg")
         }),
-    }
+        json!({"type": "stored", "url": "https://x/a.jpg"})
+    );
+    assert_eq!(told(PosterEvent::Failed), json!({"type": "failed"}));
 }
 
-fn position_outcome(content: &Result<PostContent, ExtractionFailed>) -> Value {
-    let Ok(content) = content else {
-        return json!({"error": "failed"});
-    };
-    match content.positions.first() {
-        None => json!({"error": POSITION_IMAGE_NO_POSITION}),
-        Some(position) => json!({
-            "title": position.title,
-            "description": position.description,
-            "position_type": position.position_type,
-            "requirements": position.requirements,
-            "commitment": position.commitment,
-            "compensation": position.compensation,
-            "is_paid": position.is_paid,
-            "location": position.location,
-            "contact_email": position.contact_email,
-            "deadline_date": position.deadline_date.map(|date| date.format("%Y-%m-%d").to_string()),
-            "deadline_at": position.deadline_at,
-        }),
-    }
-}
-
-#[tokio::test]
-async fn model_answers_read_like_python() {
-    let corpus: Value = serde_json::from_str(include_str!("testdata/extractions.json")).unwrap();
-    let now: DateTime<Utc> = corpus["now"].as_str().unwrap().parse().unwrap();
-    let urls = vec!["data:image/png;base64,aW1n".to_owned()];
-    let cases = corpus["cases"].as_array().unwrap();
-    for (index, case) in cases.iter().enumerate() {
-        let answer = case["answer"].as_str().unwrap();
-        let model = Fake::new(Some(answer));
-        let content = extract_post_content(&waterloo(), &urls, now, &model).await;
-        assert_eq!(event_outcome(&content, now), case["event"], "{answer}");
-        assert_eq!(position_outcome(&content), case["position"], "{answer}");
-        if index == 0 {
-            // The prompt the Python extractor sent for the same poster and time.
-            let asked = model.asked.lock().unwrap()[0].clone();
-            assert_eq!(asked.0, corpus["system"].as_str().unwrap());
-            assert_eq!(asked.1, corpus["prompt"].as_str().unwrap());
-            assert_eq!(json!(asked.2), corpus["urls"]);
+#[test]
+fn only_a_page_that_asks_for_events_gets_them() {
+    let asked = |accept: Option<&str>| {
+        let mut headers = header::HeaderMap::new();
+        if let Some(accept) = accept {
+            headers.insert(header::ACCEPT, accept.parse().unwrap());
         }
-    }
-    assert!(cases.len() > 70);
-}
-
-#[tokio::test]
-async fn a_failed_call_is_a_failed_extraction() {
-    // test_extraction_failure_is_distinct_from_a_valid_non_event
-    let now = Utc::now();
-    let failed = Fake::new(None);
-    assert_eq!(
-        extract_post_content(&waterloo(), &["x".to_owned()], now, &failed).await,
-        Err(ExtractionFailed)
-    );
-    // test_extraction_of_a_valid_non_event_is_empty
-    let other = Fake::new(Some(
-        r#"{"content_type": "other", "events": [], "positions": []}"#,
-    ));
-    assert_eq!(
-        extract_post_content(&waterloo(), &["x".to_owned()], now, &other).await,
-        Ok(PostContent::default())
-    );
-    // Blank image URLs are neither counted nor sent.
-    let model = Fake::new(Some("{}"));
-    let _ = extract_post_content(&waterloo(), &[String::new(), "y".to_owned()], now, &model).await;
-    let asked = model.asked.lock().unwrap()[0].clone();
-    assert_eq!(asked.2, ["y"]);
-    assert!(asked.1.contains("image_count: 1\n"));
-}
-
-#[test]
-fn model_json_tolerates_fences_and_notes() {
-    // test_parse_model_json_*
-    assert_eq!(parse_model_json("[1, 2]"), Some(json!([1, 2])));
-    assert_eq!(parse_model_json("{\"a\": 1}"), Some(json!({"a": 1})));
-    assert_eq!(parse_model_json("```json\n[1]\n```"), Some(json!([1])));
-    assert_eq!(parse_model_json("```\n{}\n```"), Some(json!({})));
-    assert_eq!(
-        parse_model_json("[{\"a\": 1}]\nNote: inferred the year."),
-        Some(json!([{"a": 1}]))
-    );
-    assert_eq!(parse_model_json("no json here"), None);
-    assert_eq!(parse_model_json(""), None);
-    assert_eq!(parse_model_json("``````"), None);
-    assert_eq!(parse_model_json("null"), Some(Value::Null));
-}
-
-#[test]
-fn the_event_form_converts_to_the_posters_zone() {
-    // test_parse_event_image_authenticated: 22:00Z on April 10 is 18:00 in Toronto.
-    let event = ExtractedEvent {
-        title: "Mock Image Event".into(),
-        description: "Mock Description".into(),
-        location: "McMaster Student Centre, room 201".into(),
-        price: Some(0.0),
-        food: vec!["Samosas".into(), "Pizza".into()],
-        registration: false,
-        occurrences: vec![ExtractedOccurrence {
-            dtstart_utc: crate::api::validation::parse_datetime("2026-04-10T22:00:00Z").unwrap(),
-            dtend_utc: None,
-            duration: None,
-            tz: Some("America/Toronto".into()),
-        }],
-        category: Some("Games & Recreation".into()),
+        accepts_events(&headers)
     };
-    let form = event_form(&event, "UTC", Utc::now()).unwrap();
-    assert_eq!(form.occurrences[0].dtstart_local, "2026-04-10T18:00");
-    assert_eq!(form.occurrences[0].dtend_local, "");
-    assert_eq!(form.food, ["Samosas", "Pizza"]);
-    assert_eq!(form.category, "Games & Recreation");
+    assert!(asked(Some("text/event-stream")));
+    assert!(!asked(Some("*/*")));
+    assert!(!asked(None));
 }
 
 fn state() -> AppState {

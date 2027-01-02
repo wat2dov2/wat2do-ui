@@ -181,6 +181,8 @@ jobs:
             e2e/career-tier.spec.ts \
             e2e/seo-server-html.spec.ts \
             e2e/events-map.spec.ts \
+            e2e/public-submissions.spec.ts \
+            e2e/business-support.spec.ts \
             --project=chromium --workers=1 --fully-parallel --shard=${{ matrix.part }}/3 || { tail -50 next.log; exit 1; }
 
       # Last, as it takes the site above down: the same site with the career tier's switch open.

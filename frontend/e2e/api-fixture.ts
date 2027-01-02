@@ -32,3 +32,13 @@ export async function mockApi(
     await route.fulfill(await respond(request));
   });
 }
+
+/** What the server says while it reads a poster: each step of it, then where the poster is stored. */
+export function posterAnswer(form: object, url: string | null, soFar: object[] = []): MockResponse {
+  const events = [
+    ...soFar.map((read) => ({ type: "reading", form: read })),
+    { type: "read", form },
+    { type: "stored", url },
+  ];
+  return { contentType: "text/event-stream", body: events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("") };
+}

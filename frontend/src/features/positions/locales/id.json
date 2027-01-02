@@ -7,6 +7,7 @@
     "searchPlaceholder": "Cari posisi, keahlian, atau lokasi...",
     "clearSearch": "Hapus pencarian posisi",
     "filterByType": "Filter posisi menurut jenis",
+    "typeLabel": "Jenis posisi",
     "openDetails": "Lihat detail posisi {{title}}",
     "drawerDescription": "Detail posisi {{title}} di {{club}}",
     "deadlineLabel": "Batas akhir lamaran",
@@ -57,10 +58,8 @@
     "published": "Posisi ditambahkan.",
     "submissions": "Pengajuan posisi",
     "uploadImage": "Unggah poster posisi",
-    "processingImage": "Memproses gambar posisi",
     "imageParseFailed": "Gambar tidak terbaca",
     "imageParseFailedDescription": "Kami tidak bisa membaca detail posisi dari gambar ini.",
-    "imageExtracted": "Detail posisi berhasil diambil dari gambar.",
     "saved": {
       "save": "Simpan",
       "saved": "Tersimpan",

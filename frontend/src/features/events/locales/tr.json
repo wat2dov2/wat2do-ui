@@ -18,8 +18,6 @@
     "submitEventForReview": "Etkinliği incelemeye gönder",
     "submitForReview": "İncelemeye gönder",
     "uploadEventFlyer": "Etkinlik afişini yükle",
-    "processingEventImage": "Etkinlik görseli işleniyor",
-    "flyerExtracted": "Bilgileri afişten aldık.",
     "flyerParseFailed": "Afiş okunamadı",
     "flyerParseFailedDescription": "Etkinlik bilgilerini afişten okuyamadık.",
     "updateEvent": "Etkinliği güncelle",

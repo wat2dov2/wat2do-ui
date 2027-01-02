@@ -9,6 +9,7 @@
     "searchPlaceholder": "Chèche wòl, konpetans oswa kote...",
     "clearSearch": "Efase rechèch pòs la",
     "filterByType": "Filtre pòs yo selon kalite",
+    "typeLabel": "Kalite pòs la",
     "openDetails": "Gade detay pòs « {{title}} »",
     "drawerDescription": "Detay pòs « {{title}} » nan klib {{club}}",
     "deadlineLabel": "Dat limit pou aplike",
@@ -59,10 +60,8 @@
     "published": "Pòs la ajoute.",
     "submissions": "Pòs moun soumèt",
     "uploadImage": "Chaje afich pòs la",
-    "processingImage": "N ap trete imaj pòs la",
     "imageParseFailed": "Nou pa rive li imaj la",
     "imageParseFailedDescription": "Nou pa t ka li detay pòs la nan imaj la.",
-    "imageExtracted": "Nou pran detay pòs la nan imaj la.",
     "saved": {
       "save": "Sere",
       "saved": "Deja sere",

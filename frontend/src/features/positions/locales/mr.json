@@ -9,6 +9,7 @@
     "searchPlaceholder": "पद, स्किल किंवा ठिकाण शोधा...",
     "clearSearch": "पदांचा शोध क्लिअर करा",
     "filterByType": "प्रकारानुसार पदं फिल्टर करा",
+    "typeLabel": "पदाचा प्रकार",
     "openDetails": "{{title}} या पदाची माहिती बघा",
     "drawerDescription": "{{club}} या क्लबमधल्या {{title}} या पदाची माहिती",
     "deadlineLabel": "अर्जाची शेवटची तारीख",
@@ -59,10 +60,8 @@
     "published": "पद ॲड केलं.",
     "submissions": "सबमिट केलेली पदं",
     "uploadImage": "पदाचं पोस्टर अपलोड करा",
-    "processingImage": "पदाची इमेज प्रोसेस होत आहे",
     "imageParseFailed": "इमेज वाचता आली नाही",
     "imageParseFailedDescription": "आम्हाला इमेजमधून पदाची माहिती वाचता आली नाही.",
-    "imageExtracted": "इमेजमधून पदाची माहिती घेतली.",
     "saved": {
       "save": "सेव्ह करा",
       "saved": "सेव्ह केलं",

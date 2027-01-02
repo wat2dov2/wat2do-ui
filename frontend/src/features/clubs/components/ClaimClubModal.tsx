@@ -11,13 +11,9 @@ import {
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
-import { Input } from "@/shared/ui/input";
-import {
-  Field,
-  FieldLabel,
-  FieldDescription,
-  FieldGroup,
-} from "@/shared/ui/field";
+import { FormLayout, OptionalFields, RequiredFields } from "@/shared/layout";
+import { FieldDescription } from "@/shared/ui/field";
+import { FormInput } from "@/shared/ui/form-field";
 import { ImageUploadField } from "@/shared/ui/image-upload-field";
 import { uploadClaimProof } from "@/shared/services/uploadService";
 import { toast } from "@/shared/hooks/use-toast";
@@ -65,6 +61,7 @@ interface ClaimClubModalProps {
 export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
   const { t } = useTranslation();
   const [role, setRole] = useState("");
+  const [triedToSend, setTriedToSend] = useState(false);
   const proof = useClaimProof();
   const { clear: clearProof } = proof;
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -75,20 +72,15 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
   useEffect(() => {
     if (isOpen) {
       setRole("");
+      setTriedToSend(false);
       clearProof();
     }
   }, [isOpen, clearProof]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!role.trim()) {
-      toast({
-        title: t("common.error"),
-        description: t(copy.roleRequired),
-        variant: "destructive",
-      });
-      return;
-    }
+    setTriedToSend(true);
+    if (!role.trim()) return;
     // Anyone can fill in a claim; it is sent by a signed-in account.
     if (!(await requireSignIn())) return;
 
@@ -133,23 +125,22 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit}>
-          <FieldGroup className="py-2">
-            <Field>
-              <FieldLabel htmlFor="exec-role">
-                {t(copy.role)} <span className="text-destructive">*</span>
-              </FieldLabel>
-              <Input
-                id="exec-role"
-                type="text"
-                placeholder={t(copy.rolePlaceholder)}
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                disabled={isSubmitting}
-                required
-              />
-            </Field>
+        <FormLayout onSubmit={handleSubmit} className="py-2">
+          <RequiredFields>
+            <FormInput
+              name="claim-role"
+              label={t(copy.role)}
+              required
+              placeholder={t(copy.rolePlaceholder)}
+              value={role}
+              onChange={(value) => setRole(String(value))}
+              disabled={isSubmitting}
+              error={role.trim() ? undefined : t(copy.roleRequired)}
+              touched={triedToSend}
+            />
+          </RequiredFields>
 
+          <OptionalFields>
             <div className="space-y-1">
               <ImageUploadField
                 label={t("clubs.proof")}
@@ -166,23 +157,23 @@ export function ClaimClubModal({ isOpen, onClose, club }: ClaimClubModalProps) {
                 {t(copy.proofDescription)}
               </FieldDescription>
             </div>
+          </OptionalFields>
 
-            <DialogFooter className="pt-4 gap-2 flex justify-end">
-              <DialogClose asChild>
-                <Button type="button" variant="outline" disabled={isSubmitting}>
-                  {t("common.cancel")}
-                </Button>
-              </DialogClose>
-              <LoadingButton
-                type="submit"
-                isLoading={isSubmitting}
-                loadingText={t("common.submitting")}
-              >
-                {t(copy.submit)}
-              </LoadingButton>
-            </DialogFooter>
-          </FieldGroup>
-        </form>
+          <DialogFooter className="pt-4 gap-2 flex justify-end">
+            <DialogClose asChild>
+              <Button type="button" variant="outline" disabled={isSubmitting}>
+                {t("common.cancel")}
+              </Button>
+            </DialogClose>
+            <LoadingButton
+              type="submit"
+              isLoading={isSubmitting}
+              loadingText={t("common.submitting")}
+            >
+              {t(copy.submit)}
+            </LoadingButton>
+          </DialogFooter>
+        </FormLayout>
       </DialogContent>
     </Dialog>
   );

@@ -385,10 +385,8 @@
       "uploading": "Subiendo el póster",
       "reading": "Leyendo el póster",
       "filled": "Rellenamos estos datos. Revísalos y luego envía.",
-      "title": "Título",
       "date": "Fecha",
       "place": "Lugar",
-      "deadline": "Fecha límite",
       "missing": "No está en el póster",
       "unsure": "{{value}}. Revísalo, puede que el póster no lo diga."
     },
@@ -428,11 +426,13 @@
     "occurrenceRequired": "Escribe al menos una fecha y hora válidas. El final debe ser después del inicio.",
     "locationRequired": "La ubicación es obligatoria",
     "schoolRequired": "La universidad es obligatoria",
+    "fieldRequired": "Completa este campo.",
+    "emailNeeded": "Escribe un correo electrónico válido.",
     "pickDate": "Selecciona una fecha",
     "time": "Hora",
     "occurrences": "Fechas",
     "startDateTime": "Fecha y hora de inicio",
-    "endDateTime": "Fecha y hora de finalización",
+    "endDateTime": "Fecha y hora de finalización (opcional)",
     "addDate": "Agregar fecha",
     "removeDate": "Eliminar fecha",
     "foodProvided": "Comida incluida",
@@ -582,11 +582,11 @@
           "label": "Ubicación o dirección del negocio"
         },
         "website": {
-          "label": "Sitio web o enlace a redes sociales (opcional)",
+          "label": "Sitio web o enlace a redes sociales",
           "hint": "Incluye https:// o http:// al principio del enlace."
         },
         "discount": {
-          "label": "Descuento para usuarios de wat2do (opcional)",
+          "label": "Descuento para usuarios de wat2do",
           "hint": "Por ejemplo, un 10% de descuento. Indica cómo obtenerlo y las condiciones."
         },
         "reasonForSupport": {
@@ -612,8 +612,6 @@
       "sendAnother": "Proponer otro negocio",
       "error": "No pudimos enviar tu propuesta. Tus respuestas siguen guardadas aquí para que puedas volver a intentarlo.",
       "validation": {
-        "required": "Completa este campo.",
-        "email": "Escribe un correo electrónico válido.",
         "website": "Escribe un enlace http:// o https:// válido.",
         "tooLong": "Usa un máximo de {{maximum}} caracteres.",
         "messageTooLong": "Tu propuesta es demasiado larga. Acorta tus respuestas."

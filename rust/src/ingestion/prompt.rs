@@ -23,7 +23,7 @@ pub struct DiscoveryFields {
     pub fields: indexmap::IndexMap<String, String>,
 }
 
-pub static DISCOVERY: LazyLock<DiscoveryFields> = LazyLock::new(|| {
+static DISCOVERY: LazyLock<DiscoveryFields> = LazyLock::new(|| {
     serde_json::from_str(include_str!(
         "../../../backend/schemas/event_discovery_fields.json"
     ))

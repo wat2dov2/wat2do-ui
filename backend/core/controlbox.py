@@ -716,6 +716,16 @@ class SiteMessagesControl(_ControlModel):
     ai: SiteMessagesAiControl
 
 
+class PosterReadingControl(_ControlModel):
+    """How the model reads the posters of the submit forms (rust/src/openai.rs)."""
+
+    reasoning_effort: Literal["none", "low", "medium", "high"]
+    # "fast" answers sooner at twice the price of "default".
+    service_tier: Literal["default", "fast"]
+    # Somebody is waiting: after this the form says that the poster could not be read.
+    answer_timeout_seconds: int = Field(ge=5, le=60)
+
+
 class AdminControl(_ControlModel):
     items_per_page: int = Field(gt=0)
 
@@ -3005,6 +3015,7 @@ class ControlBox(_ControlModel):
     email_delivery: EmailDeliveryControl
     contact: ContactControl
     site_messages: SiteMessagesControl
+    poster_reading: PosterReadingControl
     admin: AdminControl
     uploads: UploadsControl
     public_attendance: PublicAttendanceControl

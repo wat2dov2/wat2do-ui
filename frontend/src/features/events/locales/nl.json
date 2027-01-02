@@ -18,8 +18,6 @@
     "submitEventForReview": "Event insturen voor controle",
     "submitForReview": "Insturen voor controle",
     "uploadEventFlyer": "Flyer van je event uploaden",
-    "processingEventImage": "Afbeelding wordt verwerkt",
-    "flyerExtracted": "De gegevens van de flyer zijn overgenomen.",
     "flyerParseFailed": "Flyer kon niet worden gelezen",
     "flyerParseFailedDescription": "We konden de gegevens van het event niet van de flyer aflezen.",
     "updateEvent": "Event bijwerken",

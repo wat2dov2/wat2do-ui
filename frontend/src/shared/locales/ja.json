@@ -369,10 +369,8 @@
       "uploading": "ポスターをアップロード中",
       "reading": "ポスターの内容を読み取り中",
       "filled": "ポスターの内容を入力しておきました。確認してから投稿してください。",
-      "title": "タイトル",
       "date": "日付",
       "place": "場所",
-      "deadline": "応募締切",
       "missing": "ポスターに記載なし",
       "unsure": "{{value}}（ポスターに書かれていないかもしれないので、確認してください）"
     },
@@ -412,11 +410,13 @@
     "occurrenceRequired": "正しい日時を1つ以上入力してください。終了は開始より後の日時にしてください。",
     "locationRequired": "場所を入力してください。",
     "schoolRequired": "大学を選んでください。",
+    "fieldRequired": "この項目を入力してください。",
+    "emailNeeded": "正しいメールアドレスを入力してください。",
     "pickDate": "日付を選ぶ",
     "time": "時刻",
     "occurrences": "日程",
     "startDateTime": "開始日時",
-    "endDateTime": "終了日時",
+    "endDateTime": "終了日時（任意）",
     "addDate": "日付を追加",
     "removeDate": "日付を削除",
     "foodProvided": "食べ物あり",
@@ -564,11 +564,11 @@
           "label": "お店の場所または住所"
         },
         "website": {
-          "label": "ウェブサイトまたはSNSのリンク（任意）",
+          "label": "ウェブサイトまたはSNSのリンク",
           "hint": "リンクの最初に https:// または http:// を付けてください。"
         },
         "discount": {
-          "label": "Wat2Doユーザー向けの割引（任意）",
+          "label": "Wat2Doユーザー向けの割引",
           "hint": "例：10%オフ。割引の使い方と条件も書いてください。"
         },
         "reasonForSupport": {
@@ -594,8 +594,6 @@
       "sendAnother": "別のお店を推薦",
       "error": "推薦を送信できませんでした。入力した内容はここに残っているので、もう一度試してください。",
       "validation": {
-        "required": "この項目を入力してください。",
-        "email": "正しいメールアドレスを入力してください。",
         "website": "http:// または https:// で始まる正しいリンクを入力してください。",
         "tooLong": "{{maximum}}文字以内で入力してください。",
         "messageTooLong": "推薦の内容が長すぎます。回答を短くしてください。"

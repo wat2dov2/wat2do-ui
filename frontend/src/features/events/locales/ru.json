@@ -18,8 +18,6 @@
     "submitEventForReview": "Отправить событие на проверку",
     "submitForReview": "Отправить на проверку",
     "uploadEventFlyer": "Загрузить постер события",
-    "processingEventImage": "Обработка изображения события",
-    "flyerExtracted": "Данные с постера успешно считаны.",
     "flyerParseFailed": "Не удалось распознать постер",
     "flyerParseFailedDescription": "Мы не смогли прочитать детали события на постере.",
     "updateEvent": "Обновить событие",

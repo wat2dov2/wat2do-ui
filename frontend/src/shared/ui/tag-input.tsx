@@ -53,11 +53,11 @@ export function TagInput({
     <Field className={className}>
       <FieldLabel
         htmlFor={id}
+        required={required}
         className="text-sm font-medium text-foreground flex items-center gap-1.5"
       >
         {labelIcon}
         {label}
-        {required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <div className="flex gap-2">
         <Input
@@ -101,7 +101,7 @@ export function TagInput({
         </div>
       )}
       {hasError && (
-        <FieldError className="text-xs">{error}</FieldError>
+        <FieldError>{error}</FieldError>
       )}
     </Field>
   );

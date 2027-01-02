@@ -18,8 +18,6 @@
     "submitEventForReview": "Enviar evento para revisión",
     "submitForReview": "Enviar para revisión",
     "uploadEventFlyer": "Subir volante del evento",
-    "processingEventImage": "Procesando imagen del evento",
-    "flyerExtracted": "Listo, leímos los datos del volante.",
     "flyerParseFailed": "No se pudo leer el volante",
     "flyerParseFailedDescription": "No pudimos leer los detalles del evento en el volante.",
     "updateEvent": "Actualizar evento",

@@ -49,6 +49,16 @@ export function useCreateQRCodeForm(events: Event[]) {
   // Deduplicate events by ID
   const uniqueEvents = useMemo(() => getUniqueEvents(events), [events]);
 
+  /** A change answers what a submit found wrong with that field. */
+  const updateField: typeof form.updateField = (field, value) => {
+    form.updateField(field, value);
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -98,12 +108,16 @@ export function useCreateQRCodeForm(events: Event[]) {
     if (!form.formData.imageUrl) {
       newErrors.image = t("qrCode.posterImageRequired");
     }
+    // A scan of an event poster without its event would open nothing.
+    if (form.formData.destinationType === "event" && form.formData.selectedEventId == null) {
+      newErrors.selectedEventId = t("forms.chooseEvent");
+    }
     if (form.formData.destinationType === "custom-url" && !form.formData.customUrl.trim()) {
-      newErrors.url = t("qrCode.urlRequired");
+      newErrors.customUrl = t("qrCode.urlRequired");
     }
     if (form.formData.destinationType === "custom-url" && form.formData.customUrl.trim()) {
       if (!isSafeUrl(form.formData.customUrl.trim())) {
-        newErrors.url = t("qrCode.urlInvalid");
+        newErrors.customUrl = t("qrCode.urlInvalid");
       }
     }
     setErrors(newErrors);
@@ -121,7 +135,7 @@ export function useCreateQRCodeForm(events: Event[]) {
 
   return {
     formData: form.formData,
-    updateField: form.updateField,
+    updateField,
     errors,
     qrCodeId,
     setQrCodeId,

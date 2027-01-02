@@ -11,9 +11,9 @@ const PREVIEW_STYLES = {
     image: "size-full object-cover",
   },
   poster: {
-    container:
-      "flex max-h-(--container-2xl) items-center justify-center bg-secondary/30",
-    image: "block max-h-(--container-2xl) max-w-full object-contain",
+    // Short enough for the next field to stay in sight on a phone.
+    container: "flex max-h-64 items-center justify-center bg-secondary/30",
+    image: "block max-h-64 max-w-full object-contain",
   },
 } as const;
 
@@ -69,8 +69,8 @@ export function ImageUploadField({
         fileInputRef.current.dispatchEvent(new Event("change", { bubbles: true }));
       }}
     >
-      <FieldLabel className="text-sm font-medium text-foreground">
-        {label} {required && <span className="text-destructive">*</span>}
+      <FieldLabel required={required} className="text-sm font-medium text-foreground">
+        {label}
       </FieldLabel>
       <input
         ref={fileInputRef}
@@ -123,7 +123,7 @@ export function ImageUploadField({
           onClick={() => fileInputRef.current?.click()}
           className={cn(
             OUTLINE_CONTROL_STYLES,
-            "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl px-3 py-6 text-center transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+            "flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl px-3 py-6 text-center transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:ring-2 aria-invalid:ring-destructive/50 aria-invalid:bg-destructive/10 dark:aria-invalid:bg-destructive/20",
           )}
         >
           <ImagePlus className="size-8 text-muted-foreground" />
@@ -132,7 +132,7 @@ export function ImageUploadField({
           </p>
         </button>
       )}
-      {error && <FieldError className="text-xs">{error}</FieldError>}
+      {error && <FieldError>{error}</FieldError>}
     </Field>
   );
 }

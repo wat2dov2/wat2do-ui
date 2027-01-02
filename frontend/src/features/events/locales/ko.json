@@ -18,8 +18,6 @@
     "submitEventForReview": "이벤트 검토 요청",
     "submitForReview": "검토 요청",
     "uploadEventFlyer": "이벤트 포스터 업로드",
-    "processingEventImage": "이벤트 이미지 처리 중",
-    "flyerExtracted": "포스터에서 세부 정보를 가져왔어요.",
     "flyerParseFailed": "포스터를 읽지 못했어요",
     "flyerParseFailedDescription": "포스터에서 이벤트 세부 정보를 읽지 못했어요.",
     "updateEvent": "이벤트 업데이트",

@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 import { useTranslation } from "react-i18next";
 import { controlBox } from "@/shared/config/controlBox";
 import { toast } from "@/shared/hooks/use-toast";
-import type { UploadProgress } from "@/shared/services/uploadService";
-import { useQuickUi } from "@/shared/store/quickUi.store";
+import type { PosterListener } from "@/shared/services/uploadService";
 import type { PosterDetail } from "@/shared/utils/posterDetails";
+import { shrinkPhoto } from "@/shared/utils/shrinkPhoto";
 
 // The picker, the paste handler, and the server all read the same control-box
 // contract, so a file the browser lets through is one the server will accept.
@@ -16,81 +16,70 @@ const isAllowedImageType = (type: string): boolean =>
   (IMAGE_ALLOWED_MIME_TYPES as readonly string[]).includes(type);
 
 interface ImageParseCopy {
-  /** Toast title for a rejected file or a failed extraction. */
+  /** Said for a file that cannot be taken. */
   failedTitle: string;
-  /** Toast description when extraction fails without a server message. */
+  /** Said above the form when nothing could be read. */
   failedDescription: string;
-  /** Toast description after the details were extracted. */
-  extracted: string;
 }
 
-/** The image being read: a preview of it, and how much of it has been sent, from 0 to 1. */
-export interface ImageParseProgress {
-  preview: string;
-  sent: number;
-}
+/** Where the reading of a poster stands. */
+export type ImageParseState =
+  /** `sent` is how much of it has been, from 0 to 1. */
+  | { step: "sending"; sent: number }
+  | { step: "reading" }
+  /** What the form could not take from it, or not for sure. */
+  | { step: "read"; toCheck: PosterDetail[] }
+  | { step: "failed"; message: string };
 
-interface UseImageParseOptions {
+interface UseImageParseOptions<Poster> {
   /** Inactive forms retain drafts without handling clipboard input. */
   active: boolean;
   copy: ImageParseCopy;
-  /**
-   * Reads the image and fills the form; throws when nothing could be read.
-   * Asked for its progress, it also answers with what the image said.
-   */
-  parse: (file: File, onProgress?: UploadProgress) => Promise<PosterDetail[] | void>;
-  /** Runs after every extraction attempt, so the form opens either way. */
-  onSettled: () => void;
+  /** Has the image read, and returns where it is stored; throws when nothing could be read. */
+  parse: (file: File, listener: PosterListener<Poster>) => Promise<string | null>;
+  /** Opens the form with the image in it. `stored` is where it is once it is stored, or null. */
+  onPicked: (file: File, stored: Promise<string | null>) => void;
+  /** Fills the form with what was read so far, and says what to look at once that is everything. */
+  onRead: (poster: Poster, complete: boolean) => PosterDetail[];
 }
 
 /**
- * Reads details out of an uploaded or pasted image (a flyer or a poster):
- * validates the file, runs the caller's parser, and reports the outcome.
+ * Reads details out of an uploaded or pasted image (a flyer or a poster) into
+ * a form that is open meanwhile, so nobody waits for it.
  */
-export function useImageParse({ active, copy, parse, onSettled }: UseImageParseOptions) {
+export function useImageParse<Poster>({ active, copy, parse, onPicked, onRead }: UseImageParseOptions<Poster>) {
   const { t } = useTranslation();
-  const quickUi = useQuickUi();
-  const [isParsing, setIsParsing] = useState(false);
-  const [progress, setProgress] = useState<ImageParseProgress | null>(null);
-  const [details, setDetails] = useState<PosterDetail[] | null>(null);
+  const [state, setState] = useState<ImageParseState | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isParsing = state?.step === "sending" || state?.step === "reading";
 
   const parseFile = useCallback(
-    async (file: File) => {
-      const rejection = !isAllowedImageType(file.type)
-        ? t("forms.imageTypeError")
-        : file.size > IMAGE_MAX_SIZE_BYTES
-          ? t("qrCode.imageSizeError")
-          : null;
-      if (rejection) {
+    async (picked: File) => {
+      const reject = (description: string) => {
         if (fileInputRef.current) fileInputRef.current.value = "";
-        toast({ title: copy.failedTitle, description: rejection, variant: "destructive" });
-        return;
-      }
+        toast({ title: copy.failedTitle, description, variant: "destructive" });
+      };
+      if (!isAllowedImageType(picked.type)) return reject(t("forms.imageTypeError"));
+      const file = await shrinkPhoto(picked);
+      if (file.size > IMAGE_MAX_SIZE_BYTES) return reject(t("qrCode.imageSizeError"));
 
-      const preview = quickUi ? URL.createObjectURL(file) : null;
-      setIsParsing(true);
-      setProgress(preview ? { preview, sent: 0 } : null);
-      setDetails(null);
+      setState({ step: "sending", sent: 0 });
+      const parsing = parse(file, {
+        onSent: (sent) => setState(sent < 1 ? { step: "sending", sent } : { step: "reading" }),
+        onRead: (poster, complete) => {
+          const toCheck = onRead(poster, complete);
+          if (complete) setState({ step: "read", toCheck });
+        },
+      });
+      onPicked(file, parsing.catch(() => null));
       try {
-        const read = await parse(file, preview ? (sent) => setProgress({ preview, sent }) : undefined);
-        if (read) setDetails(read);
-        else toast({ title: t("common.success"), description: copy.extracted });
+        await parsing;
       } catch (error) {
         console.error("AI image parse error:", error);
-        toast({
-          title: copy.failedTitle,
-          description: error instanceof Error ? error.message : copy.failedDescription,
-          variant: "destructive",
-        });
-      } finally {
-        setIsParsing(false);
-        setProgress(null);
-        if (preview) URL.revokeObjectURL(preview);
-        onSettled();
+        setState({ step: "failed", message: copy.failedDescription });
       }
     },
-    [copy, parse, onSettled, quickUi, t],
+    [copy, parse, onPicked, onRead, t],
   );
 
   const onImageUpload = useCallback(
@@ -123,7 +112,7 @@ export function useImageParse({ active, copy, parse, onSettled }: UseImageParseO
     return () => window.removeEventListener("paste", handlePaste);
   }, [active, isParsing, parseFile]);
 
-  return { isParsing, progress, details, fileInputRef, accept: IMAGE_ACCEPT, onImageUpload };
+  return { state, fileInputRef, accept: IMAGE_ACCEPT, onImageUpload };
 }
 
 export type ImageParse = ReturnType<typeof useImageParse>;

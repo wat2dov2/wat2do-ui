@@ -18,8 +18,6 @@
     "submitEventForReview": "ఈవెంట్‌ని రివ్యూకి సబ్మిట్ చేయండి",
     "submitForReview": "రివ్యూకి సబ్మిట్ చేయండి",
     "uploadEventFlyer": "ఈవెంట్ పోస్టర్ అప్‌లోడ్ చేయండి",
-    "processingEventImage": "ఈవెంట్ ఫొటో ప్రాసెస్ అవుతోంది",
-    "flyerExtracted": "పోస్టర్ నుంచి వివరాలు తీసుకున్నాం.",
     "flyerParseFailed": "పోస్టర్‌ని చదవలేకపోయాం",
     "flyerParseFailedDescription": "పోస్టర్‌లో ఈవెంట్ వివరాలు చదవలేకపోయాం.",
     "updateEvent": "ఈవెంట్ అప్‌డేట్ చేయండి",

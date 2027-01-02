@@ -5,6 +5,7 @@
     "searchPlaceholder": "ભૂમિકા, કુશળતા અથવા સ્થળ શોધો...",
     "clearSearch": "હોદ્દાની શોધ સાફ કરો",
     "filterByType": "પ્રકાર મુજબ હોદ્દાઓ ફિલ્ટર કરો",
+    "typeLabel": "હોદ્દાનો પ્રકાર",
     "openDetails": "{{title}} હોદ્દાની વિગતો જુઓ",
     "drawerDescription": "{{club}} ખાતે {{title}} હોદ્દાની વિગતો",
     "deadlineLabel": "અરજીની છેલ્લી તારીખ",
@@ -59,10 +60,8 @@
       "requirements": "દરેક લીટીમાં એક આવશ્યકતા, દા.ત.:\nટીમ સાથે કામ કરવામાં અનુકૂળ\nસાપ્તાહિક બેઠકો માટે ઉપલબ્ધ"
     },
     "uploadImage": "હોદ્દાનું પોસ્ટર અપલોડ કરો",
-    "processingImage": "હોદ્દાની છબી પ્રોસેસ થઈ રહી છે",
     "imageParseFailed": "છબી વાંચી શકાઈ નહીં",
     "imageParseFailedDescription": "અમે છબીમાંથી હોદ્દાની વિગતો વાંચી શક્યા નહીં.",
-    "imageExtracted": "હોદ્દાની વિગતો મળી ગઈ.",
     "saved": {
       "save": "સાચવો",
       "saved": "સાચવેલો",

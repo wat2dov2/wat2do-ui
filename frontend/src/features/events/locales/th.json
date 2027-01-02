@@ -18,8 +18,6 @@
     "submitEventForReview": "ส่งอีเวนต์ให้ตรวจสอบ",
     "submitForReview": "ส่งให้ตรวจสอบ",
     "uploadEventFlyer": "อัปโหลดโปสเตอร์อีเวนต์",
-    "processingEventImage": "กำลังประมวลผลรูปอีเวนต์",
-    "flyerExtracted": "ดึงรายละเอียดจากโปสเตอร์แล้ว",
     "flyerParseFailed": "อ่านโปสเตอร์ไม่สำเร็จ",
     "flyerParseFailedDescription": "เราอ่านรายละเอียดอีเวนต์จากโปสเตอร์ไม่ได้",
     "updateEvent": "อัปเดตอีเวนต์",

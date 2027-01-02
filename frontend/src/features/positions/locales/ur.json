@@ -5,6 +5,7 @@
     "searchPlaceholder": "عہدے، مہارتیں یا مقامات تلاش کریں...",
     "clearSearch": "عہدے کی تلاش صاف کریں",
     "filterByType": "عہدوں کو قسم کے لحاظ سے فلٹر کریں",
+    "typeLabel": "عہدے کی قسم",
     "openDetails": "{{title}} عہدے کی تفصیلات دیکھیں",
     "drawerDescription": "{{club}} میں {{title}} عہدے کی تفصیلات",
     "deadlineLabel": "درخواست دینے کی آخری تاریخ",
@@ -59,10 +60,8 @@
       "requirements": "ہر سطر میں ایک شرط، مثلاً:\nٹیم کے ساتھ کام کرنے میں سہولت\nہفتہ وار اجلاسوں کے لیے دستیابی"
     },
     "uploadImage": "عہدے کا پوسٹر اپ لوڈ کریں",
-    "processingImage": "عہدے کی تصویر پر کارروائی ہو رہی ہے",
     "imageParseFailed": "تصویر پڑھی نہیں جا سکی",
     "imageParseFailedDescription": "ہم تصویر سے عہدے کی تفصیلات نہیں پڑھ سکے۔",
-    "imageExtracted": "عہدے کی تفصیلات کامیابی سے حاصل ہو گئیں۔",
     "saved": {
       "save": "محفوظ کریں",
       "saved": "محفوظ شدہ",

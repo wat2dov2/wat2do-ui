@@ -37,7 +37,6 @@ export interface EventFormContextValue {
   addFood: () => void;
   removeFood: (index: number) => void;
   imagePreview: string;
-  imageFile: File | null;
   /**
    * Whether a poster must be present to submit. True for a new event, false
    * when editing one that is already published and already has whatever poster

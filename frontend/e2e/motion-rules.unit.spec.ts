@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
+import { isEmailAddress } from "../src/shared/utils/email";
 
 // The motion rules in styles/motion.css and DESIGN_SYSTEM.md, exercised on the
 // real modules without a browser.
@@ -208,6 +209,7 @@ test.describe("a refused sign-in", () => {
         },
         "@/shared/services/apiClient": { ApiError, isApiError: (error: unknown) => error instanceof ApiError },
         "@/features/auth/store/signupPrompt.store": { readPendingAction: () => null },
+        "@/shared/utils/email": { isEmailAddress },
       },
       { console: { error() {} } },
     );

@@ -9,6 +9,7 @@
     "searchPlaceholder": "Tafuta nafasi, ujuzi au mahali...",
     "clearSearch": "Futa ulichotafuta",
     "filterByType": "Chuja nafasi kwa aina",
+    "typeLabel": "Aina ya nafasi",
     "openDetails": "Ona maelezo ya nafasi ya {{title}}",
     "drawerDescription": "Maelezo ya nafasi ya {{title}} kwenye klabu ya {{club}}",
     "deadlineLabel": "Mwisho wa kutuma maombi",
@@ -59,10 +60,8 @@
     "published": "Umeongeza nafasi.",
     "submissions": "Nafasi zilizotumwa",
     "uploadImage": "Pakia bango la nafasi",
-    "processingImage": "Tunasoma picha ya nafasi",
     "imageParseFailed": "Imeshindikana kusoma picha",
     "imageParseFailedDescription": "Tumeshindwa kusoma maelezo ya nafasi kwenye picha.",
-    "imageExtracted": "Tumejaza maelezo ya nafasi kutoka kwenye picha.",
     "saved": {
       "save": "Hifadhi",
       "saved": "Umehifadhi",

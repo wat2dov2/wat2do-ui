@@ -5,6 +5,7 @@
     "searchPlaceholder": "Buscar puestos, habilidades o lugares...",
     "clearSearch": "Borrar búsqueda de puestos",
     "filterByType": "Filtrar puestos por tipo",
+    "typeLabel": "Tipo de puesto",
     "openDetails": "Ver detalles del puesto de {{title}}",
     "drawerDescription": "Detalles del puesto de {{title}} en {{club}}",
     "deadlineLabel": "Fecha límite",
@@ -61,10 +62,8 @@
       "requirements": "Un requisito por línea, por ejemplo:\nFacilidad para trabajar en equipo\nDisponibilidad para reuniones semanales"
     },
     "uploadImage": "Sube el póster del puesto",
-    "processingImage": "Procesando la imagen del puesto",
     "imageParseFailed": "No se pudo leer la imagen",
     "imageParseFailedDescription": "No pudimos leer los detalles del puesto en la imagen.",
-    "imageExtracted": "Listo, leímos los datos del puesto.",
     "saved": {
       "save": "Guardar",
       "saved": "Guardado",

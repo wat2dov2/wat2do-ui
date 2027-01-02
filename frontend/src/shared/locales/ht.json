@@ -377,10 +377,8 @@
       "uploading": "N ap chaje afich la",
       "reading": "N ap li afich la",
       "filled": "Nou ranpli sa yo pou ou. Gade si yo bon, epi soumèt.",
-      "title": "Tit",
       "date": "Dat",
       "place": "Kote",
-      "deadline": "Dat limit pou aplike",
       "missing": "Pa sou afich la",
       "unsure": "{{value}}. Gade l byen, afich la ka pa di sa."
     },
@@ -420,11 +418,13 @@
     "occurrenceRequired": "Mete omwen yon dat ak yon lè ki bon. Lè li fini an dwe vini apre lè li kòmanse a.",
     "locationRequired": "Mete ki kote l ap fèt",
     "schoolRequired": "Chwazi yon inivèsite",
+    "fieldRequired": "Ranpli espas sa a.",
+    "emailNeeded": "Mete yon adrès imèl ki bon.",
     "pickDate": "Chwazi yon dat",
     "time": "Lè",
     "occurrences": "Dat",
     "startDateTime": "Dat ak lè li kòmanse",
-    "endDateTime": "Dat ak lè li fini",
+    "endDateTime": "Dat ak lè li fini (si w vle)",
     "addDate": "Ajoute yon dat",
     "removeDate": "Retire dat la",
     "foodProvided": "Ap gen manje",
@@ -573,11 +573,11 @@
           "label": "Kote biznis la ye oswa adrès li"
         },
         "website": {
-          "label": "Sit entènèt oswa lyen rezo sosyal (si w vle)",
+          "label": "Sit entènèt oswa lyen rezo sosyal",
           "hint": "Mete https:// oswa http:// nan kòmansman lyen an."
         },
         "discount": {
-          "label": "Rabè pou moun ki sèvi ak wat2do (si w vle)",
+          "label": "Rabè pou moun ki sèvi ak wat2do",
           "hint": "Pa egzanp, 10% rabè. Di kijan pou moun jwenn li ak tout kondisyon ki genyen."
         },
         "reasonForSupport": {
@@ -603,8 +603,6 @@
       "sendAnother": "Pwopoze yon lòt biznis",
       "error": "Nou pa t ka voye pwopozisyon ou a. Repons ou yo rete la pou w ka eseye ankò.",
       "validation": {
-        "required": "Ranpli espas sa a.",
-        "email": "Mete yon adrès imèl ki bon.",
         "website": "Mete yon lyen http:// oswa https:// ki bon.",
         "tooLong": "Pa depase {{maximum}} karaktè.",
         "messageTooLong": "Pwopozisyon ou a twò long. Fè repons ou yo pi kout."

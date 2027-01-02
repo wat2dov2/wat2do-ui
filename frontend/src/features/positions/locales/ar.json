@@ -5,6 +5,7 @@
     "searchPlaceholder": "ابحث عن الأدوار أو المهارات أو الأماكن...",
     "clearSearch": "مسح بحث المنصب",
     "filterByType": "تصفية المناصب حسب النوع",
+    "typeLabel": "نوع المنصب",
     "openDetails": "عرض تفاصيل منصب {{title}}",
     "drawerDescription": "تفاصيل منصب {{title}} في {{club}}",
     "deadlineLabel": "الموعد النهائي للتقديم",
@@ -67,10 +68,8 @@
       "requirements": "متطلب واحد في كل سطر، مثلًا:\nالقدرة على العمل ضمن فريق\nالتفرغ للاجتماعات الأسبوعية"
     },
     "uploadImage": "رفع ملصق المنصب",
-    "processingImage": "جارٍ معالجة صورة المنصب",
     "imageParseFailed": "تعذّرت قراءة الصورة",
     "imageParseFailedDescription": "لم نتمكن من قراءة تفاصيل المنصب من الصورة.",
-    "imageExtracted": "تم استخراج تفاصيل المنصب بنجاح.",
     "saved": {
       "save": "حفظ",
       "saved": "محفوظ",

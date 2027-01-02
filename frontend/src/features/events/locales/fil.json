@@ -18,8 +18,6 @@
     "submitEventForReview": "I-submit ang event para i-review",
     "submitForReview": "I-submit para i-review",
     "uploadEventFlyer": "Mag-upload ng flyer ng event",
-    "processingEventImage": "Pinoproseso ang larawan ng event",
-    "flyerExtracted": "Nakuha ang mga detalye mula sa flyer.",
     "flyerParseFailed": "Hindi nabasa ang flyer",
     "flyerParseFailedDescription": "Hindi namin mabasa ang mga detalye ng event mula sa flyer.",
     "updateEvent": "I-update ang event",

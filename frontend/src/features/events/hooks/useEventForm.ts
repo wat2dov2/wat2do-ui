@@ -13,12 +13,14 @@ import { useTagInput } from "@/shared/hooks/useTagInput";
 import { useImageFile } from "@/shared/hooks/useImageFile";
 import {
   getEventFormDefaults,
-  mapEventInputToFormData,
+  eventPosterFields,
   withLocation,
 } from "@/features/events/hooks/useEventForm.utils";
 import { typedFieldsRead, withCompletedSourceLink } from "@/features/events/lib/typedFields";
 import { useQuickUi } from "@/shared/store/quickUi.store";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
+import type { EventPoster } from "@/shared/services/uploadService";
+import { fillUnchanged } from "@/shared/utils/fillUnchanged";
 import { getCurrentSchool } from "@/shared/constants/schools";
 
 /** The club a new event is fixed to: its id, and its record once loaded. */
@@ -161,7 +163,7 @@ export function useEventForm(options: UseEventFormOptions) {
   }, [fixedClubId, fixedClubSchool, getSchoolTimezone, setFormData]);
 
   // Preserve the current poster until a replacement is uploaded.
-  const { imagePreview, imageFile, onImageUpload, onRemoveImage, resetImage } =
+  const { imagePreview, hasPickedImage, holdImage, onImageUpload, onRemoveImage, resetImage, storeImage } =
     useImageFile(initialData?.source_image_url ?? "");
 
   // Reset extras (food/image) on modal open; useForm owns formData/touched.
@@ -207,24 +209,25 @@ export function useEventForm(options: UseEventFormOptions) {
     [form.formData, errors, imagePreview, initialData, isEditMode, quickUi, rules],
   );
 
-  /** Fills the form from a read flyer. A club owner's own club stays, whichever club the flyer names. */
-  const applyParsedEvent = useCallback(
-    (parsed: EventFormData) => {
-      setFormData((previous) => {
-        const next = mapEventInputToFormData(
-          parsed as unknown as Record<string, unknown>,
-          {
-            timeZone: previous.timeZone,
-            occurrences: previous.occurrences,
-            source_image_url: previous.source_image_url,
-            tickets: previous.tickets,
-          },
-        );
-        return fixedClubId == null ? next : { ...next, club_id: previous.club_id };
+  // What the form opened with or a flyer filled in: a field that still holds it is the flyer's to fill.
+  const untouchedRef = useRef(form.formData);
+  /**
+   * Fills in what was read from a flyer so far. What somebody typed meanwhile
+   * stays, and so does a club owner's own club, whichever club the flyer names.
+   */
+  const fillFromFlyer = useCallback(
+    (poster: EventPoster, complete: boolean) => {
+      const { club_id: clubId, ...found } = eventPosterFields(poster, complete);
+      const fields = fixedClubId == null && clubId != null ? { ...found, club_id: clubId } : found;
+      const before = untouchedRef.current;
+      untouchedRef.current = { ...before, ...fields };
+      setFormData((current) => {
+        const filled = fillUnchanged(current, before, fields);
+        // The poster names the venue only; the map searches for it as written.
+        return filled.location === current.location ? filled : withLocation(filled, filled.location);
       });
-      if (parsed.source_image_url) resetImage(parsed.source_image_url);
     },
-    [setFormData, fixedClubId, resetImage],
+    [setFormData, fixedClubId],
   );
 
   /** Back to what the form opened with: its fields, poster and food draft. */
@@ -266,7 +269,7 @@ export function useEventForm(options: UseEventFormOptions) {
     removeFood,
 
     updateLocation,
-    applyParsedEvent,
+    fillFromFlyer,
     fixedClub: fixedClub ?? null,
 
     errors,
@@ -274,13 +277,14 @@ export function useEventForm(options: UseEventFormOptions) {
     handleBlur: form.handleBlur,
     isValid,
     /** A field or the poster changed since the form opened. */
-    isDirty: form.isDirty || imageFile != null,
+    isDirty: form.isDirty || hasPickedImage,
     discard,
 
     imagePreview,
-    imageFile,
+    holdImage,
     onImageUpload,
     onRemoveImage,
+    storeImage,
 
     takeFormData,
     markAllFieldsTouched,

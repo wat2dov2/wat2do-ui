@@ -6,11 +6,8 @@ import {
   FieldGroup,
   FieldDescription,
   FieldLabel,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
 } from "@/shared/ui/field";
-import { FormGrid, Stack } from "@/shared/layout";
+import { FormGrid, OptionalFields, RequiredFields, Stack } from "@/shared/layout";
 import { SwitchField } from "@/shared/ui/switch-field";
 import { Button } from "@/shared/ui/button";
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
@@ -56,220 +53,218 @@ export function EventFormFields() {
     onRemoveImage,
   } = useEventFormContext();
 
+  const posterField = (
+    <ImageUploadField
+      label={t("forms.eventImage")}
+      required={isImageRequired}
+      imagePreview={imagePreview}
+      onImageUpload={onImageUpload}
+      onRemoveImage={onRemoveImage}
+      previewVariant="poster"
+      error={
+        isImageRequired && touched.image && !imagePreview
+          ? t("qrCode.posterImageRequired")
+          : undefined
+      }
+    />
+  );
+
   return (
-    <FieldGroup>
-      <FieldSet>
-        <FieldGroup>
-          <FormInput
-            name="title"
-            label={t("events.eventTitle")}
-            required
-            value={formData.title}
-            onChange={(value) => updateField("title", value as string)}
-            onBlur={() => handleBlur("title")}
-            placeholder={t("forms.eventTitlePlaceholder")}
-            error={errors.title}
-            touched={touched.title}
-          />
+    <>
+      <RequiredFields>
+        {isImageRequired ? posterField : null}
 
-          <ClubInput
-            value={formData.club_id}
-            clubs={clubs}
-            locked={isClubFixed}
-            onChange={(clubId) => {
-              updateField("club_id", clubId);
-              const club = clubs.find((item) => item.id === clubId);
-              if (club) updateField("timeZone", getSchoolTimezone(club.school));
-            }}
-            onBlur={() => handleBlur("club_id")}
-            error={errors.club_id}
-            touched={touched.club_id}
-          />
+        <FormInput
+          name="title"
+          label={t("events.eventTitle")}
+          required
+          value={formData.title}
+          onChange={(value) => updateField("title", value as string)}
+          onBlur={() => handleBlur("title")}
+          placeholder={t("forms.eventTitlePlaceholder")}
+          error={errors.title}
+          touched={touched.title}
+        />
 
-          <Field>
-            <Stack direction="horizontal" align="center" justify="between" wrap gap={3}>
-              <FieldLabel>
-                {t("forms.occurrences")} <span className="text-destructive">*</span>
-              </FieldLabel>
-              <Button
-                type="button"
-                onMouseDown={addOccurrence}
-              >
-                <Plus className="size-4" />
-                {t("forms.addDate")}
-              </Button>
-            </Stack>
-            <FieldDescription>{formData.timeZone}</FieldDescription>
-            <FieldGroup>
-              {formData.occurrences.map((occurrence, index) => (
-                <FormGrid key={index} columns="withAction">
-                  <FormDateTimePicker
-                    name={`occurrences.${index}.dtstart_local`}
-                    label={t("forms.startDateTime")}
-                    required
-                    value={occurrence.dtstart_local}
-                    onChange={(value) => updateOccurrence(index, "dtstart_local", value)}
-                    onBlur={() => handleBlur("occurrences")}
-                    error={index === 0 ? errors.occurrences : undefined}
-                    touched={touched.occurrences}
-                  />
-                  <FormDateTimePicker
-                    name={`occurrences.${index}.dtend_local`}
-                    label={t("forms.endDateTime")}
-                    value={occurrence.dtend_local}
-                    onChange={(value) => updateOccurrence(index, "dtend_local", value)}
-                  />
+        <ClubInput
+          value={formData.club_id}
+          clubs={clubs}
+          locked={isClubFixed}
+          onChange={(clubId) => {
+            updateField("club_id", clubId);
+            const club = clubs.find((item) => item.id === clubId);
+            if (club) updateField("timeZone", getSchoolTimezone(club.school));
+          }}
+          onBlur={() => handleBlur("club_id")}
+          error={errors.club_id}
+          touched={touched.club_id}
+        />
+
+        <Field>
+          <Stack direction="horizontal" align="center" justify="between" wrap gap={3}>
+            <FieldLabel required>{t("forms.occurrences")}</FieldLabel>
+            <Button
+              type="button"
+              onMouseDown={addOccurrence}
+            >
+              <Plus className="size-4" />
+              {t("forms.addDate")}
+            </Button>
+          </Stack>
+          <FieldDescription>{formData.timeZone}</FieldDescription>
+          <FieldGroup>
+            {formData.occurrences.map((occurrence, index) => (
+              <FormGrid key={index} columns={formData.occurrences.length > 1 ? "withAction" : 2}>
+                <FormDateTimePicker
+                  name={`occurrences.${index}.dtstart_local`}
+                  label={t("forms.startDateTime")}
+                  required
+                  value={occurrence.dtstart_local}
+                  onChange={(value) => updateOccurrence(index, "dtstart_local", value)}
+                  onBlur={() => handleBlur("occurrences")}
+                  error={index === 0 ? errors.occurrences : undefined}
+                  touched={touched.occurrences}
+                />
+                <FormDateTimePicker
+                  name={`occurrences.${index}.dtend_local`}
+                  label={t("forms.endDateTime")}
+                  value={occurrence.dtend_local}
+                  onChange={(value) => updateOccurrence(index, "dtend_local", value)}
+                />
+                {formData.occurrences.length > 1 ? (
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     onMouseDown={() => removeOccurrence(index)}
-                    disabled={formData.occurrences.length === 1}
                     aria-label={t("forms.removeDate")}
                   >
                     <Trash2 className="size-4" />
                   </Button>
-                </FormGrid>
-              ))}
-            </FieldGroup>
-          </Field>
+                ) : null}
+              </FormGrid>
+            ))}
+          </FieldGroup>
+        </Field>
 
+        <FormInput
+          name="location"
+          label={t("filters.location")}
+          required
+          value={formData.location}
+          onChange={(value) => updateLocation(value as string)}
+          onBlur={() => handleBlur("location")}
+          placeholder={t("forms.locationPlaceholder")}
+          labelIcon={<MapPin className="size-4" />}
+          error={errors.location}
+          touched={touched.location}
+        />
+      </RequiredFields>
+
+      <OptionalFields>
+        {isImageRequired ? null : posterField}
+
+        <EventTicketsFieldSet
+          eventId={editEventId}
+          formData={formData}
+          onTicketsChange={updateTickets}
+          onDateTicketsChange={updateOccurrenceTickets}
+          showErrors={Boolean(touched.tickets)}
+        />
+
+        <FormTextarea
+          name="description"
+          label={t("forms.description")}
+          value={formData.description}
+          onChange={(value) => updateField("description", value)}
+          placeholder={t("forms.descriptionPlaceholder")}
+          rows={2}
+        />
+
+        {quickUi ? (
+          <FormLinkInput
+            name="source_url"
+            label={t("forms.sourceUrl")}
+            value={formData.source_url ?? ""}
+            onChange={(value) => updateField("source_url", value || null)}
+            placeholder={t("forms.sourceUrlPlaceholder")}
+            labelIcon={<ExternalLink className="size-4" />}
+            touched={touched.source_url}
+          />
+        ) : (
           <FormInput
-            name="location"
-            label={t("filters.location")}
-            required
-            value={formData.location}
-            onChange={(value) => updateLocation(value as string)}
-            onBlur={() => handleBlur("location")}
-            placeholder={t("forms.locationPlaceholder")}
-            labelIcon={<MapPin className="size-4" />}
-            error={errors.location}
-            touched={touched.location}
+            name="source_url"
+            label={t("forms.sourceUrl")}
+            value={formData.source_url ?? ""}
+            onChange={(value) => updateField("source_url", (value as string) || null)}
+            placeholder={t("forms.sourceUrlPlaceholder")}
+            labelIcon={<ExternalLink className="size-4" />}
           />
-        </FieldGroup>
-      </FieldSet>
+        )}
 
-      <FieldSeparator />
-
-      <EventTicketsFieldSet
-        eventId={editEventId}
-        formData={formData}
-        onTicketsChange={updateTickets}
-        onDateTicketsChange={updateOccurrenceTickets}
-        showErrors={Boolean(touched.tickets)}
-      />
-
-      <FieldSet>
-        <FieldLegend>{t("forms.optionalDetails")}</FieldLegend>
-        <FieldGroup>
-          <FormTextarea
-            name="description"
-            label={t("forms.description")}
-            value={formData.description}
-            onChange={(value) => updateField("description", value)}
-            placeholder={t("forms.descriptionPlaceholder")}
-            rows={2}
+        <FormGrid>
+          <FormSelect
+            name="category"
+            label={t("filters.category")}
+            value={formData.category}
+            onChange={(value) => updateField("category", value)}
+            placeholder={t("forms.selectCategory")}
+            options={eventCategories.map((cat) => ({ value: cat, label: translateCategory(cat, t) }))}
           />
 
-          {quickUi ? (
-            <FormLinkInput
-              name="source_url"
-              label={t("forms.sourceUrl")}
-              value={formData.source_url ?? ""}
-              onChange={(value) => updateField("source_url", value || null)}
-              placeholder={t("forms.sourceUrlPlaceholder")}
-              labelIcon={<ExternalLink className="size-4" />}
-              touched={touched.source_url}
+          {/* An event with tickets costs what its tickets cost. */}
+          {formData.tickets.enabled ? null : quickUi ? (
+            <FormPriceInput
+              name="price"
+              label={t("filters.price")}
+              value={formData.price}
+              onChange={(value) => updateField("price", value)}
+              placeholder={t("forms.pricePlaceholder")}
+              prefix="$"
+              labelIcon={<DollarSign className="size-4" />}
+              inputClassName="text-secondary-foreground"
+              touched={touched.price}
             />
           ) : (
             <FormInput
-              name="source_url"
-              label={t("forms.sourceUrl")}
-              value={formData.source_url ?? ""}
-              onChange={(value) => updateField("source_url", (value as string) || null)}
-              placeholder={t("forms.sourceUrlPlaceholder")}
-              labelIcon={<ExternalLink className="size-4" />}
+              name="price"
+              label={t("filters.price")}
+              type="number"
+              value={formData.price}
+              onChange={(value) => updateField("price", value as number)}
+              placeholder={t("forms.pricePlaceholder")}
+              step="0.01"
+              min="0"
+              prefix="$"
+              labelIcon={<DollarSign className="size-4" />}
+              inputClassName="text-secondary-foreground"
             />
           )}
+        </FormGrid>
 
-          <FormGrid>
-            <FormSelect
-              name="category"
-              label={t("filters.category")}
-              value={formData.category}
-              onChange={(value) => updateField("category", value)}
-              placeholder={t("forms.selectCategory")}
-              options={eventCategories.map((cat) => ({ value: cat, label: translateCategory(cat, t) }))}
-            />
+        <TagInput
+          label={t("forms.foodProvided")}
+          labelIcon={<Utensils className="size-4" />}
+          value={formData.food}
+          inputValue={foodInput}
+          onInputChange={setFoodInput}
+          onAdd={addFood}
+          onRemove={removeFood}
+          placeholder={t("forms.foodPlaceholder")}
+        />
 
-            {/* An event with tickets costs what its tickets cost. */}
-            {formData.tickets.enabled ? null : quickUi ? (
-              <FormPriceInput
-                name="price"
-                label={t("filters.price")}
-                value={formData.price}
-                onChange={(value) => updateField("price", value)}
-                placeholder={t("forms.pricePlaceholder")}
-                prefix="$"
-                labelIcon={<DollarSign className="size-4" />}
-                inputClassName="text-secondary-foreground"
-                touched={touched.price}
-              />
-            ) : (
-              <FormInput
-                name="price"
-                label={t("filters.price")}
-                type="number"
-                value={formData.price}
-                onChange={(value) => updateField("price", value as number)}
-                placeholder={t("forms.pricePlaceholder")}
-                step="0.01"
-                min="0"
-                prefix="$"
-                labelIcon={<DollarSign className="size-4" />}
-                inputClassName="text-secondary-foreground"
-              />
-            )}
-          </FormGrid>
-
-          <TagInput
-            label={t("forms.foodProvided")}
-            labelIcon={<Utensils className="size-4" />}
-            value={formData.food}
-            inputValue={foodInput}
-            onInputChange={setFoodInput}
-            onAdd={addFood}
-            onRemove={removeFood}
-            placeholder={t("forms.foodPlaceholder")}
-          />
-
-          {/* Tickets are the event's registration. */}
-          {formData.tickets.enabled ? null : (
-            <SwitchField
-              id={registrationId}
-              label={t("forms.registration")}
-              checked={formData.registration}
-              onCheckedChange={(checked) =>
-                updateField("registration", checked)
-              }
-            />
-          )}
-
-          <ImageUploadField
-            label={t("forms.eventImage")}
-            required={isImageRequired}
-            imagePreview={imagePreview}
-            onImageUpload={onImageUpload}
-            onRemoveImage={onRemoveImage}
-            previewVariant="poster"
-            error={
-              isImageRequired && !imagePreview
-                ? t("qrCode.posterImageRequired")
-                : undefined
+        {/* Tickets are the event's registration. */}
+        {formData.tickets.enabled ? null : (
+          <SwitchField
+            id={registrationId}
+            label={t("forms.registration")}
+            checked={formData.registration}
+            onCheckedChange={(checked) =>
+              updateField("registration", checked)
             }
           />
-        </FieldGroup>
-      </FieldSet>
-    </FieldGroup>
+        )}
+      </OptionalFields>
+    </>
   );
 }

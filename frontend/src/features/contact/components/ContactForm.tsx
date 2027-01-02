@@ -16,10 +16,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import { Field, FieldGroup, FieldLabel } from "@/shared/ui/field";
+import { FormLayout } from "@/shared/layout";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { Textarea } from "@/shared/ui/textarea";
+import { isEmailAddress } from "@/shared/utils/email";
 
 const EMPTY_MESSAGE: ContactMessage = {
   email: "",
@@ -31,6 +33,13 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
   const [form, setForm] = useState<ContactMessage>(EMPTY_MESSAGE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [triedToSend, setTriedToSend] = useState(false);
+  const errors: Partial<ContactMessage> = triedToSend
+    ? {
+        email: isEmailAddress(form.email) ? undefined : t("forms.emailNeeded"),
+        message: form.message.trim() ? undefined : t("forms.fieldRequired"),
+      }
+    : {};
 
   const setField = (field: keyof ContactMessage, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -38,7 +47,9 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (isSubmitting) return;
+    setTriedToSend(true);
+    // The form brings the first marked field into view.
+    if (isSubmitting || !isEmailAddress(form.email) || !form.message.trim()) return;
 
     setIsSubmitting(true);
     try {
@@ -47,6 +58,7 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
         message: form.message.trim(),
       });
       setForm(EMPTY_MESSAGE);
+      setTriedToSend(false);
       setIsSubmitted(true);
     } catch (error) {
       toast({
@@ -79,10 +91,10 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
             </Button>
           </div>
         ) : (
-          <form onSubmit={(event) => void handleSubmit(event)}>
+          <FormLayout onSubmit={(event) => void handleSubmit(event)}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="contact-email">
+                <FieldLabel htmlFor="contact-email" required>
                   {t("contact.form.email")}
                 </FieldLabel>
                 <Input
@@ -93,10 +105,12 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
                   placeholder={t("contact.form.emailPlaceholder")}
                   autoComplete="email"
                   required
+                  aria-invalid={errors.email ? true : undefined}
                 />
+                <FieldError>{errors.email}</FieldError>
               </Field>
               <Field>
-                <FieldLabel htmlFor="contact-message">
+                <FieldLabel htmlFor="contact-message" required>
                   {t("contact.form.message")}
                 </FieldLabel>
                 <Textarea
@@ -107,7 +121,9 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
                   placeholder={t("contact.form.messagePlaceholder")}
                   className="min-h-36"
                   required
+                  aria-invalid={errors.message ? true : undefined}
                 />
+                <FieldError>{errors.message}</FieldError>
               </Field>
               <LoadingButton
                 type="submit"
@@ -118,7 +134,7 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
                 {t("contact.form.submit")}
               </LoadingButton>
             </FieldGroup>
-          </form>
+          </FormLayout>
         )}
       </CardContent>
     </Card>

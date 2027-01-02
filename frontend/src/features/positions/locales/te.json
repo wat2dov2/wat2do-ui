@@ -9,6 +9,7 @@
     "searchPlaceholder": "రోల్, స్కిల్ లేదా లొకేషన్ వెతకండి...",
     "clearSearch": "పొజిషన్ సెర్చ్ తీసేయండి",
     "filterByType": "రకాన్ని బట్టి పొజిషన్లు ఫిల్టర్ చేయండి",
+    "typeLabel": "పొజిషన్ రకం",
     "openDetails": "{{title}} పొజిషన్ వివరాలు చూడండి",
     "drawerDescription": "{{club}}లో {{title}} పొజిషన్ వివరాలు",
     "deadlineLabel": "అప్లికేషన్ డెడ్‌లైన్",
@@ -59,10 +60,8 @@
     "published": "పొజిషన్ యాడ్ అయింది.",
     "submissions": "పొజిషన్ సబ్మిషన్లు",
     "uploadImage": "పొజిషన్ పోస్టర్ అప్‌లోడ్ చేయండి",
-    "processingImage": "పొజిషన్ ఇమేజ్ ప్రాసెస్ అవుతోంది",
     "imageParseFailed": "ఇమేజ్‌ని చదవలేకపోయాం",
     "imageParseFailedDescription": "ఇమేజ్ నుంచి పొజిషన్ వివరాలు చదవలేకపోయాం.",
-    "imageExtracted": "ఇమేజ్ నుంచి పొజిషన్ వివరాలు తీసుకున్నాం.",
     "saved": {
       "save": "సేవ్",
       "saved": "సేవ్ అయింది",

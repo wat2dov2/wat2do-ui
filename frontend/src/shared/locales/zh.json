@@ -369,10 +369,8 @@
       "uploading": "正在上传海报",
       "reading": "正在读取海报",
       "filled": "我们已填好这些内容。请检查后再提交。",
-      "title": "标题",
       "date": "日期",
       "place": "地点",
-      "deadline": "申请截止",
       "missing": "海报上没有",
       "unsure": "{{value}}。请检查，海报上可能没有写。"
     },
@@ -412,11 +410,13 @@
     "occurrenceRequired": "请输入至少一个有效的日期和时间。结束时间必须晚于开始时间。",
     "locationRequired": "地点为必填项",
     "schoolRequired": "学校为必填项",
+    "fieldRequired": "请填写此项。",
+    "emailNeeded": "请输入有效的电子邮箱地址。",
     "pickDate": "选择日期",
     "time": "时间",
     "occurrences": "日期",
     "startDateTime": "开始日期与时间",
-    "endDateTime": "结束日期与时间",
+    "endDateTime": "结束日期与时间（选填）",
     "addDate": "添加日期",
     "removeDate": "删除日期",
     "foodProvided": "提供食物",
@@ -564,11 +564,11 @@
           "label": "商家位置或地址"
         },
         "website": {
-          "label": "网站或社交媒体链接（选填）",
+          "label": "网站或社交媒体链接",
           "hint": "请提供以 https:// 或 http:// 开头的完整链接。"
         },
         "discount": {
-          "label": "Wat2Do 用户折扣（选填）",
+          "label": "Wat2Do 用户折扣",
           "hint": "例如九折。请说明兑换方式及适用条件。"
         },
         "reasonForSupport": {
@@ -594,8 +594,6 @@
       "sendAnother": "推荐另一家商家",
       "error": "未能提交你的推荐。你填写的内容仍保留在这里，可以重试。",
       "validation": {
-        "required": "请填写此项。",
-        "email": "请输入有效的电子邮箱地址。",
         "website": "请输入有效的 http:// 或 https:// 链接。",
         "tooLong": "请勿超过 {{maximum}} 个字符。",
         "messageTooLong": "你的推荐内容过长，请缩短回答。"

@@ -18,8 +18,6 @@
     "submitEventForReview": "Esemény beküldése ellenőrzésre",
     "submitForReview": "Beküldés ellenőrzésre",
     "uploadEventFlyer": "Eseményplakát feltöltése",
-    "processingEventImage": "Az esemény képének feldolgozása",
-    "flyerExtracted": "Leolvastuk az adatokat a plakátról.",
     "flyerParseFailed": "Nem sikerült leolvasni a plakátot",
     "flyerParseFailedDescription": "Nem tudtuk leolvasni a plakátról az esemény adatait.",
     "updateEvent": "Esemény frissítése",

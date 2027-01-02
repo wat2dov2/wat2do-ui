@@ -18,8 +18,6 @@
     "submitEventForReview": "Ajukan acara untuk ditinjau",
     "submitForReview": "Ajukan untuk ditinjau",
     "uploadEventFlyer": "Unggah poster acara",
-    "processingEventImage": "Memproses gambar acara",
-    "flyerExtracted": "Detail acara sudah diisi dari poster.",
     "flyerParseFailed": "Poster gagal dibaca",
     "flyerParseFailedDescription": "Kami tidak bisa membaca detail acara dari poster ini.",
     "updateEvent": "Perbarui acara",

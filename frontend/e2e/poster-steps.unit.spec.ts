@@ -2,89 +2,117 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { parseEventImage } from "../src/shared/services/uploadService";
-import type { EventFormData } from "../src/shared/types";
-import { eventPosterDetails, positionPosterDetails, type PosterDetail } from "../src/shared/utils/posterDetails";
+import { eventPosterFields, getEventFormDefaults } from "../src/features/events/hooks/useEventForm.utils";
+import { readEventPoster, type EventPoster } from "../src/shared/services/uploadService";
+import { fillUnchanged } from "../src/shared/utils/fillUnchanged";
+import { missingEventDetails } from "../src/shared/utils/posterDetails";
 
-const start = (dtstart_local: string, dtend_local = "") => ({ dtstart_local, dtend_local, tickets: true });
+const POSTER: EventPoster = {
+  title: "Winter Camping", description: "", location: "MacGregor Point", category: "", price: 0, registration: false,
+  occurrences: [{ dtstart_local: "2027-01-29T19:00", dtend_local: "" }],
+};
 
-test.describe("what a poster said", () => {
-  // 11:20 in Toronto.
-  const read = { askedAt: Date.parse("2026-12-24T16:20:00Z"), answeredAt: Date.parse("2026-12-24T16:20:09Z") };
-  const details = (answer: Partial<EventFormData>) =>
-    eventPosterDetails({ title: "Winter Camping", location: "", occurrences: [], ...answer }, read, "en-US");
-
-  test("its title, day and place come from the answer, and a missing one is missing", () => {
-    expect(details({ location: " MacGregor Point ", occurrences: [start("2027-01-29T19:00")] })).toEqual([
-      { field: "title", value: "Winter Camping" },
-      { field: "date", value: "Fri, Jan 29", unsure: false },
-      { field: "place", value: "MacGregor Point" },
-    ]);
-    expect(details({}).map(({ field, value }) => [field, value])).toEqual([
-      ["title", "Winter Camping"], ["date", null], ["place", null],
-    ]);
-  });
-
-  test("more days are counted, two times on one day are one", () => {
-    const occurrences = [start("2027-01-29T12:00"), start("2027-01-29T19:00"), start("2027-01-30T19:00"), start("2027-02-05T19:00")];
-    expect(details({ occurrences })[1].value).toBe("Fri, Jan 29 (+2)");
-  });
-
-  test("the server's stand-in for a poster with no date is never shown as found", () => {
-    const unsure = (occurrences: EventFormData["occurrences"], during = read) =>
-      eventPosterDetails({ title: "", location: "", occurrences }, during, "en-US")[1].unsure;
-    // The next whole hour in UTC, with no end.
-    expect(unsure([start("2026-12-24T17:00")])).toBe(true);
-    // Asked before an hour turned and answered after it.
-    const over = { askedAt: Date.parse("2026-12-24T16:59:50Z"), answeredAt: Date.parse("2026-12-24T17:00:05Z") };
-    expect(unsure([start("2026-12-24T17:00")], over)).toBe(true);
-    expect(unsure([start("2026-12-24T18:00")], over)).toBe(true);
-    expect(unsure([start("2026-12-24T18:00")])).toBe(false);
-    expect(unsure([start("2026-12-24T17:00", "2026-12-24T19:00")])).toBe(false);
-    expect(unsure([start("2026-12-24T17:00"), start("2026-12-31T17:00")])).toBe(false);
-  });
-
-  test("a position's deadline is its own day in every time zone, and days read in the reader's language", () => {
-    expect(positionPosterDetails({ title: "Events lead", location: null, deadline_date: "2027-01-29" }, "fr")).toEqual([
-      { field: "title", value: "Events lead" },
-      { field: "deadline", value: "ven. 29 janv." },
+test.describe("what a poster says", () => {
+  test("only what the form needs and the poster leaves out is to be checked", () => {
+    expect(missingEventDetails(POSTER, "en-US")).toEqual([]);
+    expect(missingEventDetails({ ...POSTER, occurrences: [], location: "" }, "en-US")).toEqual([
+      { field: "date", value: null },
       { field: "place", value: null },
     ]);
-    expect(positionPosterDetails({ title: "", location: "", deadline_date: null }, "en-US").map(({ value }) => value)).toEqual([null, null, null]);
+  });
+
+  test("a day without an hour is held as midnight, and its start is to be checked", () => {
+    const hourless = { ...POSTER, occurrences: [{ dtstart_local: "2027-01-29T00:00", dtend_local: "" }] };
+    expect(missingEventDetails(hourless, "en-US")).toEqual([{ field: "startTime", value: "12:00 AM" }]);
+  });
+
+  test("the date of a new form stays while a poster is read, and goes when it names none", () => {
+    const form = getEventFormDefaults("America/Toronto");
+    const read = (occurrences: EventPoster["occurrences"], complete: boolean) =>
+      fillUnchanged(form, form, eventPosterFields({ ...POSTER, occurrences }, complete)).occurrences;
+    expect(read([], false)).toEqual(form.occurrences);
+    expect(read([], true)).toEqual([{ dtstart_local: "", dtend_local: "", tickets: true }]);
+    expect(read(POSTER.occurrences, false)).toEqual([{ dtstart_local: "2027-01-29T19:00", dtend_local: "", tickets: true }]);
+  });
+
+  test("the club is the poster's only when it names one of ours", () => {
+    expect(eventPosterFields(POSTER, true)).not.toHaveProperty("club_id");
+    expect(eventPosterFields({ ...POSTER, club_id: null }, true)).not.toHaveProperty("club_id");
+    expect(eventPosterFields({ ...POSTER, club_id: 7 }, true).club_id).toBe(7);
+  });
+
+  test("a field somebody typed in is never written over, and the others are filled again and again", () => {
+    const opened = { title: "", place: "", tags: [] as string[] };
+    const first = { title: "Winter" };
+    // Nothing typed yet: the title is the poster's.
+    let form = fillUnchanged(opened, opened, first);
+    expect(form).toEqual({ title: "Winter", place: "", tags: [] });
+    // The place is typed while the rest is read.
+    form = { ...form, place: "My house" };
+    const before = { ...opened, ...first };
+    form = fillUnchanged(form, before, { title: "Winter Camping", place: "MacGregor Point", tags: ["outdoors"] });
+    expect(form).toEqual({ title: "Winter Camping", place: "My house", tags: ["outdoors"] });
   });
 });
 
 test.describe("sending the poster", () => {
   class FakeRequest {
+    static HEADERS_RECEIVED = 2;
     static last: FakeRequest;
     upload: { onprogress?: (event: object) => void; onload?: () => void } = {};
+    onreadystatechange?: () => void;
+    onprogress?: () => void;
     onload?: () => void;
     onerror?: () => void;
+    readyState = 0;
     status = 0;
     responseText = "";
     sent: FormData | null = null;
     opened: string[] = [];
+    headers: Record<string, string> = {};
     constructor() { FakeRequest.last = this; }
     open(...opened: string[]) { this.opened = opened; }
-    setRequestHeader() { throw new Error("a visitor's poster carries no header"); }
+    setRequestHeader(name: string, value: string) { this.headers[name] = value; }
     send(body: FormData) { this.sent = body; }
-    answer(status: number, body: object) {
+    begin(status: number) {
       this.status = status;
-      this.responseText = JSON.stringify(body);
-      this.onload?.();
+      this.readyState = FakeRequest.HEADERS_RECEIVED;
+      this.onreadystatechange?.();
     }
+    say(text: string) {
+      this.responseText += text;
+      this.onprogress?.();
+    }
+    event(event: object) { this.say(`data: ${JSON.stringify(event)}\n\n`); }
   }
   const original = globalThis.XMLHttpRequest;
-  test.beforeEach(() => { globalThis.XMLHttpRequest = FakeRequest as unknown as typeof XMLHttpRequest; });
-  test.afterEach(() => { globalThis.XMLHttpRequest = original; });
+  const log = console.error;
+  test.beforeEach(() => {
+    globalThis.XMLHttpRequest = FakeRequest as unknown as typeof XMLHttpRequest;
+    // A connection that is lost is logged.
+    console.error = () => {};
+  });
+  test.afterEach(() => {
+    globalThis.XMLHttpRequest = original;
+    console.error = log;
+  });
   const poster = new File(["poster"], "poster.png", { type: "image/png" });
-
-  test("it is sent only when all of it is, and the answer is the server's", async () => {
+  const listen = () => {
     const sent: number[] = [];
-    const answer = parseEventImage(poster, "uwaterloo", (share) => sent.push(share));
-    const request = FakeRequest.last;
+    const read: [string, boolean][] = [];
+    const stored = readEventPoster(poster, "uwaterloo", {
+      onSent: (share) => sent.push(share),
+      onRead: ({ title }, complete) => read.push([title, complete]),
+    });
+    return { sent, read, stored, request: FakeRequest.last };
+  };
+
+  test("it is sent once all of it is, each detail arrives as it is read, and then where it is stored", async () => {
+    const { sent, read, stored, request } = listen();
     expect(request.opened[0]).toBe("POST");
     expect(request.opened[1]).toContain("/ai/parse-event-image?school=uwaterloo");
+    // A visitor's poster carries nothing that names anybody.
+    expect(request.headers).toEqual({ Accept: "text/event-stream" });
     expect((request.sent?.get("file") as File).name).toBe("poster.png");
     request.upload.onprogress?.({ lengthComputable: true, loaded: 25, total: 100 });
     request.upload.onprogress?.({ lengthComputable: false, loaded: 50, total: 0 });
@@ -92,116 +120,178 @@ test.describe("sending the poster", () => {
     expect(sent).toEqual([0.25]);
     request.upload.onload?.();
     expect(sent).toEqual([0.25, 1]);
-    request.answer(200, { title: "Winter Camping" });
-    expect(await answer).toEqual({ title: "Winter Camping" });
+
+    request.begin(200);
+    request.event({ type: "reading", form: { title: "Winter Camping é" } });
+    await expect.poll(() => read).toEqual([["Winter Camping é", false]]);
+    // An event can arrive in two halves.
+    const whole = `data: ${JSON.stringify({ type: "read", form: { title: "Winter Camping" } })}\n\n`;
+    request.say(whole.slice(0, 30));
+    request.say(whole.slice(30));
+    request.event({ type: "stored", url: "https://example.com/stored.png" });
+    request.onload?.();
+    expect(await stored).toBe("https://example.com/stored.png");
+    expect(read).toEqual([["Winter Camping é", false], ["Winter Camping", true]]);
   });
 
-  test("a refusal keeps the server's words, and no connection fails", async () => {
-    const refused = parseEventImage(poster, "uwaterloo", () => undefined);
-    FakeRequest.last.answer(400, { detail: "No event on this image" });
-    await expect(refused).rejects.toThrow("No event on this image");
-    const offline = parseEventImage(poster, "uwaterloo", () => undefined);
-    FakeRequest.last.onerror?.();
-    await expect(offline).rejects.toThrow("Failed to fetch");
+  test("a poster that was read but not stored is left for the form to send", async () => {
+    const { stored, request } = listen();
+    request.begin(200);
+    request.event({ type: "read", form: { title: "Winter Camping" } });
+    request.event({ type: "stored", url: null });
+    request.onload?.();
+    expect(await stored).toBeNull();
+  });
+
+  test("a refusal keeps the server's words; no connection, and a reading that ends before its last word, fail", async () => {
+    const refused = listen();
+    refused.request.begin(400);
+    refused.request.say(JSON.stringify({ detail: "Choose a smaller image" }));
+    refused.request.onload?.();
+    await expect(refused.stored).rejects.toThrow("Choose a smaller image");
+
+    const unread = listen();
+    unread.request.begin(200);
+    unread.request.event({ type: "failed" });
+    unread.request.onload?.();
+    await expect(unread.stored).rejects.toThrow("Nothing could be read from the poster");
+
+    const offline = listen();
+    offline.request.onerror?.();
+    await expect(offline.stored).rejects.toThrow("Failed to fetch");
+
+    const lost = listen();
+    lost.request.begin(200);
+    lost.request.event({ type: "reading", form: { title: "Winter" } });
+    await expect.poll(() => lost.read.length).toBe(1);
+    lost.request.onerror?.();
+    await expect(lost.stored).rejects.toThrow("Nothing could be read from the poster");
   });
 });
 
-type Hook = {
-  isParsing: boolean;
-  progress: { preview: string; sent: number } | null;
-  details: PosterDetail[] | null;
-  onImageUpload: (event: object) => Promise<void>;
-};
-type Parse = (file: File, onProgress?: (sent: number) => void) => Promise<PosterDetail[] | void>;
-
-/** The poster hook, with React's state kept between draws. */
-function imageParse(quickUi: boolean, parse: Parse) {
-  const source = readFileSync(new URL("../src/shared/hooks/useImageParse.ts", import.meta.url), "utf8");
+/** A hook's own file, with React's state kept between draws. */
+function drawHook<Exports>(file: string, modules: Record<string, unknown>, globals: object) {
+  const source = readFileSync(new URL(file, import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { target: ts.ScriptTarget.ES2023, module: ts.ModuleKind.CommonJS },
   });
   const slots: unknown[] = [];
   let index = 0;
-  const toasts: { title: string }[] = [];
-  const revoked: string[] = [];
-  const modules: Record<string, unknown> = {
-    react: {
-      useCallback: (callback: unknown) => callback,
-      useEffect: () => undefined,
-      useRef: (current: unknown) => ({ current }),
-      useState: (first: unknown) => {
-        const slot = index++;
-        if (!(slot in slots)) slots[slot] = first;
-        return [slots[slot], (next: unknown) => { slots[slot] = next; }];
-      },
+  const react = {
+    useCallback: (callback: unknown) => callback,
+    useEffect: () => undefined,
+    useRef: (current: unknown) => ({ current }),
+    useState: (first: unknown) => {
+      const slot = index++;
+      if (!(slot in slots)) slots[slot] = first;
+      return [slots[slot], (next: unknown) => { slots[slot] = next; }];
     },
+  };
+  const exports = {} as Exports;
+  runInNewContext(outputText, {
+    exports, Error, Promise, console: { error: () => undefined }, ...globals,
+    require: (id: string) => (id === "react" ? react : modules[id]),
+  });
+  return <Hook>(use: (exports: Exports) => Hook) => {
+    index = 0;
+    return use(exports);
+  };
+}
+
+const PNG = new File(["poster"], "poster.png", { type: "image/png" });
+const shrinkPhoto = { shrinkPhoto: async (file: File) => file };
+
+type Listener = { onSent: (sent: number) => void; onRead: (poster: object, complete: boolean) => void };
+type Reader = { state: object | null; onImageUpload: (event: object) => Promise<void> };
+
+/** The poster hook of a form that opens as soon as a poster is picked. */
+function imageParse(parse: (file: File, listener: Listener) => Promise<string | null>, toCheck: object[] = []) {
+  const toasts: object[] = [];
+  const picked: Promise<string | null>[] = [];
+  const read: boolean[] = [];
+  const draw = drawHook<{ useImageParse: (options: object) => Reader }>("../src/shared/hooks/useImageParse.ts", {
     "react-i18next": { useTranslation: () => ({ t: (key: string) => key }) },
     "@/shared/config/controlBox": {
       controlBox: { uploads: { eventImageAllowedMimeTypes: ["image/png"], eventImageMaxSizeBytes: 1000 } },
     },
-    "@/shared/hooks/use-toast": { toast: (options: { title: string }) => toasts.push(options) },
-    "@/shared/store/quickUi.store": { useQuickUi: () => quickUi },
-  };
-  const exports = {} as { useImageParse: (options: object) => Hook };
-  runInNewContext(outputText, {
-    exports, Error, console: { error: () => undefined },
-    require: (id: string) => modules[id],
-    URL: { createObjectURL: () => "blob:poster", revokeObjectURL: (preview: string) => revoked.push(preview) },
-  });
-  let settled = 0;
-  const hook = () => {
-    index = 0;
-    return exports.useImageParse({
-      active: true, parse, onSettled: () => { settled += 1; },
-      copy: { failedTitle: "failed", failedDescription: "", extracted: "" },
-    });
-  };
-  const upload = () =>
-    hook().onImageUpload({ target: { files: [new File(["poster"], "poster.png", { type: "image/png" })] } });
-  return { hook, upload, toasts, revoked, settled: () => settled };
+    "@/shared/hooks/use-toast": { toast: (options: object) => toasts.push(options) },
+    "@/shared/utils/shrinkPhoto": shrinkPhoto,
+  }, {});
+  const hook = () => draw(({ useImageParse }) => useImageParse({
+    active: true, parse, copy: { failedTitle: "failed", failedDescription: "fill it in" },
+    onPicked: (_file: File, stored: Promise<string | null>) => picked.push(stored),
+    onRead: (_poster: object, complete: boolean) => { read.push(complete); return toCheck; },
+  }));
+  return { hook, upload: (file = PNG) => hook().onImageUpload({ target: { files: [file] } }), toasts, picked, read };
 }
 
-const FOUND: PosterDetail[] = [{ field: "title", value: "Winter Camping" }];
-
-test("the poster and its real progress show while it is read, then what it said", async () => {
-  let progress: ((sent: number) => void) | undefined;
-  let answer!: (found: PosterDetail[]) => void;
-  const poster = imageParse(true, (_file, onProgress) => {
-    progress = onProgress;
-    return new Promise((resolve) => { answer = resolve; });
-  });
+test("the form opens as soon as a poster is picked, and each step says what is really happening", async () => {
+  let hear!: Listener;
+  let end!: (stored: string) => void;
+  const toCheck = [{ field: "place", value: null }];
+  const poster = imageParse((_file, listener) => {
+    hear = listener;
+    return new Promise((resolve) => { end = resolve; });
+  }, toCheck);
   const reading = poster.upload();
-  expect(poster.hook().progress).toEqual({ preview: "blob:poster", sent: 0 });
-  progress?.(0.4);
-  expect(poster.hook().progress?.sent).toBe(0.4);
-  progress?.(1);
-  expect(poster.hook().progress?.sent).toBe(1);
-  expect(poster.hook().details).toBeNull();
-  expect(poster.settled()).toBe(0);
-  answer(FOUND);
+  await expect.poll(() => poster.picked.length).toBe(1);
+  expect(poster.hook().state).toEqual({ step: "sending", sent: 0 });
+  hear.onSent(0.4);
+  expect(poster.hook().state).toEqual({ step: "sending", sent: 0.4 });
+  hear.onSent(1);
+  expect(poster.hook().state).toEqual({ step: "reading" });
+  hear.onRead({}, false);
+  expect(poster.hook().state).toEqual({ step: "reading" });
+  hear.onRead({}, true);
+  expect(poster.hook().state).toEqual({ step: "read", toCheck });
+  end("https://example.com/stored.png");
   await reading;
-  expect(poster.hook()).toMatchObject({ isParsing: false, progress: null, details: FOUND });
-  expect(poster.settled()).toBe(1);
-  // The list at the top of the form says it, so no toast does.
+  expect(await poster.picked[0]).toBe("https://example.com/stored.png");
+  expect(poster.read).toEqual([false, true]);
+  // The line above the form says it, so no toast does.
   expect(poster.toasts).toEqual([]);
-  expect(poster.revoked).toEqual(["blob:poster"]);
 });
 
-test("a poster that cannot be read says so and lists nothing", async () => {
-  const poster = imageParse(true, () => Promise.reject(new Error("No event on this image")));
+test("a poster that cannot be read says so, and its form stays open with the picture in it", async () => {
+  const poster = imageParse(() => Promise.reject(new Error("Nothing could be read from the poster")));
   await poster.upload();
-  expect(poster.toasts).toMatchObject([{ title: "failed", description: "No event on this image" }]);
-  expect(poster.hook()).toMatchObject({ isParsing: false, progress: null, details: null });
-  expect(poster.settled()).toBe(1);
+  expect(poster.hook().state).toEqual({ step: "failed", message: "fill it in" });
+  expect(poster.toasts).toEqual([]);
+  expect(await poster.picked[0]).toBeNull();
 });
 
-test("without the preview, reading a poster asks for no progress and ends in the toast", async () => {
-  const asked: unknown[] = [];
-  const poster = imageParse(false, async (_file, onProgress) => { asked.push(onProgress); });
-  const reading = poster.upload();
-  expect(poster.hook()).toMatchObject({ isParsing: true, progress: null });
-  await reading;
-  expect(asked).toEqual([undefined]);
-  expect(poster.toasts).toMatchObject([{ title: "common.success" }]);
-  expect(poster.hook().details).toBeNull();
+test("a file the form cannot take is refused before the form opens", async () => {
+  const poster = imageParse(() => Promise.reject(new Error("never asked")));
+  await poster.upload(new File(["text"], "notes.txt", { type: "text/plain" }));
+  await poster.upload(new File(["x".repeat(1001)], "poster.png", { type: "image/png" }));
+  expect(poster.toasts).toMatchObject([{ description: "forms.imageTypeError" }, { description: "qrCode.imageSizeError" }]);
+  expect(poster.picked).toEqual([]);
+  expect(poster.hook().state).toBeNull();
+});
+
+test("a picture is sent on its own only when it was not stored while it was read", async () => {
+  const sent: string[] = [];
+  const draw = drawHook<{ useImageFile: () => {
+    holdImage: (file: File, stored?: Promise<string | null>) => void;
+    onRemoveImage: () => void;
+    storeImage: (saved: string | null) => Promise<string | null>;
+  } }>("../src/shared/hooks/useImageFile.ts", {
+    "@/shared/services/uploadService": {
+      uploadEventImageUnsigned: async (file: File) => { sent.push(file.name); return "https://example.com/sent.png"; },
+    },
+    "@/shared/utils/shrinkPhoto": shrinkPhoto,
+  }, { FileReader: class { readAsDataURL() { /* The preview is the browser tests' to check. */ } } });
+  const hook = () => draw(({ useImageFile }) => useImageFile());
+
+  expect(await hook().storeImage("https://example.com/saved.png")).toBe("https://example.com/saved.png");
+  hook().holdImage(PNG, Promise.resolve("https://example.com/stored.png"));
+  expect(await hook().storeImage(null)).toBe("https://example.com/stored.png");
+  expect(sent).toEqual([]);
+  hook().holdImage(PNG, Promise.resolve(null));
+  expect(await hook().storeImage(null)).toBe("https://example.com/sent.png");
+  hook().holdImage(PNG);
+  expect(await hook().storeImage(null)).toBe("https://example.com/sent.png");
+  expect(sent).toEqual(["poster.png", "poster.png"]);
+  hook().onRemoveImage();
+  expect(await hook().storeImage(null)).toBeNull();
 });

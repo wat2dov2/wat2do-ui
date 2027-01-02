@@ -18,8 +18,6 @@
     "submitEventForReview": "इभेन्ट जाँचका लागि सबमिट गर्नुहोस्",
     "submitForReview": "जाँचका लागि सबमिट",
     "uploadEventFlyer": "इभेन्टको पोस्टर अपलोड गर्नुहोस्",
-    "processingEventImage": "इभेन्टको फोटो प्रोसेस हुँदैछ",
-    "flyerExtracted": "पोस्टरबाट इभेन्टको जानकारी भरियो।",
     "flyerParseFailed": "पोस्टर पढ्न सकिएन",
     "flyerParseFailedDescription": "हामीले पोस्टरबाट इभेन्टको जानकारी पढ्न सकेनौं।",
     "updateEvent": "इभेन्ट अपडेट गर्नुहोस्",

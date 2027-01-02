@@ -18,8 +18,6 @@
     "submitEventForReview": "שליחת אירוע לבדיקה",
     "submitForReview": "שליחה לבדיקה",
     "uploadEventFlyer": "העלאת פוסטר לאירוע",
-    "processingEventImage": "מעבדים את תמונת האירוע",
-    "flyerExtracted": "מילאנו את הפרטים מהפוסטר.",
     "flyerParseFailed": "לא הצלחנו לקרוא את הפוסטר",
     "flyerParseFailedDescription": "לא הצלחנו לקרוא את פרטי האירוע מהפוסטר.",
     "updateEvent": "עדכון אירוע",

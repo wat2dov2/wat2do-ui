@@ -18,8 +18,6 @@
     "submitEventForReview": "நிகழ்வை மதிப்பாய்வுக்குச் சமர்ப்பி",
     "submitForReview": "மதிப்பாய்வுக்குச் சமர்ப்பி",
     "uploadEventFlyer": "நிகழ்வின் போஸ்டரைப் பதிவேற்று",
-    "processingEventImage": "நிகழ்வின் படம் செயலாக்கப்படுகிறது",
-    "flyerExtracted": "போஸ்டரிலிருந்து விவரங்கள் எடுக்கப்பட்டன.",
     "flyerParseFailed": "போஸ்டரைப் படிக்க முடியவில்லை",
     "flyerParseFailedDescription": "போஸ்டரிலிருந்து நிகழ்வின் விவரங்களைப் படிக்க முடியவில்லை.",
     "updateEvent": "நிகழ்வைப் புதுப்பி",

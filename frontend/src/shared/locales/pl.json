@@ -393,10 +393,8 @@
       "uploading": "Przesyłanie plakatu",
       "reading": "Odczytywanie plakatu",
       "filled": "Wypełniliśmy te pola. Sprawdź je, a potem wyślij.",
-      "title": "Tytuł",
       "date": "Data",
       "place": "Miejsce",
-      "deadline": "Aplikuj do",
       "missing": "Nie ma na plakacie",
       "unsure": "{{value}}. Sprawdź, plakat może tego nie podawać."
     },
@@ -436,11 +434,13 @@
     "occurrenceRequired": "Podaj co najmniej jedną prawidłową datę i godzinę. Koniec musi następować po rozpoczęciu.",
     "locationRequired": "Miejsce jest wymagane",
     "schoolRequired": "Uczelnia jest wymagana",
+    "fieldRequired": "Wypełnij to pole.",
+    "emailNeeded": "Wpisz prawidłowy adres e-mail.",
     "pickDate": "Wybierz datę",
     "time": "Godzina",
     "occurrences": "Daty",
     "startDateTime": "Data i godzina rozpoczęcia",
-    "endDateTime": "Data i godzina zakończenia",
+    "endDateTime": "Data i godzina zakończenia (opcjonalnie)",
     "addDate": "Dodaj datę",
     "removeDate": "Usuń datę",
     "foodProvided": "Jedzenie zapewnione",
@@ -591,11 +591,11 @@
           "label": "Lokalizacja lub adres firmy"
         },
         "website": {
-          "label": "Strona internetowa lub link do profilu społecznościowego (opcjonalnie)",
+          "label": "Strona internetowa lub link do profilu społecznościowego",
           "hint": "Link powinien zaczynać się od https:// lub http:// i zawierać pełny adres."
         },
         "discount": {
-          "label": "Zniżka dla użytkowników wat2do (opcjonalnie)",
+          "label": "Zniżka dla użytkowników wat2do",
           "hint": "Na przykład 10% zniżki. Podaj sposób skorzystania i warunki."
         },
         "reasonForSupport": {
@@ -621,8 +621,6 @@
       "sendAnother": "Zgłoś kolejną firmę",
       "error": "Nie udało się wysłać zgłoszenia. Twoje odpowiedzi pozostały w formularzu, więc możesz spróbować ponownie.",
       "validation": {
-        "required": "Wypełnij to pole.",
-        "email": "Wpisz prawidłowy adres e-mail.",
         "website": "Podaj prawidłowy adres z http:// lub https:// na początku.",
         "tooLong": "Użyj maksymalnie {{maximum}} znaków.",
         "messageTooLong": "Twoje zgłoszenie jest za długie. Skróć odpowiedzi."

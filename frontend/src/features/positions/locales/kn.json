@@ -9,6 +9,7 @@
     "searchPlaceholder": "ಹುದ್ದೆ, ಸ್ಕಿಲ್ ಅಥವಾ ಜಾಗ ಹುಡುಕಿ...",
     "clearSearch": "ಹುದ್ದೆಯ ಹುಡುಕಾಟ ತೆಗೆದುಹಾಕಿ",
     "filterByType": "ಹುದ್ದೆಗಳನ್ನು ಬಗೆಯ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+    "typeLabel": "ಹುದ್ದೆಯ ಬಗೆ",
     "openDetails": "{{title}} ಹುದ್ದೆಯ ವಿವರ ನೋಡಿ",
     "drawerDescription": "{{club}} ಕಡೆಯಿಂದ {{title}} ಹುದ್ದೆಯ ವಿವರ",
     "deadlineLabel": "ಅಪ್ಲೈ ಮಾಡಲು ಕೊನೆಯ ದಿನ",
@@ -59,10 +60,8 @@
     "published": "ಹುದ್ದೆ ಸೇರಿಸಿದ್ದೀರಿ.",
     "submissions": "ಸಬ್ಮಿಟ್ ಮಾಡಿದ ಹುದ್ದೆಗಳು",
     "uploadImage": "ಹುದ್ದೆಯ ಪೋಸ್ಟರ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
-    "processingImage": "ಹುದ್ದೆಯ ಚಿತ್ರ ಪ್ರೊಸೆಸ್ ಆಗುತ್ತಿದೆ",
     "imageParseFailed": "ಚಿತ್ರ ಓದಲು ಆಗಲಿಲ್ಲ",
     "imageParseFailedDescription": "ಈ ಚಿತ್ರದಿಂದ ಹುದ್ದೆಯ ವಿವರ ಓದಲು ನಮಗೆ ಆಗಲಿಲ್ಲ.",
-    "imageExtracted": "ಚಿತ್ರದಿಂದ ಹುದ್ದೆಯ ವಿವರ ತೆಗೆದುಕೊಂಡಿದ್ದೇವೆ.",
     "saved": {
       "save": "ಸೇವ್ ಮಾಡಿ",
       "saved": "ಸೇವ್ ಆಗಿದೆ",

@@ -377,10 +377,8 @@
       "uploading": "Afiş yükleniyor",
       "reading": "Afiş okunuyor",
       "filled": "Bunları biz doldurduk. Kontrol et, sonra gönder.",
-      "title": "Başlık",
       "date": "Tarih",
       "place": "Yer",
-      "deadline": "Son başvuru",
       "missing": "Afişte yazmıyor",
       "unsure": "{{value}}. Kontrol et, afişte yazmıyor olabilir."
     },
@@ -420,11 +418,13 @@
     "occurrenceRequired": "En az bir geçerli tarih ve saat gir. Bitiş, başlangıçtan sonra olmalı.",
     "locationRequired": "Yer gerekli",
     "schoolRequired": "Okul gerekli",
+    "fieldRequired": "Bu alanı doldur.",
+    "emailNeeded": "Geçerli bir mail adresi gir.",
     "pickDate": "Tarih seç",
     "time": "Saat",
     "occurrences": "Tarihler",
     "startDateTime": "Başlangıç tarihi ve saati",
-    "endDateTime": "Bitiş tarihi ve saati",
+    "endDateTime": "Bitiş tarihi ve saati (isteğe bağlı)",
     "addDate": "Tarih ekle",
     "removeDate": "Tarihi kaldır",
     "foodProvided": "İkram edilen yemek",
@@ -573,11 +573,11 @@
           "label": "İşletmenin yeri ya da adresi"
         },
         "website": {
-          "label": "Web sitesi ya da sosyal medya linki (isteğe bağlı)",
+          "label": "Web sitesi ya da sosyal medya linki",
           "hint": "Linkin başına https:// ya da http:// ekle."
         },
         "discount": {
-          "label": "Wat2Do kullanıcılarına indirim (isteğe bağlı)",
+          "label": "Wat2Do kullanıcılarına indirim",
           "hint": "Örneğin %10 indirim. Nasıl kullanılacağını ve varsa koşullarını da yaz."
         },
         "reasonForSupport": {
@@ -603,8 +603,6 @@
       "sendAnother": "Başka bir işletme öner",
       "error": "Önerini gönderemedik. Yanıtların burada duruyor, tekrar deneyebilirsin.",
       "validation": {
-        "required": "Bu alanı doldur.",
-        "email": "Geçerli bir mail adresi gir.",
         "website": "http:// ya da https:// ile başlayan geçerli bir link gir.",
         "tooLong": "En fazla {{maximum}} karakter kullan.",
         "messageTooLong": "Önerin çok uzun. Yanıtlarını kısalt."

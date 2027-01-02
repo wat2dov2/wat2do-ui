@@ -1,4 +1,5 @@
 import * as React from "react"
+import { useTranslation } from "react-i18next"
 
 import { Stack } from "@/shared/layout/stack"
 import { cn } from "@/shared/lib/utils"
@@ -42,5 +43,19 @@ function FormSection({
   )
 }
 
-export { FormSection }
+type FormPartProps = Omit<FormSectionProps, "title">
+
+/** What a form cannot be sent without. It always comes first. */
+function RequiredFields(props: FormPartProps) {
+  const { t } = useTranslation()
+  return <FormSection title={t("forms.requiredInformation")} {...props} />
+}
+
+/** What can be left empty: never a field a submit would ask for. */
+function OptionalFields(props: FormPartProps) {
+  const { t } = useTranslation()
+  return <FormSection title={t("forms.optionalDetails")} {...props} />
+}
+
+export { FormSection, OptionalFields, RequiredFields }
 export type { FormSectionProps }

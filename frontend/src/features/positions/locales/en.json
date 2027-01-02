@@ -7,6 +7,7 @@
     "searchPlaceholder": "Search roles, skills, or locations...",
     "clearSearch": "Clear position search",
     "filterByType": "Filter positions by type",
+    "typeLabel": "Position type",
     "openDetails": "View {{title}} position details",
     "drawerDescription": "Position details for {{title}} at {{club}}",
     "deadlineLabel": "Application deadline",
@@ -57,10 +58,8 @@
     "published": "Position added.",
     "submissions": "Position submissions",
     "uploadImage": "Upload Position Poster",
-    "processingImage": "Processing position image",
     "imageParseFailed": "Image parsing failed",
     "imageParseFailedDescription": "We could not read position details from the image.",
-    "imageExtracted": "Position details extracted successfully.",
     "saved": {
       "save": "Save",
       "saved": "Saved",

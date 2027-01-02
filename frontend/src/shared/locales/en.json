@@ -369,10 +369,8 @@
       "uploading": "Uploading the poster",
       "reading": "Reading the poster",
       "filled": "We filled these in. Check them, then submit.",
-      "title": "Title",
       "date": "Date",
       "place": "Place",
-      "deadline": "Apply by",
       "missing": "Not on the poster",
       "unsure": "{{value}}. Check it, the poster may not say."
     },
@@ -412,11 +410,13 @@
     "occurrenceRequired": "Enter at least one valid date and time. The end must be after the start.",
     "locationRequired": "Location is required",
     "schoolRequired": "School is required",
+    "fieldRequired": "Please fill in this field.",
+    "emailNeeded": "Enter a valid email address.",
     "pickDate": "Pick a date",
     "time": "Time",
     "occurrences": "Dates",
     "startDateTime": "Start date and time",
-    "endDateTime": "End date and time",
+    "endDateTime": "End date and time (optional)",
     "addDate": "Add date",
     "removeDate": "Remove date",
     "foodProvided": "Food Provided",
@@ -564,11 +564,11 @@
           "label": "Business location or address"
         },
         "website": {
-          "label": "Website or social link (optional)",
+          "label": "Website or social link",
           "hint": "Include https:// or http:// at the start of the link."
         },
         "discount": {
-          "label": "Discount for wat2do users (optional)",
+          "label": "Discount for wat2do users",
           "hint": "For example, 10% off. Include how to redeem it and any conditions."
         },
         "reasonForSupport": {
@@ -594,8 +594,6 @@
       "sendAnother": "Nominate another business",
       "error": "We could not send your nomination. Your answers are saved here so you can try again.",
       "validation": {
-        "required": "Please fill in this field.",
-        "email": "Enter a valid email address.",
         "website": "Enter a valid http:// or https:// link.",
         "tooLong": "Use {{maximum}} characters or fewer.",
         "messageTooLong": "Your nomination is too long. Please shorten your answers."

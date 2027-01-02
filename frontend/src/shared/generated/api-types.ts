@@ -30,7 +30,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Parse Event Image */
+        /**
+         * Parse Event Image
+         * @description Answers with the form, or, for a page that accepts text/event-stream, with each detail as it is read.
+         */
         post: operations["parse_event_image_ai_parse_event_image_post"];
         delete?: never;
         options?: never;
@@ -47,7 +50,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Parse Position Image */
+        /**
+         * Parse Position Image
+         * @description Answers with the form, or, for a page that accepts text/event-stream, with each detail as it is read.
+         */
         post: operations["parse_position_image_ai_parse_position_image_post"];
         delete?: never;
         options?: never;
@@ -4128,6 +4134,11 @@ export interface components {
              */
             title: string;
             /**
+             * Club Id
+             * @description The school's club the poster names, when one has that name.
+             */
+            club_id?: number | null;
+            /**
              * Description
              * @default
              */
@@ -4163,6 +4174,7 @@ export interface components {
         EventFormOccurrenceResponse: {
             /**
              * Dtstart Local
+             * @description At midnight when the poster prints no hour.
              * @default
              */
             dtstart_local: string;
@@ -4171,6 +4183,23 @@ export interface components {
              * @default
              */
             dtend_local: string;
+        };
+        /** @description What a page is told while its poster is read. */
+        EventPosterEvent: {
+            /** @enum {string} */
+            type: "reading";
+            form: components["schemas"]["EventFormDataResponse"];
+        } | {
+            /** @enum {string} */
+            type: "read";
+            form: components["schemas"]["EventFormDataResponse"];
+        } | {
+            /** @enum {string} */
+            type: "stored";
+            url: string | null;
+        } | {
+            /** @enum {string} */
+            type: "failed";
         };
         /**
          * EventPublicResponse
@@ -5959,6 +5988,11 @@ export interface components {
         PositionImageResponse: {
             /** Title */
             title: string;
+            /**
+             * Club Id
+             * @description The school's club the poster names, when one has that name.
+             */
+            club_id?: number | null;
             /** Description */
             description: string;
             /**
@@ -5984,6 +6018,23 @@ export interface components {
             deadline_at?: string | null;
             /** Source Image Url */
             source_image_url?: string | null;
+        };
+        /** @description What a page is told while its poster is read. */
+        PositionPosterEvent: {
+            /** @enum {string} */
+            type: "reading";
+            form: components["schemas"]["PositionImageResponse"];
+        } | {
+            /** @enum {string} */
+            type: "read";
+            form: components["schemas"]["PositionImageResponse"];
+        } | {
+            /** @enum {string} */
+            type: "stored";
+            url: string | null;
+        } | {
+            /** @enum {string} */
+            type: "failed";
         };
         /** @description A position as cards and detail pages show it, with its club and school. */
         PositionResponse: {
@@ -7283,6 +7334,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventFormDataResponse"];
+                    "text/event-stream": components["schemas"]["EventPosterEvent"];
                 };
             };
             /** @description Validation Error */
@@ -7318,6 +7370,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PositionImageResponse"];
+                    "text/event-stream": components["schemas"]["PositionPosterEvent"];
                 };
             };
             /** @description Validation Error */

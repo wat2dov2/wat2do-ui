@@ -5,6 +5,7 @@
     "searchPlaceholder": "Pesquisar cargos, habilidades ou locais...",
     "clearSearch": "Limpar pesquisa de vagas",
     "filterByType": "Filtrar vagas por tipo",
+    "typeLabel": "Tipo de vaga",
     "openDetails": "Ver detalhes da vaga {{title}}",
     "drawerDescription": "Detalhes da vaga {{title}} em {{club}}",
     "deadlineLabel": "Prazo de inscrição",
@@ -61,10 +62,8 @@
       "requirements": "Um requisito por linha, por exemplo:\nFacilidade para trabalhar em equipe\nDisponibilidade para reuniões semanais"
     },
     "uploadImage": "Envie o cartaz da vaga",
-    "processingImage": "Processando a imagem da vaga",
     "imageParseFailed": "Não foi possível ler a imagem",
     "imageParseFailedDescription": "Não conseguimos ler os detalhes da vaga na imagem.",
-    "imageExtracted": "Detalhes da vaga extraídos com sucesso.",
     "saved": {
       "save": "Salvar",
       "saved": "Salva",

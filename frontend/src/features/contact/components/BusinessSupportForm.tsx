@@ -4,9 +4,9 @@ import {
   BUSINESS_SUPPORT_FIELD_LIMITS,
   type BusinessSupportNomination,
 } from "@/features/contact/api/contact.api";
-import { useBusinessSupportForm } from "@/features/contact/hooks/useBusinessSupportForm";
+import { isOptional, useBusinessSupportForm } from "@/features/contact/hooks/useBusinessSupportForm";
 import type { SchoolSummary } from "@/shared/api/schools.api";
-import { FormActions, FormLayout, Stack } from "@/shared/layout";
+import { FormActions, FormLayout, OptionalFields, RequiredFields, Stack } from "@/shared/layout";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import {
@@ -21,7 +21,6 @@ import {
   Field,
   FieldDescription,
   FieldError,
-  FieldGroup,
   FieldLabel,
   FieldSet,
 } from "@/shared/ui/field";
@@ -40,17 +39,62 @@ type BusinessSupportField = {
 const FIELDS: readonly BusinessSupportField[] = [
   { name: "businessName", type: "text", autoComplete: "organization" },
   { name: "location", type: "text", autoComplete: "street-address" },
-  { name: "website", type: "url", hint: true, autoComplete: "url" },
-  { name: "discount", multiline: true, hint: true },
   { name: "reasonForSupport", multiline: true },
   { name: "proposedBannerText", multiline: true, hint: true },
   { name: "studentTrafficPerWeek", type: "text", hint: true },
   { name: "email", type: "email", hint: true, autoComplete: "email" },
+  { name: "website", type: "url", hint: true, autoComplete: "url" },
+  { name: "discount", multiline: true, hint: true },
 ];
 
 export function BusinessSupportForm({ school }: { school: SchoolSummary | undefined }) {
   const { t } = useTranslation();
   const form = useBusinessSupportForm(school);
+  const renderField = (field: BusinessSupportField) => {
+    const id = `business-support-${field.name}`;
+    const error = form.errors[field.name];
+    const description = [
+      field.hint ? `${id}-hint` : null,
+      error ? `${id}-error` : null,
+    ].filter(Boolean).join(" ") || undefined;
+    const props = {
+      id,
+      name: field.name,
+      value: form.form[field.name],
+      maxLength: BUSINESS_SUPPORT_FIELD_LIMITS[field.name],
+      required: !isOptional(field.name),
+      "aria-invalid": Boolean(error),
+      "aria-describedby": description,
+    };
+
+    return (
+      <Field key={field.name} data-invalid={Boolean(error)}>
+        <FieldLabel htmlFor={id} required={props.required}>
+          {t(`contact.businessSupport.fields.${field.name}.label`)}
+        </FieldLabel>
+        {field.multiline ? (
+          <Textarea
+            {...props}
+            rows={field.name === "reasonForSupport" ? 5 : 3}
+            onChange={(event) => form.setField(field.name, event.target.value)}
+          />
+        ) : (
+          <Input
+            {...props}
+            type={field.type}
+            autoComplete={field.autoComplete}
+            onChange={(event) => form.setField(field.name, event.target.value)}
+          />
+        )}
+        {field.hint ? (
+          <FieldDescription id={`${id}-hint`}>
+            {t(`contact.businessSupport.fields.${field.name}.hint`)}
+          </FieldDescription>
+        ) : null}
+        {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
+      </Field>
+    );
+  };
 
   return (
     <Card>
@@ -73,55 +117,14 @@ export function BusinessSupportForm({ school }: { school: SchoolSummary | undefi
             </FormActions>
           </Stack>
         ) : (
-          <FormLayout noValidate onSubmit={(event) => void form.handleSubmit(event)}>
-            <FieldSet disabled={form.status === "submitting"}>
-              <FieldGroup>
-                {FIELDS.map((field) => {
-                  const id = `business-support-${field.name}`;
-                  const error = form.errors[field.name];
-                  const description = [
-                    field.hint ? `${id}-hint` : null,
-                    error ? `${id}-error` : null,
-                  ].filter(Boolean).join(" ") || undefined;
-                  const props = {
-                    id,
-                    name: field.name,
-                    value: form.form[field.name],
-                    maxLength: BUSINESS_SUPPORT_FIELD_LIMITS[field.name],
-                    required: field.name !== "website" && field.name !== "discount",
-                    "aria-invalid": Boolean(error),
-                    "aria-describedby": description,
-                  };
-
-                  return (
-                    <Field key={field.name} data-invalid={Boolean(error)}>
-                      <FieldLabel htmlFor={id}>
-                        {t(`contact.businessSupport.fields.${field.name}.label`)}
-                      </FieldLabel>
-                      {field.multiline ? (
-                        <Textarea
-                          {...props}
-                          rows={field.name === "reasonForSupport" ? 5 : 3}
-                          onChange={(event) => form.setField(field.name, event.target.value)}
-                        />
-                      ) : (
-                        <Input
-                          {...props}
-                          type={field.type}
-                          autoComplete={field.autoComplete}
-                          onChange={(event) => form.setField(field.name, event.target.value)}
-                        />
-                      )}
-                      {field.hint ? (
-                        <FieldDescription id={`${id}-hint`}>
-                          {t(`contact.businessSupport.fields.${field.name}.hint`)}
-                        </FieldDescription>
-                      ) : null}
-                      {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
-                    </Field>
-                  );
-                })}
-              </FieldGroup>
+          <FormLayout onSubmit={(event) => void form.handleSubmit(event)}>
+            <FieldSet disabled={form.status === "submitting"} className="gap-8">
+              <RequiredFields>
+                {FIELDS.filter((field) => !isOptional(field.name)).map(renderField)}
+              </RequiredFields>
+              <OptionalFields>
+                {FIELDS.filter((field) => isOptional(field.name)).map(renderField)}
+              </OptionalFields>
             </FieldSet>
             {form.submissionError ? (
               <Alert variant="destructive">

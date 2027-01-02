@@ -7,7 +7,8 @@ import {
   FormActions,
   FormGrid,
   FormLayout,
-  FormSection,
+  OptionalFields,
+  RequiredFields,
   Section,
 } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
@@ -64,13 +65,10 @@ export function FormLayoutSection() {
           console.log("Design system form submit:", values);
         })}
       >
-        <FormSection
-          title="Event details"
-          description="Basic information about your event."
-        >
+        <RequiredFields description="What the form cannot be sent without.">
           <FormGrid>
             <Field data-invalid={Boolean(errors.name)}>
-              <FieldLabel htmlFor="design-system-event-name">Event name</FieldLabel>
+              <FieldLabel htmlFor="design-system-event-name" required>Event name</FieldLabel>
               <Input
                 id="design-system-event-name"
                 placeholder="Campus welcome mixer"
@@ -81,7 +79,7 @@ export function FormLayoutSection() {
             </Field>
 
             <Field data-invalid={Boolean(errors.club)}>
-              <FieldLabel htmlFor="design-system-club">
+              <FieldLabel htmlFor="design-system-club" required>
                 Club
               </FieldLabel>
               <Input
@@ -92,16 +90,9 @@ export function FormLayoutSection() {
               />
               <FieldError errors={[errors.club]} />
             </Field>
-          </FormGrid>
-        </FormSection>
 
-        <FormSection
-          title="Additional details"
-          description="Optional context to help students decide."
-        >
-          <FormGrid columns={1}>
             <Field data-invalid={Boolean(errors.category)}>
-              <FieldLabel htmlFor="design-system-category">Category</FieldLabel>
+              <FieldLabel htmlFor="design-system-category" required>Category</FieldLabel>
               <Controller
                 control={control}
                 name="category"
@@ -124,23 +115,25 @@ export function FormLayoutSection() {
               />
               <FieldError errors={[errors.category]} />
             </Field>
-
-            <Field>
-              <FieldLabel htmlFor="design-system-description">
-                Description
-              </FieldLabel>
-              <Textarea
-                id="design-system-description"
-                placeholder="What should students know before they go?"
-                rows={3}
-                {...register("description")}
-              />
-              <FieldDescription>
-                Shown on the event page. Keep it short and scannable.
-              </FieldDescription>
-            </Field>
           </FormGrid>
-        </FormSection>
+        </RequiredFields>
+
+        <OptionalFields description="Context to help students decide.">
+          <Field>
+            <FieldLabel htmlFor="design-system-description">
+              Description
+            </FieldLabel>
+            <Textarea
+              id="design-system-description"
+              placeholder="What should students know before they go?"
+              rows={3}
+              {...register("description")}
+            />
+            <FieldDescription>
+              Shown on the event page. Keep it short and scannable.
+            </FieldDescription>
+          </Field>
+        </OptionalFields>
 
         <FormActions>
           <Button type="button" variant="outline">
