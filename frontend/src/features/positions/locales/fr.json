@@ -5,6 +5,7 @@
     "searchPlaceholder": "Rôle, compétence ou lieu...",
     "clearSearch": "Effacer la recherche de poste",
     "filterByType": "Filtrer les postes par type",
+    "typeLabel": "Type de poste",
     "openDetails": "Voir les détails du poste {{title}}",
     "drawerDescription": "Détails du poste pour {{title}} chez {{club}}",
     "deadlineLabel": "Date limite de candidature",

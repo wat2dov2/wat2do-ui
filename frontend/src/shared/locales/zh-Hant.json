@@ -412,11 +412,13 @@
     "occurrenceRequired": "請至少填一組有效的日期和時間，結束時間必須晚於開始時間。",
     "locationRequired": "請填寫地點",
     "schoolRequired": "請選擇學校",
+    "fieldRequired": "請填寫這個欄位。",
+    "emailNeeded": "請輸入有效的 Email 地址。",
     "pickDate": "選擇日期",
     "time": "時間",
     "occurrences": "日期",
     "startDateTime": "開始日期和時間",
-    "endDateTime": "結束日期和時間",
+    "endDateTime": "結束日期和時間（選填）",
     "addDate": "新增日期",
     "removeDate": "移除日期",
     "foodProvided": "提供食物",
@@ -564,11 +566,11 @@
           "label": "店家位置或地址"
         },
         "website": {
-          "label": "網站或社群連結（選填）",
+          "label": "網站或社群連結",
           "hint": "請提供以 https:// 或 http:// 開頭的完整連結。"
         },
         "discount": {
-          "label": "Wat2Do 使用者優惠（選填）",
+          "label": "Wat2Do 使用者優惠",
           "hint": "例如 9 折。請寫明使用方式和相關條件。"
         },
         "reasonForSupport": {
@@ -594,8 +596,6 @@
       "sendAnother": "再推薦一間店家",
       "error": "推薦送出失敗。你填的內容還保留在這裡，可以再試一次。",
       "validation": {
-        "required": "請填寫這個欄位。",
-        "email": "請輸入有效的 Email 地址。",
         "website": "請輸入有效的 http:// 或 https:// 連結。",
         "tooLong": "最多 {{maximum}} 個字元。",
         "messageTooLong": "推薦內容太長了，請縮短你的回答。"

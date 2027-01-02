@@ -7,6 +7,7 @@
     "searchPlaceholder": "搜尋職位、技能或地點...",
     "clearSearch": "清除職位搜尋",
     "filterByType": "按類型篩選職位",
+    "typeLabel": "職位類型",
     "openDetails": "睇 {{title}} 職位詳情",
     "drawerDescription": "{{club}} 嘅 {{title}} 職位詳情",
     "deadlineLabel": "申請截止日期",

@@ -9,6 +9,7 @@
     "searchPlaceholder": "Pozíció, készség vagy helyszín keresése…",
     "clearSearch": "Pozíciókeresés törlése",
     "filterByType": "Pozíciók szűrése típus szerint",
+    "typeLabel": "Pozíció típusa",
     "openDetails": "Pozíció részletei: {{title}}",
     "drawerDescription": "A pozíció részletei: {{title}}, {{club}}",
     "deadlineLabel": "Jelentkezési határidő",

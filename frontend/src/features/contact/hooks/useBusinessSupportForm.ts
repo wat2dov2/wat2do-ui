@@ -8,6 +8,7 @@ import {
 } from "@/features/contact/api/contact.api";
 import type { SchoolSummary } from "@/shared/api/schools.api";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
+import { isEmailAddress } from "@/shared/utils/email";
 
 type FieldName = keyof BusinessSupportNomination;
 type FieldErrors = Partial<Record<FieldName, string>>;
@@ -22,6 +23,11 @@ const EMPTY_NOMINATION: BusinessSupportNomination = {
   studentTrafficPerWeek: "",
   email: "",
 };
+
+/** The two fields a business can leave empty. */
+export function isOptional(field: FieldName): boolean {
+  return field === "website" || field === "discount";
+}
 
 function isWebsite(value: string): boolean {
   if (!/^https?:\/\//i.test(value)) return false;
@@ -54,16 +60,16 @@ export function useBusinessSupportForm(school: SchoolSummary | undefined) {
     const nextErrors: FieldErrors = {};
     for (const field of Object.keys(BUSINESS_SUPPORT_FIELD_LIMITS) as FieldName[]) {
       const value = form[field].trim();
-      if (field !== "website" && field !== "discount" && !value) {
-        nextErrors[field] = t("contact.businessSupport.validation.required");
+      if (!isOptional(field) && !value) {
+        nextErrors[field] = t("forms.fieldRequired");
       } else if (value.length > BUSINESS_SUPPORT_FIELD_LIMITS[field]) {
         nextErrors[field] = t("contact.businessSupport.validation.tooLong", {
           maximum: BUSINESS_SUPPORT_FIELD_LIMITS[field],
         });
       }
     }
-    if (form.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = t("contact.businessSupport.validation.email");
+    if (form.email.trim() && !isEmailAddress(form.email)) {
+      nextErrors.email = t("forms.emailNeeded");
     }
     if (form.website.trim() && !isWebsite(form.website.trim())) {
       nextErrors.website = t("contact.businessSupport.validation.website");

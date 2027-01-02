@@ -420,11 +420,13 @@
     "occurrenceRequired": "Gib mindestens ein gültiges Datum und eine Uhrzeit ein. Das Ende muss nach dem Beginn liegen.",
     "locationRequired": "Ort ist erforderlich",
     "schoolRequired": "Hochschule ist erforderlich",
+    "fieldRequired": "Bitte fülle dieses Feld aus.",
+    "emailNeeded": "Gib eine gültige E-Mail-Adresse ein.",
     "pickDate": "Datum wählen",
     "time": "Zeit",
     "occurrences": "Termine",
     "startDateTime": "Startdatum und -zeit",
-    "endDateTime": "Enddatum und -zeit",
+    "endDateTime": "Enddatum und -zeit (optional)",
     "addDate": "Termin hinzufügen",
     "removeDate": "Termin entfernen",
     "foodProvided": "Angebotenes Essen",
@@ -573,11 +575,11 @@
           "label": "Standort oder Adresse des Unternehmens"
         },
         "website": {
-          "label": "Website oder Social-Media-Link (optional)",
+          "label": "Website oder Social-Media-Link",
           "hint": "Gib einen vollständigen Link mit https:// oder http:// am Anfang ein."
         },
         "discount": {
-          "label": "Rabatt für wat2do-Nutzer (optional)",
+          "label": "Rabatt für wat2do-Nutzer",
           "hint": "Zum Beispiel 10 % Rabatt. Bitte Einlösung und Bedingungen angeben."
         },
         "reasonForSupport": {
@@ -603,8 +605,6 @@
       "sendAnother": "Ein weiteres Unternehmen vorschlagen",
       "error": "Dein Vorschlag konnte nicht gesendet werden. Deine Antworten bleiben hier erhalten, damit du es erneut versuchen kannst.",
       "validation": {
-        "required": "Bitte fülle dieses Feld aus.",
-        "email": "Gib eine gültige E-Mail-Adresse ein.",
         "website": "Gib einen gültigen Link mit http:// oder https:// ein.",
         "tooLong": "Verwende höchstens {{maximum}} Zeichen.",
         "messageTooLong": "Dein Vorschlag ist zu lang. Bitte kürze deine Antworten."

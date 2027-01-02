@@ -9,6 +9,7 @@
     "searchPlaceholder": "पद, सीप वा ठाउँ खोज्नुहोस्...",
     "clearSearch": "पदको खोज हटाउनुहोस्",
     "filterByType": "प्रकारअनुसार पद फिल्टर गर्नुहोस्",
+    "typeLabel": "पदको प्रकार",
     "openDetails": "{{title}} पदको विवरण हेर्नुहोस्",
     "drawerDescription": "{{club}}मा {{title}} पदको विवरण",
     "deadlineLabel": "आवेदन दिने अन्तिम मिति",

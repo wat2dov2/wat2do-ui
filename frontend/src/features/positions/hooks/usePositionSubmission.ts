@@ -13,6 +13,7 @@ import { useImageFile } from "@/shared/hooks/useImageFile";
 import { useImageParse } from "@/shared/hooks/useImageParse";
 import { useQuickUi } from "@/shared/store/quickUi.store";
 import { positionPosterDetails } from "@/shared/utils/posterDetails";
+import { isEmailAddress } from "@/shared/utils/email";
 import { completeLink } from "@/shared/utils/url";
 import type { ApiPositionCreate } from "@/shared/generated";
 
@@ -25,9 +26,10 @@ interface SubmissionState {
   published: boolean;
   /** The form opens once an image was read or the upload was skipped. */
   formOpen: boolean;
-  /** A submit read the source link, so what is wrong with it shows. */
-  linkTouched: boolean;
+  /** A submit was tried, so what is missing or wrong shows in its field. */
+  triedToSend: boolean;
 }
+const NO_ERRORS: Partial<Record<"club" | "title" | "description" | "link" | "contact", string>> = {};
 type Action = { type: "edit"; data: Partial<ApiPositionCreate> } | { type: "state"; value: Partial<Omit<SubmissionState, "data">> };
 function reducer(state: SubmissionState, action: Action): SubmissionState {
   return action.type === "edit" ? { ...state, data: { ...state.data, ...action.data }, error: null } : { ...state, ...action.value };
@@ -46,7 +48,7 @@ export function usePositionSubmission() {
   const ownClubId = ownClub?.clubId ?? null;
   const [state, dispatch] = useReducer(reducer, {
     data: { club_id: ownClubId ?? 0, title: "", description: "", position_type: "general", requirements: [], source_url: "", is_paid: null },
-    busy: false, error: null, submitted: false, published: false, formOpen: false, linkTouched: false,
+    busy: false, error: null, submitted: false, published: false, formOpen: false, triedToSend: false,
   });
   const schoolClubs = useQuery({
     ...clubDirectoryQueryOptions(school),
@@ -78,18 +80,22 @@ export function usePositionSubmission() {
     extracted: t("positions.imageExtracted"),
   }), [t]);
   const imageParse = useImageParse({ active: !state.submitted, copy: parseCopy, parse, onSettled: openForm });
+  const { club_id: clubId, title, description, source_url: typedLink, contact_email: contact } = state.data;
+  const sourceUrl = completeLink(typedLink)?.url;
+  const errors = {
+    club: clubs.some(club => club.id === clubId) ? undefined : t("forms.clubRequired"),
+    title: title.trim() ? undefined : t("forms.titleRequired"),
+    description: description.trim() ? undefined : t("forms.fieldRequired"),
+    link: sourceUrl ? undefined : t("forms.linkNeeded"),
+    contact: !contact?.trim() || isEmailAddress(contact) ? undefined : t("forms.emailNeeded"),
+  };
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    let data = state.data;
-    if (readsLink) {
-      const link = completeLink(data.source_url);
-      dispatch({ type: "state", value: { linkTouched: true } });
-      if (!link?.url) return;
-      data = { ...data, source_url: link.url };
-      edit({ source_url: link.url });
-    }
-    // An unknown handle is already marked on its field, which the form brings into view.
-    if (state.busy || !clubs.some(club => club.id === data.club_id)) return;
+    dispatch({ type: "state", value: { triedToSend: true } });
+    // The form brings the first marked field into view.
+    if (state.busy || !sourceUrl || Object.values(errors).some(Boolean)) return;
+    const data = { ...state.data, source_url: sourceUrl };
+    edit({ source_url: sourceUrl });
     // Anyone can fill in a position; it is sent by a signed-in account.
     if (!(await requireSignIn())) return;
     dispatch({ type: "state", value: { busy: true, error: null } });
@@ -109,5 +115,5 @@ export function usePositionSubmission() {
       dispatch({ type: "state", value: { busy: false } });
     }
   };
-  return { ...state, school, clubs, isClubFixed: ownClubId != null, clubsFailed: schoolClubs.isError, retryClubs: schoolClubs.refetch, edit, image, imageParse, openForm, readsLink, submit };
+  return { ...state, errors: state.triedToSend ? errors : NO_ERRORS, school, clubs, isClubFixed: ownClubId != null, clubsFailed: schoolClubs.isError, retryClubs: schoolClubs.refetch, edit, image, imageParse, openForm, readsLink, submit };
 }

@@ -67,6 +67,9 @@ interface FormTextareaProps extends BaseFormFieldProps {
   onChange: (value: string) => void;
   placeholder?: string;
   rows?: number;
+  maxLength?: number;
+  disabled?: boolean;
+  autoFocus?: boolean;
 }
 
 export function FormInput({
@@ -134,11 +137,11 @@ export function FormInput({
     <Field className={className}>
       <FieldLabel
         htmlFor={id}
+        required={required}
         className="text-sm font-medium text-foreground flex items-center gap-1.5"
       >
         {labelIcon}
         {label}
-        {required && <span className="text-destructive">*</span>}
       </FieldLabel>
       {prefix ? (
         <div className="relative">
@@ -151,7 +154,7 @@ export function FormInput({
         inputElement
       )}
       {hasError && (
-        <FieldError id={messageId} className="text-xs">{error}</FieldError>
+        <FieldError id={messageId}>{error}</FieldError>
       )}
       {note === undefined ? null : (
         <FieldNote id={messageId}>{hasError ? "" : note}</FieldNote>
@@ -182,11 +185,11 @@ export function FormSelect({
     <Field className={className}>
       <FieldLabel
         htmlFor={id}
+        required={required}
         className="text-sm font-medium text-foreground flex items-center gap-1.5"
       >
         {labelIcon}
         {label}
-        {required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <Select
         value={value}
@@ -211,7 +214,7 @@ export function FormSelect({
         </SelectContent>
       </Select>
       {hasError && (
-        <FieldError className="text-xs">{error}</FieldError>
+        <FieldError>{error}</FieldError>
       )}
     </Field>
   );
@@ -239,11 +242,11 @@ export function FormDateTimePicker({
     <Field className={className}>
       <FieldLabel
         htmlFor={id}
+        required={required}
         className="text-sm font-medium text-foreground flex items-center gap-1.5"
       >
         {labelIcon}
         {label}
-        {required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <DateTimePicker
         id={id}
@@ -254,7 +257,7 @@ export function FormDateTimePicker({
         aria-invalid={hasError ? true : undefined}
       />
       {hasError && (
-        <FieldError className="text-xs">{error}</FieldError>
+        <FieldError>{error}</FieldError>
       )}
     </Field>
   );
@@ -272,6 +275,9 @@ export function FormTextarea({
   onChange,
   placeholder,
   rows = 2,
+  maxLength,
+  disabled,
+  autoFocus,
   className,
 }: FormTextareaProps) {
   const hasError = touched && error;
@@ -282,11 +288,11 @@ export function FormTextarea({
     <Field className={className}>
       <FieldLabel
         htmlFor={id}
+        required={required}
         className="text-sm font-medium text-foreground flex items-center gap-1.5"
       >
         {labelIcon}
         {label}
-        {required && <span className="text-destructive">*</span>}
       </FieldLabel>
       <Textarea
         id={id}
@@ -295,11 +301,14 @@ export function FormTextarea({
         onBlur={onBlur}
         placeholder={placeholder}
         rows={rows}
+        maxLength={maxLength}
+        disabled={disabled}
+        autoFocus={autoFocus}
         aria-invalid={hasError ? true : undefined}
         className="w-full"
       />
       {hasError && (
-        <FieldError className="text-xs">{error}</FieldError>
+        <FieldError>{error}</FieldError>
       )}
     </Field>
   );

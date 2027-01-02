@@ -412,11 +412,13 @@
     "occurrenceRequired": "Isi minimal satu tanggal dan jam yang valid. Waktu selesai harus setelah waktu mulai.",
     "locationRequired": "Lokasi wajib diisi",
     "schoolRequired": "Universitas wajib diisi",
+    "fieldRequired": "Bagian ini wajib diisi.",
+    "emailNeeded": "Masukkan alamat email yang valid.",
     "pickDate": "Pilih tanggal",
     "time": "Jam",
     "occurrences": "Tanggal",
     "startDateTime": "Tanggal dan jam mulai",
-    "endDateTime": "Tanggal dan jam selesai",
+    "endDateTime": "Tanggal dan jam selesai (opsional)",
     "addDate": "Tambah tanggal",
     "removeDate": "Hapus tanggal",
     "foodProvided": "Ada makanan",
@@ -564,11 +566,11 @@
           "label": "Lokasi atau alamat usaha"
         },
         "website": {
-          "label": "Situs web atau link media sosial (opsional)",
+          "label": "Situs web atau link media sosial",
           "hint": "Sertakan https:// atau http:// di awal link."
         },
         "discount": {
-          "label": "Diskon untuk pengguna wat2do (opsional)",
+          "label": "Diskon untuk pengguna wat2do",
           "hint": "Misalnya, diskon 10%. Tulis juga cara memakainya dan syaratnya kalau ada."
         },
         "reasonForSupport": {
@@ -594,8 +596,6 @@
       "sendAnother": "Usulkan usaha lain",
       "error": "Usulanmu gagal terkirim. Jawabanmu tetap tersimpan di sini, jadi kamu bisa coba lagi.",
       "validation": {
-        "required": "Bagian ini wajib diisi.",
-        "email": "Masukkan alamat email yang valid.",
         "website": "Masukkan link http:// atau https:// yang valid.",
         "tooLong": "Maksimal {{maximum}} karakter.",
         "messageTooLong": "Usulanmu terlalu panjang. Coba persingkat jawabanmu."

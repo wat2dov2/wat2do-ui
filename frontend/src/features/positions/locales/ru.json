@@ -5,6 +5,7 @@
     "searchPlaceholder": "Поиск по роли, навыку, месту...",
     "clearSearch": "Очистить поиск вакансий",
     "filterByType": "Тип вакансии",
+    "typeLabel": "Тип вакансии",
     "openDetails": "Открыть вакансию {{title}}",
     "drawerDescription": "Подробности о вакансии {{title}} в {{club}}",
     "deadlineLabel": "Срок подачи заявки",

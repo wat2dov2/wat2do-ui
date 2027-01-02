@@ -5,8 +5,7 @@ import { sendOtpAPI, verifyOtpAPI } from "@/features/auth/api/auth.api";
 import { readPendingAction } from "@/features/auth/store/signupPrompt.store";
 
 import { ApiError, isApiError } from "@/shared/services/apiClient";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { isEmailAddress } from "@/shared/utils/email";
 
 /**
  * Answers that refuse what was typed: a wrong or expired code (401), or an
@@ -70,7 +69,7 @@ export function useEmailOtpFlow({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<FlowError | null>(null);
   const authRequestInFlightRef = useRef(false);
-  const isEmailValid = EMAIL_PATTERN.test(email.trim());
+  const isEmailValid = isEmailAddress(email);
   const isFormValid = emailSent
     ? otpToken.trim().length === 6
     : isEmailValid;

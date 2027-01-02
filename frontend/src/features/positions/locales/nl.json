@@ -9,6 +9,7 @@
     "searchPlaceholder": "Zoek op rol, vaardigheid of locatie…",
     "clearSearch": "Zoekopdracht wissen",
     "filterByType": "Vacatures filteren op soort",
+    "typeLabel": "Soort vacature",
     "openDetails": "Details van de vacature {{title}} bekijken",
     "drawerDescription": "Details van de vacature {{title}} bij {{club}}",
     "deadlineLabel": "Sollicitatiedeadline",

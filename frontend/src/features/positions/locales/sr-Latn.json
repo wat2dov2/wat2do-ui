@@ -11,6 +11,7 @@
     "searchPlaceholder": "Pretraži pozicije, veštine ili mesta…",
     "clearSearch": "Obriši pretragu pozicija",
     "filterByType": "Filtriraj pozicije po vrsti",
+    "typeLabel": "Vrsta pozicije",
     "openDetails": "Pogledaj detalje pozicije {{title}}",
     "drawerDescription": "Detalji pozicije {{title}} u klubu {{club}}",
     "deadlineLabel": "Rok za prijavu",

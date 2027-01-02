@@ -7,6 +7,7 @@
     "searchPlaceholder": "역할, 기술, 장소 검색...",
     "clearSearch": "포지션 검색 지우기",
     "filterByType": "유형별 포지션 필터",
+    "typeLabel": "포지션 유형",
     "openDetails": "{{title}} 포지션 세부 정보 보기",
     "drawerDescription": "{{club}}의 {{title}} 포지션 세부 정보",
     "deadlineLabel": "지원 마감일",

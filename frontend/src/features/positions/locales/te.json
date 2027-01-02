@@ -9,6 +9,7 @@
     "searchPlaceholder": "రోల్, స్కిల్ లేదా లొకేషన్ వెతకండి...",
     "clearSearch": "పొజిషన్ సెర్చ్ తీసేయండి",
     "filterByType": "రకాన్ని బట్టి పొజిషన్లు ఫిల్టర్ చేయండి",
+    "typeLabel": "పొజిషన్ రకం",
     "openDetails": "{{title}} పొజిషన్ వివరాలు చూడండి",
     "drawerDescription": "{{club}}లో {{title}} పొజిషన్ వివరాలు",
     "deadlineLabel": "అప్లికేషన్ డెడ్‌లైన్",

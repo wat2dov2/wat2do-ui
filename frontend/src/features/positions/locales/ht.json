@@ -9,6 +9,7 @@
     "searchPlaceholder": "Chèche wòl, konpetans oswa kote...",
     "clearSearch": "Efase rechèch pòs la",
     "filterByType": "Filtre pòs yo selon kalite",
+    "typeLabel": "Kalite pòs la",
     "openDetails": "Gade detay pòs « {{title}} »",
     "drawerDescription": "Detay pòs « {{title}} » nan klib {{club}}",
     "deadlineLabel": "Dat limit pou aplike",

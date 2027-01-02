@@ -9,6 +9,7 @@
     "searchPlaceholder": "পদ, স্কিল বা জায়গা দিয়ে সার্চ করো...",
     "clearSearch": "পদের সার্চ মুছে দাও",
     "filterByType": "ধরন দিয়ে পদ ফিল্টার করো",
+    "typeLabel": "পদের ধরন",
     "openDetails": "{{title}} পদের বিস্তারিত দেখো",
     "drawerDescription": "{{club}}-এ {{title}} পদের বিস্তারিত",
     "deadlineLabel": "আবেদনের ডেডলাইন",

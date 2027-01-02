@@ -5,6 +5,7 @@
     "searchPlaceholder": "عہدے، مہارتیں یا مقامات تلاش کریں...",
     "clearSearch": "عہدے کی تلاش صاف کریں",
     "filterByType": "عہدوں کو قسم کے لحاظ سے فلٹر کریں",
+    "typeLabel": "عہدے کی قسم",
     "openDetails": "{{title}} عہدے کی تفصیلات دیکھیں",
     "drawerDescription": "{{club}} میں {{title}} عہدے کی تفصیلات",
     "deadlineLabel": "درخواست دینے کی آخری تاریخ",

@@ -11,6 +11,7 @@
     "searchPlaceholder": "חיפוש לפי תפקיד, כישורים או מיקום...",
     "clearSearch": "ניקוי חיפוש התפקידים",
     "filterByType": "סינון תפקידים לפי סוג",
+    "typeLabel": "סוג התפקיד",
     "openDetails": "לפרטי התפקיד {{title}}",
     "drawerDescription": "פרטי התפקיד {{title}} במועדון {{club}}",
     "deadlineLabel": "מועד אחרון להגשה",

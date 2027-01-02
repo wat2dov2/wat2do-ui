@@ -420,11 +420,13 @@
     "occurrenceRequired": "Weka angalau tarehe na saa moja sahihi. Mwisho lazima uwe baada ya mwanzo.",
     "locationRequired": "Andika mahali",
     "schoolRequired": "Chagua chuo",
+    "fieldRequired": "Jaza sehemu hii.",
+    "emailNeeded": "Andika anwani sahihi ya barua pepe.",
     "pickDate": "Chagua tarehe",
     "time": "Saa",
     "occurrences": "Tarehe",
     "startDateTime": "Tarehe na saa ya kuanza",
-    "endDateTime": "Tarehe na saa ya kuisha",
+    "endDateTime": "Tarehe na saa ya kuisha (si lazima)",
     "addDate": "Ongeza tarehe",
     "removeDate": "Ondoa tarehe",
     "foodProvided": "Kuna chakula",
@@ -573,11 +575,11 @@
           "label": "Mahali au anwani ya biashara"
         },
         "website": {
-          "label": "Tovuti au linki ya mtandao wa kijamii (si lazima)",
+          "label": "Tovuti au linki ya mtandao wa kijamii",
           "hint": "Weka https:// au http:// mwanzoni mwa linki."
         },
         "discount": {
-          "label": "Punguzo kwa wanaotumia Wat2Do (si lazima)",
+          "label": "Punguzo kwa wanaotumia Wat2Do",
           "hint": "Kwa mfano, punguzo la 10%. Eleza jinsi ya kulipata na masharti yoyote."
         },
         "reasonForSupport": {
@@ -603,8 +605,6 @@
       "sendAnother": "Pendekeza biashara nyingine",
       "error": "Imeshindikana kutuma pendekezo lako. Majibu yako yamehifadhiwa hapa ili uweze kujaribu tena.",
       "validation": {
-        "required": "Jaza sehemu hii.",
-        "email": "Andika anwani sahihi ya barua pepe.",
         "website": "Andika linki ya http:// au https:// iliyo sahihi.",
         "tooLong": "Andika herufi zisizozidi {{maximum}}.",
         "messageTooLong": "Pendekezo lako ni refu mno. Fupisha majibu yako."

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -10,10 +10,9 @@ import {
   DrawerTitle,
 } from "@/shared/ui/drawer";
 import { LoadingButton } from "@/shared/ui/loading-button";
-import { Textarea } from "@/shared/ui/textarea";
-import { Field, FieldLabel } from "@/shared/ui/field";
+import { FormTextarea } from "@/shared/ui/form-field";
 import { toast } from "@/shared/hooks/use-toast";
-import { DrawerBody } from "@/shared/layout";
+import { DrawerBody, FormLayout } from "@/shared/layout";
 import { reportEventToBackend } from "@/features/events/api/events.api";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
 
@@ -34,11 +33,14 @@ export function EventReportDialog({
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [triedToSend, setTriedToSend] = useState(false);
 
   const trimmedReason = reason.trim();
 
-  async function handleSubmit() {
-    if (!trimmedReason) return;
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setTriedToSend(true);
+    if (!trimmedReason || isSubmitting) return;
     setIsSubmitting(true);
     try {
       await reportEventToBackend(eventId, trimmedReason);
@@ -72,7 +74,7 @@ export function EventReportDialog({
             </DrawerBody>
           </>
         ) : (
-          <>
+          <FormLayout onSubmit={handleSubmit} className="flex min-h-0 flex-auto flex-col space-y-0">
             <DrawerBody className="mx-auto w-full max-w-md">
               <DrawerHeader className="p-0 text-start">
                 <DrawerTitle>{t("events.reportDialog.title")}</DrawerTitle>
@@ -81,33 +83,30 @@ export function EventReportDialog({
                 </DrawerDescription>
               </DrawerHeader>
 
-              <Field>
-                <FieldLabel htmlFor="event-report-reason">
-                  {t("events.reportDialog.placeholder")}
-                </FieldLabel>
-                <Textarea
-                  id="event-report-reason"
-                  value={reason}
-                  onChange={(e) => setReason(e.target.value)}
-                  maxLength={500}
-                  className="min-h-28"
-                  disabled={isSubmitting}
-                  autoFocus
-                />
-              </Field>
+              <FormTextarea
+                name="event-report-reason"
+                label={t("events.reportDialog.placeholder")}
+                required
+                value={reason}
+                onChange={setReason}
+                maxLength={500}
+                rows={4}
+                disabled={isSubmitting}
+                autoFocus
+                error={trimmedReason ? undefined : t("forms.fieldRequired")}
+                touched={triedToSend}
+              />
             </DrawerBody>
             <DrawerFooter className="flex-row justify-end gap-2">
               <LoadingButton
-                type="button"
-                onMouseDown={handleSubmit}
-                disabled={!trimmedReason}
+                type="submit"
                 isLoading={isSubmitting}
                 loadingText={t("common.submitting")}
               >
                 {t("events.reportDialog.submit")}
               </LoadingButton>
             </DrawerFooter>
-          </>
+          </FormLayout>
         )}
       </DrawerContent>
     </Drawer>

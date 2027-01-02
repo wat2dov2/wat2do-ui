@@ -9,6 +9,7 @@
     "searchPlaceholder": "Rol, beceri ya da yer ara…",
     "clearSearch": "Pozisyon aramasını temizle",
     "filterByType": "Pozisyonları türüne göre filtrele",
+    "typeLabel": "Pozisyon türü",
     "openDetails": "{{title}} pozisyonunun ayrıntılarını gör",
     "drawerDescription": "{{title}} pozisyonunun ayrıntıları, kulüp: {{club}}",
     "deadlineLabel": "Son başvuru tarihi",

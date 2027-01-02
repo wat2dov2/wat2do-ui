@@ -9,6 +9,7 @@
     "searchPlaceholder": "Tafuta nafasi, ujuzi au mahali...",
     "clearSearch": "Futa ulichotafuta",
     "filterByType": "Chuja nafasi kwa aina",
+    "typeLabel": "Aina ya nafasi",
     "openDetails": "Ona maelezo ya nafasi ya {{title}}",
     "drawerDescription": "Maelezo ya nafasi ya {{title}} kwenye klabu ya {{club}}",
     "deadlineLabel": "Mwisho wa kutuma maombi",

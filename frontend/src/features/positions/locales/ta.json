@@ -5,6 +5,7 @@
     "searchPlaceholder": "பதவி, திறன், இடம் தேடு...",
     "clearSearch": "பதவித் தேடலை அழி",
     "filterByType": "பதவிகளை வகைப்படி வடிகட்டு",
+    "typeLabel": "பதவியின் வகை",
     "openDetails": "{{title}} பதவியின் விவரங்களைப் பார்",
     "drawerDescription": "{{club}}-இல் {{title}} பதவியின் விவரங்கள்",
     "deadlineLabel": "விண்ணப்பக் கடைசி தேதி",

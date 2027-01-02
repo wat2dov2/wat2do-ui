@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useRequireSignIn } from "@/features/auth";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,8 +27,8 @@ import {
   FormActions,
   FormGrid,
   FormLayout,
-  FormSection,
-  Stack,
+  OptionalFields,
+  RequiredFields,
 } from "@/shared/layout";
 import { MultiSelect } from "@/shared/ui/multi-select";
 import { SchoolCombobox } from "@/shared/ui/school-combobox";
@@ -83,6 +83,7 @@ export function ClubForm({
   const { t } = useTranslation();
   const isEditMode = initialData != null;
   const requireSignIn = useRequireSignIn();
+  const formElement = useRef<HTMLFormElement>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [existingClub, setExistingClub] = useState<ApiClubExistsResponse | null>(null);
 
@@ -221,6 +222,7 @@ export function ClubForm({
 
   return (
     <FormLayout
+      ref={formElement}
       onSubmit={(event) => {
         event.preventDefault();
         void handleSubmit();
@@ -234,10 +236,10 @@ export function ClubForm({
         </h2>
       ) : null}
 
-      <Stack gap={5}>
+      <RequiredFields>
         <FormGrid>
           <Field>
-            <FieldLabel htmlFor="club-name">
+            <FieldLabel htmlFor="club-name" required>
               {t("forms.clubName")}
             </FieldLabel>
             <Input
@@ -257,7 +259,7 @@ export function ClubForm({
 
           {allowSchoolSelection ? (
             <Field>
-              <FieldLabel htmlFor="club-school">
+              <FieldLabel htmlFor="club-school" required>
                 {t("schools.school")}
               </FieldLabel>
               <SchoolCombobox
@@ -275,24 +277,22 @@ export function ClubForm({
         </FormGrid>
 
         <Field>
-          <FieldLabel>{t("forms.categories")}</FieldLabel>
+          <FieldLabel required>{t("forms.categories")}</FieldLabel>
           <MultiSelect
             options={clubCategories}
             selected={form.formData.categories}
             onToggle={toggleCategory}
             className="justify-start"
+            invalid={Boolean(form.errors.categories)}
             getLabel={(category) => translateCategory(category, t)}
           />
-          {form.touched.categories && form.errors.categories ? (
+          {form.errors.categories ? (
             <FieldError>{form.errors.categories}</FieldError>
           ) : null}
         </Field>
-      </Stack>
+      </RequiredFields>
 
-      <FormSection
-        title={t("forms.optionalDetails")}
-        description={t("clubs.optionalDetailsDescription")}
-      >
+      <OptionalFields description={t("clubs.optionalDetailsDescription")}>
         <FormGrid>
           <Field>
             <FieldLabel htmlFor="club-club-type">
@@ -371,7 +371,7 @@ export function ClubForm({
             />
           </Field>
         </FormGrid>
-      </FormSection>
+      </OptionalFields>
 
       {/* An edit saves from the floating save bar once something changed. */}
       {isEditMode ? (
@@ -379,7 +379,7 @@ export function ClubForm({
           <SaveBar
             isSaving={isSubmitting}
             onDiscard={form.reset}
-            onSave={() => void handleSubmit()}
+            onSave={() => formElement.current?.requestSubmit()}
           />
         ) : null
       ) : (

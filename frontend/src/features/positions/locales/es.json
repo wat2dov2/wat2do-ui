@@ -5,6 +5,7 @@
     "searchPlaceholder": "Buscar puestos, habilidades o lugares...",
     "clearSearch": "Borrar búsqueda de puestos",
     "filterByType": "Filtrar puestos por tipo",
+    "typeLabel": "Tipo de puesto",
     "openDetails": "Ver detalles del puesto de {{title}}",
     "drawerDescription": "Detalles del puesto de {{title}} en {{club}}",
     "deadlineLabel": "Fecha límite",

@@ -8,6 +8,8 @@ interface MultiSelectProps {
   className?: string;
   translationKeyPrefix?: string;
   getLabel?: (value: string) => string;
+  /** A submit found nothing picked where something has to be. */
+  invalid?: boolean;
 }
 
 export function MultiSelect({
@@ -17,6 +19,7 @@ export function MultiSelect({
   className = "",
   translationKeyPrefix,
   getLabel,
+  invalid = false,
 }: MultiSelectProps) {
   const translatedOptions = useTranslatedOptions(options, translationKeyPrefix);
   const labeledOptions = getLabel
@@ -37,6 +40,7 @@ export function MultiSelect({
               onClick={() => onToggle(value)}
               variant={isSelected ? "primary" : "outline"}
               aria-pressed={isSelected}
+              aria-invalid={invalid || undefined}
             >
               {label}
             </Button>

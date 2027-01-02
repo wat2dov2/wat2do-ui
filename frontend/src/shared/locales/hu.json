@@ -420,11 +420,13 @@
     "occurrenceRequired": "Adj meg legalább egy érvényes dátumot és időpontot. A befejezés a kezdés után legyen.",
     "locationRequired": "Add meg a helyszínt",
     "schoolRequired": "Válassz egyetemet",
+    "fieldRequired": "Töltsd ki ezt a mezőt.",
+    "emailNeeded": "Adj meg egy érvényes e-mail-címet.",
     "pickDate": "Dátum választása",
     "time": "Idő",
     "occurrences": "Időpontok",
     "startDateTime": "Kezdés dátuma és ideje",
-    "endDateTime": "Befejezés dátuma és ideje",
+    "endDateTime": "Befejezés dátuma és ideje (nem kötelező)",
     "addDate": "Időpont hozzáadása",
     "removeDate": "Időpont törlése",
     "foodProvided": "Kaja a helyszínen",
@@ -573,11 +575,11 @@
           "label": "Vállalkozás helye vagy címe"
         },
         "website": {
-          "label": "Weboldal vagy közösségi link (nem kötelező)",
+          "label": "Weboldal vagy közösségi link",
           "hint": "A https:// vagy http:// is legyen ott a link elején."
         },
         "discount": {
-          "label": "Kedvezmény a Wat2Do használóinak (nem kötelező)",
+          "label": "Kedvezmény a Wat2Do használóinak",
           "hint": "Például 10% kedvezmény. Írd meg azt is, hogyan lehet beváltani, és milyen feltételekkel."
         },
         "reasonForSupport": {
@@ -603,8 +605,6 @@
       "sendAnother": "Másik vállalkozás ajánlása",
       "error": "Nem sikerült elküldeni az ajánlásodat. A válaszaid itt megmaradtak, így újra megpróbálhatod.",
       "validation": {
-        "required": "Töltsd ki ezt a mezőt.",
-        "email": "Adj meg egy érvényes e-mail-címet.",
         "website": "Adj meg egy érvényes http:// vagy https:// linket.",
         "tooLong": "Legfeljebb {{maximum}} karaktert írj.",
         "messageTooLong": "Túl hosszú az ajánlásod. Rövidítsd le a válaszaidat."

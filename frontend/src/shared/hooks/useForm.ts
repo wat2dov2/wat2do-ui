@@ -57,7 +57,12 @@ export function useForm<T extends object>(
     []
   );
 
-  const isValid = Object.keys(errors).length === 0;
+  // What a submit would find, also in fields nobody has been in yet.
+  const isValid = useMemo(() => {
+    if (!validate) return true;
+    const everyField = Object.fromEntries(Object.keys(formData).map((field) => [field, true]));
+    return Object.keys(validate(formData, everyField)).length === 0;
+  }, [formData, validate]);
   // Differs from what the form opened with (the saved record, when editing).
   const isDirty = useMemo(
     () => JSON.stringify(formData) !== JSON.stringify(getInitialFormData()),

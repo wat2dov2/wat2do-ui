@@ -9,6 +9,7 @@
     "searchPlaceholder": "Ψάξε ρόλο, δεξιότητα ή τοποθεσία...",
     "clearSearch": "Καθαρισμός αναζήτησης θέσεων",
     "filterByType": "Φιλτράρισμα θέσεων ανά είδος",
+    "typeLabel": "Είδος θέσης",
     "openDetails": "Δες λεπτομέρειες για τη θέση «{{title}}»",
     "drawerDescription": "Λεπτομέρειες για τη θέση «{{title}}» στην ομάδα {{club}}",
     "deadlineLabel": "Προθεσμία αιτήσεων",

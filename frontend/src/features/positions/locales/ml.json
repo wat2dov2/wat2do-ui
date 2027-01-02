@@ -9,6 +9,7 @@
     "searchPlaceholder": "റോൾ, സ്കിൽ, സ്ഥലം തിരയുക...",
     "clearSearch": "പൊസിഷൻ തിരയൽ മായ്ക്കുക",
     "filterByType": "പൊസിഷനുകൾ തരം അനുസരിച്ച് ഫിൽട്ടർ ചെയ്യുക",
+    "typeLabel": "പൊസിഷന്റെ തരം",
     "openDetails": "{{title}} പൊസിഷന്റെ വിവരങ്ങൾ കാണുക",
     "drawerDescription": "{{club}} എന്ന ക്ലബ്ബിലെ {{title}} പൊസിഷന്റെ വിവരങ്ങൾ",
     "deadlineLabel": "അപേക്ഷിക്കാനുള്ള അവസാന തീയതി",

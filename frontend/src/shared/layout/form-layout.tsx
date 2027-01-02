@@ -2,7 +2,7 @@ import * as React from "react"
 
 import { cn } from "@/shared/lib/utils"
 
-type FormLayoutProps = React.ComponentProps<"form">
+type FormLayoutProps = React.ComponentPropsWithoutRef<"form">
 
 /**
  * Brings the first field a submit found missing or wrong into view and
@@ -21,10 +21,14 @@ function revealFirstInvalidField(form: HTMLFormElement) {
 /**
  * A form's frame. Its submit button stays enabled: a submit that finds
  * something missing marks those fields, and the form shows the first of them.
+ * The form says what is missing in its own words, so the browser's own check,
+ * which would stop the submit before it, is off.
  */
-function FormLayout({ className, onSubmit, ...props }: FormLayoutProps) {
-  return (
+const FormLayout = React.forwardRef<HTMLFormElement, FormLayoutProps>(
+  ({ className, onSubmit, ...props }, ref) => (
     <form
+      ref={ref}
+      noValidate
       data-slot="form-layout"
       className={cn("space-y-8", className)}
       onSubmit={(event) => {
@@ -34,8 +38,9 @@ function FormLayout({ className, onSubmit, ...props }: FormLayoutProps) {
       }}
       {...props}
     />
-  )
-}
+  ),
+)
+FormLayout.displayName = "FormLayout"
 
 export { FormLayout }
 export type { FormLayoutProps }

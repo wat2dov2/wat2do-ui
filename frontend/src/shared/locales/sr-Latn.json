@@ -428,11 +428,13 @@
     "occurrenceRequired": "Unesi bar jedan ispravan datum i vreme. Kraj mora da bude posle početka.",
     "locationRequired": "Upiši mesto",
     "schoolRequired": "Izaberi univerzitet",
+    "fieldRequired": "Popuni ovo polje.",
+    "emailNeeded": "Unesi ispravnu mejl adresu.",
     "pickDate": "Izaberi datum",
     "time": "Vreme",
     "occurrences": "Datumi",
     "startDateTime": "Datum i vreme početka",
-    "endDateTime": "Datum i vreme kraja",
+    "endDateTime": "Datum i vreme kraja (opciono)",
     "addDate": "Dodaj datum",
     "removeDate": "Ukloni datum",
     "foodProvided": "Ima hrane",
@@ -582,11 +584,11 @@
           "label": "Lokacija ili adresa lokala"
         },
         "website": {
-          "label": "Sajt ili link ka društvenoj mreži (opciono)",
+          "label": "Sajt ili link ka društvenoj mreži",
           "hint": "Stavi https:// ili http:// na početak linka."
         },
         "discount": {
-          "label": "Popust za korisnike sajta wat2do (opciono)",
+          "label": "Popust za korisnike sajta wat2do",
           "hint": "Na primer, 10% popusta. Napiši kako se koristi i pod kojim uslovima."
         },
         "reasonForSupport": {
@@ -612,8 +614,6 @@
       "sendAnother": "Predloži još jedan lokal",
       "error": "Nismo uspeli da pošaljemo tvoj predlog. Odgovori su ostali sačuvani ovde, pa možeš da probaš ponovo.",
       "validation": {
-        "required": "Popuni ovo polje.",
-        "email": "Unesi ispravnu mejl adresu.",
         "website": "Unesi ispravan http:// ili https:// link.",
         "tooLong": "Skrati tekst. Najveći broj znakova: {{maximum}}.",
         "messageTooLong": "Predlog je predugačak. Skrati odgovore."

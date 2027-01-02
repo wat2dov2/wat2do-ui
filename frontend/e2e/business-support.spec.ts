@@ -1,8 +1,12 @@
 import contactControl from "../../backend/controlbox/contact.json" with { type: "json" };
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test, type NextFixture } from "next/experimental/testmode/playwright.js";
 import type { ContactMessage } from "../src/features/contact/api/contact.api";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { nomination } from "./business-support-fixture";
+import { installMocks, openGates } from "./campus-fixture";
+
+test.beforeEach(({ page, next }: { page: Page; next: NextFixture }) => installMocks(page, next, openGates(), () => false));
 
 async function openNomination(page: Page) {
   await page.addInitScript((languageKey) => {
@@ -13,14 +17,14 @@ async function openNomination(page: Page) {
 }
 
 async function fillNomination(page: Page) {
-  await page.getByLabel("Business name", { exact: true }).fill(nomination.businessName);
-  await page.getByLabel("Business location or address", { exact: true }).fill(nomination.location);
-  await page.getByLabel("Website or social link (optional)", { exact: true }).fill(nomination.website);
-  await page.getByLabel("Why does this business need support?", { exact: true }).fill(nomination.reasonForSupport);
-  await page.getByLabel("Discount for wat2do users (optional)", { exact: true }).fill(nomination.discount);
-  await page.getByLabel("What should the banner say?", { exact: true }).fill(nomination.proposedBannerText);
-  await page.getByLabel("Estimated student visits per week", { exact: true }).fill(nomination.studentTrafficPerWeek);
-  await page.getByLabel("Your email address", { exact: true }).fill(nomination.email);
+  await page.getByRole("textbox", { name: "Business name" }).fill(nomination.businessName);
+  await page.getByRole("textbox", { name: "Business location or address" }).fill(nomination.location);
+  await page.getByRole("textbox", { name: "Website or social link" }).fill(nomination.website);
+  await page.getByRole("textbox", { name: "Why does this business need support?" }).fill(nomination.reasonForSupport);
+  await page.getByRole("textbox", { name: "Discount for wat2do users" }).fill(nomination.discount);
+  await page.getByRole("textbox", { name: "What should the banner say?" }).fill(nomination.proposedBannerText);
+  await page.getByRole("textbox", { name: "Estimated student visits per week" }).fill(nomination.studentTrafficPerWeek);
+  await page.getByRole("textbox", { name: "Your email address" }).fill(nomination.email);
 }
 
 test.describe("nomination form", () => {
@@ -44,7 +48,7 @@ test.describe("nomination form", () => {
     await expect(page).toHaveURL(/\/support-local/);
 
     await page.getByRole("button", { name: "Nominate another business" }).click();
-    await expect(page.getByLabel("Business name", { exact: true })).toHaveValue("");
+    await expect(page.getByRole("textbox", { name: "Business name" })).toHaveValue("");
   });
 
   test("blank answers and invalid links never reach the API", async ({ page }) => {
@@ -55,14 +59,14 @@ test.describe("nomination form", () => {
     });
     await openNomination(page);
     await fillNomination(page);
-    await page.getByLabel("Business name", { exact: true }).fill("   ");
+    await page.getByRole("textbox", { name: "Business name" }).fill("   ");
     await page.getByRole("button", { name: "Send nomination", exact: true }).click();
-    await expect(page.getByLabel("Business name", { exact: true })).toBeFocused();
+    await expect(page.getByRole("textbox", { name: "Business name" })).toBeFocused();
     await expect(page.getByText("Please fill in this field.", { exact: true })).toBeVisible();
     expect(requestCount).toBe(0);
 
-    await page.getByLabel("Business name", { exact: true }).fill("Campus Corner Cafe");
-    await page.getByLabel("Website or social link (optional)", { exact: true }).fill("javascript:alert(1)");
+    await page.getByRole("textbox", { name: "Business name" }).fill("Campus Corner Cafe");
+    await page.getByRole("textbox", { name: "Website or social link" }).fill("javascript:alert(1)");
     await page.getByRole("button", { name: "Send nomination", exact: true }).click();
     await expect(page.getByText("Enter a valid http:// or https:// link.", { exact: true })).toBeVisible();
     expect(requestCount).toBe(0);
@@ -80,9 +84,9 @@ test.describe("nomination form", () => {
     await fillNomination(page);
     await page.getByRole("button", { name: "Send nomination", exact: true }).click();
 
-    await expect(page.getByRole("alert")).toContainText("Please try again shortly.");
-    await expect(page.getByLabel("Business name", { exact: true })).toHaveValue(nomination.businessName);
-    await expect(page.getByLabel("Why does this business need support?", { exact: true }))
+    await expect(page.getByRole("alert").filter({ hasText: "Please try again shortly." })).toBeVisible();
+    await expect(page.getByRole("textbox", { name: "Business name" })).toHaveValue(nomination.businessName);
+    await expect(page.getByRole("textbox", { name: "Why does this business need support?" }))
       .toHaveValue(nomination.reasonForSupport);
     await page.getByRole("button", { name: "Send nomination", exact: true }).click();
     await expect(page.getByRole("status")).toContainText("Nomination received");

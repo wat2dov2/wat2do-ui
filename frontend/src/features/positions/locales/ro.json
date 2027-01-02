@@ -11,6 +11,7 @@
     "searchPlaceholder": "Caută posturi, abilități sau locuri...",
     "clearSearch": "Șterge căutarea de posturi",
     "filterByType": "Filtrează posturile după tip",
+    "typeLabel": "Tipul postului",
     "openDetails": "Vezi detaliile postului {{title}}",
     "drawerDescription": "Detalii despre postul {{title}} la clubul {{club}}",
     "deadlineLabel": "Deadline",

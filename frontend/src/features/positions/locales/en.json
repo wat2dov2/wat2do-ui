@@ -7,6 +7,7 @@
     "searchPlaceholder": "Search roles, skills, or locations...",
     "clearSearch": "Clear position search",
     "filterByType": "Filter positions by type",
+    "typeLabel": "Position type",
     "openDetails": "View {{title}} position details",
     "drawerDescription": "Position details for {{title}} at {{club}}",
     "deadlineLabel": "Application deadline",

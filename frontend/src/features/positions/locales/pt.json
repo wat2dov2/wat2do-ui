@@ -5,6 +5,7 @@
     "searchPlaceholder": "Pesquisar cargos, habilidades ou locais...",
     "clearSearch": "Limpar pesquisa de vagas",
     "filterByType": "Filtrar vagas por tipo",
+    "typeLabel": "Tipo de vaga",
     "openDetails": "Ver detalhes da vaga {{title}}",
     "drawerDescription": "Detalhes da vaga {{title}} em {{club}}",
     "deadlineLabel": "Prazo de inscrição",

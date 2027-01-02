@@ -5,6 +5,7 @@
     "searchPlaceholder": "भूमिका, स्किल या जगह खोजें...",
     "clearSearch": "पद की खोज साफ़ करें",
     "filterByType": "पदों को प्रकार के अनुसार फ़िल्टर करें",
+    "typeLabel": "पद का प्रकार",
     "openDetails": "{{title}} पद का विवरण देखें",
     "drawerDescription": "{{club}} में {{title}} पद का विवरण",
     "deadlineLabel": "आवेदन की आखिरी तारीख",

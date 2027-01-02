@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { test } from "next/experimental/testmode/playwright.js";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import { mockApi } from "./api-fixture";
+import { installMocks, openGates } from "./campus-fixture";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
 const VISITOR_EMAIL = "visitor@uwaterloo.ca";
@@ -11,7 +12,7 @@ const ONE_PIXEL_PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 /** A signed-out visitor, and the email-code sign-in the form's dialog runs for them. */
 async function signedOutVisitor(page: Page, next: NextFixture) {
   await page.addInitScript(key => localStorage.setItem(key, "en"), STORAGE_KEYS.LANGUAGE);
-  await mockApi(page, next, url => url.pathname === "/api/auth/refresh", async () => ({ status: 401, json: {} }));
+  await installMocks(page, next, openGates(), () => false);
   await mockApi(page, next, url => url.pathname === "/api/auth/send-otp", async () => ({ json: { message: "sent" } }));
   await mockApi(page, next, url => url.pathname === "/api/auth/verify-otp", async () => ({ json: {
     access_token: VISITOR_TOKEN, token_type: "bearer", expires_in: 3600,
@@ -96,7 +97,7 @@ test("a signed-out visitor sends a position after signing in over the form, and 
   });
   await page.goto("/positions/submit");
   await page.getByRole("button", { name: "Skip and fill in manually" }).click();
-  await page.getByRole("textbox", { name: "Instagram handle" }).fill("visitorclub");
+  await page.getByRole("combobox", { name: "Instagram handle" }).fill("visitorclub");
   await page.getByRole("textbox", { name: "Position title" }).fill("Outreach Lead");
   await page.getByRole("textbox", { name: /^Description/ }).fill("Coordinate club outreach.");
   await page.getByRole("textbox", { name: "Source link" }).fill("https://example.com/role");
@@ -126,7 +127,7 @@ test("a position poster prefills the form and is submitted with the position", a
   await expect(page.getByRole("heading", { name: "Upload Position Poster" })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({ name: "poster.png", mimeType: "image/png", buffer: ONE_PIXEL_PNG });
   await expect(page.getByRole("textbox", { name: "Position title" })).toHaveValue("Outreach Lead");
-  await page.getByRole("textbox", { name: "Instagram handle" }).fill("visitorclub");
+  await page.getByRole("combobox", { name: "Instagram handle" }).fill("visitorclub");
   await page.getByRole("textbox", { name: "Source link" }).fill("https://example.com/role");
   await page.getByRole("button", { name: "Submit for Review", exact: true }).click();
   await signInOverTheForm(page);
@@ -138,6 +139,7 @@ test("a signed-out visitor fills in a club, then signs in over the form to send 
   await signedOutVisitor(page, next);
   const created: Record<string, unknown>[] = [];
   await mockApi(page, next, url => url.pathname === "/api/clubs/", async request => {
+    if (request.method !== "POST") return { json: { items: [], total: 0, page: 1, page_size: 100, total_pages: 1 } };
     expect(request.headers.get("authorization")).toBe(`Bearer ${VISITOR_TOKEN}`);
     const payload = await request.json();
     created.push(payload);
@@ -147,10 +149,83 @@ test("a signed-out visitor fills in a club, then signs in over the form to send 
   await page.goto("/clubs/new");
   await expect(page.getByRole("textbox", { name: "Email address" })).toHaveCount(0);
   await page.getByRole("textbox", { name: "Club Name" }).fill("Visitor Club");
-  await page.getByRole("button", { name: "Arts & Culture" }).click();
+  await page.getByRole("button", { name: "Arts", exact: true }).click();
   await page.getByRole("button", { name: "Add club", exact: true }).click();
   await signInOverTheForm(page);
 
   await expect.poll(() => created.length).toBe(1);
   expect(created[0]).toMatchObject({ club_name: "Visitor Club", categories: ["Arts & Culture"], submitted_by_email: VISITOR_EMAIL });
+});
+
+/** One of a form's two parts, by its heading. */
+const part = (page: Page, heading: "Required Information" | "Optional Details") =>
+  page.locator('[data-slot="form-section"]').filter({ has: page.getByRole("heading", { name: heading, exact: true }) });
+
+test("a position asks for its link before the optional details, and a submit shows the first missing field", async ({ page, next }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedOutVisitor(page, next);
+  await clubDirectory(page);
+  await page.goto("/positions/submit");
+  await page.getByRole("button", { name: "Skip and fill in manually" }).click();
+  const required = part(page, "Required Information");
+  await expect(required.getByRole("combobox", { name: "Instagram handle" })).toBeVisible();
+  await expect(required.getByRole("textbox")).toHaveCount(3);
+  await expect(required.getByRole("textbox", { name: "Source link" })).toBeVisible();
+  await expect(part(page, "Optional Details").getByText("*", { exact: true })).toHaveCount(0);
+
+  const send = page.getByRole("button", { name: "Submit for Review", exact: true });
+  await send.click();
+  const handle = page.getByRole("combobox", { name: "Instagram handle" });
+  await expect(handle).toBeFocused();
+  await expect(handle).toBeInViewport();
+  for (const words of ["Club is required", "Title is required", "Please fill in this field.", "This needs to be a link, like instagram.com/p/abc."]) {
+    await expect(required.getByText(words, { exact: true })).toBeVisible();
+  }
+
+  await handle.fill("visitorclub");
+  await page.getByRole("textbox", { name: "Position title" }).fill("Outreach Lead");
+  await page.getByRole("textbox", { name: /^Description/ }).fill("Coordinate club outreach.");
+  await send.click();
+  await expect(page.getByRole("textbox", { name: "Source link" })).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("an event's poster is its first required field, and a submit without it goes there", async ({ page, next }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedOutVisitor(page, next);
+  await clubDirectory(page);
+  await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async () => ({ json: {
+    title: "Visitor Event", location: "Campus", source_image_url: "https://example.com/flyer.png",
+    occurrences: [{ dtstart_local: "2027-01-14T18:00", dtend_local: "" }],
+  } }));
+  await page.goto("/events/submit");
+  await page.locator('input[type="file"]').setInputFiles({ name: "flyer.png", mimeType: "image/png", buffer: ONE_PIXEL_PNG });
+  const required = part(page, "Required Information");
+  await expect(required.getByRole("img", { name: "Poster preview" })).toBeVisible();
+  await expect(part(page, "Optional Details").getByText("*", { exact: true })).toHaveCount(0);
+
+  await required.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Poster image is required")).toHaveCount(0);
+  await page.getByRole("button", { name: "Submit for Review", exact: true }).click();
+  const upload = required.getByRole("button", { name: "Click to upload image" });
+  await expect(upload).toBeFocused();
+  await expect(upload).toBeInViewport();
+  await expect(required.getByText("Poster image is required", { exact: true })).toBeVisible();
+  await expect(required.getByText("Club is required", { exact: true })).toBeVisible();
+});
+
+test("an empty club form and an empty message are never sent, and say what is missing", async ({ page, next }) => {
+  await signedOutVisitor(page, next);
+  await page.goto("/clubs/new");
+  await page.getByRole("button", { name: "Add club", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Club Name" })).toBeFocused();
+  await expect(page.getByText("Club name is required", { exact: true })).toBeVisible();
+  await expect(page.getByText("At least one category is required", { exact: true })).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.goto("/about");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect(page.locator("#contact-email")).toBeFocused();
+  await expect(page.getByText("Enter a valid email address.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Please fill in this field.", { exact: true })).toBeVisible();
 });

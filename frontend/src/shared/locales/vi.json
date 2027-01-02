@@ -412,11 +412,13 @@
     "occurrenceRequired": "Nhập ít nhất một ngày và giờ hợp lệ. Thời gian kết thúc phải sau thời gian bắt đầu.",
     "locationRequired": "Địa điểm là bắt buộc",
     "schoolRequired": "Trường học là bắt buộc",
+    "fieldRequired": "Vui lòng điền vào trường này.",
+    "emailNeeded": "Nhập địa chỉ email hợp lệ.",
     "pickDate": "Chọn một ngày",
     "time": "Thời gian",
     "occurrences": "Ngày",
     "startDateTime": "Ngày và giờ bắt đầu",
-    "endDateTime": "Ngày và giờ kết thúc",
+    "endDateTime": "Ngày và giờ kết thúc (không bắt buộc)",
     "addDate": "Thêm ngày",
     "removeDate": "Xóa ngày",
     "foodProvided": "Có đồ ăn",
@@ -564,11 +566,11 @@
           "label": "Địa điểm hoặc địa chỉ doanh nghiệp"
         },
         "website": {
-          "label": "Trang web hoặc liên kết mạng xã hội (không bắt buộc)",
+          "label": "Trang web hoặc liên kết mạng xã hội",
           "hint": "Thêm https:// hoặc http:// vào đầu liên kết."
         },
         "discount": {
-          "label": "Ưu đãi cho người dùng wat2do (không bắt buộc)",
+          "label": "Ưu đãi cho người dùng wat2do",
           "hint": "Ví dụ: giảm 10%. Nêu cách nhận ưu đãi và các điều kiện áp dụng."
         },
         "reasonForSupport": {
@@ -594,8 +596,6 @@
       "sendAnother": "Đề cử doanh nghiệp khác",
       "error": "Không thể gửi đề cử của bạn. Các câu trả lời vẫn được giữ ở đây để bạn có thể thử lại.",
       "validation": {
-        "required": "Vui lòng điền vào trường này.",
-        "email": "Nhập địa chỉ email hợp lệ.",
         "website": "Nhập liên kết http:// hoặc https:// hợp lệ.",
         "tooLong": "Sử dụng tối đa {{maximum}} ký tự.",
         "messageTooLong": "Đề cử của bạn quá dài. Vui lòng rút ngắn các câu trả lời."

@@ -5,6 +5,7 @@
     "searchPlaceholder": "Szukaj ról, umiejętności lub lokalizacji...",
     "clearSearch": "Wyczyść wyszukiwanie stanowisk",
     "filterByType": "Filtruj stanowiska według typu",
+    "typeLabel": "Rodzaj stanowiska",
     "openDetails": "Zobacz szczegóły stanowiska {{title}}",
     "drawerDescription": "Szczegóły stanowiska {{title}} w {{club}}",
     "deadlineLabel": "Termin zgłoszeń",

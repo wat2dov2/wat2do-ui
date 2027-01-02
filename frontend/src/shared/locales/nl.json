@@ -420,11 +420,13 @@
     "occurrenceRequired": "Vul minstens één geldige datum en tijd in. Het einde moet na het begin liggen.",
     "locationRequired": "Vul een locatie in",
     "schoolRequired": "Kies een universiteit",
+    "fieldRequired": "Vul dit veld in.",
+    "emailNeeded": "Vul een geldig e-mailadres in.",
     "pickDate": "Datum kiezen",
     "time": "Tijd",
     "occurrences": "Datums",
     "startDateTime": "Begindatum en -tijd",
-    "endDateTime": "Einddatum en -tijd",
+    "endDateTime": "Einddatum en -tijd (optioneel)",
     "addDate": "Datum toevoegen",
     "removeDate": "Datum weghalen",
     "foodProvided": "Eten op het event",
@@ -573,11 +575,11 @@
           "label": "Locatie of adres van de zaak"
         },
         "website": {
-          "label": "Website of link naar social media (optioneel)",
+          "label": "Website of link naar social media",
           "hint": "Zet https:// of http:// aan het begin van de link."
         },
         "discount": {
-          "label": "Korting voor Wat2Do-gebruikers (optioneel)",
+          "label": "Korting voor Wat2Do-gebruikers",
           "hint": "Bijvoorbeeld 10% korting. Zet erbij hoe je de korting krijgt en welke voorwaarden er zijn."
         },
         "reasonForSupport": {
@@ -603,8 +605,6 @@
       "sendAnother": "Nog een zaak tippen",
       "error": "Je tip versturen lukte niet. Je antwoorden zijn hier opgeslagen, dus je kunt het opnieuw proberen.",
       "validation": {
-        "required": "Vul dit veld in.",
-        "email": "Vul een geldig e-mailadres in.",
         "website": "Vul een geldige link in die met http:// of https:// begint.",
         "tooLong": "Gebruik maximaal {{maximum}} tekens.",
         "messageTooLong": "Je tip is te lang. Maak je antwoorden wat korter."

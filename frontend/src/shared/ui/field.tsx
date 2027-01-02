@@ -99,8 +99,13 @@ function Field({
 
 function FieldLabel({
   className,
+  children,
+  required = false,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: React.ComponentProps<typeof Label> & {
+  /** Marks a field the form cannot be sent without. */
+  required?: boolean
+}) {
   return (
     <Label
       data-slot="field-label"
@@ -111,10 +116,12 @@ function FieldLabel({
         className
       )}
       {...props}
-    />
+    >
+      {children}
+      {required ? <span className="text-destructive">*</span> : null}
+    </Label>
   )
 }
-
 
 function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
   return (

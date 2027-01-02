@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { Event, Club } from "@/shared/types";
 import { buildPreviewEvent } from "@/features/events/lib/previewEvent";
@@ -10,7 +10,6 @@ import { Button } from "@/shared/ui/button";
 import { FormActions, FormLayout } from "@/shared/layout";
 import { LoadingButton } from "@/shared/ui/loading-button";
 import { SaveBar } from "@/shared/ui/save-bar";
-import { FieldGroup } from "@/shared/ui/field";
 import { ImageParseReport } from "@/shared/components/ImageParseReport";
 import type { ImageParse } from "@/shared/hooks/useImageParse";
 import { EventFormPreview } from "@/features/events/components/EventForm/EventForm/EventFormPreview";
@@ -93,6 +92,7 @@ export function EventFormStep({
   showSubmit = true,
 }: EventFormStepProps) {
   const { t } = useTranslation();
+  const form = useRef<HTMLFormElement>(null);
   const schoolFilter = useEventsStore((s) => s.schoolFilter);
   const clubSchool = previewBase?.school ?? schoolFilter;
 
@@ -214,25 +214,27 @@ export function EventFormStep({
             </div>
           ) : null}
 
-          <FormLayout noValidate onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
-            <FieldGroup>
-              <ImageParseReport imageParse={imageParse} />
-              <EventFormFields />
-              {showSubmit && !isEditMode ? (
-                <FormActions align="start">
-                  <LoadingButton
-                    type="submit"
-                    isLoading={isSubmitting}
-                    loadingText={t("common.pleaseWait")}
-                  >
-                    {canCreateEvents ? t("events.createEvent") : t("events.submitForReview")}
-                  </LoadingButton>
-                </FormActions>
-              ) : null}
-            </FieldGroup>
+          <FormLayout ref={form} onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
+            <ImageParseReport imageParse={imageParse} />
+            <EventFormFields />
+            {showSubmit && !isEditMode ? (
+              <FormActions align="start">
+                <LoadingButton
+                  type="submit"
+                  isLoading={isSubmitting}
+                  loadingText={t("common.pleaseWait")}
+                >
+                  {canCreateEvents ? t("events.createEvent") : t("events.submitForReview")}
+                </LoadingButton>
+              </FormActions>
+            ) : null}
           </FormLayout>
           {showSubmit && isEditMode && eventForm.isDirty ? (
-            <SaveBar isSaving={isSubmitting} onDiscard={eventForm.discard} onSave={onSubmit} />
+            <SaveBar
+              isSaving={isSubmitting}
+              onDiscard={eventForm.discard}
+              onSave={() => form.current?.requestSubmit()}
+            />
           ) : null}
         </div>
 

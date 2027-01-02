@@ -9,6 +9,7 @@
     "searchPlaceholder": "पद, स्किल किंवा ठिकाण शोधा...",
     "clearSearch": "पदांचा शोध क्लिअर करा",
     "filterByType": "प्रकारानुसार पदं फिल्टर करा",
+    "typeLabel": "पदाचा प्रकार",
     "openDetails": "{{title}} या पदाची माहिती बघा",
     "drawerDescription": "{{club}} या क्लबमधल्या {{title}} या पदाची माहिती",
     "deadlineLabel": "अर्जाची शेवटची तारीख",

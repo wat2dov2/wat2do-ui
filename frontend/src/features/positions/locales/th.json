@@ -7,6 +7,7 @@
     "searchPlaceholder": "ค้นหาตำแหน่ง ทักษะ หรือสถานที่...",
     "clearSearch": "ล้างคำค้นหาตำแหน่ง",
     "filterByType": "กรองตำแหน่งตามประเภท",
+    "typeLabel": "ประเภทตำแหน่ง",
     "openDetails": "ดูรายละเอียดตำแหน่ง {{title}}",
     "drawerDescription": "รายละเอียดตำแหน่ง {{title}} ของ {{club}}",
     "deadlineLabel": "หมดเขตสมัคร",

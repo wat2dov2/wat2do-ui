@@ -5,6 +5,7 @@
     "searchPlaceholder": "Cerca ruoli, competenze o luoghi...",
     "clearSearch": "Cancella ricerca posizioni",
     "filterByType": "Filtra posizioni per tipo",
+    "typeLabel": "Tipo di posizione",
     "openDetails": "Visualizza i dettagli della posizione di {{title}}",
     "drawerDescription": "Dettagli della posizione per {{title}} presso {{club}}",
     "deadlineLabel": "Scadenza per la candidatura",

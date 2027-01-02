@@ -7,6 +7,7 @@
     "searchPlaceholder": "Cari posisi, keahlian, atau lokasi...",
     "clearSearch": "Hapus pencarian posisi",
     "filterByType": "Filter posisi menurut jenis",
+    "typeLabel": "Jenis posisi",
     "openDetails": "Lihat detail posisi {{title}}",
     "drawerDescription": "Detail posisi {{title}} di {{club}}",
     "deadlineLabel": "Batas akhir lamaran",

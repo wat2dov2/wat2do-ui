@@ -5,6 +5,7 @@
     "searchPlaceholder": "ابحث عن الأدوار أو المهارات أو الأماكن...",
     "clearSearch": "مسح بحث المنصب",
     "filterByType": "تصفية المناصب حسب النوع",
+    "typeLabel": "نوع المنصب",
     "openDetails": "عرض تفاصيل منصب {{title}}",
     "drawerDescription": "تفاصيل منصب {{title}} في {{club}}",
     "deadlineLabel": "الموعد النهائي للتقديم",

@@ -96,10 +96,11 @@ export function isEventFormValid(
 }
 
 /**
- * Mark all required fields as touched
+ * The fields a submit checks, all marked as touched
  */
 export function markAllFieldsTouched(): Record<string, boolean> {
   return {
+    image: true,
     title: true,
     club_id: true,
     occurrences: true,

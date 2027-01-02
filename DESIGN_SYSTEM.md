@@ -367,6 +367,11 @@ The text wraps while the switch keeps its size, and the switch lines up with the
 Every settings sub-tab puts its fields in `SettingsCard` (`frontend/src/features/settings/components/SettingsCard.tsx`).
 Its fields are set apart by space alone (`gap-6`), never by divider lines.
 
+A form starts with what it cannot be sent without (`RequiredFields`), and everything that can be left empty follows under `OptionalFields`; both are in `shared/layout/form-section.tsx`.
+What counts as required is what the submit refuses, never more or less, and each such field's `FieldLabel` is `required`.
+A form with required fields alone has the stars but no headings.
+Put it in a `FormLayout`: its submit stays enabled, says in each field what is missing, and brings the first of them into view.
+
 For onboarding, prefer buttons, pills, cards, and toggles over long forms.
 Ask for typed input only when it creates immediate value.
 

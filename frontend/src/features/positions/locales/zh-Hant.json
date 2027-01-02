@@ -7,6 +7,7 @@
     "searchPlaceholder": "搜尋職缺、技能或地點…",
     "clearSearch": "清除職缺搜尋",
     "filterByType": "依類型篩選職缺",
+    "typeLabel": "職缺類型",
     "openDetails": "查看 {{title}} 職缺詳情",
     "drawerDescription": "{{club}} 的 {{title}} 職缺詳情",
     "deadlineLabel": "申請截止日",

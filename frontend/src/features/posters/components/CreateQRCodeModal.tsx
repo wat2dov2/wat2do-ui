@@ -14,24 +14,9 @@ import {
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
 import { LoadingButton } from "@/shared/ui/loading-button";
-import { Input } from "@/shared/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldError,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-} from "@/shared/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/shared/ui/field";
+import { FormInput, FormSelect } from "@/shared/ui/form-field";
+import { FormActions, FormLayout, OptionalFields, RequiredFields } from "@/shared/layout";
 import { ModalContentWrapper, ModalHeaderWrapper } from "@/shared/ui/modal-components";
 import type { Event } from "@/shared/types";
 import type { QRCode } from "@/features/posters/types";
@@ -149,157 +134,121 @@ export function CreateQRCodeModal({
 
         <ModalContentWrapper>
           {!form.qrCodeId ? (
-            <>
-            <form>
-              <FieldGroup>
-                <FieldSet>
-                  <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="poster-name" className="text-sm font-medium text-foreground">
-                        {t("qrCode.posterName")} <span className="text-destructive">*</span>
-                      </FieldLabel>
-                      <Input
-                        id="poster-name"
-                        value={form.formData.name}
-                        onChange={(e) => form.updateField("name", e.target.value)}
-                        placeholder={t("forms.posterNamePlaceholder")}
-                        className={form.errors.name ? "border-destructive" : ""}
-                      />
-                      {form.errors.name && (
-                        <FieldError className="text-xs">{form.errors.name}</FieldError>
-                      )}
-                    </Field>
+            <FormLayout
+              onSubmit={(event) => {
+                event.preventDefault();
+                void handleGenerate();
+              }}
+            >
+              <RequiredFields>
+                <FormInput
+                  name="poster-name"
+                  label={t("qrCode.posterName")}
+                  required
+                  value={form.formData.name}
+                  onChange={(value) => form.updateField("name", String(value))}
+                  placeholder={t("forms.posterNamePlaceholder")}
+                  error={form.errors.name}
+                  touched
+                />
 
-                    <ImageUploadField
-                      label={t("qrCode.posterImage")}
-                      required
-                      imagePreview={form.formData.imagePreview}
-                      error={form.errors.image}
-                      onImageUpload={form.handleImageUpload}
-                      onRemoveImage={form.handleRemoveImage}
-                      fileInputRef={form.fileInputRef}
-                    />
+                <ImageUploadField
+                  label={t("qrCode.posterImage")}
+                  required
+                  imagePreview={form.formData.imagePreview}
+                  error={form.errors.image}
+                  onImageUpload={form.handleImageUpload}
+                  onRemoveImage={form.handleRemoveImage}
+                  fileInputRef={form.fileInputRef}
+                />
 
-                    <Field>
-                      <FieldLabel className="text-sm font-medium text-foreground">
-                        {t("qrCode.destination")} <span className="text-destructive">*</span>
-                      </FieldLabel>
-                      <RadioOptionGroup
-                        options={destinationOptions}
-                        value={form.formData.destinationType}
-                        onChange={(value) =>
-                          form.updateField(
-                            "destinationType",
-                            value as "event" | "events-list" | "custom-url",
-                          )
-                        }
-                        name="destinationType"
-                      />
-                    </Field>
-
-                    {form.formData.destinationType === "custom-url" && (
-                      <Field>
-                        <FieldLabel htmlFor="custom-url" className="text-sm font-medium text-foreground">
-                          {t("qrCode.url")} <span className="text-destructive">*</span>
-                        </FieldLabel>
-                        <Input
-                          id="custom-url"
-                          type="url"
-                          value={form.formData.customUrl}
-                          onChange={(e) => form.updateField("customUrl", e.target.value)}
-                          placeholder={t("forms.urlPlaceholder")}
-                          className={form.errors.url ? "border-destructive" : ""}
-                        />
-                        {form.errors.url && (
-                          <FieldError className="text-xs">{form.errors.url}</FieldError>
-                        )}
-                      </Field>
-                    )}
-                  </FieldGroup>
-                </FieldSet>
-
-                <FieldSeparator />
-
-                <FieldSet>
-                  <FieldLegend>{t("forms.optionalDetails")}</FieldLegend>
-                  <FieldGroup>
-                    <Field>
-                      <FieldLabel htmlFor="poster-description" className="text-sm font-medium text-foreground">
-                        {t("forms.description")}
-                      </FieldLabel>
-                      <Input
-                        id="poster-description"
-                        value={form.formData.description}
-                        onChange={(e) => form.updateField("description", e.target.value)}
-                        placeholder={t("forms.descriptionPlaceholder")}
-                      />
-                    </Field>
-
-                    {form.formData.destinationType === "event" && (
-                      <Field>
-                        <FieldLabel className="text-sm font-medium text-foreground">
-                          {t("qrCode.selectEvent")}
-                        </FieldLabel>
-                        <Select
-                          value={form.formData.selectedEventId?.toString() || undefined}
-                          onValueChange={(value) =>
-                            form.updateField("selectedEventId", parseInt(value))
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder={t("forms.chooseEvent")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {form.uniqueEvents.map((event) => (
-                              <SelectItem key={event.id} value={event.id.toString()}>
-                                {event.title} - {formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US")}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </Field>
-                    )}
-
-                    {form.formData.destinationType === "events-list" && (
-                      <Field>
-                        <FieldLabel className="text-sm font-medium text-foreground">
-                          {t("qrCode.filterEvents")}
-                        </FieldLabel>
-                        <FieldDescription>
-                          {t("qrCode.filterEventsDesc")}
-                        </FieldDescription>
-                        <div className="p-4 border border-border rounded-xl bg-secondary/50">
-                          <p className="text-xs text-muted-foreground">
-                            {t("qrCode.advancedFilteringMessage")}
-                          </p>
-                        </div>
-                      </Field>
-                    )}
-                  </FieldGroup>
-                </FieldSet>
-
-                <Field orientation="horizontal">
-                  <DialogClose asChild>
-                    <Button variant="outline" type="button">
-                      {t("common.cancel")}
-                    </Button>
-                  </DialogClose>
-                  <LoadingButton
-                    type="button"
-                    onMouseDown={handleGenerate}
-                    isLoading={isGenerating}
-                    loadingText={t("common.pleaseWait")}
-                  >
-                    {t("qrCode.generateQRCode")}
-                  </LoadingButton>
+                <Field>
+                  <FieldLabel required>{t("qrCode.destination")}</FieldLabel>
+                  <RadioOptionGroup
+                    options={destinationOptions}
+                    value={form.formData.destinationType}
+                    onChange={(value) =>
+                      form.updateField(
+                        "destinationType",
+                        value as "event" | "events-list" | "custom-url",
+                      )
+                    }
+                    name="destinationType"
+                  />
                 </Field>
-                {createError && (
-                  <FieldError className="text-xs text-destructive">{createError}</FieldError>
-                )}
-              </FieldGroup>
-            </form>
 
-            </>
+                {form.formData.destinationType === "event" && (
+                  <FormSelect
+                    name="poster-event"
+                    label={t("qrCode.selectEvent")}
+                    required
+                    value={form.formData.selectedEventId?.toString() ?? ""}
+                    onChange={(value) =>
+                      form.updateField("selectedEventId", parseInt(value))
+                    }
+                    placeholder={t("forms.chooseEvent")}
+                    options={form.uniqueEvents.map((event) => ({
+                      value: event.id.toString(),
+                      label: `${event.title} - ${formatCardDate(event, getSchoolTimezone(event.school), i18n.language || "en-US")}`,
+                    }))}
+                    error={form.errors.selectedEventId}
+                    touched
+                  />
+                )}
+
+                {form.formData.destinationType === "custom-url" && (
+                  <FormInput
+                    name="poster-url"
+                    label={t("qrCode.url")}
+                    type="url"
+                    required
+                    value={form.formData.customUrl}
+                    onChange={(value) => form.updateField("customUrl", String(value))}
+                    placeholder={t("forms.urlPlaceholder")}
+                    error={form.errors.customUrl}
+                    touched
+                  />
+                )}
+              </RequiredFields>
+
+              <OptionalFields>
+                <FormInput
+                  name="poster-description"
+                  label={t("forms.description")}
+                  value={form.formData.description}
+                  onChange={(value) => form.updateField("description", String(value))}
+                  placeholder={t("forms.descriptionPlaceholder")}
+                />
+
+                {form.formData.destinationType === "events-list" && (
+                  <Field>
+                    <FieldLabel>{t("qrCode.filterEvents")}</FieldLabel>
+                    <FieldDescription>{t("qrCode.filterEventsDesc")}</FieldDescription>
+                    <div className="p-4 border border-border rounded-xl bg-secondary/50">
+                      <p className="text-xs text-muted-foreground">
+                        {t("qrCode.advancedFilteringMessage")}
+                      </p>
+                    </div>
+                  </Field>
+                )}
+              </OptionalFields>
+
+              {createError && <FieldError>{createError}</FieldError>}
+              <FormActions align="start">
+                <DialogClose asChild>
+                  <Button variant="outline" type="button">
+                    {t("common.cancel")}
+                  </Button>
+                </DialogClose>
+                <LoadingButton
+                  type="submit"
+                  isLoading={isGenerating}
+                  loadingText={t("common.pleaseWait")}
+                >
+                  {t("qrCode.generateQRCode")}
+                </LoadingButton>
+              </FormActions>
+            </FormLayout>
           ) : (
             <QRCodePreview
               qrUrl={qrUrl}
