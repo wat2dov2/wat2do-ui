@@ -127,6 +127,8 @@ export const queryKeys = {
   campusWorlds: {
     /** A school's 3D campus map: a static, content-hashed file that never changes under its URL. */
     world: (school: string) => ["campus-worlds", school] as const,
+    /** The same campus as a small picture, a file of its own kept the same way. */
+    picture: (school: string) => ["campus-worlds", school, "picture"] as const,
   },
   goingEvents: {
     all: ["going-events"] as const,

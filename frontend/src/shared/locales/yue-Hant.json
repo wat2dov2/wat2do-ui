@@ -157,6 +157,60 @@
       "foundPositions_other": "搵到 {{count}} 個職位",
       "foundNothing": "搵唔到",
       "writing": "寫緊答案"
+    },
+    "nextEvent": "下個活動：{{event}}",
+    "noted": "已交畀團隊",
+    "addPoster": "上載海報",
+    "places": {
+      "map": "睇下校園內外有咩活動",
+      "calendar": "逐日睇活動",
+      "addEvent": "有張海報就得",
+      "addClub": "學會未喺度？喺呢度加",
+      "addRole": "學會想搵人，就喺呢度加",
+      "signIn": "用 Google 或者電郵驗證碼",
+      "saved": "你收藏咗或者會去嘅活動",
+      "tickets": "入場時喺門口出示門票嘅 QR code",
+      "schools": "揀另一間大學",
+      "about": "邊個整 Wat2Do，點解要整",
+      "dataPolicy": "我哋會保留你咩資料",
+      "nominateBusiness": "話我哋知學生鍾意去邊",
+      "posters": "喺校園貼 Wat2Do 海報",
+      "onPlatform": "Wat2Do 嘅 {{platform}}"
+    },
+    "howTo": {
+      "findClub": "搵你嘅學會",
+      "addEvent": {
+        "title": "新增活動",
+        "picture": "上載海報圖片。",
+        "details": "核對我哋喺海報讀到嘅資料。",
+        "check": "登入再提交。有真人審核過先會顯示。"
+      },
+      "claimClub": {
+        "title": "認領你嘅學會",
+        "open": "打開你學會嘅頁面。",
+        "claim": "撳「{{button}}」，再上載證明，顯示你有份管理學會。",
+        "check": "我哋審核完，你就可以編輯學會同發佈活動。"
+      },
+      "getReminders": {
+        "title": "收活動提醒",
+        "signIn": "用 Google 或者電郵驗證碼登入。",
+        "going": "喺活動度撳「{{button}}」。",
+        "email": "活動開始前大約一個鐘，我哋會電郵提你。"
+      },
+      "giveTickets": {
+        "title": "派免費門票",
+        "claim": "首先認領你嘅學會。",
+        "event": "新增或者編輯活動，然後開啟「{{option}}」。",
+        "scan": "喺門口掃 QR code。"
+      }
+    },
+    "ask": {
+      "thisWeek": "今個星期有咩活動？",
+      "comingUp": "遲啲有咩活動？",
+      "freeFood": "今個星期有冇免費嘢食？",
+      "map": "地圖喺邊？",
+      "roles": "邊啲學會搵緊人？",
+      "addEvent": "點樣新增活動？"
     }
   },
   "modals": {

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { submitSiteMessage } from "@/features/contact/api/contact.api";
+import { prefetchList } from "@/features/contact/hooks/useListTotal";
 import { buildSiteMessage, type SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
 import { paceSteps, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { toast } from "@/shared/hooks/use-toast";
@@ -28,11 +29,12 @@ export function useSiteMessages() {
   const [exchanges, setExchanges] = useState<SiteMessageExchange[]>([]);
   const isWaiting = exchanges.at(-1)?.answer === null;
 
-  const send = async () => {
-    const message = buildSiteMessage({ conversationId, body }, window.location);
+  /** Sends what the box holds, or a tapped `question`, which leaves the box as it is. */
+  const send = async (question?: string) => {
+    const message = buildSiteMessage({ conversationId, body: question ?? body }, window.location);
     if (!message || isWaiting) return;
 
-    setBody("");
+    if (question === undefined) setBody("");
     setExchanges((earlier) => [...earlier, { body: message.body, step: null, answer: null }]);
     const updateNewest = (news: Partial<SiteMessageExchange>) =>
       setExchanges((shown) => shown.map((exchange, index) => (index === shown.length - 1 ? { ...exchange, ...news } : exchange)));
@@ -42,6 +44,7 @@ export function useSiteMessages() {
     try {
       const answer = await submitSiteMessage(message, (step) => {
         if (step.type !== "reading") steps.add(step);
+        if (step.type === "searching") prefetchList(step.listing, message.school);
       });
       steps.stop();
       updateNewest({ answer });

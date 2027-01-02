@@ -163,6 +163,60 @@
       "foundPositions_other": "{{count}} Positionen gefunden",
       "foundNothing": "Nichts gefunden",
       "writing": "Schreibt"
+    },
+    "nextEvent": "Als Nächstes: {{event}}",
+    "noted": "Liegt beim Team",
+    "addPoster": "Poster hinzufügen",
+    "places": {
+      "map": "Was auf dem Campus und drumherum los ist",
+      "calendar": "Veranstaltungen nach Tag",
+      "addEvent": "Das Poster reicht schon",
+      "addClub": "Für Clubs, die hier noch fehlen",
+      "addRole": "Für Clubs, die Leute suchen",
+      "signIn": "Mit Google oder einem Code per E-Mail",
+      "saved": "Was du gespeichert hast und wo du dabei bist",
+      "tickets": "Zeig den QR-Code eines Tickets am Einlass",
+      "schools": "Andere Hochschule wählen",
+      "about": "Wer Wat2Do macht und warum",
+      "dataPolicy": "Was wir über dich speichern",
+      "nominateBusiness": "Nenn uns einen Ort, den Studierende mögen",
+      "posters": "Häng Wat2Do-Poster auf dem Campus auf",
+      "onPlatform": "Wat2Do auf {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Finde deinen Club",
+      "addEvent": {
+        "title": "Veranstaltung hinzufügen",
+        "picture": "Füg ein Bild vom Poster hinzu.",
+        "details": "Prüf die Angaben, die wir daraus gelesen haben.",
+        "check": "Melde dich an und schick sie ab. Ein Mensch prüft sie, bevor sie erscheint."
+      },
+      "claimClub": {
+        "title": "Deinen Club beanspruchen",
+        "open": "Öffne die Seite deines Clubs.",
+        "claim": "Tippe auf „{{button}}“ und füg einen Nachweis hinzu, dass du den Club mit leitest.",
+        "check": "Nach unserer Prüfung kannst du den Club bearbeiten und Veranstaltungen posten."
+      },
+      "getReminders": {
+        "title": "Erinnerung bekommen",
+        "signIn": "Melde dich mit Google oder einem Code per E-Mail an.",
+        "going": "Tippe bei einer Veranstaltung auf „{{button}}“.",
+        "email": "Etwa eine Stunde vor Beginn bekommst du eine E-Mail."
+      },
+      "giveTickets": {
+        "title": "Kostenlose Tickets ausgeben",
+        "claim": "Beanspruche zuerst deinen Club.",
+        "event": "Füg deine Veranstaltung hinzu oder bearbeite sie und schalte „{{option}}“ ein.",
+        "scan": "Scanne die QR-Codes am Einlass."
+      }
+    },
+    "ask": {
+      "thisWeek": "Was ist diese Woche los?",
+      "comingUp": "Was steht demnächst an?",
+      "freeFood": "Gibt’s diese Woche irgendwo gratis Essen?",
+      "map": "Wo ist die Karte?",
+      "roles": "Welche Clubs suchen Leute?",
+      "addEvent": "Wie füge ich eine Veranstaltung hinzu?"
     }
   },
   "modals": {

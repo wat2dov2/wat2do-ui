@@ -67,6 +67,9 @@ export const ROUTES = {
   TICKETS: "/tickets",
 } as const;
 
+/** The events page opened on its results: the list, calendar or map, past the featured rows. */
+export const EVENTS_RESULTS_PATH = `${ROUTES.EVENTS}?${QP.RESULTS}=1`;
+
 /** Only plain public URLs are eligible for full-page navigation warming. */
 export const PUBLIC_PAGE_ROUTES: readonly string[] = [
   ROUTES.EVENTS,

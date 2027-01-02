@@ -6,6 +6,7 @@ import { EventHighlightSections } from "@/features/events/components/EventHighli
 import { Button } from "@/shared/ui/button";
 import { useEventsPageData } from "@/features/events/hooks/useEventsPageData";
 import { useEmailedEventsLink } from "@/features/events/hooks/useEmailedEventsLink";
+import { useResultsLink } from "@/features/events/hooks/useResultsLink";
 import type { Event } from "@/shared/types";
 import { usePosterLandingConfirmation } from "@/features/qrcode/hooks/usePosterLandingConfirmation";
 import { EmptyState, LoadFailureNotice } from "@/shared/feedback";
@@ -31,6 +32,7 @@ export function EventsPageContainer({
 }: EventsPageContainerProps) {
   usePosterLandingConfirmation();
   useEmailedEventsLink();
+  const opensOnResults = useResultsLink();
 
   const { t } = useTranslation();
 
@@ -128,7 +130,7 @@ export function EventsPageContainer({
           disabled={isLoading || Boolean(error)}
           eventStatsReady={eventStats !== null}
           goingEventsReady={goingEventsReady}
-          appliedQueryKey={appliedQueryKey}
+          appliedQueryKey={`${appliedQueryKey}:${opensOnResults}`}
           onEventClick={handleEventClick}
         />
 

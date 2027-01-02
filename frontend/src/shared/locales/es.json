@@ -169,6 +169,60 @@
       "foundPositions_other": "{{count}} puestos encontrados",
       "foundNothing": "No encontré nada",
       "writing": "Escribiendo"
+    },
+    "nextEvent": "Próximo: {{event}}",
+    "noted": "Ya lo tiene el equipo",
+    "addPoster": "Agregar el póster",
+    "places": {
+      "map": "Eventos en el campus y fuera de él",
+      "calendar": "Mira los eventos por día",
+      "addEvent": "Solo necesitas el póster",
+      "addClub": "Para un club que aún no está aquí",
+      "addRole": "Para un club que busca gente",
+      "signIn": "Con Google o un código por correo",
+      "saved": "Eventos que guardaste o a los que vas",
+      "tickets": "Muestra el código QR de un boleto en la entrada",
+      "schools": "Elige otra universidad",
+      "about": "Quiénes hacen Wat2Do y por qué",
+      "dataPolicy": "Qué datos tuyos guardamos",
+      "nominateBusiness": "Cuéntanos de un lugar que guste a los estudiantes",
+      "posters": "Coloca pósters de Wat2Do en el campus",
+      "onPlatform": "Wat2Do en {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Busca tu club",
+      "addEvent": {
+        "title": "Agrega un evento",
+        "picture": "Agrega una foto del póster.",
+        "details": "Revisa los datos que sacamos de ella.",
+        "check": "Inicia sesión y envíalo. Una persona lo revisa antes de publicarlo."
+      },
+      "claimClub": {
+        "title": "Reclama tu club",
+        "open": "Abre la página de tu club.",
+        "claim": "Toca \"{{button}}\" y agrega una prueba de que ayudas a dirigirlo.",
+        "check": "Cuando lo revisemos, podrás editar el club y publicar eventos."
+      },
+      "getReminders": {
+        "title": "Recibe un recordatorio",
+        "signIn": "Inicia sesión con Google o un código por correo.",
+        "going": "Toca \"{{button}}\" en un evento.",
+        "email": "Te escribimos un correo más o menos una hora antes de que empiece."
+      },
+      "giveTickets": {
+        "title": "Reparte boletos gratis",
+        "claim": "Primero reclama tu club.",
+        "event": "Agrega o edita tu evento y activa \"{{option}}\".",
+        "scan": "Escanea los códigos QR en la entrada."
+      }
+    },
+    "ask": {
+      "thisWeek": "¿Qué hay esta semana?",
+      "comingUp": "¿Qué eventos vienen pronto?",
+      "freeFood": "¿Hay comida gratis esta semana?",
+      "map": "¿Dónde está el mapa?",
+      "roles": "¿Qué clubes buscan gente?",
+      "addEvent": "¿Cómo agrego un evento?"
     }
   },
   "modals": {

@@ -157,6 +157,60 @@
       "foundPositions_other": "Tìm thấy {{count}} vị trí",
       "foundNothing": "Không tìm thấy gì",
       "writing": "Đang viết câu trả lời"
+    },
+    "nextEvent": "Sắp tới: {{event}}",
+    "noted": "Đã chuyển đến đội ngũ",
+    "addPoster": "Thêm poster",
+    "places": {
+      "map": "Sự kiện trong và ngoài trường",
+      "calendar": "Xem sự kiện theo ngày",
+      "addEvent": "Chỉ cần có poster là đủ",
+      "addClub": "Cho câu lạc bộ chưa có ở đây",
+      "addRole": "Cho câu lạc bộ đang tìm người",
+      "signIn": "Bằng Google hoặc mã gửi qua email",
+      "saved": "Sự kiện bạn đã lưu hoặc sẽ đi",
+      "tickets": "Đưa mã QR của vé khi vào cửa",
+      "schools": "Chọn trường khác",
+      "about": "Ai làm ra Wat2Do và vì sao",
+      "dataPolicy": "Chúng tôi lưu những gì về bạn",
+      "nominateBusiness": "Giới thiệu một chỗ sinh viên thích",
+      "posters": "Dán poster Wat2Do quanh trường",
+      "onPlatform": "Wat2Do trên {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Tìm câu lạc bộ của bạn",
+      "addEvent": {
+        "title": "Thêm sự kiện",
+        "picture": "Thêm ảnh poster.",
+        "details": "Kiểm tra thông tin lấy từ poster.",
+        "check": "Đăng nhập rồi gửi. Sẽ có người duyệt trước khi đăng."
+      },
+      "claimClub": {
+        "title": "Nhận quản lý câu lạc bộ",
+        "open": "Mở trang câu lạc bộ của bạn.",
+        "claim": "Nhấn \"{{button}}\" và thêm bằng chứng bạn tham gia điều hành.",
+        "check": "Sau khi được duyệt, bạn có thể sửa trang câu lạc bộ và đăng sự kiện."
+      },
+      "getReminders": {
+        "title": "Nhận nhắc nhở",
+        "signIn": "Đăng nhập bằng Google hoặc mã gửi qua email.",
+        "going": "Nhấn \"{{button}}\" ở một sự kiện.",
+        "email": "Bạn sẽ nhận email khoảng một giờ trước khi bắt đầu."
+      },
+      "giveTickets": {
+        "title": "Phát vé miễn phí",
+        "claim": "Nhận quản lý câu lạc bộ trước.",
+        "event": "Thêm hoặc sửa sự kiện rồi bật \"{{option}}\".",
+        "scan": "Quét mã QR ở cửa."
+      }
+    },
+    "ask": {
+      "thisWeek": "Tuần này có gì?",
+      "comingUp": "Sắp tới có gì?",
+      "freeFood": "Tuần này có đồ ăn miễn phí không?",
+      "map": "Bản đồ ở đâu?",
+      "roles": "Câu lạc bộ nào đang tìm người?",
+      "addEvent": "Thêm sự kiện thế nào?"
     }
   },
   "modals": {

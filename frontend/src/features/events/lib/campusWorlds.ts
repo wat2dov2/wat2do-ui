@@ -1,12 +1,15 @@
 interface CampusWorldModule {
   /** The hashed, long-cached URL of the school's world file. */
   worldUrl: string;
+  /** The hashed, long-cached URL of its small picture (`CampusPicture`). */
+  pictureUrl: string;
 }
 
 /**
  * Schools whose map view is a hand-built 3D world of their campus. Each loads
  * only when its map opens. Add a campus by building its world with
- * `scripts/campus-worlds/build-campus-world.mjs`, listing its module here and
+ * `scripts/campus-worlds/build-campus-world.mjs` and its picture with
+ * `build-campus-pictures.mjs` beside it, listing its module here and
  * its building table (what events call each place) in `shared/lib/campusBuildings.ts`.
  */
 const CAMPUS_WORLDS: Record<string, () => Promise<CampusWorldModule>> = {

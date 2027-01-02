@@ -17,6 +17,7 @@ use sqlx::PgPool;
 use utoipa::ToSchema;
 
 use super::answer::in_any_case;
+use super::cards::NextEvent;
 use super::{address, matching};
 use crate::api::events::store::listed_sql;
 use crate::api::routes::positions::OpenWindow;
@@ -43,9 +44,10 @@ static CAREER_TITLE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // One search, as the AI asks for it. An empty string or `any` narrows nothing.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(inline)]
+#[schema(as = SiteMessageSearch)]
 pub struct Search {
     #[serde(rename = "in", deserialize_with = "in_any_case")]
     listing: Listing,
@@ -62,6 +64,28 @@ pub struct Search {
 }
 
 impl Search {
+    /// The search that narrows nothing.
+    pub fn everything(listing: Listing) -> Self {
+        Self {
+            listing,
+            words: String::new(),
+            from: String::new(),
+            to: String::new(),
+            past: false,
+            free_food: false,
+            free_only: false,
+            kind: EventKind::Any,
+            role_type: RoleType::Any,
+        }
+    }
+
+    /// Whether it also looks for events that were over before `today`, which the
+    /// events page does not list.
+    pub fn is_over(&self, today: NaiveDate) -> bool {
+        let (_, to) = self.days();
+        self.listing == Listing::Events && (self.past || to.is_some_and(|to| to < today))
+    }
+
     pub fn listing(&self) -> Listing {
         self.listing
     }
@@ -88,9 +112,10 @@ pub enum Listing {
     Roles,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
+#[schema(as = SiteMessageEventKind)]
 enum EventKind {
     Any,
     Sports,
@@ -99,9 +124,10 @@ enum EventKind {
 }
 
 // The role types of `positions.position_type`, or any.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
+#[schema(as = SiteMessageRoleType)]
 enum RoleType {
     Any,
     Executive,
@@ -148,11 +174,32 @@ pub struct Found {
     pub lines: String,
     pub events: Vec<i64>,
     pub positions: Vec<i64>,
+    pub clubs: Vec<FoundClub>,
     /// The titles and clubs in the lines, which can look like a link ("WAT.ai").
     pub names: Vec<String>,
 }
 
+/// A club in the lines, with what is next there.
+#[derive(Debug)]
+pub struct FoundClub {
+    pub id: i64,
+    pub next_event: Option<NextEvent>,
+}
+
 impl Found {
+    pub fn club(&self, id: i64) -> Option<&FoundClub> {
+        self.clubs.iter().find(|club| club.id == id)
+    }
+
+    /// Whether the lines number the `listing` `id`.
+    pub fn holds(&self, listing: Listing, id: i64) -> bool {
+        match listing {
+            Listing::Events => self.events.contains(&id),
+            Listing::Clubs => self.club(id).is_some(),
+            Listing::Roles => self.positions.contains(&id),
+        }
+    }
+
     fn nothing(why: impl Into<String>) -> Self {
         Self::listings(0, why)
     }
@@ -538,8 +585,20 @@ async fn clubs(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>)
         } else {
             format!("@{}", tidy(&club.ig, 60))
         };
-        found.lines += &format!("\n{} | Instagram {handle}", tidy(&club.club_name, 200));
+        found.lines += &format!(
+            "\nclub {} | {} | Instagram {handle}",
+            club.id,
+            tidy(&club.club_name, 200)
+        );
         let split = dates.partition_point(|(start, _)| *start <= now);
+        found.clubs.push(FoundClub {
+            id: club.id.into(),
+            next_event: dates.get(split).map(|(start, event)| NextEvent {
+                id: event.id,
+                title: event.title.clone(),
+                dtstart_utc: start.to_utc(),
+            }),
+        });
         let (label, date) = match (dates.get(split), dates[..split].last()) {
             (Some(next), _) => ("next", Some(next)),
             (None, last) => {
@@ -862,9 +921,14 @@ pub mod database_tests {
             .find(&db, json!({"in": "clubs", "words": "quiditch"}))
             .await;
         assert_eq!(clubs.events, [own.event], "{}", clubs.lines);
-        assert!(clubs.lines.starts_with(
-            "1 of 1 clubs match\nQuidditch Club | Instagram @Quidditch.club | next: #"
-        ));
+        assert!(clubs.lines.starts_with(&format!(
+            "1 of 1 clubs match\n\
+             club {} | Quidditch Club | Instagram @Quidditch.club | next: #",
+            own.club
+        )));
+        let next = clubs.clubs[0].next_event.as_ref().unwrap();
+        assert_eq!(clubs.clubs[0].id, i64::from(own.club));
+        assert_eq!(next.title, "Quidditch Night");
 
         // Naming the other school finds nothing of it either.
         for listing in ["events", "clubs", "roles"] {

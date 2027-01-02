@@ -553,7 +553,7 @@ The answer comes from the Claude API with `ANTHROPIC_API_KEY` from the Mac's `~/
 It has no tools: its JSON answer can ask for searches (`site_messages/search.rs`), which run on the school of the page and no other, and then it is asked again with what they found.
 Every message names that school, also from wat2do.io itself, whose pages show the default one.
 What it knows of each school (clubs listed and read, calendars) is filled into the prompt from the database, and a placeholder the prompt lacks or nothing fills fails the answer.
-A visitor's words and the AI's answer are both untrusted: `site_messages/answer.rs` checks the answer (length, no link, no markup, no other field, only events and roles its own searches found) before it is kept in `ai_answer` and shown, and neither text is ever logged.
+A visitor's words and the AI's answer are both untrusted: `site_messages/answer.rs` checks the answer (length, no link, no markup, no other field, only events, roles and clubs its own searches found) before it is kept in `ai_answer` and shown, and neither text is ever logged.
 Every line a visitor typed reaches the AI behind `> `, and the prompt says that such a line is never a search result, a date or a rule: without the mark, pasted search results were believed.
 An email address the visitor types is kept in `email` for the team, and `site_messages/address.rs` hides it from the AI, which only knows whether the team can write back.
 The endpoint answers with server-sent events (`site_messages/steps.rs`): what is being done, told only as it really happens, and the answer as the last one, checked as a whole before any of it is sent.
@@ -573,6 +573,13 @@ Where an answer will come, one line (`StepLine` in `shared/ui/step.tsx`, which s
 A message that fails goes back to the box, and an answer that never comes, as when the connection breaks off, is the fixed line.
 The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`) with the same facts as their own pages: the club, and for a role its deadline in the words of `positionDeadlineLabel`.
 A role has no page of its own, so its card opens the positions page searched for its title.
+Everything else an answer shows is in its `cards`, which `site_messages/cards.rs` works out and `AnswerCards.tsx` draws: clubs, lists, places, the event a visitor told us about, and up to two questions to ask next.
+The AI only names a place of our fixed list (`Place`), never an address, a label or a step: `features/contact/lib/places.ts` holds each one's words, exact link and steps, and a name we do not have is dropped without failing the answer.
+To add a place, add it to `Place`, `placeCard` and the prompt; `e2e/site-message-cards.unit.spec.ts` checks the address of every one.
+A list ("Show all (12)") is the search its cards come from, set on the page by `siteLists.ts`; its number is counted with the page's own filters over the page's own snapshot (`useListTotal`), so it is the number the page opens with, and a list with nothing more than the cards is not shown.
+The page and the API go live minutes apart, so `contact.api.ts` fills in what an older API does not send.
+The map's card shows a small picture of the school's own 3D campus (`CampusPicture.tsx`), drawn from its world by `scripts/campus-worlds/build-campus-pictures.mjs`: run it again after a world is built again.
+Where a page has no room for the bubble, such as the map, it is hidden and keeps its conversation.
 
 ### Club tickets and money
 

@@ -6,6 +6,7 @@
 
 pub(in crate::api) mod address;
 mod answer;
+mod cards;
 mod credit;
 mod matching;
 mod prompt;
@@ -46,6 +47,7 @@ use crate::controlbox::SITE_MESSAGES;
 use crate::schools::{self, School};
 
 pub use answer::client as claude_client;
+use cards::Cards;
 use steps::{Listener, SiteMessageEvent};
 
 /// Per person: the account, or the client IP without one. Past it a message is
@@ -135,6 +137,7 @@ pub struct SiteMessageResponse<'a> {
     /// The roles the answer names, best first, as `GET /positions/{position_id}` gives them.
     #[schema(max_items = 5)]
     positions: Vec<PositionResponse>,
+    cards: Cards,
     /// Whether the team has an address for this conversation: the account's, or one typed into it.
     can_write_back: bool,
 }
@@ -262,12 +265,13 @@ async fn tell_the_answer(
     } else {
         answer::Shown::default()
     };
-    listener.tell(&SiteMessageEvent::Answer(SiteMessageResponse {
+    listener.tell(&SiteMessageEvent::Answer(Box::new(SiteMessageResponse {
         reply: shown.reply,
         events: shown.events.iter().map(Event::public).collect(),
         positions: shown.positions,
+        cards: shown.cards,
         can_write_back: message.can_write_back,
-    }));
+    })));
 }
 
 /// Whether a visitor without an account typed an address into this conversation.
@@ -442,6 +446,7 @@ mod database_tests {
     fn left_to_a_person(can_write_back: bool) -> Value {
         json!({
             "type": "answer", "reply": null, "events": [], "positions": [],
+            "cards": {"clubs": [], "lists": [], "places": [], "noted": null, "questions": []},
             "can_write_back": can_write_back,
         })
     }
@@ -640,9 +645,20 @@ mod database_tests {
         let mut reply = answer_json("Quidditch Night is on, and the club needs a president.");
         reply["event_ids"] = json!([other.event, own.event, unsearched, own.event, own.role]);
         reply["position_ids"] = json!([other.role, own.role, own.event]);
+        reply["club_ids"] = json!([other.club, own.club]);
+        reply["places"] = json!(["map", "clubs"]);
+        let mut about_the_club = answer_json("They meet in the SLC.");
+        about_the_club["club_ids"] = json!([own.club]);
+        let in_clubs = json!({"in": "clubs", "words": "quidditch"});
         let claude = MockClaude::says(&[
-            searches_json(&[json!({}), json!({"in": "roles", "words": "quidditch"})]),
+            searches_json(&[
+                json!({}),
+                json!({"in": "roles", "words": "quidditch"}),
+                in_clubs.clone(),
+            ]),
             reply,
+            searches_json(std::slice::from_ref(&in_clubs)),
+            about_the_club,
         ])
         .await;
         let sender = Sender::new(&db, Some(&claude.client));
@@ -659,6 +675,10 @@ mod database_tests {
         let roles = positions_by_ids(&db, &[own.role]).await.unwrap();
         let role = &roles[&own.role];
         assert_eq!(role.club_name, "Quidditch Club");
+        let club = crate::api::routes::clubs::get_club(&db, own.club.into())
+            .await
+            .unwrap()
+            .unwrap();
         assert_eq!(
             response,
             json!({
@@ -666,6 +686,14 @@ mod database_tests {
                 "reply": "Quidditch Night is on, and the club needs a president.",
                 "events": [event.public()],
                 "positions": [role],
+                "cards": {
+                    // Its next event has a card of its own.
+                    "clubs": [{"club": club, "next_event": null}],
+                    "lists": [searches_json(&[in_clubs])["searches"][0]],
+                    "places": ["map"],
+                    "noted": null,
+                    "questions": [],
+                },
                 "can_write_back": false,
             })
         );
@@ -678,6 +706,20 @@ mod database_tests {
         assert_eq!(kept["event_ids"], json!([own.event]));
         assert_eq!(kept["position_ids"], json!([own.role]));
         assert_eq!(kept["searches"][1]["words"], "quidditch");
+
+        let response = sender
+            .send(json!({"conversation_id": conversation, "school": own.school.slug}))
+            .await
+            .unwrap();
+        let start = &json!(event.public())["occurrences"][0]["dtstart_utc"];
+        assert_eq!(
+            response["cards"]["clubs"],
+            json!([{
+                "club": club,
+                "next_event": {"title": "Quidditch Night", "dtstart_utc": start},
+            }])
+        );
+        assert_eq!(response["cards"]["lists"], json!([]), "there is one club");
     }
 
     #[tokio::test]

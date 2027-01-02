@@ -75,7 +75,8 @@ const written = (events: object[]) => events.map((event) => `data: ${JSON.string
 
 test.describe("an answer on its way", () => {
   const steps = [{ type: "reading" }, { type: "searching", listing: "events", words: "crêpes", from: null, to: null }];
-  const answer = { type: "answer", reply: "It's tomorrow.", events: [], positions: [], can_write_back: true };
+  const noCards = { clubs: [], lists: [], places: [], noted: null, questions: [] };
+  const answer = { type: "answer", reply: "It's tomorrow.", events: [], positions: [], cards: { ...noCards, places: ["map"] }, can_write_back: true };
   const originalFetch = globalThis.fetch;
   const originalError = console.error;
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -113,10 +114,16 @@ test.describe("an answer on its way", () => {
     expect(alone).toEqual({ answer, heard: [] });
   });
 
+  test("an API older than the page shows its answer without cards", async () => {
+    const older = { ...answer, cards: undefined };
+    const { answer: shown } = await send(() => new Response(arriving([bytes(written([older]))]), { status: 201 }));
+    expect(shown).toEqual({ ...older, cards: noCards });
+  });
+
   test("one that broke off is left to a person, as the message is kept", async () => {
     console.error = () => {};
     const { answer: left, heard } = await send(() => new Response(arriving([bytes(written(steps))], true), { status: 201 }));
-    expect(left).toEqual({ reply: null, events: [], positions: [], can_write_back: false });
+    expect(left).toEqual({ reply: null, events: [], positions: [], cards: noCards, can_write_back: false });
     expect(heard).toEqual(steps);
   });
 

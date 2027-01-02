@@ -1,9 +1,15 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { MessageAnswer } from "@/features/contact/components/MessageAnswer";
+import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
 import type { SiteMessageExchange } from "@/features/contact/hooks/useSiteMessages";
+import { firstQuestions } from "@/features/contact/lib/firstQuestions";
+import { eventFeedQueryOptions } from "@/features/events/api/events.api";
+import { getCurrentSchool } from "@/shared/constants/schools";
+import { usePageClock } from "@/shared/hooks/usePageClock";
 import { Stack } from "@/shared/layout";
+import { getQueryClient } from "@/shared/lib/queryClient";
 import { cn } from "@/shared/lib/utils";
 
 /** The room between the conversation and the panel's edges (`p-4`). */
@@ -11,12 +17,28 @@ const EDGE_PX = 16;
 /** What has to show of an answer: its label and first line. */
 const ANSWER_START_PX = 56;
 
+/** The questions of a conversation that has not begun, chosen once as it opens, so none comes or goes under a finger. */
+function FirstQuestions({ onAsk }: { onAsk: (question: string) => void }) {
+  const { t } = useTranslation();
+  const pageClock = usePageClock();
+  const [feed] = useState(() => getQueryClient().getQueryData(eventFeedQueryOptions(getCurrentSchool()).queryKey));
+  const [nowMs] = useState(pageClock);
+  return <QuestionButtons questions={firstQuestions(feed?.items, nowMs, t)} onAsk={onAsk} />;
+}
+
+interface MessageConversationProps {
+  exchanges: SiteMessageExchange[];
+  onFollow: () => void;
+  /** Sends a tapped question. */
+  onAsk: (question: string) => void;
+}
+
 /**
  * The conversation, scrolling on its own. A new message goes to the top and
  * its answer comes into the room under it, so what the visitor is reading
  * never moves, however long the answer is.
  */
-export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMessageExchange[]; onFollow: () => void }) {
+export function MessageConversation({ exchanges, onFollow, onAsk }: MessageConversationProps) {
   const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
   const newestMessage = useRef<HTMLDivElement>(null);
@@ -46,7 +68,10 @@ export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMe
       className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain text-sm/relaxed text-pretty"
     >
       <Stack gap={6} className="p-4">
-        <p>{t("siteMessage.prompt")}</p>
+        <Stack>
+          <p>{t("siteMessage.prompt")}</p>
+          {exchanges.length === 0 ? <FirstQuestions onAsk={onAsk} /> : null}
+        </Stack>
         {exchanges.map(({ body, step, answer }, index) => {
           const newest = index === exchanges.length - 1;
           return (
@@ -56,7 +81,7 @@ export function MessageConversation({ exchanges, onFollow }: { exchanges: SiteMe
               <Stack>
                 <p dir="auto" className="max-w-[85%] text-start self-end rounded-2xl bg-secondary px-3.5 py-2 whitespace-pre-wrap wrap-anywhere text-secondary-foreground">{body}</p>
                 <div ref={newest ? newestAnswer : undefined}>
-                  <MessageAnswer answer={answer} step={step} labelled={index === firstByAi} onFollow={onFollow} />
+                  <MessageAnswer answer={answer} step={step} labelled={index === firstByAi} onFollow={onFollow} onAsk={newest ? onAsk : undefined} />
                 </div>
               </Stack>
             </div>

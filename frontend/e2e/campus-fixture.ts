@@ -231,6 +231,8 @@ interface MockOptions {
   nonClubHosts?: { campus: number[] };
   /** The ids of the events that are varsity games in this test only. */
   varsityGames?: number[];
+  /** The ids of the events with free food on campus in this test only. */
+  freeFood?: number[];
   /** Every school the site lists; the page's own school alone without it. */
   directory?: readonly { slug: string }[];
   /** What answers a message from the bubble, read at each one, so a test can change it in between. */
@@ -242,6 +244,8 @@ export interface MessageAnswer {
   reply?: string;
   events?: typeof EVENTS;
   positions?: typeof POSITIONS;
+  /** What else it shows; nothing by itself. */
+  cards?: Partial<SiteMessageCards>;
   canWriteBack?: boolean;
   /** Held until it opens, for the wait to be seen. */
   gate?: Gate;
@@ -254,7 +258,7 @@ export async function installMocks(
   next: NextFixture,
   gates: Gates,
   held: (path: string, url: URL) => boolean,
-  { campus, visitor, clubs = CLUBS, positions = POSITIONS, firstEvent, nonClubHosts, varsityGames = [], directory, messageAnswer = {} }: MockOptions = {},
+  { campus, visitor, clubs = CLUBS, positions = POSITIONS, firstEvent, nonClubHosts, varsityGames = [], freeFood = [], directory, messageAnswer = {} }: MockOptions = {},
 ) {
   const { events: campusEvents, ...campusSchool } = campus ?? { events: EVENTS };
   const school = { ...SCHOOL, ...campusSchool };
@@ -290,10 +294,14 @@ export async function installMocks(
     if (path === "/premium") return json({ detail: "Not found" }, 404);
     if (path === "/site-messages/challenge") return json(siteMessageChallenge);
     if (path === "/site-messages") {
-      const { reply = null, events = [], positions = [], canWriteBack = false, gate, refusal } = messageAnswer;
+      const { reply = null, events = [], positions = [], cards, canWriteBack = false, gate, refusal } = messageAnswer;
       await gate?.opened;
       if (refusal) return json({ detail: refusal }, 429);
-      const answer = { type: "answer", reply, events, positions, can_write_back: canWriteBack };
+      const answer = {
+        type: "answer", reply, events, positions,
+        cards: { clubs: [], lists: [], places: [], noted: null, questions: [], ...cards },
+        can_write_back: canWriteBack,
+      };
       return { status: 201, contentType: "text/event-stream", body: `data: ${JSON.stringify(answer)}\n\n` };
     }
     if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
@@ -337,7 +345,11 @@ export async function installMocks(
       const clubId = url.searchParams.get("club_ids");
       const items = clubId
         ? campusEvents.slice(0, 30).map(event => ({ ...event, club_id: Number(clubId) }))
-        : campusEvents.map(event => varsityGames.includes(event.id) ? { ...event, sports_game: true } : event);
+        : campusEvents.map(event => ({
+          ...event,
+          ...(varsityGames.includes(event.id) && { sports_game: true }),
+          ...(freeFood.includes(event.id) && { free_food_on_campus: true }),
+        }));
       const latest = campusEvents[0]!;
       return json(paginated(items, { latest_added_event: { id: latest.id, title: latest.title, added_at: latest.added_at, club_name: latest.club, club_logo_url: latest.club_logo_url } }));
     }

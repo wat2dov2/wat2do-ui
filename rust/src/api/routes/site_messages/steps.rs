@@ -44,7 +44,7 @@ pub enum SiteMessageEvent<'a> {
     /// The AI has begun the reply.
     Writing,
     /// Always the last one.
-    Answer(SiteMessageResponse<'a>),
+    Answer(Box<SiteMessageResponse<'a>>),
 }
 
 impl SiteMessageEvent<'_> {

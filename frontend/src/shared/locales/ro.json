@@ -169,6 +169,60 @@
       "foundPositions_other": "Posturi găsite: {{count}}",
       "foundNothing": "Nu am găsit nimic",
       "writing": "Scriu răspunsul"
+    },
+    "nextEvent": "Urmează: {{event}}",
+    "noted": "A ajuns la echipă",
+    "addPoster": "Adaugă afișul",
+    "places": {
+      "map": "Evenimente din campus și din afara lui",
+      "calendar": "Vezi evenimentele pe zile",
+      "addEvent": "Ai nevoie doar de afiș",
+      "addClub": "Pentru un club care nu e încă aici",
+      "addRole": "Pentru un club care caută oameni",
+      "signIn": "Cu Google sau cu un cod primit pe e-mail",
+      "saved": "Evenimente salvate sau la care participi",
+      "tickets": "Arată codul QR al biletului la intrare",
+      "schools": "Alege altă universitate",
+      "about": "Cine face Wat2Do și de ce",
+      "dataPolicy": "Ce date păstrăm despre tine",
+      "nominateBusiness": "Spune-ne de un loc care le place studenților",
+      "posters": "Lipește afișe Wat2Do prin campus",
+      "onPlatform": "Wat2Do pe {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Găsește-ți clubul",
+      "addEvent": {
+        "title": "Adaugă un eveniment",
+        "picture": "Adaugă o poză cu afișul.",
+        "details": "Verifică detaliile pe care le-am citit de pe afiș.",
+        "check": "Intră în cont și trimite-l. Îl verifică cineva din echipă înainte să apară."
+      },
+      "claimClub": {
+        "title": "Revendică-ți clubul",
+        "open": "Deschide pagina clubului tău.",
+        "claim": "Apasă pe „{{button}}” și adaugă o dovadă că te ocupi de club.",
+        "check": "După ce verificăm, poți edita clubul și publica evenimente."
+      },
+      "getReminders": {
+        "title": "Primește un reminder",
+        "signIn": "Intră în cont cu Google sau cu un cod primit pe e-mail.",
+        "going": "Apasă pe „{{button}}” la un eveniment.",
+        "email": "Îți trimitem un e-mail cu aproximativ o oră înainte să înceapă."
+      },
+      "giveTickets": {
+        "title": "Oferă bilete gratuite",
+        "claim": "Mai întâi, revendică-ți clubul.",
+        "event": "Adaugă sau editează evenimentul și activează „{{option}}”.",
+        "scan": "Scanează codurile QR la intrare."
+      }
+    },
+    "ask": {
+      "thisWeek": "Ce evenimente sunt săptămâna asta?",
+      "comingUp": "Ce evenimente urmează?",
+      "freeFood": "E ceva cu mâncare gratis săptămâna asta?",
+      "map": "Unde e harta?",
+      "roles": "Ce cluburi caută oameni?",
+      "addEvent": "Cum adaug un eveniment?"
     }
   },
   "modals": {

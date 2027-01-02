@@ -157,6 +157,60 @@
       "foundPositions_other": "Found {{count}} positions",
       "foundNothing": "Nothing found",
       "writing": "Writing"
+    },
+    "nextEvent": "Next: {{event}}",
+    "noted": "Sent to the team",
+    "addPoster": "Add the poster",
+    "places": {
+      "map": "Events on campus and beyond it",
+      "calendar": "See events by day",
+      "addEvent": "All you need is the poster",
+      "addClub": "For a club that isn't here yet",
+      "addRole": "For a club that is looking for people",
+      "signIn": "With Google or a code by email",
+      "saved": "Events you saved or are going to",
+      "tickets": "Show a ticket's QR code at the door",
+      "schools": "Pick another university",
+      "about": "Who makes Wat2Do and why",
+      "dataPolicy": "What we keep about you",
+      "nominateBusiness": "Tell us about a place students like",
+      "posters": "Put up Wat2Do posters on campus",
+      "onPlatform": "Wat2Do on {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Find your club",
+      "addEvent": {
+        "title": "Add an event",
+        "picture": "Add a picture of the poster.",
+        "details": "Check the details we read from it.",
+        "check": "Sign in and send it. A person checks it before it shows."
+      },
+      "claimClub": {
+        "title": "Claim your club",
+        "open": "Open your club's page.",
+        "claim": "Press “{{button}}” and add proof that you help run it.",
+        "check": "After our check, you can edit the club and post events."
+      },
+      "getReminders": {
+        "title": "Get a reminder",
+        "signIn": "Sign in with Google or a code by email.",
+        "going": "Press “{{button}}” on an event.",
+        "email": "We email you about an hour before it starts."
+      },
+      "giveTickets": {
+        "title": "Give out free tickets",
+        "claim": "Claim your club first.",
+        "event": "Add or edit your event and turn on “{{option}}”.",
+        "scan": "Scan the QR codes at the door."
+      }
+    },
+    "ask": {
+      "thisWeek": "What's on this week?",
+      "comingUp": "What's coming up?",
+      "freeFood": "Any free food this week?",
+      "map": "Where's the map?",
+      "roles": "Which clubs are looking for people?",
+      "addEvent": "How do I add an event?"
     }
   },
   "modals": {

@@ -175,6 +175,60 @@
       "foundPositions_other": "Znalezione stanowiska: {{count}}",
       "foundNothing": "Nic nie znaleziono",
       "writing": "Piszę odpowiedź"
+    },
+    "nextEvent": "Następne: {{event}}",
+    "noted": "Przekazane zespołowi",
+    "addPoster": "Dodaj plakat",
+    "places": {
+      "map": "Wydarzenia na kampusie i poza nim",
+      "calendar": "Zobacz wydarzenia dzień po dniu",
+      "addEvent": "Wystarczy plakat",
+      "addClub": "Dla klubu, którego jeszcze tu nie ma",
+      "addRole": "Dla klubu, który szuka ludzi",
+      "signIn": "Przez Google lub kodem z e-maila",
+      "saved": "Wydarzenia, które zapiszesz lub na które idziesz",
+      "tickets": "Pokaż kod QR biletu przy wejściu",
+      "schools": "Wybierz inną uczelnię",
+      "about": "Kto tworzy Wat2Do i dlaczego",
+      "dataPolicy": "Jakie dane o Tobie przechowujemy",
+      "nominateBusiness": "Daj nam znać o miejscu, które lubią studenci",
+      "posters": "Rozwieś plakaty Wat2Do na kampusie",
+      "onPlatform": "Wat2Do na {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Znajdź swój klub",
+      "addEvent": {
+        "title": "Dodaj wydarzenie",
+        "picture": "Dodaj zdjęcie plakatu.",
+        "details": "Sprawdź dane, które z niego odczytaliśmy.",
+        "check": "Zaloguj się i wyślij. Zanim wydarzenie się pojawi, ktoś z nas je sprawdzi."
+      },
+      "claimClub": {
+        "title": "Przejmij swój klub",
+        "open": "Otwórz stronę swojego klubu.",
+        "claim": "Kliknij „{{button}}” i dodaj dowód, że pomagasz prowadzić klub.",
+        "check": "Gdy to sprawdzimy, możesz edytować klub i dodawać wydarzenia."
+      },
+      "getReminders": {
+        "title": "Ustaw przypomnienie",
+        "signIn": "Zaloguj się przez Google lub kodem z e-maila.",
+        "going": "Kliknij „{{button}}” przy wydarzeniu.",
+        "email": "Wyślemy Ci e-mail około godzinę przed rozpoczęciem."
+      },
+      "giveTickets": {
+        "title": "Rozdaj darmowe bilety",
+        "claim": "Najpierw przejmij swój klub.",
+        "event": "Dodaj lub edytuj wydarzenie i włącz „{{option}}”.",
+        "scan": "Skanuj kody QR przy wejściu."
+      }
+    },
+    "ask": {
+      "thisWeek": "Co się dzieje w tym tygodniu?",
+      "comingUp": "Co będzie się działo niedługo?",
+      "freeFood": "Będzie gdzieś darmowe jedzenie w tym tygodniu?",
+      "map": "Gdzie jest mapa?",
+      "roles": "Które kluby szukają ludzi?",
+      "addEvent": "Jak dodać wydarzenie?"
     }
   },
   "modals": {
