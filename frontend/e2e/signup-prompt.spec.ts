@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
@@ -24,6 +25,10 @@ function openGates() {
   gates.late.open();
   return gates;
 }
+
+/** The words of one part of the site, in one language. */
+const words = (part: string, language: string) =>
+  JSON.parse(readFileSync(new URL(`../src/features/${part}/locales/${language}.json`, import.meta.url), "utf8"));
 
 const POSTED = EVENTS.map((event, index) => ({ ...event, ig_handle: ["uw.outersclub", "waterloo_snowboard_club", "uwfencing"][index % 3]! }));
 
@@ -57,7 +62,7 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await expect(told).toContainText("15,300 Instagram profiles and 184 campus websites");
       await expect(told).toContainText("$180 a month for just 1 school");
       await expect(told).toContainText(`$10 a month in electricity for ${SCHOOL_DIRECTORY.length} schools`);
-      await expect(told).toContainText("Our own co-op pay covers the rest.");
+      await expect(told).toContainText("Everything is paid for by our co-op income.");
       const card = (await told.boundingBox())!;
       expect(card.x).toBeGreaterThanOrEqual(0);
       expect(card.y).toBeGreaterThanOrEqual(0);
@@ -70,4 +75,31 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await picture(page, "story");
     });
   }
+}
+
+// The longest stories, the tallest letters and a language read from the right.
+for (const language of ["fr", "id", "el", "ht", "ml", "ta", "ar"]) {
+  test(`the whole story fits a phone in ${language}`, async ({ page, next }) => {
+    const { width, height } = VIEWPORTS.mobile;
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(([key, value]) => localStorage.setItem(key!, JSON.stringify(value)), [STORAGE_KEYS.LANGUAGE, language]);
+    await installMocks(page, next, openGates(), () => false, {
+      campus: { slug: "uwaterloo", name: "University of Waterloo", timezone: "America/Toronto", events: POSTED },
+      directory: SCHOOL_DIRECTORY,
+    });
+    await page.goto(`${BASE}/clubs`);
+    await settle(page);
+    await page.getByRole("button", { name: words("clubs", language).clubs.save }).first().click();
+
+    await page.getByRole("dialog").locator("button.cursor-help").click();
+    const card = page.locator("[data-slot=tooltip-content]");
+    await expect(card).toContainText(words("auth", language).auth.signupPrompt.story.money);
+    await settle(page);
+    const box = (await card.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width);
+    expect(box.y + box.height).toBeLessThanOrEqual(height);
+    await picture(page, `story-${language}`);
+  });
 }
