@@ -18,7 +18,7 @@ use uuid::Uuid;
 
 use super::drafts::{self, Outcome, Packet};
 use super::fake_http::{Reply, json_reply, serve};
-use super::publishing::{DraftOutcome, Publisher};
+use super::publishing::{DraftOutcome, PrepareOutcome, Publisher};
 use super::selection::DraftSelection;
 use super::stickers::{self, Ask};
 use super::tokens::{DueAccount, refresh_account};
@@ -113,19 +113,23 @@ async fn batch(
     .await
     .unwrap();
     for (position, event) in events.iter().enumerate() {
-        sqlx::query(
-            "INSERT INTO public.instagram_publish_items (batch_id, account_key, event_id, position) \
-             VALUES ($1, $2, $3, $4)",
-        )
-        .bind(id)
-        .bind(account_key)
-        .bind(*event as i32)
-        .bind(position as i32 + 1)
-        .execute(db)
-        .await
-        .unwrap();
+        add_slide(db, id, account_key, *event, position as i32 + 1).await;
     }
     id
+}
+
+async fn add_slide(db: &PgPool, batch: Uuid, account_key: &str, event: i64, position: i32) {
+    sqlx::query(
+        "INSERT INTO public.instagram_publish_items (batch_id, account_key, event_id, position) \
+         VALUES ($1, $2, $3, $4)",
+    )
+    .bind(batch)
+    .bind(account_key)
+    .bind(event as i32)
+    .bind(position)
+    .execute(db)
+    .await
+    .unwrap();
 }
 
 /// The school's connected account, holding a token Python encrypted under `KEY`.
@@ -1515,15 +1519,36 @@ async fn a_thin_or_unclaimable_school_draft_stays_in_review() {
         publisher.publish_draft(&thin, during(day)).await.unwrap(),
         DraftOutcome::NoDraft
     );
-    // One featured event is enough to post (Tony, 2026-12-17): only a draft
-    // without a slide is too thin.
+    // Tony, 2027-01-01: "only post whenever there are at least two featured
+    // events", through the API or by hand in the app.
     let thin_draft = batch(&db, thin_school, &thin, day, "ready_for_review", &[]).await;
-    assert_eq!(
-        publisher.publish_draft(&thin, during(day)).await.unwrap(),
-        DraftOutcome::TooFewEvents {
-            batch_id: thin_draft
+    for slides in 0..2 {
+        assert_eq!(
+            publisher.publish_draft(&thin, during(day)).await.unwrap(),
+            DraftOutcome::TooFewEvents {
+                batch_id: thin_draft
+            },
+            "{slides} slides"
+        );
+        let prepared = publisher.prepare_draft(&thin, during(day)).await.unwrap();
+        assert_eq!(
+            prepared.to_json(),
+            json!({"status": "too_few_events", "batch_id": thin_draft}),
+            "{slides} slides"
+        );
+        if slides == 0 {
+            let only = event(
+                &db,
+                thin_school,
+                "The only pick",
+                -Duration::hours(1),
+                Duration::days(2),
+                Some("Health"),
+            )
+            .await;
+            add_slide(&db, thin_draft, &thin, only, 1).await;
         }
-    );
+    }
 
     // An account that needs reauthorization cannot be claimed.
     let (locked_school, locked) = school(&db).await;
@@ -2086,6 +2111,79 @@ async fn picks_accumulate_across_days_until_the_carousel_posts() {
             .unwrap()
             .is_empty()
     );
+}
+
+#[tokio::test]
+async fn a_lone_pick_waits_for_a_second_and_late_ones_leave_the_draft_at_posting() {
+    // Tony, 2027-01-01: "only post whenever there are at least two featured events".
+    let Some(db) = database() else { return };
+    let (school, slug) = school(&db).await;
+    connect(&db, school, &slug, Duration::days(30)).await;
+    let now = Utc::now() - Duration::seconds(1);
+    let day = Duration::days(1);
+    let long_ago = drafts::local_date(now) - day * 60;
+    batch(&db, school, &slug, long_ago, "published", &[]).await;
+    let add = async |title: &str, starts_in: Duration| {
+        let games = Some("Games & Recreation");
+        event(&db, school, title, -day * 3, starts_in, games).await
+    };
+    let blizzard = add("Blizzard Battle", day * 3).await;
+    let karaoke = add("Karaoke Night", day * 6).await;
+    let soon = add("Starts within the lead time", Duration::hours(2)).await;
+    let over = add("Ended this morning", -Duration::hours(5)).await;
+
+    let image = jpeg();
+    let site = serve(move |_| (200, "image/jpeg", image.clone())).await;
+    let settings = settings(&site.url);
+    let (storage, _) = recording::storage("media", "https://media.test");
+    let publisher = Publisher::new(&db, &settings, &storage).with_stickers(stickers::no_answer);
+
+    // Yesterday's only pick is not posted, and is in today's draft by itself.
+    let (_, yesterday) = curate_with(&db, &slug, now - day, &[blizzard]).await;
+    let waits = publisher.prepare_draft(&slug, now - day).await.unwrap();
+    assert_eq!(waits.to_json()["status"], "too_few_events");
+    assert_eq!(batch_status(&db, yesterday).await, "ready_for_review");
+    let (packet, today) = curate_with(&db, &slug, now, &[]).await;
+    assert_eq!(carried_ids(&packet), [blizzard]);
+    assert_eq!(slide_ids(&db, today).await, [blizzard]);
+
+    // A second pick too close to post leaves the draft as it is, cover line
+    // and all, for its picks to carry over again.
+    add_slide(&db, today, &slug, soon, 2).await;
+    let before = batches::get_batch(&db, today).await.unwrap().row;
+    assert_eq!(
+        publisher.publish_draft(&slug, now).await.unwrap(),
+        DraftOutcome::TooFewEvents { batch_id: today }
+    );
+    let after = batches::get_batch(&db, today).await.unwrap().row;
+    assert_eq!(
+        (after.version, after.status, after.cover_body),
+        (before.version, before.status, before.cover_body)
+    );
+    assert_eq!(slide_ids(&db, today).await, [blizzard, soon]);
+
+    // With two events still in time it is claimed, without the late ones and
+    // without the cover's line, which may name one of them.
+    add_slide(&db, today, &slug, over, 3).await;
+    add_slide(&db, today, &slug, karaoke, 4).await;
+    let PrepareOutcome::Prepared(prepared) = publisher.prepare_draft(&slug, now).await.unwrap()
+    else {
+        panic!("not prepared")
+    };
+    let drawn: Vec<i64> = prepared.asset_urls.iter().map(|(id, _)| *id).collect();
+    assert_eq!(drawn, [blizzard, karaoke]);
+    assert!(prepared.caption.contains("Blizzard Battle"));
+    assert!(!prepared.caption.contains("Starts within the lead time"));
+    let claimed = batches::get_batch(&db, today).await.unwrap().row;
+    assert_eq!(
+        (claimed.status.as_str(), claimed.cover_body.as_str()),
+        ("publishing", "")
+    );
+    assert_eq!(slide_ids(&db, today).await, [blizzard, karaoke]);
+
+    // Never posted by hand, it goes back to review.
+    assert!(publisher.release(today).await.unwrap());
+    assert_eq!(batch_status(&db, today).await, "ready_for_review");
 }
 
 /// Of `events`, the ones the events feed marks featured, in order.

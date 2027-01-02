@@ -125,10 +125,15 @@ def original_posts(batch_id: str) -> list[str]:
     return urls
 
 
-def hidden_school_batch(batch_id: str) -> bool:
-    """Whether the carousel belongs to a hidden school (the agent tests' testu), whose
-    carousels reuse real clubs' slides: nobody is tagged and no event is shared from it."""
-    return _hidden_school(batch_id) is not None
+def hidden_school_account(batch_id: str) -> str | None:
+    """The test account of the hidden school (the agent tests' testu) the carousel belongs
+    to, whose carousels reuse real clubs' slides: no club is tagged and no event is shared
+    from it. None for a school's own carousel."""
+    slug = _hidden_school(batch_id)
+    if slug is None:
+        return None
+    account = EMULATOR.hidden_school_accounts.get(slug)
+    return account.username if account is not None else ""
 
 
 def hidden_school_story_posts(batch_id: str) -> tuple[str, ...] | None:

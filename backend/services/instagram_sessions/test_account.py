@@ -9,8 +9,8 @@ the database, so a test sitting goes through the very moves and emulator steps a
 sitting does: everything but the slide drawing and the Graph calls, which production
 exercises every morning.
 
-``publish-draft`` (``ig post``, the way every sitting posts since 2026-12-02) has no API to
-call either, so its stand-in posts the draft from code through the app's composer on the
+``publish-draft`` (``ig post``, which sittings use only while ``post_through_api`` is on, and
+the harness always) has no API to call either, so its stand-in posts the draft from code through the app's composer on the
 test account, slides in order and caption typed, and records it like an API post: the
 sitting then finds a fresh carousel with no place, tags, song, like, repost or GIF, exactly
 as after a real ``ig post``. The composer's crop does not matter on the test account.
@@ -31,6 +31,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
+
+from postgrest.exceptions import APIError
 
 from core.constants import INSTAGRAM_BATCH_PUBLISHED
 from core.controlbox import controlbox
@@ -102,15 +104,23 @@ def _ready_draft(school: str) -> tuple[dict[str, Any], list[dict[str, Any]], lis
 def _prepare(school: str) -> dict[str, Any]:
     draft = _ready_draft(school)
     if draft is None:
-        return {"status": "no_draft"}
+        return {"status": "none"}
     batch, items, slides = draft
+    if len(items) < controlbox.instagram_publishing.minimum_event_slides:
+        return {"status": "too_few_events", "batch_id": batch["id"]}
     if not all(slides):
         return {"status": "failed", "batch_id": batch["id"], "error": "A slide was never drawn"}
+    # Only the stand-in needs this: a school's post is found through Instagram's API.
+    device = EmulatorDevice()
+    posts_before = _steady_post_count(device, android_user(school), school_account_username(school))
+    # Back to where the sitting was: a profile opened by its link has no tab bar.
+    device.back()
     _set(batch["id"], status=PUBLISHING)
     return {
         "status": "prepared",
         "batch_id": batch["id"],
-        "caption": batch["caption"],
+        "posts_before": posts_before,
+        "caption": own_mentions(str(batch["caption"]), school_account_username(school)),
         "slides": slides,
         "asset_urls": [[item["event_id"], item["published_asset_url"]] for item in items],
         "prepared_at": datetime.now(timezone.utc).isoformat(),
@@ -121,9 +131,26 @@ def _record(prepared_path: str, permalink: str | None) -> dict[str, Any]:
     prepared = json.loads(Path(prepared_path).read_text())
     batch_id = str(prepared["batch_id"])
     school = Path(prepared_path).stem
-    link = permalink or f"https://www.instagram.com/{school_account_username(school)}/"
+    account = school_account_username(school)
+    link = permalink or f"https://www.instagram.com/{account}/"
+    before = prepared.get("posts_before")
+    if before is not None:
+        # As the API would: no post listed, none recorded. Two fresh reads in a row must
+        # both show one more post than before the draft was prepared.
+        device, user = EmulatorDevice(), android_user(school)
+        counts = [_post_count(device, user, account) for _ in range(2)]
+        if min(counts) <= int(before):
+            return {
+                "status": "error",
+                "error": "Instagram's API lists no carousel posted since the draft was "
+                f"prepared yet; try again in a minute ({before} posts before, {counts} now)",
+            }
     _published(batch_id, link)
     return {"status": "published", "batch_id": batch_id, "permalink": link}
+
+
+# Postgres's code for a row that would break a unique constraint.
+_DUPLICATE = "23505"
 
 
 def _published(batch_id: str, link: str) -> None:
@@ -141,9 +168,15 @@ def _published(batch_id: str, link: str) -> None:
         story_status="pending",
         story_error=None,
     )
-    get_sb().table(INSTAGRAM_PUBLISH_ITEMS).update({"published_at": now}).eq(
-        "batch_id", batch_id
-    ).execute()
+    try:
+        get_sb().table(INSTAGRAM_PUBLISH_ITEMS).update({"published_at": now}).eq(
+            "batch_id", batch_id
+        ).execute()
+    except APIError as exc:
+        # An account posts an event once, and the test account's drafts reuse carousels: an
+        # event an earlier test posted stays recorded there (2027-01-01).
+        if exc.code != _DUPLICATE:
+            raise
 
 
 def _release(batch_id: str) -> dict[str, Any]:
@@ -251,6 +284,12 @@ def without_mentions(caption: str) -> str:
     the club, and a real club must never be tagged or mentioned from the test account
     (Tony, 2026-12-02; its carousels reuse real clubs' slides and captions)."""
     return re.sub(r"(?<![\w.])@(?=[A-Za-z0-9._])", "", caption)
+
+
+def own_mentions(caption: str, account: str) -> str:
+    """The caption with every "@handle" written as the test account's own, so a caption
+    typed by hand meets Instagram's mention suggestions and no club is mentioned."""
+    return re.sub(r"(?<![\w.])@[A-Za-z0-9._]+", f"@{account}", caption)
 
 
 def _post_count(device: EmulatorDevice, user: int, account: str) -> int:

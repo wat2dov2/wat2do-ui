@@ -624,32 +624,31 @@ def sittings(reading: dict[str, Any], control: MaintenanceControl) -> Check:
 
 
 def carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
-    """Today's carousels: posted, failed or skipped, and why."""
+    """Today's carousels: posted, failed or left out, and why. A school whose draft had
+    enough events to post and did not go up when its turn came is a fault; a school with
+    fewer is not, since its picks wait for the next day's draft (Tony, 2027-01-01)."""
     red: list[str] = []
     yellow: list[str] = []
     statuses = reading["statuses"]
-    if (
-        reading["hour"] >= control.carousels_check_hour
-        and statuses
-        and not statuses.get("published")
-    ):
+    if reading["hour"] >= control.carousels_check_hour and not statuses.get("published"):
         if reading.get("posted_by_hand"):
-            # Tony posts by hand since 2026-12-24 (``post_drafts_automatically`` off), so
-            # an afternoon with nothing posted is his call, not a fault to start the agent.
-            yellow.append(
-                "no carousel posted today (posting is by hand; "
-                f"{statuses.get('ready_for_review', 0)} drafts wait in review)"
+            # While ``post_drafts_automatically`` is off a person posts, so an afternoon
+            # with nothing posted is their call, not a fault to start the agent.
+            if statuses:
+                yellow.append(
+                    "no carousel posted today (posting is by hand; "
+                    f"{statuses.get('ready_for_review', 0)} drafts wait in review)"
+                )
+        elif reading["to_post"]:
+            red.append(
+                f"no carousel posted today while {len(reading['to_post'])} drafts are ready to post"
             )
-        else:
-            red.append("no carousel posted today")
     for failure in reading["failures"]:
-        if _TOKEN_ERROR in failure["error"].lower():
+        if _TOKEN_ERROR in (failure["error"] or "").lower():
             continue  # graph_tokens reports it, for a person
-        red.append(f"{failure['school']} carousel failed: {failure['error']}")
+        red.append(_carousel_fault(failure))
     for failure in reading.get("waiting") or []:
-        yellow.append(
-            f"{failure['school']} carousel failed: {failure['error']}, waiting: {failure['reason']}"
-        )
+        yellow.append(f"{_carousel_fault(failure)}, waiting: {failure['reason']}")
     if reading["music_failed"]:
         yellow.append(f"{reading['music_failed']} posted carousels have no song")
     if reading["story_failed"]:
@@ -658,7 +657,15 @@ def carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:
         ", ".join(f"{count} {status}" for status, count in sorted(statuses.items()))
         or "no drafts today"
     )
+    if reading["to_post"]:
+        summary += f"; {len(reading['to_post'])} drafts still to post"
     return verdict("carousels", red, yellow, summary)
+
+
+def _carousel_fault(failure: dict[str, Any]) -> str:
+    if failure["error"] is None:
+        return f"{failure['school']} carousel was ready but not posted"
+    return f"{failure['school']} carousel failed: {failure['error']}"
 
 
 def posted_carousels(reading: dict[str, Any], control: MaintenanceControl) -> Check:

@@ -1,8 +1,9 @@
 //! The carousel LaunchAgents: `curate` at each of the control box's
 //! `curation_hours`, and the morning post (`publish-all`, `morning.rs`) at
 //! `publish_hour`:`publish_minute`, which puts every school's ready draft up
-//! at once for the sittings to finish. With `post_drafts_automatically` off the
-//! morning post is not installed, and an installed one is removed.
+//! at once for the sittings to finish. The morning post is installed only while
+//! drafts post themselves through the API (`post_drafts_automatically` and
+//! `post_through_api`); otherwise an installed one is removed.
 //!
 //! It runs `cargo run --release` against the checkout this binary was built
 //! from, as the ingestion agents do, so a moved runtime checkout runs its own
@@ -110,20 +111,37 @@ pub fn launch_agent_payload(job: &Job) -> Plist {
     ]))
 }
 
-/// Whether the job runs at all: the morning post only while drafts post themselves.
-fn wanted(job: &Job, post_drafts_automatically: bool) -> bool {
-    job.label != PUBLISH_LABEL || post_drafts_automatically
+/// Why the job does not run at all, if it does not: the morning post runs only
+/// while drafts post themselves, and through the API.
+fn not_wanted(
+    job: &Job,
+    post_drafts_automatically: bool,
+    post_through_api: bool,
+) -> Option<&'static str> {
+    if job.label != PUBLISH_LABEL {
+        None
+    } else if !post_drafts_automatically {
+        Some("drafts wait for a person")
+    } else if !post_through_api {
+        Some("the sittings post in the Instagram app")
+    } else {
+        None
+    }
 }
 
 /// Install each job's LaunchAgent, replacing the loaded one, or remove the
-/// morning post's while drafts wait for a person.
+/// morning post's while nothing goes up through it.
 pub fn install_schedule(launchctl: &Launchctl) -> Result<()> {
     for job in jobs() {
         // An interrupt between agents leaves the next one as it was.
         launchctl.check_interrupted()?;
-        if !wanted(&job, INSTAGRAM_PUBLISHING.post_drafts_automatically) {
+        if let Some(reason) = not_wanted(
+            &job,
+            INSTAGRAM_PUBLISHING.post_drafts_automatically,
+            INSTAGRAM_PUBLISHING.post_through_api,
+        ) {
             remove_launch_agent(&agent_path(job.label), job.label, launchctl)?;
-            println!("Not installed: {} (drafts wait for a person)", job.label);
+            println!("Not installed: {} ({reason})", job.label);
             continue;
         }
         install_launch_agent(
@@ -218,11 +236,21 @@ mod tests {
     }
 
     #[test]
-    fn the_morning_post_is_installed_only_while_drafts_post_themselves() {
+    fn the_morning_post_is_installed_only_while_drafts_post_themselves_through_the_api() {
         let [curate, publish] = jobs();
-        assert!(wanted(&curate, false));
-        assert!(wanted(&curate, true));
-        assert!(!wanted(&publish, false));
-        assert!(wanted(&publish, true));
+        for (automatically, through_api) in
+            [(false, false), (false, true), (true, false), (true, true)]
+        {
+            assert_eq!(not_wanted(&curate, automatically, through_api), None);
+        }
+        let person = Some("drafts wait for a person");
+        assert_eq!(not_wanted(&publish, false, false), person);
+        assert_eq!(not_wanted(&publish, false, true), person);
+        // Tony, 2027-01-01: he prefers the emulator to the API.
+        assert_eq!(
+            not_wanted(&publish, true, false),
+            Some("the sittings post in the Instagram app")
+        );
+        assert_eq!(not_wanted(&publish, true, true), None);
     }
 }

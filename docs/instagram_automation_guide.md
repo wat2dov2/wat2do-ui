@@ -418,7 +418,9 @@ Its structured answer is validated as a `DraftSelection` (`selection.rs`) and sa
 Schools with no eligible events get an empty draft without an agent.
 A packet holds only the events added since the account's last carousel, plus events their clubs asked for in our DMs; an event collected earlier never comes back to fill a carousel, so a school whose collection stops gets no carousel instead of recycled events.
 Networking events are candidates like any other.
-A carousel with fewer than `minimum_event_slides` event slides is never published: a sitting's `ig post` (`publish-draft`) leaves it in review and the Publish button refuses it.
+A carousel with fewer than `minimum_event_slides` (2) event slides is never posted: a sitting's `ig prepare`, the API's morning post and `ig post` all leave it in review, and the Publish button refuses it.
+Its picks carry over to the next day's draft and lead it, until there are enough to post.
+An event that has passed, or starts within `minimum_lead_hours`, is not carried over, and leaves a draft at the moment it is posted, together with the cover's line, which may name it.
 The `wat2do-instagram candidates` and `wat2do-instagram save <selection.json>` commands remain for manual review.
 Every registered school receives a candidate packet and may save a review draft, even before an Instagram publishing account is connected.
 The school directory is the generation roster; connected account `enabled` controls publication only.
@@ -439,7 +441,7 @@ Each candidate packet carries those handles as `excluded_clubs`, the curation pr
 The prompt also never picks religious or political events (causes, protests, vigils, strikes, Model UN, anything hosted by an activist, advocacy or partisan group), and the outro leaves out the Politics & Advocacy and Religion & Spirituality categories.
 An admin can still add such an event to a draft by hand, so check before adding one manually.
 Order retained events for engaging review, without filling slots or discarding good events to fit the publishing limit.
-The publishing limit applies only when the admin publishes the final carousel.
+The publishing limits apply when the carousel is posted.
 
 Sticker choices are saved in `instagram_publish_batches.sticker_selections` by event ID, so adding, removing or reordering a draft's events preserves them.
 Migration `20261002010000_instagram_sticker_copy.sql` converts retired preset IDs into readable labels without changing published images.
@@ -450,10 +452,10 @@ When an event sells tickets without giving a price, use neither entry label.
 Use `Reg. Required` for required registration and capitalize each word, preserving acronyms.
 Each label must fit at most two lines of twelve characters each; abbreviate naturally rather than inventing or truncating facts.
 Do not invent perks to reach three stickers; record when the available event information supports fewer.
-Avoid relative dates that become stale while a draft waits; human review checks factual copy before publication.
+Avoid relative dates that become stale while a draft waits; nobody checks the copy again before the carousel goes up.
 Events curation did not pick get their stickers from a separate Claude call when the daily curation ends, so one added by hand shows them in the preview as soon as the draft is saved.
 A slide still without stickers gets them right before the carousel is drawn, from Claude or, when that call fails, from the event's price, food and registration.
-The admin still reviews the selected events and explicitly publishes the carousel.
+The carousel then goes up by itself in its school's sitting; an admin can edit or publish it from the admin's Instagram page before that.
 
 Cover copy must describe the events actually selected for that carousel.
 Name two to four selected events or clearly identifiable activities using accurate titles, club names, subjects, companies or activity details where useful.
@@ -501,33 +503,41 @@ The renderer no longer requests maps or club hiring data.
 
 ### Daily publishing schedule
 
-While `post_drafts_automatically` in `backend/controlbox/instagram_publishing.json` is off, nothing below posts by itself: an admin picks each school's events and presses Publish on the admin's Instagram page, and the school's sitting then finishes that carousel.
+Two switches in `backend/controlbox/instagram_publishing.json` decide how a draft goes up.
+`post_drafts_automatically` is on (since 2027-01-01): every draft with at least `minimum_event_slides` events posts itself.
+Off, nothing below posts by itself: an admin picks each school's events and presses Publish on the admin's Instagram page, and the school's sitting then finishes that carousel.
+`post_through_api` is off (Tony, 2027-01-01: "I prefer we use the emulator"): each school's sitting posts its draft by hand in the Instagram app.
+On, the LaunchAgent `io.wat2do.instagram.publish` runs `wat2do-instagram publish-all` at `publish_hour`:`publish_minute` (9:35 a.m. Toronto) and puts every ready draft up through the Graph API at once, and sittings post what it left with `ig post`.
+To switch, edit the file in the runtime checkout, build `wat2do-instagram` and run `install-schedule` (next paragraph); the emulator worker restarts itself on the changed file between two visits.
 
 The `io.wat2do.instagram.curate` LaunchAgent on the Mac mini runs `wat2do-instagram curate` daily at each of the `curation_hours`, at `curation_minute`, in `backend/controlbox/instagram_publishing.json` (9 a.m., then 11 a.m., 1 p.m. and 3 p.m. Toronto).
-Install or update it with `cargo run --release --bin wat2do-instagram -- install-schedule` in `rust/` of the runtime checkout; the same command removes the retired 9:35 `io.wat2do.instagram.publish` LaunchAgent.
+Install or update it with `cargo run --release --bin wat2do-instagram -- install-schedule` in `rust/` of the runtime checkout; the same command installs the 9:35 `io.wat2do.instagram.publish` LaunchAgent while both switches are on, and removes it otherwise.
 It runs `cargo run --release` against the checkout that installed it, from its `backend/` folder (for `backend/.env`).
 
-Posting happens in each school's daily sitting (`backend/services/instagram_sessions/sitting.py`, in which Claude also does everything after the post and drafts the DM replies): from `controlbox/instagram_sessions.json` `start_hour`:`start_minute` (9:35 a.m. Toronto) the emulator worker gives every school account with anything left to do a Claude sitting (a school with no draft and nothing to finish gets none), schools with a ready draft first, and the sitting posts its school's draft with `ig post`, which runs `wat2do-instagram publish-draft <school>`.
-`publish-draft` posts the school's events draft for today only while it is still `ready_for_review`, so admins have until that school's sitting to edit a draft or publish it by hand.
-It prints one JSON line: `none`, `too_few_events`, `skipped` with the claim's error, or the batch's status after posting (`published` with its permalink, or `failed`).
-Curation and publishing share a file lock (`$TMPDIR/wat2do-instagram-carousels.lock`), so a post waits for a curation run that is still writing drafts.
-Drafts saved by the later curation runs stay in review.
+Posting happens in each school's daily sitting (`backend/services/instagram_sessions/sitting.py`, in which Claude also does everything after the post and drafts the DM replies): from `controlbox/instagram_sessions.json` `start_hour`:`start_minute` (9:30 a.m. Toronto, so the first carousel is up around 9:35) the emulator worker gives every school account with anything left to do a Claude sitting (a school with no draft and nothing to finish gets none), schools with a ready draft first, biggest wat2do audience first.
+No sitting takes a draft while a curation run still writes and audits the day's drafts.
+The sitting claims the draft with `ig prepare`, which runs `wat2do-instagram prepare-draft <school>`, posts it in the app and records the post with `ig record post` (`record-post`); `ig release` (`release-draft`) hands back one that never went up.
+While another school still has a draft to post, a sitting only posts, with the place, club tags, song and caption set before Share; the like, GIF, story and repost follow in the school's later sitting, once every school's post is up.
+A school whose post failed `sitting_attempts` times gets no more sittings that day: its draft stays in review, its picks carry over and the watchdog turns red.
+A draft is claimed only while it is still `ready_for_review`, so admins have until that school's sitting to edit it or publish it by hand.
+`prepare-draft` prints one JSON line: `none`, `too_few_events`, `skipped` with the claim's error, `failed` when a slide could not be drawn, or `prepared` with the caption and the slides.
+Curation and posting share a file lock (`$TMPDIR/wat2do-instagram-carousels.lock`), so a post waits for a curation run that is still writing drafts.
+A draft a later curation run saves goes up in its school's sitting too, unless the school has already had it that day.
 The admin's Publish button claims the batch in the API, which then starts `wat2do-instagram publish-batch <id>` from the binary beside `wat2do-api` as a detached process; a process that cannot start or crashes marks the batch failed.
-Publishing draws each slide through the website's render route (`INSTAGRAM_SLIDE_RENDER_URL` and `INSTAGRAM_SLIDE_RENDER_SECRET`), stores the JPEGs in media storage and posts the carousel through the Graph API.
+Posting draws each slide through the website's render route (`INSTAGRAM_SLIDE_RENDER_URL` and `INSTAGRAM_SLIDE_RENDER_SECRET`) and stores the JPEGs in media storage; the sitting then posts them in the app, and the Publish button and the morning post through the Graph API.
 launchd runs a missed curation once the Mac wakes, and a skipped day is not lost: the next draft window starts at the last successful cutoff.
 `curate` keeps no logs and exits non-zero when any school fails; each later run retries them, since it skips schools already drafted today.
 The model, parallel agents, attempts, timeout and poster size are the `curation_*` controlbox settings.
 The jobs use the checkout's production configuration without printing or persisting credentials.
 They do not refresh tokens; the daily account stats run does (see below).
 
-The command interface never selects events itself and never publishes them.
+The `candidates` and `save` commands never select events themselves and never publish them.
 Each selection JSON contains `account_key`, the candidate packet's timezone-aware `window_end`, `caption_intro`, `cover_body`, and ordered `picks` with `event_id` and `sticker_labels`.
 Use an empty `picks` list when no eligible event meets the editorial quality bar, and record the exclusions.
 The database's existing daily account key prevents replacing or duplicating an existing draft.
 Readback uses the same service as the admin review page.
 Failed or interrupted batches are reported for admin recovery and never treated as completed drafts.
 Completed accounts and empty checkpoints are skipped on later runs.
-Publishing remains an explicit action in the admin page.
 
 ### Music on published carousels
 

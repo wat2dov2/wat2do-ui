@@ -528,6 +528,7 @@ pub struct InstagramPublishing {
     pub maximum_slides_per_post: usize,
     /// ...and at most this many from one post whose events have separate posters.
     pub maximum_slides_per_post_separate_posters: usize,
+    /// A carousel with fewer event slides is never posted, whoever asks.
     pub minimum_event_slides: usize,
     pub status_poll_interval_seconds: f64,
     pub meta_poll_attempts: u32,
@@ -555,12 +556,16 @@ pub struct InstagramPublishing {
     pub curation_poster_pixels: u32,
     pub curation_hours: Vec<u32>,
     pub curation_minute: u32,
-    /// Whether a ready draft goes up by itself, through the morning post and the
-    /// sittings. Off, only the admin page's Publish button posts one.
+    /// Whether a ready draft goes up by itself. Off, only the admin page's
+    /// Publish button posts one.
     pub post_drafts_automatically: bool,
-    /// The morning post (`publish-all`) puts every school's ready draft up
-    /// through the Graph API at this Toronto time, this many at a time, each
-    /// started this many seconds after the last.
+    /// How a draft that goes up by itself is posted: through the Graph API (the
+    /// morning post, and `ig post` in a sitting), or, off, by each school's
+    /// sitting in the Instagram app. The Publish button always uses the API.
+    pub post_through_api: bool,
+    /// The morning post (`publish-all`), while `post_through_api` is on, puts
+    /// every school's ready draft up at this Toronto time, this many at a time,
+    /// each started this many seconds after the last.
     pub publish_hour: u32,
     pub publish_minute: u32,
     pub publish_parallel_posts: usize,
