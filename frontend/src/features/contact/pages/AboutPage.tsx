@@ -1,9 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import NextLink from "next/link";
 import { ROUTES } from "@/shared/constants/routes";
-import { EXTERNAL_LINKS } from "@/shared/constants/links";
 import { Container, FormGrid, Section, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
@@ -13,11 +11,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import { Link } from "@/shared/ui/link";
 import { useTranslation } from "react-i18next";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { floorCount } from "@/shared/utils/count";
-import imgSlefLogo from "@/assets/slef_logo.png";
 import type { SiteTotals } from "@/features/contact/api/siteTotals.server";
 import { SchoolPhotoCarousel } from "@/features/contact/components/SchoolPhotoCarousel";
 import { ContactForm } from "@/features/contact/components/ContactForm";
@@ -109,31 +105,6 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
                   </NextLink>
                 </Button>
               </Stack>
-            </Stack>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent>
-            <Stack gap={4}>
-              <CardDescription>
-                {t("contact.funding.text")}
-                <Link
-                  href={EXTERNAL_LINKS.SLEF_INFO}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("contact.funding.slef")}
-                </Link>
-                {t("contact.funding.wusa")}
-              </CardDescription>
-              <Image
-                src={imgSlefLogo}
-                alt={t("contact.funding.logoAlt")}
-                width={228}
-                height={128}
-                className="h-28 select-none object-contain sm:h-32"
-              />
             </Stack>
           </CardContent>
         </Card>

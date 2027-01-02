@@ -130,8 +130,7 @@
     "message": "ما برای تحلیل و کمک به بهبود Wat2Do از کوکی‌های اختیاری استفاده می‌کنیم.",
     "policy": "سیاست حریم خصوصی ما را بخوانید",
     "reject": "رد کردن",
-    "accept": "پذیرفتن",
-    "change": "تغییر انتخاب کوکی"
+    "accept": "پذیرفتن"
   },
   "siteMessage": {
     "open": "از Minnie بپرسید",
@@ -549,12 +548,6 @@
       "success": "با تشکر از تماس شما. پیام شما ارسال شد.",
       "sendAnother": "ارسال پیام دیگر",
       "error": "پیام شما ارسال نشد. لطفاً دوباره تلاش کنید."
-    },
-    "funding": {
-      "text": "از حمایت مالی ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " متعلق به Waterloo Undergraduate Student Association (WUSA) بسیار سپاسگزاریم.",
-      "logoAlt": "لوگوی Student Life Endowment Fund"
     },
     "actions": {
       "browse": "مرور رویدادها",

@@ -130,8 +130,7 @@
     "message": "Tunatumia vidakuzi vya hiari kuona jinsi tovuti inavyotumika, ili tuboreshe Wat2Do.",
     "policy": "Soma Sera yetu ya Faragha",
     "reject": "Kataa",
-    "accept": "Kubali",
-    "change": "Badilisha chaguo la vidakuzi"
+    "accept": "Kubali"
   },
   "siteMessage": {
     "open": "Muulize Minnie",
@@ -549,12 +548,6 @@
       "success": "Asante kwa kuwasiliana nasi. Ujumbe wako umetumwa.",
       "sendAnother": "Tuma ujumbe mwingine",
       "error": "Imeshindikana kutuma ujumbe wako. Jaribu tena."
-    },
-    "funding": {
-      "text": "Tunashukuru sana kwa msaada wa pesa kutoka mfuko wa ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " wa chama cha wanafunzi cha Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Nembo ya Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Tazama matukio",

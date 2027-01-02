@@ -130,8 +130,7 @@
     "message": "Wat2Do আরও ভালো করতে আমরা অ্যানালিটিক্সের জন্য কিছু ঐচ্ছিক কুকি ব্যবহার করি।",
     "policy": "আমাদের প্রাইভেসি পলিসি পড়ো",
     "reject": "রিজেক্ট করো",
-    "accept": "অ্যাকসেপ্ট করো",
-    "change": "কুকির পছন্দ বদলাও"
+    "accept": "অ্যাকসেপ্ট করো"
   },
   "siteMessage": {
     "open": "Minnie-কে জিজ্ঞেস করো",
@@ -549,12 +548,6 @@
       "success": "যোগাযোগ করার জন্য ধন্যবাদ। তোমার মেসেজ পাঠানো হয়েছে।",
       "sendAnother": "আরেকটা মেসেজ পাঠাও",
       "error": "তোমার মেসেজ পাঠানো যায়নি। আবার চেষ্টা করো।"
-    },
-    "funding": {
-      "text": "ফান্ডিং দিয়ে পাশে থাকার জন্য আমরা ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": "-এর কাছে ভীষণ কৃতজ্ঞ। এটা Waterloo Undergraduate Student Association (WUSA)-এর ফান্ড।",
-      "logoAlt": "Student Life Endowment Fund-এর লোগো"
     },
     "actions": {
       "browse": "ইভেন্ট দেখো",

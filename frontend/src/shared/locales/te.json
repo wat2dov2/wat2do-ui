@@ -130,8 +130,7 @@
     "message": "Wat2Doని మెరుగుపరచడానికి, అనలిటిక్స్ కోసం ఆప్షనల్ కుక్కీలు వాడతాం.",
     "policy": "మా ప్రైవసీ పాలసీ చదవండి",
     "reject": "వద్దు",
-    "accept": "సరే",
-    "change": "కుక్కీల ఎంపిక మార్చండి"
+    "accept": "సరే"
   },
   "siteMessage": {
     "open": "Minnieని అడగండి",
@@ -549,12 +548,6 @@
       "success": "మమ్మల్ని కాంటాక్ట్ చేసినందుకు థాంక్స్. మీ మెసేజ్ అందింది.",
       "sendAnother": "ఇంకో మెసేజ్ పంపండి",
       "error": "మీ మెసేజ్ పంపలేకపోయాం. మళ్లీ ట్రై చేయండి."
-    },
-    "funding": {
-      "text": "మాకు ఫండింగ్‌తో సపోర్ట్ చేస్తున్న ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": "కి మా హృదయపూర్వక థాంక్స్. ఇది Waterloo Undergraduate Student Association (WUSA) ఫండ్.",
-      "logoAlt": "Student Life Endowment Fund లోగో"
     },
     "actions": {
       "browse": "ఈవెంట్లు చూడండి",

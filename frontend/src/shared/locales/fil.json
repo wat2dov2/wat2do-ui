@@ -130,8 +130,7 @@
     "message": "Gumagamit kami ng mga opsyonal na cookie para sa analytics, para mapaganda ang Wat2Do.",
     "policy": "Basahin ang aming patakaran sa privacy",
     "reject": "Tanggihan",
-    "accept": "Tanggapin",
-    "change": "Baguhin ang pinili sa cookie"
+    "accept": "Tanggapin"
   },
   "siteMessage": {
     "open": "Tanungin si Minnie",
@@ -549,12 +548,6 @@
       "success": "Salamat sa mensahe mo. Naipadala na ito.",
       "sendAnother": "Magpadala ng isa pang mensahe",
       "error": "Hindi namin maipadala ang iyong mensahe. Pakisubukang muli."
-    },
-    "funding": {
-      "text": "Lubos kaming nagpapasalamat sa suportang pinansyal mula sa ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " ng Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo ng Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Mag-browse ng event",

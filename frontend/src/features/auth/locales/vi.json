@@ -60,8 +60,8 @@
         "title": "Quét mạng xã hội mỗi ngày rất tốn kém.",
         "effort": "Chúng tôi đã bỏ ra hàng nghìn đô la và hàng nghìn giờ để giảm chi phí này. Chúng tôi mua một chiếc Mac mini và cho nó chạy 24/7.",
         "reads": "Trong 24 giờ qua, nó đã đọc {{profiles}} trang Instagram và {{websites}} trang web của các trường.",
-        "cost": "Trước đây việc này tốn 100 $ mỗi tháng mà chỉ được 1 trường. Giờ chỉ tốn 10 $ tiền điện mỗi tháng cho {{schools}} trường.",
-        "money": "Chúng tôi không kiếm tiền từ Wat2Do. Quỹ SLEF của WUSA tại Waterloo và lương thực tập của chính chúng tôi chi trả phần còn lại."
+        "cost": "Trước đây việc này tốn 180 $ mỗi tháng mà chỉ được 1 trường. Giờ chỉ tốn 10 $ tiền điện mỗi tháng cho {{schools}} trường.",
+        "money": "Chúng tôi không kiếm tiền từ Wat2Do. Lương thực tập của chính chúng tôi chi trả phần còn lại."
       }
     }
   },

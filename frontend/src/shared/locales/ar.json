@@ -142,8 +142,7 @@
     "message": "نستخدم ملفات تعريف ارتباط اختيارية للتحليلات، للمساعدة في تحسين Wat2Do.",
     "policy": "اقرأ سياسة الخصوصية",
     "reject": "رفض",
-    "accept": "قبول",
-    "change": "تغيير اختيار ملفات تعريف الارتباط"
+    "accept": "قبول"
   },
   "siteMessage": {
     "open": "اسأل Minnie",
@@ -585,12 +584,6 @@
       "success": "شكرًا لتواصلك معنا. لقد تم إرسال رسالتك.",
       "sendAnother": "إرسال رسالة أخرى",
       "error": "لم نتمكن من إرسال رسالتك. يرجى المحاولة مرة أخرى."
-    },
-    "funding": {
-      "text": "نحن ممتنون للغاية للدعم المالي من ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " التابع لـ Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "شعار Student Life Endowment Fund"
     },
     "actions": {
       "browse": "تصفح الفعاليات",

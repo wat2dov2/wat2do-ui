@@ -130,8 +130,7 @@
     "message": "Wat2Do ಅನ್ನು ಇನ್ನಷ್ಟು ಚೆನ್ನಾಗಿ ಮಾಡಲು, ಅನಲಿಟಿಕ್ಸ್‌ಗಾಗಿ ಕಡ್ಡಾಯವಲ್ಲದ ಕುಕೀಗಳನ್ನು ಬಳಸುತ್ತೇವೆ.",
     "policy": "ನಮ್ಮ ಪ್ರೈವೆಸಿ ಪಾಲಿಸಿ ಓದಿ",
     "reject": "ರಿಜೆಕ್ಟ್ ಮಾಡಿ",
-    "accept": "ಒಪ್ಪಿಕೊಳ್ಳಿ",
-    "change": "ಕುಕೀ ಆಯ್ಕೆ ಬದಲಿಸಿ"
+    "accept": "ಒಪ್ಪಿಕೊಳ್ಳಿ"
   },
   "siteMessage": {
     "open": "Minnie ಅನ್ನು ಕೇಳಿ",
@@ -549,12 +548,6 @@
       "success": "ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಮೆಸೇಜ್ ತಲುಪಿದೆ.",
       "sendAnother": "ಇನ್ನೊಂದು ಮೆಸೇಜ್ ಕಳುಹಿಸಿ",
       "error": "ನಿಮ್ಮ ಮೆಸೇಜ್ ಕಳುಹಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
-    },
-    "funding": {
-      "text": "ನಮಗೆ ಹಣದ ನೆರವು ಕೊಟ್ಟ ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " ಗೆ ತುಂಬಾ ತುಂಬಾ ಧನ್ಯವಾದಗಳು. ಇದು Waterloo Undergraduate Student Association (WUSA) ನಡೆಸುವ ಫಂಡ್.",
-      "logoAlt": "Student Life Endowment Fund ಲೋಗೋ"
     },
     "actions": {
       "browse": "ಈವೆಂಟ್‌ಗಳನ್ನು ನೋಡಿ",

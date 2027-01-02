@@ -127,8 +127,7 @@
     "message": "我们使用可选 Cookie 进行分析，以帮助改进 Wat2Do。",
     "policy": "阅读我们的隐私政策",
     "reject": "拒绝",
-    "accept": "接受",
-    "change": "更改 Cookie 选择"
+    "accept": "接受"
   },
   "siteMessage": {
     "open": "问问 Minnie",
@@ -540,12 +539,6 @@
       "success": "谢谢你联系我们，留言已发送。",
       "sendAnother": "再发一条留言",
       "error": "无法发送留言，请重试。"
-    },
-    "funding": {
-      "text": "衷心感谢滑铁卢本科生协会（WUSA）的",
-      "slef": "学生生活基金（SLEF）",
-      "wusa": "为我们提供资金支持。",
-      "logoAlt": "学生生活基金标志"
     },
     "actions": {
       "browse": "浏览活动",

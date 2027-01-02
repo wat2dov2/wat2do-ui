@@ -136,8 +136,7 @@
     "message": "Używamy opcjonalnych plików cookie do analityki, aby ulepszać Wat2Do.",
     "policy": "Przeczytaj naszą politykę prywatności",
     "reject": "Odrzuć",
-    "accept": "Akceptuj",
-    "change": "Zmień wybór plików cookie"
+    "accept": "Akceptuj"
   },
   "siteMessage": {
     "open": "Zapytaj Minnie",
@@ -567,12 +566,6 @@
       "success": "Dziękujemy za kontakt. Twoja wiadomość została wysłana.",
       "sendAnother": "Wyślij kolejną wiadomość",
       "error": "Nie udało się wysłać Twojej wiadomości. Spróbuj ponownie."
-    },
-    "funding": {
-      "text": "Jesteśmy ogromnie wdzięczni za wsparcie finansowe od ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " z Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Przeglądaj wydarzenia",

@@ -133,8 +133,7 @@
     "message": "Usamos cookies opcionais de análise para ajudar a melhorar o Wat2Do.",
     "policy": "Leia nossa política de privacidade",
     "reject": "Recusar",
-    "accept": "Aceitar",
-    "change": "Mudar minha escolha de cookies"
+    "accept": "Aceitar"
   },
   "siteMessage": {
     "open": "Pergunte à Minnie",
@@ -558,12 +557,6 @@
       "success": "Obrigado por entrar em contato. Sua mensagem foi enviada.",
       "sendAnother": "Enviar outra mensagem",
       "error": "Não conseguimos enviar sua mensagem. Por favor, tente novamente."
-    },
-    "funding": {
-      "text": "Somos extremamente gratos pelo apoio financeiro do ",
-      "slef": "Fundo de Dotação da Vida Estudantil (SLEF)",
-      "wusa": " da Associação de Estudantes de Graduação de Waterloo (WUSA).",
-      "logoAlt": "Logo do Fundo de Dotação da Vida Estudantil"
     },
     "actions": {
       "browse": "Ver eventos",

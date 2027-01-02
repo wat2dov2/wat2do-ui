@@ -43,7 +43,7 @@ test("nothing optional is stored before a yes, and a no takes it away again", as
       { theme: "dark", _ga: "GA1.1.1", _ga_TEST: "GS2.1.1" },
       { wat2do_session_id: "from-before" },
     );
-    const { optionalCookiesAccepted, setCookieChoice } = await import("../src/shared/store/cookieChoice.store");
+    const { optionalCookiesAccepted, rereadCookieChoice, setCookieChoice } = await import("../src/shared/store/cookieChoice.store");
     const { getSessionId } = await import("../src/shared/services/sessionId");
     const { stopAnalytics } = await import("../src/shared/lib/analytics");
 
@@ -57,14 +57,31 @@ test("nothing optional is stored before a yes, and a no takes it away again", as
     expect(jar.get("wat2do_cookie_choice")).toBe("accepted");
     expect(getSessionId(), "the visit goes on under its ID").toBe(id);
     expect(storage.get("wat2do_session_id")).toBe(id);
+    jar.set("wat2do_career_link", "lsat-discord");
 
     setCookieChoice("rejected");
     stopAnalytics("G-TEST");
     expect(jar.get("wat2do_cookie_choice")).toBe("rejected");
-    getSessionId();
     expect(storage.has("wat2do_session_id")).toBe(false);
     expect([...jar.keys()]).toEqual(["theme", "wat2do_cookie_choice"]);
     expect(window["ga-disable-G-TEST"]).toBe(true);
+
+    // Another tab answers: this one follows once it is looked at again.
+    jar.set("wat2do_cookie_choice", "accepted");
+    expect(optionalCookiesAccepted()).toBe(false);
+    rereadCookieChoice();
+    expect(optionalCookiesAccepted()).toBe(true);
+    getSessionId();
+    jar.set("wat2do_cookie_choice", "rejected");
+    rereadCookieChoice();
+    expect(optionalCookiesAccepted()).toBe(false);
+    expect(storage.has("wat2do_session_id")).toBe(false);
+
+    // A browser that keeps no cookies still goes by the answer given on the page.
+    setCookieChoice("accepted");
+    jar.delete("wat2do_cookie_choice");
+    rereadCookieChoice();
+    expect(optionalCookiesAccepted()).toBe(true);
   } finally {
     for (const [name, descriptor] of originals) {
       if (descriptor) Object.defineProperty(globalThis, name, descriptor);

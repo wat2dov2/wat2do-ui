@@ -60,8 +60,8 @@
         "title": "Să aduni zilnic date de pe rețelele sociale costă mult.",
         "effort": "Am băgat mii de dolari și mii de ore ca să ajungă ieftin. Am cumpărat un Mac mini, care merge 24/7.",
         "reads": "În ultimele 24 de ore a citit profiluri de Instagram ({{profiles}}) și site-uri din campusuri ({{websites}}).",
-        "cost": "Înainte, colectarea datelor costa 100 $ pe lună pentru o singură universitate. Acum ne costă 10 $ pe lună, la factura de curent, pentru mai multe universități ({{schools}}).",
-        "money": "Nu câștigăm bani din Wat2Do. Restul e acoperit de fondul SLEF al WUSA, de la Waterloo, și de salariile noastre din internshipurile co-op."
+        "cost": "Înainte, colectarea datelor costa 180 $ pe lună pentru o singură universitate. Acum ne costă 10 $ pe lună, la factura de curent, pentru mai multe universități ({{schools}}).",
+        "money": "Nu câștigăm bani din Wat2Do. Restul e acoperit de salariile noastre din internshipurile co-op."
       }
     }
   },

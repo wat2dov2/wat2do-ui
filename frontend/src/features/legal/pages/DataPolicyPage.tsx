@@ -2,7 +2,7 @@
 
 import { useTranslation } from "react-i18next";
 
-import { CookieChoiceButton } from "@/features/legal/components/CookieChoiceButton";
+import { CookieChoiceControl } from "@/features/legal/components/CookieChoiceControl";
 import { LegalDocument } from "@/features/legal/components/LegalDocument";
 import { dataPolicyValues } from "@/features/legal/lib/values";
 
@@ -13,7 +13,7 @@ export function DataPolicyPage() {
     <LegalDocument
       name="dataPolicy"
       values={dataPolicyValues(i18n.language)}
-      controls={{ cookies: <CookieChoiceButton /> }}
+      controls={{ cookies: <CookieChoiceControl /> }}
     />
   );
 }

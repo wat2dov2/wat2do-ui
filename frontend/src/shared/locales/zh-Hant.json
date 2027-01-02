@@ -127,8 +127,7 @@
     "message": "我們會用非必要的 Cookie 做分析，讓 Wat2Do 變得更好。",
     "policy": "閱讀我們的隱私權政策",
     "reject": "拒絕",
-    "accept": "接受",
-    "change": "更改 Cookie 選擇"
+    "accept": "接受"
   },
   "siteMessage": {
     "open": "問問 Minnie",
@@ -540,12 +539,6 @@
       "success": "謝謝你聯絡我們，訊息已送出。",
       "sendAnother": "再傳一則訊息",
       "error": "訊息傳送失敗，請再試一次。"
-    },
-    "funding": {
-      "text": "衷心感謝 Waterloo 大學部學生會（WUSA）的",
-      "slef": "學生生活基金（SLEF）",
-      "wusa": "提供經費支持。",
-      "logoAlt": "學生生活基金標誌"
     },
     "actions": {
       "browse": "瀏覽活動",

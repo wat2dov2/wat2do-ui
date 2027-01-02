@@ -130,8 +130,7 @@
     "message": "Wat2Do को बेहतर बनाने के लिए हम एनालिटिक्स की वैकल्पिक कुकी इस्तेमाल करते हैं।",
     "policy": "हमारी निजता नीति पढ़ें",
     "reject": "अस्वीकार करें",
-    "accept": "स्वीकार करें",
-    "change": "कुकी का चुनाव बदलें"
+    "accept": "स्वीकार करें"
   },
   "siteMessage": {
     "open": "Minnie से पूछें",
@@ -549,12 +548,6 @@
       "success": "संपर्क करने के लिए धन्यवाद। आपका संदेश भेज दिया गया है।",
       "sendAnother": "एक और संदेश भेजें",
       "error": "आपका संदेश नहीं भेजा जा सका। फिर से कोशिश करें।"
-    },
-    "funding": {
-      "text": "फ़ंडिंग से मदद करने के लिए हम ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " के बहुत आभारी हैं, जो Waterloo Undergraduate Student Association (WUSA) का फ़ंड है।",
-      "logoAlt": "Student Life Endowment Fund लोगो"
     },
     "actions": {
       "browse": "इवेंट देखें",
