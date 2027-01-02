@@ -29,8 +29,8 @@ def world(monkeypatch):
         module.candidates,
         "unscored",
         lambda limit: [
-            {"id": "1", "handle": "utmaclub", "school": "utsg"},
-            {"id": "2", "handle": "rocsaut", "school": "utsg"},
+            {"id": "1", "handle": "utmaclub", "school": "utsg", "school_id": 2},
+            {"id": "2", "handle": "rocsaut", "school": "utsg", "school_id": 2},
         ],
     )
     monkeypatch.setattr(module.candidates, "save_profile", lambda *args: saved.append(args))
@@ -39,6 +39,7 @@ def world(monkeypatch):
         "auto_decide",
         lambda candidate_id, status: saved.append((candidate_id, status)),
     )
+    monkeypatch.setattr(module.candidates, "followed_elsewhere", lambda school_id, handles: set())
     monkeypatch.setattr(module, "fetch_profile", lambda handle: PROFILE)
     return saved
 
@@ -125,6 +126,130 @@ def test_a_screen_that_does_not_answer_leaves_every_account_to_sonnet(world, mon
     assert jobs == ["follow-screen", "follow-scorer"]
 
 
+def _answer(handle, verdict, reason="r"):
+    return {"handle": handle, "score": 50, "verdict": verdict, "reason": reason}
+
+
+def _sonnet_answers(*rounds):
+    """A run_agent where the screen passes every account and Sonnet gives each round in
+    turn; a round that is an exception is raised."""
+    asked = []
+    left = list(rounds)
+
+    def run_agent(prompt, **kwargs):
+        if kwargs["job"] == "follow-screen":
+            return {"scores": []}
+        asked.append((kwargs["job"], prompt, kwargs))
+        answer = left.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return {"scores": answer}
+
+    return asked, run_agent
+
+
+@pytest.mark.parametrize(
+    ("second", "status"),
+    [("approve", "approved"), ("review", "rejected"), ("reject", "rejected")],
+)
+def test_an_account_the_scorer_is_unsure_of_is_asked_about_once_more(
+    world, monkeypatch, second, status
+):
+    first = _answer("utmaclub", "review", "No caption names the school")
+    last = _answer("utmaclub", second, "Second answer")
+    asked, run_agent = _sonnet_answers([first, _answer("rocsaut", "approve")], [last])
+    monkeypatch.setattr(module, "run_agent", run_agent)
+    reads = []
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: reads.append(handle) or PROFILE)
+
+    assert module.score_pending() == {"scored": 2}
+    assert [job for job, _prompt, _kwargs in asked] == ["follow-scorer", "follow-scorer-again"]
+    (_job, _prompt, one), (_job, again, two) = asked
+    # The same question to the same model, about the unsure account only, without a word of
+    # the first answer, from the posts already read.
+    assert {**one, "job": None, "workdir": None} == {**two, "job": None, "workdir": None}
+    assert "utmaclub" in again and "rocsaut" not in again
+    assert "No caption names the school" not in again
+    assert reads == ["utmaclub", "rocsaut"]
+    assert ("1", PROFILE, last) in world and ("1", status) in world
+    assert ("2", "approved") in world
+
+
+def test_one_unsure_answer_never_turns_an_account_down(world, monkeypatch):
+    settled = _answer("rocsaut", "reject")
+    for failure in (ClaudeCodeError("gave no answer"), ClaudeLimited("usage limit"), []):
+        world.clear()
+        asked, run_agent = _sonnet_answers([_answer("utmaclub", "review"), settled], failure)
+        monkeypatch.setattr(module, "run_agent", run_agent)
+
+        assert module.score_pending() == {"scored": 1}
+        assert len(asked) == 2
+        # Left without a score, it is scored by the next run; the settled one is kept.
+        assert world == [("1", PROFILE, None), ("2", PROFILE, settled), ("2", "rejected")]
+
+
+def test_an_unsure_answer_about_another_schools_account_is_final(world, monkeypatch):
+    looked_up = []
+    monkeypatch.setattr(
+        module.candidates,
+        "followed_elsewhere",
+        lambda school_id, handles: looked_up.append((school_id, handles)) or {"rocsaut"},
+    )
+    asked, run_agent = _sonnet_answers(
+        [_answer("utmaclub", "review"), _answer("rocsaut", "review")],
+        [_answer("utmaclub", "approve")],
+    )
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    assert module.score_pending() == {"scored": 2}
+    assert looked_up == [(2, ["utmaclub", "rocsaut"])]
+    assert "utmaclub" in asked[1][1] and "rocsaut" not in asked[1][1]
+    assert ("1", "approved") in world and ("2", "rejected") in world
+
+
+@pytest.mark.parametrize("read", ["failed", "no_posts"])
+def test_an_unsure_answer_without_posts_to_judge_is_final(world, monkeypatch, read):
+    asked, run_agent = _sonnet_answers(
+        [_answer("utmaclub", "review"), _answer("rocsaut", "review")]
+    )
+    monkeypatch.setattr(module, "run_agent", run_agent)
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: {"read": read, "posts": []})
+
+    assert module.score_pending() == {"scored": 2}
+    assert len(asked) == 1
+    assert ("1", "rejected") in world and ("2", "rejected") in world
+
+
+def test_an_unsure_answer_about_a_listed_club_that_posts_needs_no_second_question(
+    world, monkeypatch
+):
+    listed = {"school": "utsg", "school_id": 2, "source": "directory", "found_via": ["SOP"]}
+    monkeypatch.setattr(
+        module.candidates, "unscored", lambda limit: [{"id": "1", "handle": "utmaclub", **listed}]
+    )
+    asked, run_agent = _sonnet_answers([_answer("utmaclub", "review")])
+    monkeypatch.setattr(module, "run_agent", run_agent)
+    recent = {**PROFILE["posts"][0], **_posted(3)["posts"][0]}
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: {**PROFILE, "posts": [recent]})
+
+    assert module.score_pending() == {"scored": 1}
+    assert len(asked) == 1 and ("1", "approved") in world
+
+
+@pytest.mark.parametrize("answers", [1, 3])
+def test_the_control_file_sets_how_many_unsure_answers_turn_an_account_down(
+    world, monkeypatch, answers
+):
+    monkeypatch.setattr(
+        module, "CONTROL", module.CONTROL.model_copy(update={"unsure_answers_to_reject": answers})
+    )
+    asked, run_agent = _sonnet_answers(*[[_answer("utmaclub", "review")]] * answers)
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    assert module.score_pending() == {"scored": 1}
+    assert len(asked) == answers and ("1", "rejected") in world
+
+
 def test_an_hour_that_used_its_allowance_scores_nothing(world, monkeypatch):
     limits = []
     allowance = module.CONTROL.scores_per_hour
@@ -180,8 +305,8 @@ def _posted(days_ago):
     ("verdict", "profile", "handle", "expected"),
     [
         ("approve", _posted(400), "anything", "approved"),
-        # An account the scorer is unsure of is rejected, however recently it posted, and
-        # scored again later; naming the school is no proof (uoyfencing names York).
+        # An account the scorer stays unsure of is rejected, however recently it posted;
+        # naming the school is no proof (uoyfencing names York).
         ("review", _posted(3), "anything", "rejected"),
         ("review", _posted(200), "anything", "rejected"),
         ("reject", _posted(5), "anything", "rejected"),

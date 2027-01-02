@@ -344,6 +344,20 @@ def scored_since(moment: datetime) -> int:
     return response.count or 0
 
 
+def followed_elsewhere(school_id: int, handles: list[str]) -> set[str]:
+    """Which of these accounts another school already follows, or is about to."""
+    response = (
+        get_sb()
+        .table(INSTAGRAM_FOLLOW_CANDIDATES)
+        .select("handle")
+        .in_("handle", handles)
+        .neq("school_id", school_id)
+        .in_("status", [FOLLOW_CANDIDATE_APPROVED, FOLLOW_CANDIDATE_FOLLOWED])
+        .execute()
+    )
+    return {row["handle"] for row in response.data or []}
+
+
 def _partners(school: str) -> set[str]:
     """The school's partners' handles (``controlbox/partners.json``)."""
     return {

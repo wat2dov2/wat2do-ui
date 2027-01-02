@@ -16,11 +16,18 @@ review when the school's club directory lists the account or it is one of our ow
 accounts, if it posted within ``listed_club_post_days`` or could not be read (the follow
 itself then shows whether it exists): the list says whose it is where the captions do not
 (2026-12-31: 138 active clubs of UCF, FIU and Kennesaw were left out because no caption
-named the school). Everything else, an account the scorer is unsure of included, is
-rejected. An account is scored once:
-a rejection is never scored again. An account found already followed with no approval
-(a reconcile or import) is scored the same way while it stays followed: approving it
-makes its club, rejecting it unfollows it.
+named the school). Everything else is rejected, and an account is scored once: a
+rejection is never scored again.
+
+An account the scorer is unsure of is asked about again first, as a fresh question
+from the same posts, and only ``unsure_answers_to_reject`` unsure answers turn it down
+(2027-01-01: of 400 accounts rejected on one unsure answer, the same question asked again
+approved 101). One that another school already follows is not asked about again: it is
+almost always that school's club, which clubs of its kind here follow too (asked twice,
+the scorer let a U of T choir in for Western, whose choirs follow it).
+
+An account found already followed with no approval (a reconcile or import) is scored the
+same way while it stays followed: approving it makes its club, rejecting it unfollows it.
 
 Two models score each batch, both from the same message (the school and its accounts as
 JSON) under a system prompt that never changes, so Claude reads the instructions from its
@@ -40,7 +47,7 @@ import random
 import shutil
 import tempfile
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from itertools import groupby
 from typing import Any
@@ -112,6 +119,8 @@ SCORE = _Stage(
     CONTROL.model,
     CONTROL.score_effort,
 )
+# The same question again, under its own name so the run log shows what it costs.
+SCORE_AGAIN = replace(SCORE, job="follow-scorer-again")
 
 
 def score_pending(limit: int = 500) -> dict[str, int]:
@@ -155,13 +164,62 @@ def _score(school: str, batch: list[dict[str, Any]]) -> int:
     scores = {handle: score for handle, score in screened.items() if score["verdict"] != PASS}
     rest = [row for row in batch if row["handle"] not in scores]
     if rest:
-        scores |= _ask(SCORE, _message(school, rest), rest)
+        scores |= _ask_until_sure(school, rest)
     for row in batch:
         score = scores.get(row["handle"])
         candidates.save_profile(row["id"], row["profile"], score)
         if score is not None:
             candidates.auto_decide(row["id"], decision(row, row["profile"], score))
     return sum(row["handle"] in scores for row in batch)
+
+
+def _ask_until_sure(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Sonnet's scores. The accounts it is unsure of are asked about again on their own,
+    from the posts already read, until it answers approve or reject or has been unsure
+    ``unsure_answers_to_reject`` times. One a later question got no answer for has no
+    score, so the next run scores it."""
+    scores = _ask(SCORE, _message(school, batch), batch)
+    for _ in range(1, CONTROL.unsure_answers_to_reject):
+        unsure = _to_ask_again(batch, scores)
+        if not unsure:
+            break
+        for row in unsure:
+            del scores[row["handle"]]
+        try:
+            again = _ask(SCORE_AGAIN, _message(school, unsure), unsure)
+        except ClaudeLimited as exc:
+            # The accounts already settled are kept; the next batch stops the run.
+            log.warning("Unsure accounts wait for the next run: %s", exc)
+            break
+        log.info(
+            "Asked again about %d unsure accounts: %d approved",
+            len(unsure),
+            sum(score["verdict"] == "approve" for score in again.values()),
+        )
+        scores |= again
+    return scores
+
+
+def _to_ask_again(
+    batch: list[dict[str, Any]], scores: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The accounts an unsure answer would turn down, without the ones another school
+    follows and the ones with no post to judge by, where the same question has nothing
+    new to find."""
+    unsure = [
+        row
+        for row in batch
+        if (score := scores.get(row["handle"])) is not None
+        and score["verdict"] == "review"
+        and row["profile"].get("posts")
+        and decision(row, row["profile"], score) == candidates.FOLLOW_CANDIDATE_REJECTED
+    ]
+    if not unsure:
+        return []
+    elsewhere = candidates.followed_elsewhere(
+        unsure[0]["school_id"], [row["handle"] for row in unsure]
+    )
+    return [row for row in unsure if row["handle"] not in elsewhere]
 
 
 def decision(row: dict[str, Any], profile: dict[str, Any], score: dict[str, Any]) -> str:
