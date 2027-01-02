@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "活動聊天室",
+    "ask": "問問這場活動",
+    "read": "看聊天內容",
+    "signIn": "登入",
+    "signInToRead": "登入後就能看訊息和留言",
+    "loadFailed": "聊天室載入失敗。",
+    "earlierFailed": "之前的訊息載入失敗，再試一次。",
+    "failed": "沒有成功，再試一次。",
+    "unread": "新訊息",
+    "newest": "跳到最新訊息",
+    "newMessages": "{{count}} 則新訊息",
+    "questions": {
+      "place": "確切地點在哪裡？",
+      "food": "有吃的嗎？",
+      "price": "要多少錢？",
+      "alone": "有人也是一個人去嗎？",
+      "howWasIt": "活動怎麼樣？",
+      "nextOne": "還會有下一場嗎？"
+    },
+    "empty": {
+      "title": "還沒有人留言",
+      "stays": "你的問題會留在這裡，打開這場活動的人都看得到。",
+      "host": "社團可以在這裡回覆。"
+    },
+    "message": {
+      "you": "你",
+      "host": "主辦",
+      "team": "Wat2Do",
+      "sending": "傳送中",
+      "edited": "已編輯",
+      "more": "更多訊息選項",
+      "react": "回應",
+      "reactWith": "用 {{emoji}} 回應",
+      "reactionCount": "{{emoji}}，{{count}}",
+      "reply": "回覆",
+      "replyGone": "這則訊息已經不在了",
+      "showAll": "顯示全部",
+      "change": "修改",
+      "block": "封鎖 {{name}}",
+      "mute": "禁止 {{name}} 在這裡發言",
+      "unmute": "讓 {{name}} 重新發言",
+      "remove": "移除",
+      "keep": "重新顯示",
+      "reports": "被檢舉 {{count}} 次",
+      "reports_other": "被檢舉 {{count}} 次",
+      "deleted": "訊息已刪除",
+      "deletedByYou": "你刪除了這則訊息",
+      "removed": "已被主辦移除",
+      "held": "檢查中，暫時隱藏",
+      "blocked": "來自你封鎖的人",
+      "reported": "你檢舉了這則訊息"
+    },
+    "compose": {
+      "ask": "問點什麼",
+      "write": "說點什麼",
+      "send": "傳送",
+      "save": "儲存",
+      "editing": "修改你的訊息",
+      "replying": "回覆 {{name}}",
+      "left": "還剩 {{count}} 字"
+    },
+    "problems": {
+      "unreachable": "傳送失敗。",
+      "over": "未傳送：聊天室已關閉。",
+      "muted": "未傳送：主辦已禁止你在這裡發言。",
+      "hosts_only": "未傳送：現在只有主辦可以發言。",
+      "name_needed": "未傳送：要先設定名字。",
+      "links_too_early": "未傳送：新帳號還不能傳連結。",
+      "refused_word": "未傳送：裡面有不允許的字詞。",
+      "same_text_again": "未傳送：你剛剛傳過一樣的內容。"
+    },
+    "status": {
+      "offline": "你目前離線。恢復連線後就會送出。",
+      "lost": "重新連線中…",
+      "slow": "慢速模式：{{count}} 秒後可以再發言",
+      "typingOne": "{{name}} 正在輸入",
+      "typingTwo": "{{first}} 和 {{second}} 正在輸入",
+      "typingMany": "好幾個人正在輸入"
+    },
+    "closed": {
+      "over": "聊天室已關閉，但還是可以看。",
+      "muted": "主辦已禁止你在這裡發言。",
+      "hosts_only": "現在只有主辦可以發言。",
+      "signed_out": "你已登出。",
+      "missing": "這個聊天室已經不存在了。"
+    },
+    "notice": {
+      "cancelled": "這場活動已取消。",
+      "movedTime": "時間改了。原本是：{{time}}。",
+      "movedPlace": "地點改了。原本是：{{place}}。",
+      "ended": "活動已結束。{{date}}前還可以在這裡留言。"
+    },
+    "help": {
+      "title": "現在需要幫忙嗎？",
+      "text": "如果有人有危險，請撥 <emergency>911</emergency>。想找人聊聊，可以<call>打電話</call>或<text>傳簡訊</text>到 9-8-8，全天都可以。"
+    },
+    "name": {
+      "title": "大家在這裡要怎麼叫你？",
+      "label": "你的名字",
+      "note": "每個活動聊天室的人都看得到這個名字，但看不到你的 Email。",
+      "photo": "顯示我的照片",
+      "preview": "別人看到的你",
+      "notAllowed": "這個名字不能用，換一個試試。",
+      "save": "儲存",
+      "saveAndSend": "儲存並傳送",
+      "saved": "已儲存"
+    },
+    "report": {
+      "title": "檢舉這則訊息",
+      "harassment": "攻擊或霸凌別人",
+      "sexual": "色情內容或私密照片",
+      "spam": "垃圾訊息或詐騙",
+      "danger": "可能有人會受傷",
+      "other": "其他",
+      "alsoBlock": "同時封鎖 {{name}}",
+      "thanks": "謝謝，我們會看看。"
+    },
+    "confirm": {
+      "deleteTitle": "要刪除這則訊息嗎？",
+      "deleteText": "所有人都會看不到。",
+      "removeTitle": "要移除這則訊息嗎？",
+      "removeText": "之後沒有人看得到。",
+      "remove": "移除",
+      "blockTitle": "要封鎖 {{name}} 嗎？",
+      "blockText": "在任何活動的聊天室，你都不會再看到對方的訊息。對方不會知道。",
+      "block": "封鎖"
+    },
+    "settings": {
+      "title": "聊天室設定",
+      "you": "你在所有活動聊天室的資料",
+      "host": "主辦專區",
+      "slow": "慢速模式",
+      "slowNote": "每個人兩則訊息之間要等多久。",
+      "slowOff": "已關閉",
+      "seconds": "{{count}} 秒",
+      "hostsOnly": "只有主辦可以發言",
+      "stopped": "被禁言的人",
+      "letWrite": "讓對方發言",
+      "blocked": "你封鎖的人",
+      "unblock": "解除封鎖",
+      "somebody": "某人",
+      "rules": "須知",
+      "readers": "只要登入就能看這個聊天室。",
+      "removal": "主辦可以移除訊息。被檢舉的內容我們會查看。",
+      "keeps": "活動結束 {{count}} 天後，訊息會刪除。",
+      "keeps_other": "活動結束 {{count}} 天後，訊息會刪除。"
+    }
+  }
+}

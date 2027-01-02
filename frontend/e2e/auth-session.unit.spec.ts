@@ -23,7 +23,7 @@ let refreshStatus = 200;
 function openCampus(cookie = "") {
   const storage = new Map<string, string>();
   const window = Object.assign(new EventTarget(), {
-    location: { origin: "https://ubc.wat2do.io" },
+    location: { origin: "https://ubc.wat2do.io", hostname: "ubc.wat2do.io" },
     localStorage: {
       getItem: (key: string) => storage.get(key) ?? null,
       setItem: (key: string, value: string) => void storage.set(key, value),
@@ -125,3 +125,18 @@ for (const status of [429, 503]) {
     expect(loadUserEmail()).toBe(EMAIL);
   });
 }
+
+test("a token that ran out while the API restarts is an outage, not the end of the sign-in", async () => {
+  const { requestDirectly, isApiError }: typeof import("../src/shared/services/apiClient") = require("../src/shared/services/apiClient");
+  openCampus(SIGNED_IN);
+  cacheSession("email");
+  const answer = globalThis.fetch;
+  globalThis.fetch = async (input, init) => String(input).endsWith("/event-chats/1") ? Response.json({ detail: "Expired" }, { status: 401 }) : answer(input, init);
+  const statusOf = () => requestDirectly("/event-chats/1").then(() => null, (error: unknown) => (isApiError(error) ? error.status : error));
+  refreshStatus = 502;
+  expect(await statusOf()).toBe(503);
+  refreshStatus = 401;
+  expect(await statusOf()).toBe(401);
+  // Only the account's own routes end a sign-in.
+  expect(loadUserEmail()).toBe(EMAIL);
+});

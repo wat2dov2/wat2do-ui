@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Etkinlik sohbeti",
+    "ask": "Etkinlik hakkında sor",
+    "read": "Sohbeti oku",
+    "signIn": "Giriş yap",
+    "signInToRead": "Okumak ve yazmak için giriş yap",
+    "loadFailed": "Sohbet yüklenemedi.",
+    "earlierFailed": "Önceki mesajlar yüklenemedi. Tekrar dene.",
+    "failed": "Olmadı. Tekrar dene.",
+    "unread": "Yeni",
+    "newest": "En yeni mesaja git",
+    "newMessages": "{{count}} yeni",
+    "questions": {
+      "place": "Tam olarak nerede?",
+      "food": "Yiyecek var mı?",
+      "price": "Ücreti ne kadar?",
+      "alone": "Tek başına giden var mı?",
+      "howWasIt": "Nasıldı?",
+      "nextOne": "Bir sonraki olacak mı?"
+    },
+    "empty": {
+      "title": "Henüz kimse yazmadı",
+      "stays": "Sorun, bu etkinliği açan herkes için burada kalır.",
+      "host": "Kulüp buradan cevap verebilir."
+    },
+    "message": {
+      "you": "Sen",
+      "host": "Düzenleyen",
+      "team": "Wat2Do",
+      "sending": "Gönderiliyor",
+      "edited": "Düzenlendi",
+      "more": "Bu mesaj için diğer seçenekler",
+      "react": "Tepki ver",
+      "reactWith": "{{emoji}} ile tepki ver",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Yanıtla",
+      "replyGone": "Bu mesaj artık yok",
+      "showAll": "Tümünü göster",
+      "change": "Düzenle",
+      "block": "Engelle: {{name}}",
+      "mute": "Burada yazmasını engelle: {{name}}",
+      "unmute": "Tekrar yazmasına izin ver: {{name}}",
+      "remove": "Kaldır",
+      "keep": "Tekrar göster",
+      "reports": "{{count}} kez bildirildi",
+      "reports_one": "{{count}} kez bildirildi",
+      "reports_other": "{{count}} kez bildirildi",
+      "deleted": "Mesaj silindi",
+      "deletedByYou": "Bu mesajı sildin",
+      "removed": "Düzenleyen tarafından kaldırıldı",
+      "held": "İncelerken gizli",
+      "blocked": "Engellediğin birinden",
+      "reported": "Bu mesajı bildirdin"
+    },
+    "compose": {
+      "ask": "Bir şey sor",
+      "write": "Bir şeyler yaz",
+      "send": "Gönder",
+      "save": "Kaydet",
+      "editing": "Mesajını düzenle",
+      "replying": "Yanıtlanan: {{name}}",
+      "left": "{{count}} karakter kaldı"
+    },
+    "problems": {
+      "unreachable": "Gönderilemedi.",
+      "over": "Gönderilmedi: bu sohbet kapalı.",
+      "muted": "Gönderilmedi: düzenleyen burada yazmanı engelledi.",
+      "hosts_only": "Gönderilmedi: şu an burada yalnızca düzenleyenler yazabiliyor.",
+      "name_needed": "Gönderilmedi: önce bir ad belirlemen gerekiyor.",
+      "links_too_early": "Gönderilmedi: yeni hesaplar henüz bağlantı gönderemiyor.",
+      "refused_word": "Gönderilmedi: izin vermediğimiz bir kelime içeriyor.",
+      "same_text_again": "Gönderilmedi: az önce aynı şeyi yazdın."
+    },
+    "status": {
+      "offline": "Çevrimdışısın. Yazdıkların bağlantı gelince gönderilir.",
+      "lost": "Yeniden bağlanılıyor...",
+      "slow": "Yavaş mod: {{count}} sn sonra tekrar yazabilirsin",
+      "typingOne": "{{name}} yazıyor",
+      "typingTwo": "{{first}} ve {{second}} yazıyor",
+      "typingMany": "Birkaç kişi yazıyor"
+    },
+    "closed": {
+      "over": "Bu sohbet kapalı. Yine de okuyabilirsin.",
+      "muted": "Düzenleyen burada yazmanı engelledi.",
+      "hosts_only": "Şu an burada yalnızca düzenleyenler yazabiliyor.",
+      "signed_out": "Çıkış yaptın.",
+      "missing": "Bu sohbet artık yok."
+    },
+    "notice": {
+      "cancelled": "Bu etkinlik iptal edildi.",
+      "movedTime": "Yeni saat. Eskisi: {{time}}.",
+      "movedPlace": "Yeni yer. Eskisi: {{place}}.",
+      "ended": "Bu etkinlik bitti. Buraya şu tarihe kadar yazabilirsin: {{date}}."
+    },
+    "help": {
+      "title": "Hemen yardıma mı ihtiyacın var?",
+      "text": "Biri tehlikedeyse <emergency>911</emergency>'i ara. Biriyle konuşmak için gece gündüz 9-8-8'i <call>arayabilir</call> ya da <text>mesaj atabilirsin</text>."
+    },
+    "name": {
+      "title": "Burada sana ne diye seslenilsin?",
+      "label": "Adın",
+      "note": "Diğerleri bunu her etkinlik sohbetinde görür. Mail adresini asla görmez.",
+      "photo": "Fotoğrafımı göster",
+      "preview": "Başkaları seni böyle görüyor",
+      "notAllowed": "Bu ada izin verilmiyor. Başka bir ad dene.",
+      "save": "Kaydet",
+      "saveAndSend": "Kaydet ve gönder",
+      "saved": "Kaydedildi"
+    },
+    "report": {
+      "title": "Bu mesajı bildir",
+      "harassment": "Birine saldırıyor ya da zorbalık yapıyor",
+      "sexual": "Cinsel içerik ya da özel bir fotoğraf",
+      "spam": "Spam ya da dolandırıcılık",
+      "danger": "Biri zarar görebilir",
+      "other": "Başka bir şey",
+      "alsoBlock": "Ayrıca engelle: {{name}}",
+      "thanks": "Teşekkürler. İnceleyeceğiz."
+    },
+    "confirm": {
+      "deleteTitle": "Bu mesaj silinsin mi?",
+      "deleteText": "Herkes için silinir.",
+      "removeTitle": "Bu mesaj kaldırılsın mı?",
+      "removeText": "Artık kimse göremeyecek.",
+      "remove": "Kaldır",
+      "blockTitle": "{{name}} engellensin mi?",
+      "blockText": "Hiçbir etkinlik sohbetinde yazdıklarını görmezsin. Bu ona bildirilmez.",
+      "block": "Engelle"
+    },
+    "settings": {
+      "title": "Sohbet ayarları",
+      "you": "Tüm etkinlik sohbetlerinde sen",
+      "host": "Düzenleyenler için",
+      "slow": "Yavaş mod",
+      "slowNote": "Herkesin iki mesaj arasında beklediği süre.",
+      "slowOff": "Kapalı",
+      "seconds": "{{count}} sn",
+      "hostsOnly": "Yalnızca düzenleyenler yazabilsin",
+      "stopped": "Burada yazamayanlar",
+      "letWrite": "Yazmasına izin ver",
+      "blocked": "Engellediklerin",
+      "unblock": "Engeli kaldır",
+      "somebody": "Biri",
+      "rules": "Bilmende fayda var",
+      "readers": "Giriş yapan herkes bu sohbeti okuyabilir.",
+      "removal": "Düzenleyenler mesajları kaldırabilir. Bildirilenleri biz inceliyoruz.",
+      "keeps": "Mesajlar, etkinlik bittikten {{count}} gün sonra silinir.",
+      "keeps_one": "Mesajlar, etkinlik bittikten {{count}} gün sonra silinir.",
+      "keeps_other": "Mesajlar, etkinlik bittikten {{count}} gün sonra silinir."
+    }
+  }
+}

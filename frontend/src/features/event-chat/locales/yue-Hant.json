@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "活動聊天室",
+    "ask": "問下呢個活動",
+    "read": "睇聊天室",
+    "signIn": "登入",
+    "signInToRead": "登入就可以睇同留言",
+    "loadFailed": "聊天室載入唔到。",
+    "earlierFailed": "之前嘅訊息載入唔到，請再試一次。",
+    "failed": "唔得喎，請再試一次。",
+    "unread": "新訊息",
+    "newest": "跳去最新訊息",
+    "newMessages": "{{count}} 個新訊息",
+    "questions": {
+      "place": "實際喺邊度？",
+      "food": "有冇嘢食？",
+      "price": "幾多錢？",
+      "alone": "有冇人都係自己一個去？",
+      "howWasIt": "個活動點呀？",
+      "nextOne": "仲有冇下一次？"
+    },
+    "empty": {
+      "title": "仲未有人留言",
+      "stays": "你條問題會留喺度，打開呢個活動嘅人都睇到。",
+      "host": "學會可以喺度回覆。"
+    },
+    "message": {
+      "you": "你",
+      "host": "主辦",
+      "team": "Wat2Do",
+      "sending": "傳送緊",
+      "edited": "已編輯",
+      "more": "呢個訊息嘅更多選項",
+      "react": "回應",
+      "reactWith": "用 {{emoji}} 回應",
+      "reactionCount": "{{emoji}}，{{count}}",
+      "reply": "回覆",
+      "replyGone": "呢個訊息已經唔喺度",
+      "showAll": "顯示全部",
+      "change": "修改",
+      "block": "封鎖 {{name}}",
+      "mute": "唔畀 {{name}} 喺度留言",
+      "unmute": "畀返 {{name}} 留言",
+      "remove": "移除",
+      "keep": "重新顯示",
+      "reports": "被舉報咗 {{count}} 次",
+      "reports_other": "被舉報咗 {{count}} 次",
+      "deleted": "訊息已刪除",
+      "deletedByYou": "你刪除咗呢個訊息",
+      "removed": "主辦移除咗",
+      "held": "檢查緊，暫時隱藏",
+      "blocked": "嚟自你封鎖咗嘅人",
+      "reported": "你舉報咗呢個訊息"
+    },
+    "compose": {
+      "ask": "問啲嘢",
+      "write": "寫啲嘢",
+      "send": "傳送",
+      "save": "儲存",
+      "editing": "修改你嘅訊息",
+      "replying": "回覆 {{name}}",
+      "left": "仲有 {{count}} 字"
+    },
+    "problems": {
+      "unreachable": "傳送唔到。",
+      "over": "冇傳到：聊天室已經關閉。",
+      "muted": "冇傳到：主辦唔畀你喺度留言。",
+      "hosts_only": "冇傳到：而家淨係主辦可以喺度留言。",
+      "name_needed": "冇傳到：你要先有個名。",
+      "links_too_early": "冇傳到：新帳戶暫時唔可以傳連結。",
+      "refused_word": "冇傳到：入面有唔畀用嘅字。",
+      "same_text_again": "冇傳到：你啱啱寫過一樣嘅嘢。"
+    },
+    "status": {
+      "offline": "你而家離線。一有返網就會傳出去。",
+      "lost": "重新連接緊...",
+      "slow": "慢速模式：{{count}} 秒後可以再留言",
+      "typingOne": "{{name}} 輸入緊",
+      "typingTwo": "{{first}} 同 {{second}} 輸入緊",
+      "typingMany": "有幾個人輸入緊"
+    },
+    "closed": {
+      "over": "聊天室已經關閉，你仲可以睇。",
+      "muted": "主辦唔畀你喺度留言。",
+      "hosts_only": "而家淨係主辦可以喺度留言。",
+      "signed_out": "你已經登出咗。",
+      "missing": "呢個聊天室已經唔喺度。"
+    },
+    "notice": {
+      "cancelled": "呢個活動取消咗。",
+      "movedTime": "改咗時間。之前係：{{time}}。",
+      "movedPlace": "改咗地點。之前係：{{place}}。",
+      "ended": "呢個活動完咗。{{date}}之前仲可以喺度留言。"
+    },
+    "help": {
+      "title": "而家需要幫手？",
+      "text": "如果有人有危險，請打 <emergency>911</emergency>。想搵人傾下，可以<call>打電話</call>或者<text>傳短訊</text>去 9-8-8，日夜都得。"
+    },
+    "name": {
+      "title": "大家喺度點稱呼你好？",
+      "label": "你個名",
+      "note": "所有活動聊天室嘅人都會睇到呢個名，但永遠睇唔到你嘅電郵。",
+      "photo": "顯示我張相",
+      "preview": "人哋睇到嘅你",
+      "notAllowed": "呢個名唔用得，試下第二個。",
+      "save": "儲存",
+      "saveAndSend": "儲存並傳送",
+      "saved": "已儲存"
+    },
+    "report": {
+      "title": "舉報呢個訊息",
+      "harassment": "攻擊或者欺凌人",
+      "sexual": "色情內容或者私密相",
+      "spam": "垃圾訊息或者呃人",
+      "danger": "可能有人會受傷",
+      "other": "其他",
+      "alsoBlock": "順便封鎖 {{name}}",
+      "thanks": "唔該晒，我哋會睇下。"
+    },
+    "confirm": {
+      "deleteTitle": "刪除呢個訊息？",
+      "deleteText": "所有人都會睇唔到。",
+      "removeTitle": "移除呢個訊息？",
+      "removeText": "之後冇人會睇到。",
+      "remove": "移除",
+      "blockTitle": "封鎖 {{name}}？",
+      "blockText": "喺任何活動嘅聊天室，你都唔會再見到對方寫嘅嘢。對方唔會知。",
+      "block": "封鎖"
+    },
+    "settings": {
+      "title": "聊天室設定",
+      "you": "你喺所有活動聊天室嘅資料",
+      "host": "主辦專用",
+      "slow": "慢速模式",
+      "slowNote": "每個人兩個訊息之間要等幾耐。",
+      "slowOff": "關閉",
+      "seconds": "{{count}} 秒",
+      "hostsOnly": "淨係主辦可以留言",
+      "stopped": "唔可以喺度留言嘅人",
+      "letWrite": "畀佢留言",
+      "blocked": "你封鎖咗嘅人",
+      "unblock": "解除封鎖",
+      "somebody": "某人",
+      "rules": "要知嘅嘢",
+      "readers": "登入咗嘅人都可以睇呢個聊天室。",
+      "removal": "主辦可以移除訊息。有人舉報嘅嘢我哋會睇。",
+      "keeps": "活動完咗 {{count}} 日後，訊息會刪除。",
+      "keeps_other": "活動完咗 {{count}} 日後，訊息會刪除。"
+    }
+  }
+}

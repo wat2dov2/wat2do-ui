@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Gumzo la tukio",
+    "ask": "Uliza kuhusu tukio hili",
+    "read": "Soma gumzo",
+    "signIn": "Ingia",
+    "signInToRead": "Ingia ili usome na uandike",
+    "loadFailed": "Gumzo halikupakia.",
+    "earlierFailed": "Ujumbe wa awali haukupakia. Jaribu tena.",
+    "failed": "Imeshindikana. Jaribu tena.",
+    "unread": "Mpya",
+    "newest": "Nenda kwenye ujumbe mpya zaidi",
+    "newMessages": "{{count}} mpya",
+    "questions": {
+      "place": "Ni wapi hasa?",
+      "food": "Kuna chakula?",
+      "price": "Ni bei gani?",
+      "alone": "Kuna anayeenda peke yake?",
+      "howWasIt": "Ilikuwaje?",
+      "nextOne": "Kutakuwa na lingine?"
+    },
+    "empty": {
+      "title": "Bado hakuna aliyeandika",
+      "stays": "Swali lako linabaki hapa kwa kila anayefungua tukio hili.",
+      "host": "Klabu inaweza kujibu hapa."
+    },
+    "message": {
+      "you": "Wewe",
+      "host": "Mwandaaji",
+      "team": "Wat2Do",
+      "sending": "Inatuma",
+      "edited": "Umehaririwa",
+      "more": "Zaidi kuhusu ujumbe huu",
+      "react": "Itikia",
+      "reactWith": "Itikia kwa {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Jibu",
+      "replyGone": "Ujumbe huu haupo tena",
+      "showAll": "Onyesha yote",
+      "change": "Hariri",
+      "block": "Zuia {{name}}",
+      "mute": "Mzuie {{name}} kuandika hapa",
+      "unmute": "Mruhusu {{name}} aandike tena",
+      "remove": "Ondoa",
+      "keep": "Uonyeshe tena",
+      "reports": "Umeripotiwa mara {{count}}",
+      "reports_one": "Umeripotiwa mara {{count}}",
+      "reports_other": "Umeripotiwa mara {{count}}",
+      "deleted": "Ujumbe umefutwa",
+      "deletedByYou": "Ulifuta ujumbe huu",
+      "removed": "Umeondolewa na mwandaaji",
+      "held": "Umefichwa tunapoukagua",
+      "blocked": "Kutoka kwa mtu uliyemzuia",
+      "reported": "Uliripoti ujumbe huu"
+    },
+    "compose": {
+      "ask": "Uliza kitu",
+      "write": "Andika kitu",
+      "send": "Tuma",
+      "save": "Hifadhi",
+      "editing": "Hariri ujumbe wako",
+      "replying": "Mjibu {{name}}",
+      "left": "Zimebaki {{count}}"
+    },
+    "problems": {
+      "unreachable": "Haukutumwa.",
+      "over": "Haukutumwa: gumzo hili limefungwa.",
+      "muted": "Haukutumwa: mwandaaji amekuzuia kuandika hapa.",
+      "hosts_only": "Haukutumwa: sasa ni waandaaji pekee wanaoweza kuandika hapa.",
+      "name_needed": "Haukutumwa: unahitaji jina kwanza.",
+      "links_too_early": "Haukutumwa: akaunti mpya bado haziwezi kutuma viungo.",
+      "refused_word": "Haukutumwa: una neno tusiloruhusu.",
+      "same_text_again": "Haukutumwa: umetoka kuandika kitu hicho hicho."
+    },
+    "status": {
+      "offline": "Uko nje ya mtandao. Unachoandika kitatumwa ukirudi mtandaoni.",
+      "lost": "Inaunganisha tena...",
+      "slow": "Hali ya polepole: unaweza kuandika tena baada ya sekunde {{count}}",
+      "typingOne": "{{name}} anaandika",
+      "typingTwo": "{{first}} na {{second}} wanaandika",
+      "typingMany": "Watu kadhaa wanaandika"
+    },
+    "closed": {
+      "over": "Gumzo hili limefungwa. Bado unaweza kulisoma.",
+      "muted": "Mwandaaji amekuzuia kuandika hapa.",
+      "hosts_only": "Sasa ni waandaaji pekee wanaoweza kuandika hapa.",
+      "signed_out": "Umeondoka kwenye akaunti.",
+      "missing": "Gumzo hili halipo tena."
+    },
+    "notice": {
+      "cancelled": "Tukio hili limeghairiwa.",
+      "movedTime": "Saa mpya. Ya awali ilikuwa {{time}}.",
+      "movedPlace": "Mahali mapya. Ya awali yalikuwa {{place}}.",
+      "ended": "Tukio hili limekwisha. Unaweza kuandika hapa hadi {{date}}."
+    },
+    "help": {
+      "title": "Unahitaji msaada sasa hivi?",
+      "text": "Ikiwa mtu yuko hatarini, piga <emergency>911</emergency>. Ili kuzungumza na mtu, <call>piga simu</call> au <text>tuma SMS</text> kwa 9-8-8, mchana au usiku."
+    },
+    "name": {
+      "title": "Watu wakuite nani hapa?",
+      "label": "Jina lako",
+      "note": "Wengine wanaona hili katika kila gumzo la tukio. Hawaoni kamwe barua pepe yako.",
+      "photo": "Onyesha picha yangu",
+      "preview": "Jinsi wengine wanavyokuona",
+      "notAllowed": "Jina hili haliruhusiwi. Jaribu lingine.",
+      "save": "Hifadhi",
+      "saveAndSend": "Hifadhi na utume",
+      "saved": "Imehifadhiwa"
+    },
+    "report": {
+      "title": "Ripoti ujumbe huu",
+      "harassment": "Unamshambulia au kumdhulumu mtu",
+      "sexual": "Ni wa kingono, au picha ya faragha",
+      "spam": "Ni taka au utapeli",
+      "danger": "Mtu anaweza kuumia",
+      "other": "Jambo lingine",
+      "alsoBlock": "Mzuie {{name}} pia",
+      "thanks": "Asante. Tutauangalia."
+    },
+    "confirm": {
+      "deleteTitle": "Ufute ujumbe huu?",
+      "deleteText": "Utafutika kwa kila mtu.",
+      "removeTitle": "Uondoe ujumbe huu?",
+      "removeText": "Hakuna atakayeuona tena.",
+      "remove": "Ondoa",
+      "blockTitle": "Umzuie {{name}}?",
+      "blockText": "Hutaona anachoandika, katika gumzo la tukio lolote. Hataarifiwi.",
+      "block": "Zuia"
+    },
+    "settings": {
+      "title": "Mipangilio ya gumzo",
+      "you": "Wewe katika kila gumzo la tukio",
+      "host": "Kwa waandaaji",
+      "slow": "Hali ya polepole",
+      "slowNote": "Muda ambao kila mtu husubiri kati ya ujumbe mmoja na mwingine.",
+      "slowOff": "Imezimwa",
+      "seconds": "Sekunde {{count}}",
+      "hostsOnly": "Waandaaji pekee ndio wanaandika",
+      "stopped": "Hawawezi kuandika hapa",
+      "letWrite": "Waruhusu waandike",
+      "blocked": "Uliowazuia",
+      "unblock": "Acha kuzuia",
+      "somebody": "Mtu",
+      "rules": "Vyema kujua",
+      "readers": "Yeyote aliyeingia anaweza kusoma gumzo hili.",
+      "removal": "Waandaaji wanaweza kuondoa ujumbe. Tunakagua unaoripotiwa.",
+      "keeps": "Ujumbe hufutwa siku {{count}} baada ya tukio kwisha.",
+      "keeps_one": "Ujumbe hufutwa siku {{count}} baada ya tukio kwisha.",
+      "keeps_other": "Ujumbe hufutwa siku {{count}} baada ya tukio kwisha."
+    }
+  }
+}

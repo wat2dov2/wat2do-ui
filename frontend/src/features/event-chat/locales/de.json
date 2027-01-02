@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Chat zur Veranstaltung",
+    "ask": "Fragen zur Veranstaltung?",
+    "read": "Chat lesen",
+    "signIn": "Anmelden",
+    "signInToRead": "Melde dich an, um zu lesen und zu schreiben",
+    "loadFailed": "Der Chat konnte nicht geladen werden.",
+    "earlierFailed": "Ältere Nachrichten konnten nicht geladen werden. Versuch es noch einmal.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "unread": "Neu",
+    "newest": "Zur neuesten Nachricht",
+    "newMessages": "{{count}} neu",
+    "questions": {
+      "place": "Wo genau ist es?",
+      "food": "Gibt es Essen?",
+      "price": "Was kostet es?",
+      "alone": "Geht noch jemand allein hin?",
+      "howWasIt": "Wie war's?",
+      "nextOne": "Gibt es ein nächstes Mal?"
+    },
+    "empty": {
+      "title": "Noch hat niemand geschrieben",
+      "stays": "Deine Frage bleibt hier für alle, die diese Veranstaltung öffnen.",
+      "host": "Der Club kann hier antworten."
+    },
+    "message": {
+      "you": "Du",
+      "host": "Veranstalter",
+      "team": "Wat2Do",
+      "sending": "Wird gesendet",
+      "edited": "Bearbeitet",
+      "more": "Mehr zu dieser Nachricht",
+      "react": "Reagieren",
+      "reactWith": "Mit {{emoji}} reagieren",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Antworten",
+      "replyGone": "Diese Nachricht gibt es nicht mehr",
+      "showAll": "Alle anzeigen",
+      "change": "Ändern",
+      "block": "{{name}} blockieren",
+      "mute": "{{name}} hier nicht mehr schreiben lassen",
+      "unmute": "{{name}} wieder schreiben lassen",
+      "remove": "Entfernen",
+      "keep": "Wieder anzeigen",
+      "reports": "{{count}}-mal gemeldet",
+      "reports_one": "{{count}}-mal gemeldet",
+      "reports_other": "{{count}}-mal gemeldet",
+      "deleted": "Nachricht gelöscht",
+      "deletedByYou": "Du hast diese Nachricht gelöscht",
+      "removed": "Von einem Veranstalter entfernt",
+      "held": "Ausgeblendet, während wir sie prüfen",
+      "blocked": "Von jemandem, den du blockiert hast",
+      "reported": "Du hast diese Nachricht gemeldet"
+    },
+    "compose": {
+      "ask": "Frag etwas",
+      "write": "Schreib etwas",
+      "send": "Senden",
+      "save": "Speichern",
+      "editing": "Nachricht ändern",
+      "replying": "Antwort an {{name}}",
+      "left": "Noch {{count}}"
+    },
+    "problems": {
+      "unreachable": "Nicht gesendet.",
+      "over": "Nicht gesendet: Dieser Chat ist geschlossen.",
+      "muted": "Nicht gesendet: Ein Veranstalter hat dich hier fürs Schreiben gesperrt.",
+      "hosts_only": "Nicht gesendet: Gerade können hier nur Veranstalter schreiben.",
+      "name_needed": "Nicht gesendet: Du brauchst zuerst einen Namen.",
+      "links_too_early": "Nicht gesendet: Neue Konten können noch keine Links senden.",
+      "refused_word": "Nicht gesendet: Sie enthält ein Wort, das nicht erlaubt ist.",
+      "same_text_again": "Nicht gesendet: Du hast gerade dasselbe geschrieben."
+    },
+    "status": {
+      "offline": "Du bist offline. Was du schreibst, wird gesendet, sobald du wieder online bist.",
+      "lost": "Verbindung wird wiederhergestellt...",
+      "slow": "Langsamer Modus: Du kannst in {{count}} s wieder schreiben",
+      "typingOne": "{{name}} schreibt...",
+      "typingTwo": "{{first}} und {{second}} schreiben...",
+      "typingMany": "Mehrere Leute schreiben..."
+    },
+    "closed": {
+      "over": "Dieser Chat ist geschlossen. Du kannst ihn noch lesen.",
+      "muted": "Ein Veranstalter hat dich hier fürs Schreiben gesperrt.",
+      "hosts_only": "Gerade können hier nur Veranstalter schreiben.",
+      "signed_out": "Du bist abgemeldet.",
+      "missing": "Diesen Chat gibt es nicht mehr."
+    },
+    "notice": {
+      "cancelled": "Diese Veranstaltung ist abgesagt.",
+      "movedTime": "Neue Zeit. Vorher: {{time}}.",
+      "movedPlace": "Neuer Ort. Vorher: {{place}}.",
+      "ended": "Diese Veranstaltung ist vorbei. Du kannst hier noch bis {{date}} schreiben."
+    },
+    "help": {
+      "title": "Brauchst du jetzt Hilfe?",
+      "text": "Wenn jemand in Gefahr ist, ruf <emergency>911</emergency> an. Wenn du mit jemandem reden möchtest, <call>ruf an</call> oder <text>schreib eine SMS</text> an 9-8-8, Tag und Nacht."
+    },
+    "name": {
+      "title": "Wie sollen die anderen dich hier nennen?",
+      "label": "Dein Name",
+      "note": "Andere sehen ihn in jedem Veranstaltungschat. Deine E-Mail sehen sie nie.",
+      "photo": "Mein Foto zeigen",
+      "preview": "So sehen dich andere",
+      "notAllowed": "Dieser Name ist nicht erlaubt. Probier einen anderen.",
+      "save": "Speichern",
+      "saveAndSend": "Speichern und senden",
+      "saved": "Gespeichert"
+    },
+    "report": {
+      "title": "Nachricht melden",
+      "harassment": "Angriff oder Mobbing",
+      "sexual": "Sexueller Inhalt oder ein privates Bild",
+      "spam": "Spam oder Betrug",
+      "danger": "Jemand könnte verletzt werden",
+      "other": "Etwas anderes",
+      "alsoBlock": "{{name}} auch blockieren",
+      "thanks": "Danke. Wir sehen es uns an."
+    },
+    "confirm": {
+      "deleteTitle": "Diese Nachricht löschen?",
+      "deleteText": "Sie wird für alle gelöscht.",
+      "removeTitle": "Diese Nachricht entfernen?",
+      "removeText": "Niemand wird sie mehr sehen.",
+      "remove": "Entfernen",
+      "blockTitle": "{{name}} blockieren?",
+      "blockText": "Du siehst dann in keinem Veranstaltungschat mehr, was diese Person schreibt. Sie erfährt nichts davon.",
+      "block": "Blockieren"
+    },
+    "settings": {
+      "title": "Chat-Einstellungen",
+      "you": "Du in jedem Veranstaltungschat",
+      "host": "Für Veranstalter",
+      "slow": "Langsamer Modus",
+      "slowNote": "Wie lange alle zwischen zwei Nachrichten warten.",
+      "slowOff": "Aus",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Nur Veranstalter können schreiben",
+      "stopped": "Dürfen hier nicht schreiben",
+      "letWrite": "Schreiben erlauben",
+      "blocked": "Von dir blockiert",
+      "unblock": "Blockierung aufheben",
+      "somebody": "Jemand",
+      "rules": "Gut zu wissen",
+      "readers": "Alle, die angemeldet sind, können diesen Chat lesen.",
+      "removal": "Veranstalter können Nachrichten entfernen. Gemeldetes sehen wir uns an.",
+      "keeps": "Nachrichten werden {{count}} Tag nach Ende der Veranstaltung gelöscht.",
+      "keeps_one": "Nachrichten werden {{count}} Tag nach Ende der Veranstaltung gelöscht.",
+      "keeps_other": "Nachrichten werden {{count}} Tage nach Ende der Veranstaltung gelöscht."
+    }
+  }
+}

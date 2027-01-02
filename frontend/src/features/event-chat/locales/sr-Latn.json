@@ -1,0 +1,155 @@
+{
+  "eventChat": {
+    "title": "Čet događaja",
+    "ask": "Pitaj o ovom događaju",
+    "read": "Pročitaj čet",
+    "signIn": "Uloguj se",
+    "signInToRead": "Uloguj se da čitaš i pišeš",
+    "loadFailed": "Čet nije učitan.",
+    "earlierFailed": "Ranije poruke nisu učitane. Probaj ponovo.",
+    "failed": "Nije uspelo. Probaj ponovo.",
+    "unread": "Novo",
+    "newest": "Idi na najnoviju poruku",
+    "newMessages": "Novo: {{count}}",
+    "questions": {
+      "place": "Gde je tačno?",
+      "food": "Ima li hrane?",
+      "price": "Koliko košta?",
+      "alone": "Ide li još neko bez društva?",
+      "howWasIt": "Kako je bilo?",
+      "nextOne": "Hoće li biti još jedan?"
+    },
+    "empty": {
+      "title": "Još niko nije pisao",
+      "stays": "Tvoje pitanje ostaje ovde za sve koji otvore ovaj događaj.",
+      "host": "Klub može da odgovori ovde."
+    },
+    "message": {
+      "you": "Ti",
+      "host": "Organizator",
+      "team": "Wat2Do",
+      "sending": "Šalje se",
+      "edited": "Izmenjeno",
+      "more": "Još opcija za poruku",
+      "react": "Reaguj",
+      "reactWith": "Reaguj sa {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Odgovori",
+      "replyGone": "Ove poruke više nema",
+      "showAll": "Prikaži sve",
+      "change": "Izmeni",
+      "block": "Blokiraj: {{name}}",
+      "mute": "Zabrani pisanje ovde: {{name}}",
+      "unmute": "Ponovo dozvoli pisanje: {{name}}",
+      "remove": "Ukloni",
+      "keep": "Prikaži ponovo",
+      "reports": "Prijavljeno {{count}} puta",
+      "reports_one": "Prijavljeno {{count}} put",
+      "reports_few": "Prijavljeno {{count}} puta",
+      "reports_other": "Prijavljeno {{count}} puta",
+      "deleted": "Poruka je obrisana",
+      "deletedByYou": "Obrisano s tvoje strane",
+      "removed": "Uklonio organizator",
+      "held": "Skriveno dok proveravamo",
+      "blocked": "Od nekoga koga blokiraš",
+      "reported": "Poruka je prijavljena s tvoje strane"
+    },
+    "compose": {
+      "ask": "Pitaj nešto",
+      "write": "Napiši nešto",
+      "send": "Pošalji",
+      "save": "Sačuvaj",
+      "editing": "Izmeni poruku",
+      "replying": "Odgovor za: {{name}}",
+      "left": "Preostalo: {{count}}"
+    },
+    "problems": {
+      "unreachable": "Nije poslato.",
+      "over": "Nije poslato: ovaj čet je zatvoren.",
+      "muted": "Nije poslato: organizator ti je zabranio da pišeš ovde.",
+      "hosts_only": "Nije poslato: trenutno ovde pišu samo organizatori.",
+      "name_needed": "Nije poslato: prvo ti treba ime.",
+      "links_too_early": "Nije poslato: novi nalozi još ne mogu da šalju linkove.",
+      "refused_word": "Nije poslato: sadrži reč koja nije dozvoljena.",
+      "same_text_again": "Nije poslato: istu poruku već imaš od malopre."
+    },
+    "status": {
+      "offline": "Nisi na mreži. Ono što napišeš biće poslato kad se vratiš.",
+      "lost": "Ponovno povezivanje...",
+      "slow": "Spori režim: ponovo možeš da pišeš za {{count}} s",
+      "typingOne": "{{name}} piše",
+      "typingTwo": "{{first}} i {{second}} pišu",
+      "typingMany": "Nekoliko ljudi piše"
+    },
+    "closed": {
+      "over": "Ovaj čet je zatvoren. I dalje možeš da ga čitaš.",
+      "muted": "Organizator ti je zabranio da pišeš ovde.",
+      "hosts_only": "Trenutno ovde pišu samo organizatori.",
+      "signed_out": "Više nisi na nalogu.",
+      "missing": "Ovog četa više nema."
+    },
+    "notice": {
+      "cancelled": "Ovaj događaj je otkazan.",
+      "movedTime": "Novo vreme. Ranije: {{time}}.",
+      "movedPlace": "Novo mesto. Ranije: {{place}}.",
+      "ended": "Ovaj događaj je završen. Ovde možeš da pišeš do {{date}}."
+    },
+    "help": {
+      "title": "Treba ti pomoć odmah?",
+      "text": "Ako je neko u opasnosti, pozovi <emergency>911</emergency>. Za razgovor sa nekim, <call>pozovi</call> ili <text>pošalji poruku</text> na 9-8-8, danju ili noću."
+    },
+    "name": {
+      "title": "Kako da te zovu ovde?",
+      "label": "Tvoje ime",
+      "note": "Drugi ga vide u četu svakog događaja. Tvoj mejl nikad ne vide.",
+      "photo": "Prikaži moju fotografiju",
+      "preview": "Kako te drugi vide",
+      "notAllowed": "Ovo ime nije dozvoljeno. Probaj neko drugo.",
+      "save": "Sačuvaj",
+      "saveAndSend": "Sačuvaj i pošalji",
+      "saved": "Sačuvano"
+    },
+    "report": {
+      "title": "Prijavi ovu poruku",
+      "harassment": "Napada ili maltretira nekoga",
+      "sexual": "Seksualni sadržaj ili privatna slika",
+      "spam": "Spam ili prevara",
+      "danger": "Neko bi mogao da se povredi",
+      "other": "Nešto drugo",
+      "alsoBlock": "Blokiraj i: {{name}}",
+      "thanks": "Hvala. Pogledaćemo."
+    },
+    "confirm": {
+      "deleteTitle": "Obrisati ovu poruku?",
+      "deleteText": "Nestaje za sve.",
+      "removeTitle": "Ukloniti ovu poruku?",
+      "removeText": "Više je niko neće videti.",
+      "remove": "Ukloni",
+      "blockTitle": "Blokirati: {{name}}?",
+      "blockText": "Nećeš videti poruke ove osobe ni u jednom četu događaja. Neće dobiti obaveštenje o tome.",
+      "block": "Blokiraj"
+    },
+    "settings": {
+      "title": "Podešavanja četa",
+      "you": "Ti u četu svakog događaja",
+      "host": "Za organizatore",
+      "slow": "Spori režim",
+      "slowNote": "Koliko svako čeka između dve poruke.",
+      "slowOff": "Isključeno",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Pišu samo organizatori",
+      "stopped": "Ne mogu da pišu ovde",
+      "letWrite": "Dozvoli pisanje",
+      "blocked": "Tvoji blokirani",
+      "unblock": "Odblokiraj",
+      "somebody": "Neko",
+      "rules": "Dobro je znati",
+      "readers": "Svako ko je ulogovan može da čita ovaj čet.",
+      "removal": "Organizatori mogu da uklanjaju poruke. Ono što je prijavljeno pregledamo mi.",
+      "keeps": "Poruke se brišu {{count}} dana posle kraja događaja.",
+      "keeps_one": "Poruke se brišu {{count}} dan posle kraja događaja.",
+      "keeps_few": "Poruke se brišu {{count}} dana posle kraja događaja.",
+      "keeps_other": "Poruke se brišu {{count}} dana posle kraja događaja."
+    }
+  }
+}

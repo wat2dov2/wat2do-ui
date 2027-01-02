@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "Chat acara",
+    "ask": "Tanya soal acara ini",
+    "read": "Baca chat",
+    "signIn": "Masuk",
+    "signInToRead": "Masuk untuk baca dan menulis",
+    "loadFailed": "Chat gagal dimuat.",
+    "earlierFailed": "Pesan sebelumnya gagal dimuat. Coba lagi.",
+    "failed": "Gagal. Coba lagi.",
+    "unread": "Baru",
+    "newest": "Ke pesan terbaru",
+    "newMessages": "{{count}} baru",
+    "questions": {
+      "place": "Tepatnya di mana, ya?",
+      "food": "Ada makanan nggak?",
+      "price": "Bayarnya berapa?",
+      "alone": "Ada yang datang sendirian?",
+      "howWasIt": "Gimana acaranya?",
+      "nextOne": "Bakal ada lagi nggak?"
+    },
+    "empty": {
+      "title": "Belum ada yang menulis",
+      "stays": "Pertanyaanmu tetap ada di sini untuk semua yang membuka acara ini.",
+      "host": "Klub bisa menjawab di sini."
+    },
+    "message": {
+      "you": "Kamu",
+      "host": "Penyelenggara",
+      "team": "Wat2Do",
+      "sending": "Mengirim",
+      "edited": "Diedit",
+      "more": "Opsi lain untuk pesan ini",
+      "react": "Beri reaksi",
+      "reactWith": "Beri reaksi {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Balas",
+      "replyGone": "Pesan ini sudah tidak ada",
+      "showAll": "Lihat semua",
+      "change": "Edit",
+      "block": "Blokir {{name}}",
+      "mute": "Larang {{name}} menulis di sini",
+      "unmute": "Izinkan {{name}} menulis lagi",
+      "remove": "Hapus",
+      "keep": "Tampilkan lagi",
+      "reports": "Dilaporkan {{count}} kali",
+      "reports_other": "Dilaporkan {{count}} kali",
+      "deleted": "Pesan dihapus",
+      "deletedByYou": "Kamu menghapus pesan ini",
+      "removed": "Dihapus oleh penyelenggara",
+      "held": "Disembunyikan selagi kami periksa",
+      "blocked": "Dari orang yang kamu blokir",
+      "reported": "Kamu sudah melaporkan pesan ini"
+    },
+    "compose": {
+      "ask": "Tanya sesuatu",
+      "write": "Tulis sesuatu",
+      "send": "Kirim",
+      "save": "Simpan",
+      "editing": "Edit pesanmu",
+      "replying": "Balas {{name}}",
+      "left": "Sisa {{count}}"
+    },
+    "problems": {
+      "unreachable": "Gagal terkirim.",
+      "over": "Tidak terkirim: chat ini sudah ditutup.",
+      "muted": "Tidak terkirim: penyelenggara melarangmu menulis di sini.",
+      "hosts_only": "Tidak terkirim: sekarang cuma penyelenggara yang bisa menulis di sini.",
+      "name_needed": "Tidak terkirim: isi nama dulu.",
+      "links_too_early": "Tidak terkirim: akun baru belum bisa kirim tautan.",
+      "refused_word": "Tidak terkirim: ada kata yang tidak diizinkan.",
+      "same_text_again": "Tidak terkirim: kamu baru saja menulis hal yang sama."
+    },
+    "status": {
+      "offline": "Kamu sedang offline. Tulisanmu akan terkirim begitu tersambung lagi.",
+      "lost": "Menyambungkan lagi...",
+      "slow": "Mode lambat: kamu bisa menulis lagi dalam {{count}} dtk",
+      "typingOne": "{{name}} sedang mengetik",
+      "typingTwo": "{{first}} dan {{second}} sedang mengetik",
+      "typingMany": "Beberapa orang sedang mengetik"
+    },
+    "closed": {
+      "over": "Chat ini sudah ditutup. Kamu masih bisa membacanya.",
+      "muted": "Penyelenggara melarangmu menulis di sini.",
+      "hosts_only": "Sekarang cuma penyelenggara yang bisa menulis di sini.",
+      "signed_out": "Kamu sudah keluar.",
+      "missing": "Chat ini sudah tidak ada."
+    },
+    "notice": {
+      "cancelled": "Acara ini dibatalkan.",
+      "movedTime": "Waktu baru. Sebelumnya {{time}}.",
+      "movedPlace": "Tempat baru. Sebelumnya {{place}}.",
+      "ended": "Acara ini sudah selesai. Kamu bisa menulis di sini sampai {{date}}."
+    },
+    "help": {
+      "title": "Butuh bantuan sekarang?",
+      "text": "Kalau ada yang dalam bahaya, hubungi <emergency>911</emergency>. Kalau ingin bicara dengan seseorang, <call>telepon</call> atau <text>SMS</text> 9-8-8, kapan saja."
+    },
+    "name": {
+      "title": "Mau dipanggil apa di sini?",
+      "label": "Namamu",
+      "note": "Orang lain melihat ini di semua chat acara. Mereka tidak pernah melihat emailmu.",
+      "photo": "Tampilkan fotoku",
+      "preview": "Tampilanmu di mata orang lain",
+      "notAllowed": "Nama ini tidak diizinkan. Coba yang lain.",
+      "save": "Simpan",
+      "saveAndSend": "Simpan dan kirim",
+      "saved": "Tersimpan"
+    },
+    "report": {
+      "title": "Laporkan pesan ini",
+      "harassment": "Menyerang atau merundung seseorang",
+      "sexual": "Berbau seksual, atau foto pribadi",
+      "spam": "Spam atau penipuan",
+      "danger": "Bisa ada yang terluka",
+      "other": "Lainnya",
+      "alsoBlock": "Blokir {{name}} juga",
+      "thanks": "Makasih. Akan kami periksa."
+    },
+    "confirm": {
+      "deleteTitle": "Hapus pesan ini?",
+      "deleteText": "Pesan akan hilang untuk semua orang.",
+      "removeTitle": "Hapus pesan ini?",
+      "removeText": "Tidak akan ada yang bisa melihatnya lagi.",
+      "remove": "Hapus",
+      "blockTitle": "Blokir {{name}}?",
+      "blockText": "Kamu tidak akan melihat tulisannya di chat acara mana pun. Orangnya tidak diberi tahu.",
+      "block": "Blokir"
+    },
+    "settings": {
+      "title": "Pengaturan chat",
+      "you": "Kamu di semua chat acara",
+      "host": "Untuk penyelenggara",
+      "slow": "Mode lambat",
+      "slowNote": "Jeda yang harus ditunggu semua orang di antara dua pesan.",
+      "slowOff": "Mati",
+      "seconds": "{{count}} dtk",
+      "hostsOnly": "Hanya penyelenggara yang bisa menulis",
+      "stopped": "Tidak bisa menulis di sini",
+      "letWrite": "Izinkan menulis",
+      "blocked": "Kamu blokir",
+      "unblock": "Buka blokir",
+      "somebody": "Seseorang",
+      "rules": "Perlu diketahui",
+      "readers": "Siapa pun yang sudah masuk bisa membaca chat ini.",
+      "removal": "Penyelenggara bisa menghapus pesan. Yang dilaporkan akan kami periksa.",
+      "keeps": "Pesan dihapus {{count}} hari setelah acara selesai.",
+      "keeps_other": "Pesan dihapus {{count}} hari setelah acara selesai."
+    }
+  }
+}

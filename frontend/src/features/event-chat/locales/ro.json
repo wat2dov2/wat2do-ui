@@ -1,0 +1,155 @@
+{
+  "eventChat": {
+    "title": "Chatul evenimentului",
+    "ask": "Întreabă despre eveniment",
+    "read": "Citește chatul",
+    "signIn": "Intră în cont",
+    "signInToRead": "Intră în cont ca să citești și să scrii",
+    "loadFailed": "Chatul nu s-a încărcat.",
+    "earlierFailed": "Mesajele mai vechi nu s-au încărcat. Încearcă din nou.",
+    "failed": "N-a mers. Încearcă din nou.",
+    "unread": "Noi",
+    "newest": "Mergi la cel mai nou mesaj",
+    "newMessages": "Noi: {{count}}",
+    "questions": {
+      "place": "Unde e mai exact?",
+      "food": "E mâncare?",
+      "price": "Cât costă?",
+      "alone": "Mai merge cineva singur?",
+      "howWasIt": "Cum a fost?",
+      "nextOne": "Mai urmează unul?"
+    },
+    "empty": {
+      "title": "N-a scris nimeni încă",
+      "stays": "Întrebarea ta rămâne aici pentru toți cei care deschid evenimentul.",
+      "host": "Clubul poate răspunde aici."
+    },
+    "message": {
+      "you": "Tu",
+      "host": "Organizator",
+      "team": "Wat2Do",
+      "sending": "Se trimite",
+      "edited": "Editat",
+      "more": "Mai multe pentru acest mesaj",
+      "react": "Reacționează",
+      "reactWith": "Reacționează cu {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Răspunde",
+      "replyGone": "Mesajul nu mai există",
+      "showAll": "Arată tot",
+      "change": "Modifică",
+      "block": "Blochează {{name}}",
+      "mute": "Nu mai lăsa {{name}} să scrie aici",
+      "unmute": "Lasă {{name}} să scrie din nou",
+      "remove": "Scoate",
+      "keep": "Arată din nou",
+      "reports": "Raportat {{count}} dată",
+      "reports_one": "Raportat {{count}} dată",
+      "reports_few": "Raportat de {{count}} ori",
+      "reports_other": "Raportat de {{count}} de ori",
+      "deleted": "Mesaj șters",
+      "deletedByYou": "Ai șters acest mesaj",
+      "removed": "Scos de un organizator",
+      "held": "Ascuns cât îl verificăm",
+      "blocked": "De la cineva pe care ai blocat",
+      "reported": "Ai raportat acest mesaj"
+    },
+    "compose": {
+      "ask": "Întreabă ceva",
+      "write": "Scrie ceva",
+      "send": "Trimite",
+      "save": "Salvează",
+      "editing": "Modifică mesajul",
+      "replying": "Răspuns pentru {{name}}",
+      "left": "Rămase: {{count}}"
+    },
+    "problems": {
+      "unreachable": "Netrimis.",
+      "over": "Netrimis: chatul e închis.",
+      "muted": "Netrimis: un organizator nu te mai lasă să scrii aici.",
+      "hosts_only": "Netrimis: acum doar organizatorii pot scrie aici.",
+      "name_needed": "Netrimis: mai întâi ai nevoie de un nume.",
+      "links_too_early": "Netrimis: conturile noi nu pot trimite linkuri încă.",
+      "refused_word": "Netrimis: conține un cuvânt nepermis.",
+      "same_text_again": "Netrimis: tocmai ai scris același lucru."
+    },
+    "status": {
+      "offline": "Ești offline. Ce scrii se trimite când revii online.",
+      "lost": "Se reconectează…",
+      "slow": "Mod lent: poți scrie din nou în {{count}} s",
+      "typingOne": "{{name}} scrie…",
+      "typingTwo": "{{first}} și {{second}} scriu…",
+      "typingMany": "Mai multe persoane scriu…"
+    },
+    "closed": {
+      "over": "Chatul e închis. Îl poți citi în continuare.",
+      "muted": "Un organizator nu te mai lasă să scrii aici.",
+      "hosts_only": "Acum doar organizatorii pot scrie aici.",
+      "signed_out": "Nu mai ești în cont.",
+      "missing": "Chatul nu mai există."
+    },
+    "notice": {
+      "cancelled": "Evenimentul este anulat.",
+      "movedTime": "Oră nouă. Înainte era: {{time}}.",
+      "movedPlace": "Loc nou. Înainte era: {{place}}.",
+      "ended": "Evenimentul s-a încheiat. Poți scrie aici până pe {{date}}."
+    },
+    "help": {
+      "title": "Ai nevoie de ajutor acum?",
+      "text": "Dacă cineva e în pericol, sună la <emergency>911</emergency>. Ca să vorbești cu cineva, <call>sună</call> sau <text>trimite SMS</text> la 9-8-8, zi și noapte."
+    },
+    "name": {
+      "title": "Cum să ți se spună aici?",
+      "label": "Numele tău",
+      "note": "Ceilalți îl văd în chatul fiecărui eveniment. E-mailul tău nu îl văd niciodată.",
+      "photo": "Arată poza mea",
+      "preview": "Cum te văd ceilalți",
+      "notAllowed": "Numele acesta nu e permis. Încearcă altul.",
+      "save": "Salvează",
+      "saveAndSend": "Salvează și trimite",
+      "saved": "Salvat"
+    },
+    "report": {
+      "title": "Raportează mesajul",
+      "harassment": "Atacă sau hărțuiește pe cineva",
+      "sexual": "E sexual sau o poză intimă",
+      "spam": "E spam sau înșelătorie",
+      "danger": "Cineva ar putea păți ceva",
+      "other": "Altceva",
+      "alsoBlock": "Blochează și {{name}}",
+      "thanks": "Mulțumim. Ne vom uita."
+    },
+    "confirm": {
+      "deleteTitle": "Ștergi mesajul?",
+      "deleteText": "Dispare pentru toată lumea.",
+      "removeTitle": "Scoți mesajul?",
+      "removeText": "Nu îl va mai vedea nimeni.",
+      "remove": "Scoate",
+      "blockTitle": "Blochezi {{name}}?",
+      "blockText": "Nu vei mai vedea ce scrie această persoană, în chatul niciunui eveniment. Nu primește nicio notificare.",
+      "block": "Blochează"
+    },
+    "settings": {
+      "title": "Setările chatului",
+      "you": "Tu în chatul fiecărui eveniment",
+      "host": "Pentru organizatori",
+      "slow": "Mod lent",
+      "slowNote": "Cât așteaptă fiecare între două mesaje.",
+      "slowOff": "Dezactivat",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Doar organizatorii pot scrie",
+      "stopped": "Nu pot scrie aici",
+      "letWrite": "Lasă să scrie",
+      "blocked": "Blocați de tine",
+      "unblock": "Deblochează",
+      "somebody": "Cineva",
+      "rules": "Bine de știut",
+      "readers": "Oricine e conectat poate citi chatul.",
+      "removal": "Organizatorii pot scoate mesaje. Verificăm ce este raportat.",
+      "keeps": "Mesajele se șterg la {{count}} zi după eveniment.",
+      "keeps_one": "Mesajele se șterg la {{count}} zi după eveniment.",
+      "keeps_few": "Mesajele se șterg la {{count}} zile după eveniment.",
+      "keeps_other": "Mesajele se șterg la {{count}} de zile după eveniment."
+    }
+  }
+}

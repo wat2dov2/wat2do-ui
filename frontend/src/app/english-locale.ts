@@ -14,6 +14,7 @@ import en12 from "@/features/tickets/locales/en.json";
 import en13 from "@/features/profile/locales/en.json";
 import en14 from "@/features/notifications/locales/en.json";
 import en15 from "@/features/premium/locales/en.json";
+import en16 from "@/features/event-chat/locales/en.json";
 
 /**
  * Register English before anything renders.
@@ -31,7 +32,7 @@ import en15 from "@/features/premium/locales/en.json";
  */
 const ENGLISH_TRANSLATIONS: Record<string, unknown> = Object.assign(
   {},
-  en0, en1, en2, en3, en4, en5, en7, en8, en9, en10, en11, en12, en13, en14, en15,
+  en0, en1, en2, en3, en4, en5, en7, en8, en9, en10, en11, en12, en13, en14, en15, en16,
 );
 
 i18n.addResourceBundle("en", "translation", ENGLISH_TRANSLATIONS);

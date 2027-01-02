@@ -679,6 +679,14 @@ test flakiness.
 If you see one, even if it is not caused by what you are working on right now,
 still get it fixed.
 
+### The event chats' screen
+
+The screen is `frontend/src/features/event-chat`: a card on the event (`EventChatSection`), which keeps one height whatever it holds and never shows an empty room, and the chat itself in a panel over the page (`EventChatPanel`, the dialog's `side` variant).
+`useEventChatShown` decides in the browser whether there is anything at all: everybody else's page loads no code of it and sends no request.
+`lib/chatSession.ts` is the connection and everything that waits to be sent, without React; a message leaves `outgoing` only once the server has it, and what is left of it lives in the tab's own storage until then.
+Whatever can change what a page shows goes through that session, and a change of how it connects, retries or catches up needs its test in `event-chat-session.unit.spec.ts`, against a server that breaks (`e2e/event-chat-server.ts`).
+`event-chat.spec.ts` takes a picture of every state in both themes on a phone and a laptop: look at them after every change to the screen.
+
 ### Never spin up browsers or long-running servers
 
 Browser instances eat RAM on this machine, so agents never launch one.
