@@ -1,6 +1,6 @@
 import { test, type NextFixture } from "next/experimental/testmode/playwright.js";
-import { expect, type Locator, type Page } from "@playwright/test";
-import { EXECUTIVE, type Visitor } from "./campus-fixture";
+import { expect, type BrowserContext, type Locator, type Page } from "@playwright/test";
+import { EVENTS, EXECUTIVE, type Visitor } from "./campus-fixture";
 import { EVENT, EVENT_PAGE, LOOKS, box, bubble, card, install, panel, send, words } from "./event-chat-fixture";
 import { ChatServer, Refusal } from "./event-chat-server";
 import { Take, glide, hold, showTouches, tap, type } from "../film/recorder";
@@ -9,6 +9,7 @@ import { Take, glide, hold, showTouches, tap, type } from "../film/recorder";
 
 // A page is filmed in the pixels its browser was started with, whatever a test makes it believe.
 test.use({ launchOptions: { args: ["--force-device-scale-factor=2"] }, timezoneId: "America/Toronto" });
+EVENTS.forEach((event, index) => { event.club = `Test Club ${index + 1}`; });
 Object.assign(EVENT, {
   title: "Board Games Night", club: "Test Club", location: "SLC 2105",
   description: "Bring a friend, or come alone and we find you a table.\nNo experience needed.",
@@ -36,7 +37,20 @@ async function put(page: Page, next: NextFixture, address: string, { as = "ana",
 }
 
 const servers: ChatServer[] = [];
-test.afterEach(async () => { await Promise.all(servers.splice(0).map((server) => server.close())); });
+const phones: BrowserContext[] = [];
+test.afterEach(async () => {
+  await Promise.all(servers.splice(0).map((server) => server.close()));
+  await Promise.all(phones.splice(0).map((phone) => phone.close()));
+});
+
+/** A phone with a sign-in of its own, on the same test's answers. */
+async function anotherPhone(page: Page, next: NextFixture): Promise<Page> {
+  const phone = await page.context().browser()!.newContext({ ...LOOKS[0]!.device, deviceScaleFactor: 2, timezoneId: "America/Toronto" });
+  phones.push(phone);
+  const { testId, worker } = next as unknown as { testId: string; worker: { proxyPort: number } };
+  await phone.route("**", (route) => route.continue({ headers: { ...route.request().headers(), "Next-Test-Proxy-Port": String(worker.proxyPort), "Next-Test-Data": testId } }));
+  return phone.newPage();
+}
 test.beforeEach(() => test.setTimeout(90_000));
 
 function people(room?: ConstructorParameters<typeof ChatServer>[0]): ChatServer {
@@ -65,7 +79,7 @@ const seen = (server: ChatServer, ...who: string[]) => who.forEach((id) => { ser
 /** Two phones on the event, each of its own person. */
 async function two(page: Page, next: NextFixture, server: ChatServer, right: string, open: readonly ("left" | "right")[] = ["left", "right"]) {
   const address = await server.open();
-  const other = await page.context().newPage();
+  const other = await anotherPhone(page, next);
   for (const [each, as, side] of [[page, "ana", "left"], [other, right, "right"]] as const) {
     await put(each, next, address, { as });
     await showTouches(each);
