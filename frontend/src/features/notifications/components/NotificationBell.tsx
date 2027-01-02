@@ -32,6 +32,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/shared/ui/item";
 import { Popover, PopoverBody, PopoverContent, PopoverHeader, PopoverTrigger } from "@/shared/ui/popover";
+import { formatCalendarDay } from "@/shared/utils/date";
 import { formatRelativeTime } from "@/shared/utils/relativeTime";
 
 const KIND_ICONS: Record<ApiNotificationKind, LucideIcon> = {
@@ -62,7 +63,10 @@ function notificationCopy(t: TFunction, locale: string, { kind, details }: ApiNo
   if (kind === "event_reminder") {
     return {
       title: t("notifications.kinds.event_reminder.title", { name }),
-      text: t("notifications.kinds.event_reminder.text", { duration: reminderLeadTime(locale) }),
+      // A day without an hour is named alone, in words that stay true however late they are read.
+      text: details.starts_on
+        ? formatCalendarDay(details.starts_on, locale, { year: undefined })
+        : t("notifications.kinds.event_reminder.text", { duration: reminderLeadTime(locale) }),
     };
   }
   if (kind === "tickets") {

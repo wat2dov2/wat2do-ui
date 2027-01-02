@@ -1,4 +1,4 @@
-import { getPrimaryOccurrence, toLocalDateTimeInput, type Occurrence } from "@/shared/utils/date";
+import { getPrimaryOccurrence, hasStatedHour, toLocalDateTimeInput, type Occurrence } from "@/shared/utils/date";
 import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 const DAY_MS = 86_400_000;
@@ -19,11 +19,6 @@ export interface EventShareWhen {
 /** Intl sets ranges with en dashes and thin spaces; the site writes "10:00 AM-3:00 PM". */
 function plainRange(range: string): string {
   return range.replace(/[\u2009\u202f\u00a0]/g, " ").replace(/\s*[\u2013\u2014]\s*/g, "-");
-}
-
-/** An event with no start time is stored at local midnight, and one with no end time ends at a day's end. */
-function statedTime(instant: Date, timeZone: string): boolean {
-  return !["00:00", "23:59"].includes(toLocalDateTimeInput(instant, timeZone).slice(11, 16));
 }
 
 /** A date as its language writes it: French makes the first of a month an ordinal, which Intl does not. */
@@ -63,12 +58,12 @@ export function describeEventWhen(
   const weekday = format({ weekday: "short" });
   // A picture says "10 AM" or "9 h", and minutes only when there are some.
   const onTheHour = toLocalDateTimeInput(start, timeZone).endsWith(":00");
-  const startTime = statedTime(start, timeZone) ? [(onTheHour ? plainRange(format({ hour: "numeric" }).format(start)) : time(start)).replace(/^0(?=\d)/, "")] : [];
+  const startTime = hasStatedHour(start, timeZone) ? [(onTheHour ? plainRange(format({ hour: "numeric" }).format(start)) : time(start)).replace(/^0(?=\d)/, "")] : [];
 
   if (overDays) {
     const ends = [start, lastMoment];
     const instants = [start, end!];
-    const withTime = (label: string, index: number) => statedTime(instants[index], timeZone) ? `${label} ${time(instants[index])}` : label;
+    const withTime = (label: string, index: number) => hasStatedHour(instants[index], timeZone) ? `${label} ${time(instants[index])}` : label;
     const inOneMonth = dayKey(start).slice(0, 7) === dayKey(lastMoment).slice(0, 7);
     return {
       day: inOneMonth ? ends.map(dayNumber).join("-") : dayNumber(start),
@@ -82,7 +77,7 @@ export function describeEventWhen(
   }
 
   const sameDayEnd = end && dayKey(lastMoment) === dayKey(start);
-  const times = !statedTime(start, timeZone) && (!end || !statedTime(end, timeZone)) ? null
+  const times = !hasStatedHour(start, timeZone) && (!end || !hasStatedHour(end, timeZone)) ? null
     : !end ? time(start)
       // Intl prints both dates of a range that crosses midnight, so its two times are written apart.
       : sameDayEnd ? plainRange(clock.formatRange(start, end)) : `${time(start)}-${time(end)}`;

@@ -91,6 +91,15 @@ test("dates carry their school's own UTC offset, half hours and daylight time in
   expect(events(event({ school: "berkeley", occurrences: summer }), berkeley)![0].startDate).toBe("2027-07-01T08:00:00-07:00");
 });
 
+test("a day without an hour is marked up as a day", () => {
+  const dates = (dtend_utc: string | null) => {
+    const [marked] = events(event({ occurrences: [{ id: "a", dtstart_utc: "2026-12-27T05:00:00Z", dtend_utc }] }))!;
+    return [marked.startDate, marked.endDate];
+  };
+  expect(dates(null)).toEqual(["2026-12-27", undefined]);
+  expect(dates("2026-12-30T05:00:00Z")).toEqual(["2026-12-27", "2026-12-29"]);
+});
+
 test("a place with no street address of its own is put at its campus only when it is on campus", () => {
   const campus = campusAddress("uwaterloo")!;
   const atCampus = (listing: Event) => (events(listing)?.[0]?.location as { address: Record<string, string> } | undefined)?.address;

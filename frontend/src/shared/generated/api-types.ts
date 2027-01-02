@@ -4870,6 +4870,11 @@ export interface components {
             tickets?: number | null;
             /** @description What a review decided on: `club`, `claim`, `event` or `position`. */
             reviewed?: string | null;
+            /**
+             * Format: date
+             * @description The day an event without an hour starts, which its reminder names.
+             */
+            starts_on?: string | null;
             /** @description Whether that review approved it. */
             approved?: boolean | null;
         };

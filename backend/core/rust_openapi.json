@@ -15713,6 +15713,14 @@
             ],
             "description": "What a review decided on: `club`, `claim`, `event` or `position`."
           },
+          "starts_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day an event without an hour starts, which its reminder names."
+          },
           "approved": {
             "type": [
               "boolean",

@@ -59,6 +59,32 @@ export interface Occurrence {
   dtend_utc?: string | null;
 }
 
+/** Whether an hour was given for an instant: one nobody gave is stored as the first or last minute of its day. */
+export function hasStatedHour(instant: Date | number, timeZone: string): boolean {
+  return !["00:00", "23:59"].includes(toLocalDateTimeInput(instant, timeZone).slice(11));
+}
+
+/**
+ * The first and last day ("2027-01-15") of a date whose hour nobody gave, or null
+ * when its start or its end names one. Whatever shows when an event is names such
+ * a day alone: "12:00 AM" would be an hour nobody gave. The server's twin is
+ * `days_without_hour` (`rust/src/event_days.rs`).
+ */
+export function daysWithoutHour(
+  { dtstart_utc, dtend_utc }: Occurrence,
+  timeZone: string,
+): { first: string; last: string } | null {
+  const startMs = Date.parse(dtstart_utc);
+  if (!Number.isFinite(startMs)) return null;
+  const [first, startsAt] = toLocalDateTimeInput(startMs, timeZone).split("T");
+  if (startsAt !== "00:00") return null;
+  const endMs = Date.parse(dtend_utc ?? "");
+  if (!(endMs > startMs)) return { first, last: first };
+  if (hasStatedHour(endMs, timeZone)) return null;
+  // Midnight ends the day before it.
+  return { first, last: toLocalDateTimeInput(endMs - 1, timeZone).slice(0, 10) };
+}
+
 /**
  * The moment an occurrence stops being visible in the feed.
  *
@@ -176,11 +202,16 @@ export function formatCountdown(startMs: number, nowMs: number, locale: string):
  * Whole minutes until an event's next start, when it is at most the control
  * box's starts-in window away (rounded up, so a start a few seconds away reads
  * one minute). Null while an occurrence is on, once it is over, and for a next
- * start further out: those cards show Live, Past or no countdown.
+ * start further out: those cards show Live, Past or no countdown. A day without
+ * an hour has no start to count down to.
  */
-export function minutesUntilSoonStart(event: { occurrences?: Occurrence[] }, nowMs: number): number | null {
+export function minutesUntilSoonStart(
+  event: { occurrences?: Occurrence[] },
+  timeZone: string,
+  nowMs: number,
+): number | null {
   const primary = getPrimaryOccurrence(event, new Date(nowMs));
-  if (!primary?.dtstart_utc) return null;
+  if (!primary?.dtstart_utc || daysWithoutHour(primary, timeZone)) return null;
   const untilMs = Date.parse(primary.dtstart_utc) - nowMs;
   if (!(untilMs > 0 && untilMs <= controlBox.eventDiscovery.startsInWindowMs)) return null;
   return Math.ceil(untilMs / 60_000);
@@ -310,7 +341,8 @@ export function formatCardDate(
 }
 
 /**
- * Format compact school-local time ranges (e.g., "12:30-3:00 PM").
+ * Format compact school-local time ranges (e.g., "12:30-3:00 PM"). Empty for a
+ * day without an hour, and "Jan 27-Feb 2" for several of them.
  */
 export function formatCardTime(event: {
   occurrences?: Occurrence[];
@@ -322,6 +354,13 @@ export function formatCardTime(event: {
     const end = parsedEnd && parsedEnd.getTime() >= start.getTime() ? parsedEnd : null;
     
     if (!Number.isFinite(start.getTime())) return "";
+    const plainRange = (range: string) => range.replace(/\s*[\u2013\u2014]\s*/g, "-").replace(/[\u2009\u202f]/g, " ");
+    const days = daysWithoutHour(primary, timeZone);
+    if (days) {
+      if (!end || days.first === days.last) return "";
+      const dayFormat = dateTimeFormat(locale, { month: "short", day: "numeric", timeZone });
+      return plainRange(dayFormat.formatRange(start, new Date(end.getTime() - 1)));
+    }
     const crossesOffset = end && formatInTimeZone(start, timeZone, "XXX") !== formatInTimeZone(end, timeZone, "XXX");
     const formatter = dateTimeFormat(locale, {
       hour: "numeric", minute: "2-digit", timeZone, ...(crossesOffset
@@ -334,9 +373,22 @@ export function formatCardTime(event: {
     if (crossesOffset) {
       return `${formatter.format(start)}-${formatter.format(end)}`;
     }
-    return formatter.formatRange(start, end).replace(/\s*[\u2013\u2014]\s*/g, "-").replace(/[\u2009\u202f]/g, " ");
+    return plainRange(formatter.formatRange(start, end));
   }
   return '';
+}
+
+/** An event's date and time in one line ("Monday, May 25, 6:00-7:00 PM"), or its day alone when nobody gave an hour. */
+export function formatCardWhen(
+  event: { occurrences?: Occurrence[] },
+  timeZone: string,
+  locale: string = "en-US",
+  currentDate: Date = new Date(),
+): string {
+  return [
+    formatCardDate(event, timeZone, locale, currentDate),
+    formatCardTime(event, timeZone, locale, currentDate),
+  ].filter(Boolean).join(", ");
 }
 
 export const addCalendarDays = (date: Date, days: number): Date =>
@@ -449,20 +501,14 @@ export function formatEventDateSectionRange(
   return start === end ? start : t("events.dateSections.range", { start, end });
 }
 
-/**
- * Format a single occurrence into a badge label (e.g. "Monday May 25, 6:00 PM - 7:00 PM" or "Today, 6:00 PM - 7:00 PM")
- */
+/** One occurrence of an event as `formatCardWhen` writes it. */
 export function formatOccurrence(
   occurrence: { dtstart_utc: string; dtend_utc?: string | null },
   timeZone: string,
   locale: string = "en-US",
   currentDate: Date = new Date(),
 ): string {
-  const start = new Date(occurrence.dtstart_utc);
-  if (isNaN(start.getTime())) return "";
-
-  const event = { occurrences: [occurrence] };
-  return `${formatCardDate(event, timeZone, locale, currentDate)}, ${formatCardTime(event, timeZone, locale, currentDate)}`;
+  return formatCardWhen({ occurrences: [occurrence] }, timeZone, locale, currentDate);
 }
 
 /** A day of the month as a sentence says it: "15th" in English, "1er" in French, else the number in the language's own digits. */

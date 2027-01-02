@@ -424,6 +424,7 @@ class EventChangeAlertsControl(_ControlModel):
 
 class EventReminderControl(_ControlModel):
     lead_minutes: int = Field(gt=0)
+    day_without_hour_lead_minutes: int = Field(gt=0, lt=24 * 60)
     early_tolerance_minutes: int = Field(ge=0)
     late_tolerance_minutes: int = Field(ge=0)
     provider_attempts: int = Field(gt=0, le=10)

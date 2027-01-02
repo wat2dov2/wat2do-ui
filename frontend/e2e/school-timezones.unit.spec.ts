@@ -3,11 +3,12 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { formatCalendarDay, formatCardDate, formatCardTime, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { daysWithoutHour, formatCalendarDay, formatCardDate, formatCardTime, formatCardWhen, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, formatOccurrence, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
 import type { Event, Position } from "../src/shared/types";
+import { buildGoogleCalendarUrl, generateICS } from "../src/shared/utils/generateICS";
 import { filterEvents } from "../src/features/search/api/searchService";
 import { EMPTY_FILTER_STATE } from "../src/features/search/api/filterService";
 import { formatRelativeTime, formatRelativeTimeCompact } from "../src/shared/utils/relativeTime";
@@ -207,6 +208,47 @@ test("ordinary ranges use compact localized times without redundant zone labels"
   const input = { occurrences: [{ dtstart_utc: "2026-09-21T22:00:00Z", dtend_utc: "2026-09-22T00:00:00Z" }] };
   expect(formatCardTime(input, "America/Toronto")).toBe("6:00-8:00 PM");
   expect(formatCardTime(input, "America/Toronto", "fr")).toBe("18:00-20:00");
+});
+
+test("a day without an hour is named alone, in every language", () => {
+  const now = new Date("2027-01-02T17:00:00Z");
+  const day = (dtstart_utc: string, dtend_utc: string | null = null) => ({ dtstart_utc, dtend_utc });
+  const midnight = "2027-01-15T05:00:00Z";
+  const languages = readdirSync(new URL("../src/features/events/locales/", import.meta.url)).map((file) => file.replace(".json", ""));
+  expect(languages.length).toBeGreaterThanOrEqual(40);
+  // No end, one at the start, at 11:59 PM, or at the midnight that follows: none names an hour.
+  for (const end of [null, midnight, "2027-01-16T04:59:00Z", "2027-01-16T05:00:00Z"]) {
+    const event = { occurrences: [day(midnight, end)] };
+    expect(daysWithoutHour(event.occurrences[0], "America/Toronto")).toEqual({ first: "2027-01-15", last: "2027-01-15" });
+    for (const language of languages) {
+      expect(formatCardTime(event, "America/Toronto", language, now)).toBe("");
+      expect(formatCardWhen(event, "America/Toronto", language, now)).toBe(formatCardDate(event, "America/Toronto", language, now));
+    }
+  }
+  expect(formatOccurrence(day(midnight), "America/Toronto", "en", now)).toBe("Friday, Jan 15");
+  // Several days keep their last one.
+  const trip = { occurrences: [day("2027-01-27T05:00:00Z", "2027-02-03T05:00:00Z")] };
+  expect(formatCardTime(trip, "America/Toronto", "en", now)).toBe("Jan 27-Feb 2");
+  // An hour that was given stays: a party from midnight to 3 AM, a deadline at 11:59 PM, and the
+  // same instant at a school where it is not midnight.
+  expect(formatCardTime({ occurrences: [day(midnight, "2027-01-15T08:00:00Z")] }, "America/Toronto", "en", now)).toBe("12:00-3:00 AM");
+  expect(formatCardTime({ occurrences: [day("2027-01-16T04:59:00Z")] }, "America/Toronto", "en", now)).toBe("11:59 PM");
+  expect(formatCardTime({ occurrences: [day(midnight)] }, "America/Halifax", "en", now)).toBe("1:00 AM");
+});
+
+test("calendar files and Google Calendar hold a day without an hour as a whole day", () => {
+  const event = (dtstart_utc: string, dtend_utc: string | null) =>
+    ({ id: 1, title: "Ski Trip", location: "Tremblant", description: "", occurrences: [{ id: "1", dtstart_utc, dtend_utc }] }) as unknown as Event;
+  const dates = (listing: Event) => [
+    ...generateICS(listing, "America/Toronto").split("\r\n").filter((line) => /^DT(START|END)/.test(line)),
+    new URL(buildGoogleCalendarUrl(listing, "America/Toronto")).searchParams.get("dates"),
+  ];
+  expect(dates(event("2027-01-15T05:00:00Z", null)))
+    .toEqual(["DTSTART;VALUE=DATE:20270115", "DTEND;VALUE=DATE:20270116", "20270115/20270116"]);
+  expect(dates(event("2027-01-30T05:00:00Z", "2027-02-01T04:59:00Z")))
+    .toEqual(["DTSTART;VALUE=DATE:20270130", "DTEND;VALUE=DATE:20270201", "20270130/20270201"]);
+  expect(dates(event("2027-01-15T23:00:00Z", null)))
+    .toEqual(["DTSTART:20270115T230000Z", "20270115T230000Z/20270115T230000Z"]);
 });
 
 test("published slides use the posting account before club or school identity", async () => {

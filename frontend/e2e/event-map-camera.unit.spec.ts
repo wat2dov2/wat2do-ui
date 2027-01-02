@@ -53,7 +53,7 @@ test("map opens on campus, flies back to campus, and keeps its camera through fe
     if (id.endsWith("campusWorlds")) return { hasCampusWorld: () => false };
     if (id.endsWith("utils/event")) return { getEventImageStatus: () => "default" };
     if (id.endsWith("utils/media")) return { posterThumbnailUrl: (src: string) => `${src}#poster-thumbnail`, logoThumbnailUrl: (src: string) => `${src}#logo-thumbnail` };
-    if (id.endsWith("utils/date")) return { formatCardDate: () => "Today", formatCardTime: () => "6 PM", isEventHappeningNow: () => false };
+    if (id.endsWith("utils/date")) return { formatCardWhen: () => "Today, 6 PM", isEventHappeningNow: () => false };
     return primitive;
   };
   runInNewContext(source, { exports, require: stubRequire });

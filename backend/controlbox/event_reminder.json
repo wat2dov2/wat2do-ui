@@ -1,5 +1,6 @@
 {
   "lead_minutes": 60,
+  "day_without_hour_lead_minutes": 360,
   "early_tolerance_minutes": 5,
   "late_tolerance_minutes": 15,
   "provider_attempts": 3

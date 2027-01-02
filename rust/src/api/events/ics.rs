@@ -3,13 +3,14 @@
 //! canonical property order, RFC 5545 TEXT escaping, folding at 75 octets
 //! (never splitting a backslash escape), local times with `TZID` and UTC as `Z`.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Days, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::going::GoingSelection;
 use crate::api::errors::ApiError;
 use crate::db::read_with_retry;
+use crate::event_days::days_without_hour;
 use crate::time_zones::Tz;
 
 /// `_PRODID`.
@@ -100,6 +101,30 @@ fn datetime_line(name: &str, value: &DateTime<Utc>, zone: Option<Tz>) -> String 
     }
 }
 
+/// A date's DTSTART and DTEND lines. One whose hour nobody gave is whole days, which calendars
+/// show as all day; their end is the day after the last.
+fn date_lines(occurrence: &FeedOccurrence, zone: Option<Tz>, out: &mut Vec<String>) {
+    let days = zone.and_then(|zone| {
+        days_without_hour(
+            occurrence.dtstart_utc.with_timezone(&zone),
+            occurrence.dtend_utc.map(|end| end.with_timezone(&zone)),
+        )
+    });
+    if let Some(days) = days {
+        let after = days.last + Days::new(1);
+        out.push(format!(
+            "DTSTART;VALUE=DATE:{}",
+            days.first.format("%Y%m%d")
+        ));
+        out.push(format!("DTEND;VALUE=DATE:{}", after.format("%Y%m%d")));
+        return;
+    }
+    out.push(datetime_line("DTSTART", &occurrence.dtstart_utc, zone));
+    if let Some(end) = &occurrence.dtend_utc {
+        out.push(datetime_line("DTEND", end, zone));
+    }
+}
+
 /// `_event_to_vevents`: one VEVENT per occurrence, in canonical property order.
 fn vevents(event: &FeedEvent, frontend: &str, dtstamp: &DateTime<Utc>, out: &mut Vec<String>) {
     if event.occurrences.is_empty() {
@@ -130,10 +155,7 @@ fn vevents(event: &FeedEvent, frontend: &str, dtstamp: &DateTime<Utc>, out: &mut
     for occurrence in &event.occurrences {
         out.push("BEGIN:VEVENT".to_owned());
         out.push(format!("SUMMARY:{}", escape(&event.title)));
-        out.push(datetime_line("DTSTART", &occurrence.dtstart_utc, zone));
-        if let Some(end) = &occurrence.dtend_utc {
-            out.push(datetime_line("DTEND", end, zone));
-        }
+        date_lines(occurrence, zone, out);
         out.push(format!("DTSTAMP:{}", utc_stamp(dtstamp)));
         out.push(format!(
             "UID:{}",
@@ -354,6 +376,40 @@ mod tests {
                 case["events"]
             );
         }
+    }
+
+    #[test]
+    fn a_day_without_an_hour_is_an_all_day_entry() {
+        let occurrence = |start: &str, end: Option<&str>| FeedOccurrence {
+            id: Uuid::nil(),
+            event_id: 1,
+            dtstart_utc: start.parse().unwrap(),
+            dtend_utc: end.map(|end| end.parse().unwrap()),
+        };
+        let lines = |occurrence: FeedOccurrence| {
+            let mut out = Vec::new();
+            date_lines(
+                &occurrence,
+                Some("America/Vancouver".parse().unwrap()),
+                &mut out,
+            );
+            out
+        };
+        assert_eq!(
+            lines(occurrence("2027-01-15T07:00:00Z", None)),
+            ["DTSTART;VALUE=DATE:20270115", "DTEND;VALUE=DATE:20270116"]
+        );
+        assert_eq!(
+            lines(occurrence(
+                "2027-01-30T07:00:00Z",
+                Some("2027-02-01T06:59:00Z")
+            )),
+            ["DTSTART;VALUE=DATE:20270130", "DTEND;VALUE=DATE:20270201"]
+        );
+        assert_eq!(
+            lines(occurrence("2027-01-16T02:00:00Z", None)),
+            ["DTSTART;TZID=America/Vancouver:20270115T190000"]
+        );
     }
 
     /// Read-only production check: `ICS_PARITY_FILE` holds Python's feed per

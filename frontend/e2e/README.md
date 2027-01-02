@@ -31,6 +31,8 @@ Use Node 22, matching CI.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
   CI runs both in the same job, since only a browser can show either.
+- `day-without-hour.spec.ts` opens the card, the page, the calendar and the bell's reminder of an event whose hour nobody gave, and checks that each names the day alone and that its card is as tall as any other.
+  CI runs it in the same job and keeps a picture of each.
 
 The browser suite uses Next's experimental test mode for server-side API fixtures.
 Run it against an app started with `PLAYWRIGHT_TEST=1`, with the local backend available for the API proxy boundary checks.

@@ -32,6 +32,7 @@ from services.notifications.delivery_log import (
 from services.notifications.email_images import event_hero_image
 from services.notifications.preferences import get_enabled_user_ids
 from services.notifications.rendering import (
+    describe_changes,
     event_change_subject,
     event_url,
     is_cancellation,
@@ -119,6 +120,9 @@ def enqueue_event_change(
     event_summary = event.model_dump(mode="json")
     user_ids = list(dict.fromkeys(str(user_id) for user_id in recipient_ids))
     if not user_ids:
+        return 0
+    # A day without an hour that gains an end at 11:59 PM reads the same as before.
+    if not describe_changes(diff, ZoneInfo(resolve_school_timezone(event.school))):
         return 0
 
     users: list[dict] = []

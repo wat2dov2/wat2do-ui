@@ -10,7 +10,7 @@ use std::fmt;
 use std::sync::LazyLock;
 
 use anyhow::{Result, anyhow};
-use chrono::{DateTime, Duration, NaiveDate, NaiveTime, Timelike, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Timelike, Utc};
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -36,6 +36,7 @@ use crate::api::tickets::model::EventTicketingResponse;
 use crate::api::tickets::ticketing;
 use crate::constants::MAX_LIST_LIMIT;
 use crate::controlbox::EVENT_DISCOVERY;
+use crate::event_days::starts_without_hour;
 use crate::pyjson;
 use crate::schools::School;
 use crate::time_zones::Tz;
@@ -405,9 +406,8 @@ impl Date {
         }
     }
 
-    /// An event whose start time nobody gave is kept at midnight.
     fn has_start_time(&self) -> bool {
-        self.start.time() != NaiveTime::MIN
+        !starts_without_hour(self.start)
     }
 }
 

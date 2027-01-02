@@ -1139,6 +1139,8 @@ pub struct NotificationInbox {
 #[serde(deny_unknown_fields)]
 pub struct EventReminder {
     pub lead_minutes: i64,
+    /// Before the midnight a day without an hour begins: 6 hours is 6 PM the evening before.
+    pub day_without_hour_lead_minutes: i64,
     pub early_tolerance_minutes: i64,
     pub late_tolerance_minutes: i64,
     pub provider_attempts: u32,
@@ -1665,6 +1667,8 @@ mod tests {
         assert!(!EVENT_DISCOVERY.campus_seasons.schools.is_empty());
         assert!(MORNING_EMAIL.local_send_hour <= MORNING_EMAIL.last_local_send_hour);
         assert!(EVENT_REMINDER.lead_minutes > 0);
+        // Its reminder says "tomorrow".
+        assert!((1..24 * 60).contains(&EVENT_REMINDER.day_without_hour_lead_minutes));
         assert!(NOTIFICATION_INBOX.page_size > 0);
         assert!(NOTIFICATION_INBOX.retention_days > 0);
         assert!(!EMAIL_DELIVERY.team_sender.is_empty());
