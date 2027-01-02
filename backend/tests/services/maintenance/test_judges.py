@@ -881,31 +881,48 @@ def test_a_failed_carousel_in_account_waits_moves_to_waiting(tmp_path, monkeypat
     )
     monkeypatch.setattr(readings, "ACCOUNT_WAITS", waits)
     monkeypatch.setattr(readings, "_ready_drafts", lambda context: (["tmu"], ["ubc"]))
+    # Shared in the app and never found on Instagram: no longer a ready draft, so without
+    # this nobody would hear of it. ubc's sitting still has its turn.
+    sat = {"sat": ["uqam", "mcgill"]}
+    monkeypatch.setattr(readings, "_sitting_day", lambda context: sat)
+    claims = {"uqam": {"share_tapped_at": "x"}, "mcgill": {}, "ubc": {"share_tapped_at": "x"}}
+    # Claimed for longer than a sitting takes: sfu's sitting was killed before it wrote down
+    # its claim, so no sitting knows of it; mcgill's could not be handed back.
+    claimed = ["sfu", "mcgill", "uqam", "ubc"]
+    monkeypatch.setattr(readings.hand_post, "prepared", claims.get)
     utsg = {"school": "utsg", "error": "Only photo or video"}
     wlu = {"school": "wlu", "error": "Only photo or video"}
     rows = {
         "batch_statuses": {"failed": 2},
         "batch_failures": [utsg, wlu],
+        "batches_claimed": claimed,
         "music_failed": 0,
         "story_failed": 0,
     }
 
     reading = readings.carousels(rows, readings.Context(CONTROL, {}, NOW))
 
-    assert reading["failures"] == [wlu, {"school": "tmu", "error": None}]
+    assert reading["failures"] == [
+        wlu,
+        {"school": "tmu", "error": None},
+        {"school": "mcgill", "error": readings.STUCK},
+        {"school": "uqam", "error": readings.NEVER_FOUND},
+        {"school": "sfu", "error": readings.STUCK},
+    ]
     assert reading["waiting"] == [{**utsg, "reason": "Tony retries"}]
     assert reading["to_post"] == ["ubc"]
 
 
-def _drafts_read(monkeypatch, tmp_path, at, *, through_api, sat=(), by_hand=False):
-    """What the watchdog reads of tmu, utsg and ubc's ready drafts at ``at``; utsg rests."""
+def _drafts_read(monkeypatch, tmp_path, at, *, through_api, sat=(), by_hand=False, late=()):
+    """What the watchdog reads of tmu, utsg and ubc's ready drafts at ``at``; utsg rests, and
+    the ``late`` ones have had too few events in time since noon."""
     import json
 
     asked = []
 
     def postable(moment, drafted_before=None):
         asked.append((moment, drafted_before))
-        return {"tmu", "utsg", "ubc"}
+        return {"tmu", "utsg", "ubc"} - (set(late) if moment.hour >= 12 else set())
 
     local = at.astimezone(readings.TORONTO)
     (tmp_path / "instagram-sittings").mkdir(exist_ok=True)
@@ -927,10 +944,21 @@ def test_in_the_app_a_draft_missed_its_turn_once_its_school_sat(monkeypatch, tmp
     noon = datetime(2027, 1, 2, 12, 30, tzinfo=readings.TORONTO)
     read, asked = _drafts_read(monkeypatch, tmp_path, noon, through_api=False, sat=["tmu"])
     assert read == (["tmu"], ["ubc"])
-    assert asked == [(noon, None)]
+    opening = datetime(2027, 1, 2, 9, 30, tzinfo=readings.TORONTO)
+    assert asked == [(noon, None), (opening, None)]
     # Once the emulator's hours are over no sitting is left to post it.
     night = noon.replace(hour=readings.controlbox.instagram_emulator.action_end_hour)
     read, _ = _drafts_read(monkeypatch, tmp_path, night, through_api=False)
+    assert read == (["tmu", "ubc"], [])
+
+
+def test_a_draft_whose_events_came_too_close_before_its_turn_missed_it(monkeypatch, tmp_path):
+    # Ready at 9:30, but the schools before it took until its second event was too soon.
+    noon = datetime(2027, 1, 2, 12, 30, tzinfo=readings.TORONTO)
+    read, _ = _drafts_read(monkeypatch, tmp_path, noon, through_api=False, late=["ubc"])
+    assert read == (["ubc"], ["tmu"])
+    night = noon.replace(hour=readings.controlbox.instagram_emulator.action_end_hour)
+    read, _ = _drafts_read(monkeypatch, tmp_path, night, through_api=False, late=["ubc"])
     assert read == (["tmu", "ubc"], [])
 
 

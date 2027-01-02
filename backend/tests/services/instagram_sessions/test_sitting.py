@@ -1,4 +1,5 @@
 import fcntl
+import json
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -35,6 +36,7 @@ def state(monkeypatch, tmp_path):
     monkeypatch.setattr(sitting.hand_post, "PREPARED_DIR", tmp_path / "prepared")
     monkeypatch.setattr(sitting, "_followers", lambda day: dict(tables["followers"]))
     monkeypatch.setattr(sitting, "_song_waiting", lambda school: None)
+    monkeypatch.setattr(sitting, "_posted_since", lambda school, moment: None)
     monkeypatch.setattr(sitting.hand_post, "settle", lambda school: None)
     return tables
 
@@ -164,14 +166,148 @@ def test_a_waiting_carousel_gets_a_first_pass_only_while_another_waits_too(state
     monkeypatch.setattr(sitting, "_resting", lambda school, moment: school == "ubc")
     state["waiting"] = ["utsc", "tmu", "ubc"]
     assert sitting.first_pass_due("utsc", MORNING)
-    # A sitting that posts today's draft too does everything for it at once.
-    state["ready"] = ["utsc"]
-    assert not sitting.first_pass_due("utsc", MORNING)
-    assert sitting.first_pass_due("tmu", MORNING)
     # The last carousel waiting (a resting account's does not count) gets its whole sitting.
     state["waiting"] = ["tmu", "ubc"]
     assert not sitting.first_pass_due("tmu", MORNING)
     assert not sitting.first_pass_due("yorku", MORNING)
+
+
+def test_every_draft_goes_up_before_any_school_is_finished(state, monkeypatch):
+    _post(monkeypatch, through_api=False)
+    state["ready"] = ["utsc", "tmu", "testu"]
+    assert sitting.first_pass_due("utsc", MORNING) and sitting.first_pass_due("tmu", MORNING)
+    # The last school left posts and finishes in one sitting.
+    sitting._mark_sat("tmu", MORNING.date())
+    assert not sitting.first_pass_due("utsc", MORNING)
+    # A carousel still waiting for its song counts as a school left.
+    state["waiting"] = ["ubc"]
+    assert sitting.first_pass_due("utsc", MORNING)
+    # Through the API the drafts are up already.
+    _post(monkeypatch, through_api=True)
+    assert not sitting.first_pass_due("utsc", MORNING)
+
+
+def test_a_first_pass_that_posted_leaves_the_rest_for_the_later_sitting(state, monkeypatch):
+    envs = []
+
+    def run_agent(prompt, **options):
+        envs.append(options["env"])
+        return {"posted": True, "finished": True, "stories": "none", "claims_sent": 0}
+
+    monkeypatch.setattr(sitting, "run_agent", run_agent)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "_posted_since", lambda school, moment: "b-new")
+    sitting.run(_Device(), "ubc", MORNING, first_pass=True)
+    assert sitting._left_for_later(MORNING.date()) == {"ubc": "b-new"}
+    assert sitting.due(MORNING) == ["ubc"]
+    sitting.run(_Device(), "ubc", MORNING)
+    assert envs[1]["WAT2DO_SITTING_LEFT_FOR_LATER"] == "b-new"
+    assert sitting.due(MORNING) == []
+
+
+def test_a_first_pass_that_cannot_post_goes_last_and_is_given_up(state, monkeypatch):
+    _post(monkeypatch, through_api=False)
+    report = {"posted": False, "finished": False, "stories": "none", "problems": "no composer"}
+    monkeypatch.setattr(sitting, "run_agent", lambda prompt, **options: dict(report))
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    state["ready"] = ["tmu", "utsc"]
+    state["followers"] = {"tmu": 194, "utsc": 153}
+    sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    # The next school's post does not wait for a second try at this one.
+    assert sitting.due(MORNING) == ["utsc", "tmu"]
+    for _ in range(sitting.CONTROL.sitting_attempts - 1):
+        sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    assert sitting.due(MORNING) == ["utsc"]
+
+
+def _claimed(school, **draft):
+    """A draft an earlier sitting prepared for posting by hand and never recorded."""
+    path = sitting.hand_post._path(school)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"batch_id": f"b-{school}", **draft}))
+
+
+def test_a_worker_stopped_between_the_passes_still_finds_its_schools(state, monkeypatch):
+    _post(monkeypatch, through_api=False)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    state["ready"] = ["tmu", "utsc", "ubc"]
+    state["followers"] = {"tmu": 194, "utsc": 153, "ubc": 2}
+
+    def stopped(prompt, **options):
+        # The post is up and recorded (`ig record post`), then the whole worker is stopped.
+        sitting.keep_for_later("tmu", "b-tmu", MORNING)
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(sitting, "run_agent", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    state["ready"] = ["utsc", "ubc"]
+    # Started again: the posts still to make first, then the second pass of tmu.
+    assert sitting.due(MORNING) == ["utsc", "ubc", "tmu"]
+    assert sitting.first_pass_due("utsc", MORNING) and not sitting.first_pass_due("tmu", MORNING)
+    envs = []
+    monkeypatch.setattr(
+        sitting, "run_agent", lambda prompt, **o: envs.append(o["env"]) or {"posted": True}
+    )
+    sitting.run(_Device(), "tmu", MORNING)
+    assert envs[0]["WAT2DO_SITTING_LEFT_FOR_LATER"] == "b-tmu"
+    assert sitting.due(MORNING) == ["utsc", "ubc"]
+
+
+def test_a_school_whose_post_failed_gets_no_second_pass(state, monkeypatch, caplog):
+    _post(monkeypatch, through_api=False)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "run_agent", lambda prompt, **options: {"posted": False})
+    sitting.keep_for_later("ubc", "b-ubc", MORNING)
+    state["ready"] = ["tmu"]
+    for _ in range(sitting.CONTROL.sitting_attempts):
+        assert sitting.due(MORNING) == ["tmu", "ubc"]
+        sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    assert sitting.due(MORNING) == ["ubc"]
+    assert "tmu gets no more sittings today" in caplog.text
+
+
+def test_a_post_shared_but_never_recorded_is_settled_before_any_second_pass(state, monkeypatch):
+    _post(monkeypatch, through_api=False)
+    state["ready"] = ["utsc"]
+    state["followers"] = {"tmu": 194, "utsc": 153}
+    sitting.keep_for_later("ubc", "b-ubc", MORNING)
+    _claimed("tmu", share_tapped_at="2026-11-22T14:38:00+00:00")
+    assert sitting.due(MORNING) == ["tmu", "utsc", "ubc"]
+    assert sitting.first_pass_due("tmu", MORNING)
+
+
+def test_the_next_sitting_records_what_another_school_shared(state, monkeypatch):
+    _post(monkeypatch, through_api=False)
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "run_agent", lambda prompt, **options: {"posted": True})
+    asked = []
+
+    def run_instagram(school, *command):
+        asked.append((school, command[0]))
+        return {"status": "published", "permalink": "https://x/p/TMU/"}
+
+    monkeypatch.setattr(sitting.hand_post, "run_instagram", run_instagram)
+    _claimed("tmu", share_tapped_at="2026-11-22T14:38:00+00:00")
+    _claimed("ubc")  # prepared, never shared: its own sitting looks after it
+    sitting.run(_Device(), "utsc", MORNING)
+    assert asked == [("tmu", "record-post")]
+    assert sitting.hand_post.prepared("tmu") is None
+    assert sitting._left_for_later(MORNING.date()) == {"tmu": "b-tmu"}
+
+
+def test_a_first_pass_that_posts_nothing_is_not_taken_for_an_earlier_one(state, monkeypatch):
+    monkeypatch.setattr(sitting.school_service, "get_school", lambda slug: None)
+    monkeypatch.setattr(sitting, "run_agent", lambda prompt, **options: {"posted": False})
+    sitting.keep_for_later("tmu", "b-morning", MORNING)
+    sitting.run(_Device(), "tmu", MORNING, first_pass=True)
+    assert sitting._state()[MORNING.date().isoformat()]["tries"] == {"tmu": 1}
+
+
+def test_a_gif_is_remembered_whatever_happens_to_its_sitting(state):
+    assert not sitting.gif_done("b1")
+    sitting.note_gif("b1")
+    assert sitting.gif_done("b1") and not sitting.gif_done("b2")
 
 
 def test_schools_whose_first_pass_left_work_sit_before_the_rest(state, monkeypatch):

@@ -58,17 +58,27 @@ def test_prepare_puts_the_slides_in_the_gallery_cover_first_and_keeps_the_draft(
 
     monkeypatch.setattr(hand_post.urllib.request, "urlopen", urlopen)
     put = []
-    device = SimpleNamespace(put_photo=lambda user, path: put.append((user, path.name)))
+    device = SimpleNamespace(
+        put_photo=lambda user, path: put.append((user, path.name)),
+        remove_photos=lambda user, prefix: put.append((user, f"no {prefix}")),
+    )
     answer = hand_post.prepare(device, 3, "upenn", tmp_path)
-    assert put == [(3, "wat2do-slide-01.jpg"), (3, "wat2do-slide-02.jpg")]
+    # The cover last, so it is the gallery's newest and the composer's number 1, and never
+    # another school's slides behind it.
+    assert put == [(3, "no wat2do-slide-"), (3, "wat2do-slide-02.jpg"), (3, "wat2do-slide-01.jpg")]
     assert (tmp_path / "wat2do-slide-01.jpg").read_bytes() == b"https://media.test/cover.jpg"
     assert answer["slides"] == ["wat2do-slide-01.jpg", "wat2do-slide-02.jpg"]
     # media.wat2do.io refuses urllib's own User-Agent with 403.
     assert all(agent and "Python-urllib" not in agent for agent in asked)
     assert answer["caption_first_line"] == "Fresh events 👀"
     assert hand_post.prepared("upenn")["batch_id"] == "b1"
-    # A second prepare would claim nothing new: the first must be posted or released.
-    with pytest.raises(hand_post.HandPostError, match="already prepared"):
+    # Prepared again before Share (the composer closed), the same slides go back and no
+    # second draft is claimed.
+    assert hand_post.prepare(device, 3, "upenn", tmp_path)["batch_id"] == "b1"
+    assert [args[0] for args in instagram.ran] == ["prepare-draft"] and len(put) == 6
+    # Once Share was tapped the post may be up: nothing prepares it a second time.
+    hand_post.sharing(_composer(), "upenn")
+    with pytest.raises(hand_post.HandPostError, match="Share"):
         hand_post.prepare(device, 3, "upenn", tmp_path)
 
 
@@ -87,7 +97,9 @@ def test_a_slide_that_cannot_be_downloaded_hands_the_draft_back(instagram, monke
         raise hand_post.urllib.error.HTTPError(request.full_url, 403, "Forbidden", {}, None)
 
     monkeypatch.setattr(hand_post.urllib.request, "urlopen", refused)
-    device = SimpleNamespace(put_photo=lambda user, path: None)
+    device = SimpleNamespace(
+        put_photo=lambda user, path: None, remove_photos=lambda user, prefix: None
+    )
     with pytest.raises(hand_post.urllib.error.HTTPError):
         hand_post.prepare(device, 3, "upenn", tmp_path)
     assert ("release-draft", "b1") in instagram.ran
@@ -111,10 +123,83 @@ def test_the_caption_goes_a_line_at_a_time_with_its_blank_lines():
 
 def test_type_caption_types_the_prepared_caption(instagram):
     _keep()
-    typed = []
-    device = SimpleNamespace(type_unicode=lambda user, chunks, pause: typed.append((user, chunks)))
-    assert hand_post.type_caption(device, 3, "upenn")["typed_lines"] == 4
-    assert typed == [(3, hand_post.caption_chunks(PREPARED["caption"]))]
+    typed, keys = [], []
+    shown = ["Add a caption…"]
+    box = (0, 0, 9, 9)
+
+    def screen():
+        ok = [Node("OK", "", box, "next_button_textview")] if "opened" in keys else []
+        return [Node(shown[0], "", box, "caption_input_text_view"), *ok]
+
+    def type_unicode(user, chunks, pause):
+        typed.append((user, chunks))
+        shown[0] = "".join(chunks)
+
+    device = SimpleNamespace(
+        type_unicode=type_unicode,
+        screen=screen,
+        tap_found=lambda look: look(screen()) and keys.append("opened"),
+        watch=lambda look: look(screen()),
+        adb=lambda *args: keys.append(args[2]),
+    )
+    answer = hand_post.type_caption(device, 3, "upenn")
+    assert answer["typed_lines"] == 4 and answer["field_matches"]
+    # The space at the end closes Instagram's hashtag suggestions.
+    chunks = hand_post.caption_chunks(PREPARED["caption"])
+    assert typed == [(3, [*chunks[:-1], chunks[-1] + " "])]
+    # Typed only once the field is open (the first line was lost on 2027-01-01).
+    assert keys == ["opened"]
+    # Typed again, it clears the field first, and a word Instagram's keyboard or its
+    # suggestions changed is seen before Share.
+    device.type_unicode = lambda user, chunks, pause: shown.__setitem__(
+        0, "".join(chunks).replace("@popupspec", "@popupspecial")
+    )
+    answer = hand_post.type_caption(device, 3, "upenn")
+    assert not answer["field_matches"]
+    assert "@popupspecial" in answer["first_difference"]["field"]
+    assert keys == ["opened", "keycombination", "keyevent"]
+
+
+def _composer(*, width=487, caption=PREPARED["caption"] + " ", share="share_footer_button"):
+    """The composer's last screen, as read on the phone 2027-01-01 (slides 487 x 609)."""
+    nodes = [
+        Node("", "", (42, 307, 42 + width, 916), "photo_media_preview_image_view"),
+        Node(caption, "", (42, 990, 1038, 1116), "caption_input_text_view"),
+        Node("", "Share", (42, 2158, 1038, 2274), share),
+    ]
+    return SimpleNamespace(fling_up=lambda: None, screen=lambda: nodes)
+
+
+@pytest.mark.parametrize(
+    ("composer", "why"),
+    [
+        (_composer(width=609), "not shown whole"),
+        (_composer(caption="Fresh events"), "word for word"),
+        (_composer(share="other"), "Share button"),
+    ],
+)
+def test_nothing_is_shared_cropped_or_with_another_caption(instagram, composer, why):
+    _keep()
+    with pytest.raises(hand_post.HandPostError, match=why):
+        hand_post.sharing(composer, "upenn")
+    assert "share_tapped_at" not in hand_post.prepared("upenn")
+
+
+def test_a_draft_whose_share_was_tapped_is_never_handed_back_unseen(instagram):
+    _keep()
+    hand_post.sharing(_composer(), "upenn")
+    instagram.answers["record-post"] = {"status": "error", "error": "lists no carousel yet"}
+    instagram.answers["release-draft"] = {"released": True, "batch_id": "b1"}
+    # Instagram can list a post minutes late: a draft in review would be posted again.
+    assert "kept the draft claimed" in hand_post.settle("upenn")
+    with pytest.raises(hand_post.HandPostError, match="Share"):
+        hand_post.release("upenn")
+    with pytest.raises(hand_post.HandPostError, match="Share"):
+        hand_post.sharing(_composer(), "upenn")
+    assert ("release-draft", "b1") not in instagram.ran
+    assert hand_post.prepared("upenn")["share_tapped_at"]
+    assert hand_post.release("upenn", not_posted="newest post is 2 days old")["released"]
+    assert hand_post.prepared("upenn") is None
 
 
 def test_record_waits_for_the_api_to_list_the_post_then_forgets_the_draft(instagram):
@@ -205,6 +290,9 @@ def test_the_test_account_prepares_a_draft_from_two_events_on(monkeypatch):
     kept = []
     monkeypatch.setattr(test_account, "_ready_draft", lambda school: drafts.pop(0))
     monkeypatch.setattr(test_account, "_set", lambda batch_id, **values: kept.append(values))
+    # Reads the profile on the real phone otherwise (2027-01-01: a test run did).
+    monkeypatch.setattr(test_account, "_steady_post_count", lambda device, user, account: 72)
+    monkeypatch.setattr(test_account, "EmulatorDevice", lambda: SimpleNamespace(back=lambda: None))
     assert test_account.run("prepare-draft", "testu") == {"status": "none"}
     assert test_account.run("prepare-draft", "testu") == {
         "status": "too_few_events",

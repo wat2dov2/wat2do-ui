@@ -15,7 +15,8 @@ from core.prompts import DIR_VARIABLE
 from main import app
 from schemas.user import UserResponse
 from services import claude_code, user_service
-from services.instagram_sessions import notification
+from services.instagram_emulator import device as emulator_device
+from services.instagram_sessions import hand_post, notification, sitting
 
 # One throwaway P-256 key signs and verifies every access token in the suite.
 settings.auth_signing_key = base64.b64encode(
@@ -53,6 +54,21 @@ def claude_runs_directory(monkeypatch, tmp_path):
     # And which logins are limited, which mocked 429s would otherwise write home.
     monkeypatch.setattr(claude_code, "LOGINS_FILE", tmp_path / "claude-logins.json")
     return directory
+
+
+@pytest.fixture(autouse=True)
+def no_real_phone(monkeypatch):
+    """Keep every test off the Mac's emulator: one that forgot its stand-in opened a page on
+    it while the worker was reading a school's account (2027-01-01)."""
+    monkeypatch.setattr(emulator_device, "adb_path", lambda: "/nonexistent/adb")
+
+
+@pytest.fixture(autouse=True)
+def no_real_state(monkeypatch, tmp_path):
+    """Keep what the sittings remember of the day, and the drafts they prepared, out of the
+    real files in the home folder (2027-01-01: a test wrote a GIF into them)."""
+    monkeypatch.setattr(sitting, "STATE_PATH", tmp_path / "sittings" / "sat.json")
+    monkeypatch.setattr(hand_post, "PREPARED_DIR", tmp_path / "sittings" / "prepared")
 
 
 @pytest.fixture(autouse=True)

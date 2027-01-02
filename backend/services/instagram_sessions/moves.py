@@ -99,7 +99,7 @@ from services.instagram_emulator.following import FollowingReader
 from services.instagram_emulator.inbox import open_row, read_inbox
 from services.instagram_emulator.story import share_to_story
 from services.instagram_publishing import milestones, music, stories
-from services.instagram_sessions import hand_post, notification, test_account
+from services.instagram_sessions import hand_post, notification, sitting, test_account
 
 EMULATOR = controlbox.instagram_emulator
 DMS = controlbox.instagram_dms
@@ -185,6 +185,11 @@ _PLANNED_SONGS = 8
 _COMMENTED_POSTS = 3
 # Tries at liking and reposting a boosted post, each from a fresh open of the app.
 _LIKE_ATTEMPTS = 2
+# ``ig tap --label``: how long it waits for the control, and with ``--until`` for what the
+# tap should bring up, before it taps again, this many times in all.
+_TAP_SECONDS = 15
+_UNTIL_SECONDS = 8
+_TAP_TRIES = 3
 # How far back the daily caps and the per-thread repeats look.
 _LOG_DAYS = 2
 
@@ -243,8 +248,10 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
         "language": record.language if record else "en",
         "todays_draft": draft,
         "post_through": "api" if PUBLISHING.post_through_api else "app",
+        # Only the post itself (or the edit) this sitting: the rest comes in a later one.
+        "first_pass": bool(os.environ.get("WAT2DO_SITTING_FIRST_PASS")),
         # A draft claimed by `ig prepare` and not yet recorded or released.
-        "prepared_draft": (hand_post.prepared(school()) or {}).get("batch_id"),
+        "prepared_draft": _prepared_draft(),
         "posted_carousel_waiting": waiting,
         "minimum_slides": PUBLISHING.minimum_event_slides,
         "carousel_plan": _plan(
@@ -255,6 +262,21 @@ def status(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
             left=left,
             first_pass=bool(os.environ.get("WAT2DO_SITTING_FIRST_PASS")),
         ),
+    }
+
+
+def _prepared_draft() -> dict[str, Any] | None:
+    """The draft an earlier try claimed, and whether its Share was tapped (then it may be
+    up already)."""
+    draft = hand_post.prepared(school())
+    if draft is None:
+        return None
+    tapped = draft.get("share_tapped_at")
+    return {
+        "batch_id": draft["batch_id"],
+        "slides": len(draft["slides"]),
+        "prepared_minutes_ago": _minutes_since(draft["prepared_at"]),
+        "share_tapped_minutes_ago": _minutes_since(tapped) if tapped else None,
     }
 
 
@@ -309,7 +331,9 @@ def _plan(
         if kept is not None and kept["batch_id"] == batch["id"]:
             gif_due = kept["gif_due"]
         else:
-            gif_due = int(batch.get("music_attempts") or 0) == 0 or left_here
+            gif_due = (
+                int(batch.get("music_attempts") or 0) == 0 or left_here
+            ) and not sitting.gif_done(batch["id"])
             _keep_engagement(batch["id"], gif_due)
         plan["gif"] = _gif_plan(batch["id"]) if gif_due and PUBLISHING.gif_comments else None
     if story_due:
@@ -392,7 +416,16 @@ def record_move(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, 
     """Record what the agent did by hand on the posted carousel, as the canned moves did,
     so autopublish, stats, the song rotation and the next carousels keep working."""
     if args.kind == "post":
-        return hand_post.record(school(), args.permalink)
+        if args.sharing:
+            return hand_post.sharing(_device, school())
+        posted = hand_post.record(school(), args.permalink)
+        # Still due whatever happens to this sitting from here on.
+        sitting.keep_for_later(school(), posted["batch_id"])
+        if not os.environ.get("WAT2DO_SITTING_FIRST_PASS"):
+            # Its like, GIF and repost are this sitting's too, also when its song is
+            # recorded before the plan is read again (2027-01-01: that hid all three).
+            _keep_engagement(posted["batch_id"], gif_due=True)
+        return posted
     if args.kind == "song":
         return _record_song(args)
     if args.kind == "gif":
@@ -444,6 +477,7 @@ def _record_gif(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, A
     kept = _kept_engagement()
     if kept is not None:
         _keep_engagement(kept["batch_id"], gif_due=False)
+        sitting.note_gif(kept["batch_id"])
     return result
 
 
@@ -561,9 +595,9 @@ def caption(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]
     return hand_post.type_caption(device, user(), school())
 
 
-def release(_device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
+def release(_device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     """Hand the prepared draft, never posted, back to review."""
-    return hand_post.release(school())
+    return hand_post.release(school(), not_posted=args.not_posted)
 
 
 def finish(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -1096,6 +1130,13 @@ def _elements(nodes: list[Node]) -> list[dict[str, str]]:
     return shown[:150]
 
 
+def _area(node: Node) -> int:
+    """Of two elements with one label the smaller is the control itself: the composer's
+    "Add location" row also holds the text under it, where a tap does nothing."""
+    x1, y1, x2, y2 = node.bounds
+    return (x2 - x1) * (y2 - y1)
+
+
 def tap(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     """Tap an element by its label, or a point; never anything that sends a message."""
     nodes = device.screen()
@@ -1111,11 +1152,27 @@ def tap(device: EmulatorDevice, args: argparse.Namespace) -> dict[str, Any]:
     if _SENDS.match(args.label.strip()):
         raise MoveError("Refused: a person sends every message")
     wanted = re.compile(rf"^{re.escape(args.label)}$", re.IGNORECASE)
-    node = next((n for n in nodes if wanted.match(n.label.strip())), None)
-    if node is None:
-        raise MoveError(f"Nothing labelled {args.label!r} is on screen")
-    device.tap(node)
-    return {"tapped": args.label}
+    until = re.compile(rf"^{re.escape(args.until)}", re.IGNORECASE) if args.until else None
+    for tapped in range(_TAP_TRIES if until else 1):
+        # The control can still be on its way, or moving (the composer's rows jump down when
+        # Instagram's song suggestions load, 2027-01-01): wait for it, tap it where it is.
+        node = device.watch(
+            lambda nodes: min(
+                (n for n in nodes if wanted.match(n.label.strip())), key=_area, default=None
+            ),
+            seconds=_TAP_SECONDS,
+        )
+        if node is None:
+            if tapped and until and device.find(until) is not None:
+                return {"tapped": args.label, "shows": args.until}
+            raise MoveError(f"Nothing labelled {args.label!r} is on screen")
+        device.tap(node)
+        if until is None:
+            return {"tapped": args.label}
+        # A tap while a screen still opens or closes is lost: tap again until it worked.
+        if device.watch(lambda nodes: device.find(until, nodes), seconds=_UNTIL_SECONDS):
+            return {"tapped": args.label, "shows": args.until}
+    raise MoveError(f"Tapped {args.label!r} {_TAP_TRIES} times, {args.until!r} never showed")
 
 
 def back(device: EmulatorDevice, _args: argparse.Namespace) -> dict[str, Any]:
@@ -1783,12 +1840,21 @@ def parser() -> argparse.ArgumentParser:
     where = touch.add_mutually_exclusive_group(required=True)
     where.add_argument("--label")
     where.add_argument("--at")
+    touch.add_argument(
+        "--until",
+        metavar="LABEL",
+        help="with --label: tap again until a label starting like this shows",
+    )
     commands.add_parser("scroll").add_argument("direction", choices=("up", "down"))
-    for name in ("sticker", "prepare", "caption", "release"):
+    for name in ("sticker", "prepare", "caption"):
         commands.add_parser(name)
+    commands.add_parser("release").add_argument(
+        "--not-posted", metavar="SEEN", help="after Share was tapped: what the profile shows"
+    )
     keep = commands.add_parser("record")
     keep.add_argument("kind", choices=("post", "song", "gif", "stories"))
     keep.add_argument("--permalink", help="post: its link, when known")
+    keep.add_argument("--sharing", action="store_true", help="post: right before tapping Share")
     keep.add_argument("--track", help="song: the track set, as Instagram lists it")
     keep.add_argument("--not-found", action="store_true", help="song: Instagram had none")
     keep.add_argument("--failed", help="song: why it could not be set; stories: what failed")

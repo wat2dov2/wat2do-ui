@@ -61,6 +61,7 @@ import json
 import logging
 import os
 import shutil
+import subprocess
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -143,9 +144,10 @@ def left_to_do(now: datetime) -> list[str]:
     ]
     if _started(moment):
         sat = set(_sat_on(moment.date()))
-        ready = _ready_drafts(moment)
+        ready = _to_post(moment)
         followers = _followers(moment.date())
         left = _left_for_later(moment.date())
+        tries = dict(_state().get(moment.date().isoformat(), {}).get("tries", {}))
         work = ready | _stories_due(moment)
         morning = sorted(
             (
@@ -158,6 +160,8 @@ def left_to_do(now: datetime) -> list[str]:
             ),
             key=lambda school: (
                 school not in ready,
+                # A school whose post already failed once goes behind those not tried yet.
+                tries.get(school, 0),
                 # The first passes ran soonest posted first; so do the stories they left.
                 list(left).index(school) if school in left else len(left),
                 -followers.get(school, 0),
@@ -184,8 +188,10 @@ def first_pass_due(school: str, now: datetime | None = None) -> bool:
     """Whether the school's sitting is only a first pass (the edit): its carousel waits for
     its song while another school's carousel waits too, so every waiting carousel gets its
     song before any sitting shares to the story, likes, comments a GIF or reposts (Tony,
-    2026-12-07). The last carousel waiting gets its whole sitting at once, and so does a
-    school with a draft still to post: the later sitting would be for the older carousel."""
+    2026-12-07). The same for a draft its sitting posts in the app: while another school
+    still has a draft to post or a song to set, the sitting only posts (place, tags and song
+    are set in the composer), so the last school's post does not wait for the stories of
+    all the others. The last school gets its whole sitting at once."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     waiting = [
         waiting_school
@@ -193,7 +199,16 @@ def first_pass_due(school: str, now: datetime | None = None) -> bool:
         if waiting_school in EMULATOR.android_user_by_school
         and not _resting(waiting_school, moment)
     ]
-    return school in waiting and len(waiting) > 1 and school not in _ready_drafts(moment)
+    sat = set(_sat_on(moment.date()))
+    to_post = {
+        ready
+        for ready in ([] if PUBLISHING.post_through_api else _to_post(moment))
+        if ready in EMULATOR.android_user_by_school
+        and ready not in sat
+        and not _resting(ready, moment)
+    }
+    first = {*waiting, *to_post}
+    return school in first and len(first) > 1
 
 
 def run(
@@ -209,8 +224,10 @@ def run(
     for the school's later sitting, which is still due."""
     moment = (now or datetime.now(timezone.utc)).astimezone(TORONTO)
     device.release_screen()
+    _record_left_over(school, moment)
     waiting_before = _song_waiting(school)
-    left = None if first_pass else _left_for_later(moment.date()).get(school)
+    kept_before = _left_for_later(moment.date()).get(school)
+    left = None if first_pass else kept_before
     workdir = tempfile.mkdtemp(prefix=WORKDIR_PREFIX)
     os.chmod(workdir, 0o700)
     try:
@@ -236,42 +253,130 @@ def run(
         log.error("Sitting for %s did not finish: %s", school, exc)
         report = {"problems": f"The sitting did not finish: {exc}"}
         _after(school, report, waiting_before)
-        _settle_pass(school, moment.date(), first_pass, waiting_before)
+        settled = _settle_pass(school, moment, first_pass, waiting_before, kept_before)
         # A sitting that broke off is tried again, at most `sitting_attempts` times a day.
-        if not first_pass and _tried(school, moment.date()) >= CONTROL.sitting_attempts:
-            _mark_sat(school, moment.date())
+        counts = not first_pass or not settled
+        if counts and _tried(school, moment.date()) >= CONTROL.sitting_attempts:
+            _give_up(school, moment.date())
         return report
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     if not first_pass:
         _mark_sat(school, moment.date())
     _after(school, report, waiting_before)
-    _settle_pass(school, moment.date(), first_pass, waiting_before)
+    settled = _settle_pass(school, moment, first_pass, waiting_before, kept_before)
+    # A first pass that ended without its post leaves the draft ready: without a count the
+    # same school would be first in line again at once, forever.
+    if first_pass and not settled and _tried(school, moment.date()) >= CONTROL.sitting_attempts:
+        _give_up(school, moment.date())
     return report
 
 
+def _give_up(school: str, day: date) -> None:
+    """No more sittings for the school today, so no second pass either: its carousel is not
+    up. The watchdog reports the draft as ready but not posted (``readings.carousels``)."""
+    _mark_sat(school, day)
+    log.error("%s gets no more sittings today after %d tries", school, CONTROL.sitting_attempts)
+
+
+def keep_for_later(school: str, batch_id: str, now: datetime | None = None) -> None:
+    """Note that the carousel which just went up still needs its story, like, GIF and
+    repost, the moment it is recorded: a worker that stops before the sitting ends finds
+    them still due when it starts again. A whole sitting clears it at its end."""
+    day = (now or datetime.now(timezone.utc)).astimezone(TORONTO).date()
+    state = _state()
+    state.setdefault(day.isoformat(), {}).setdefault("left_for_later", {})[school] = batch_id
+    _save(state, day)
+
+
+def note_gif(batch_id: str) -> None:
+    """Remember that the carousel's GIF step is done, so a sitting that takes over from one
+    that broke off never comments a second GIF."""
+    day = datetime.now(TORONTO).date()
+    state = _state()
+    gifs = state.setdefault(day.isoformat(), {}).setdefault("gifs", [])
+    if batch_id not in gifs:
+        gifs.append(batch_id)
+        _save(state, day)
+
+
+def gif_done(batch_id: str) -> bool:
+    days = (day for day in _state().values() if isinstance(day, dict))
+    return any(batch_id in day.get("gifs", []) for day in days)
+
+
+def _record_left_over(sitting_school: str, moment: datetime) -> None:
+    """Record the other schools' posts that a sitting shared in the app and never recorded:
+    the worker stopped, or Instagram's API listed them late. Only the API is asked, so no
+    account needs a turn for it; the school itself looks at its profile in its sitting."""
+    for school in EMULATOR.android_user_by_school:
+        draft = None if school == sitting_school else hand_post.prepared(school)
+        if draft is None or not draft.get("share_tapped_at"):
+            continue
+        try:
+            line = hand_post.record(school, tries=1)
+        except (hand_post.HandPostError, OSError, ValueError, subprocess.SubprocessError) as exc:
+            log.warning("The shared carousel of %s is still not recorded: %s", school, exc)
+            continue
+        keep_for_later(school, line["batch_id"], moment)
+        _log_report(school, {"problems": f"Recorded late: {line.get('permalink')}"})
+
+
 def _settle_pass(
-    school: str, day: date, first_pass: bool, waiting_before: tuple[str, int] | None
-) -> None:
-    """After a first pass, keep its carousel for the school's later sitting: its like, GIF
-    and repost, and its place in line for the story; after any other sitting they are done
-    (or tried), so never given twice."""
+    school: str,
+    moment: datetime,
+    first_pass: bool,
+    waiting_before: tuple[str, int] | None,
+    kept_before: str | None,
+) -> bool:
+    """After a first pass, keep its carousel (the one it posted, else the one whose song it
+    set) for the school's later sitting: its like, GIF and repost, and its place in line for
+    the story; after any other sitting they are done (or tried), so never given twice.
+    False when a first pass had no carousel to keep, or a whole sitting broke off."""
+    day = moment.date()
     state = _state()
     left = state.setdefault(day.isoformat(), {}).setdefault("left_for_later", {})
     if first_pass:
-        if waiting_before is None:
-            return
-        left[school] = waiting_before[0]
+        batch_id = (
+            _posted_since(school, moment)
+            or (waiting_before[0] if waiting_before else None)
+            # A post an earlier sitting shared and only this one recorded (``keep_for_later``).
+            or (left.get(school) if left.get(school) != kept_before else None)
+        )
+        if batch_id is None:
+            return False
+        left[school] = batch_id
     elif left.pop(school, None) is None:
-        return
+        return False
     _save(state, day)
+    return True
+
+
+def _posted_since(school: str, moment: datetime) -> str | None:
+    """The school's carousel posted since ``moment``, the one this sitting put up."""
+    rows = (
+        get_sb()
+        .table(INSTAGRAM_PUBLISH_BATCHES)
+        .select("id")
+        .eq("account_key", school)
+        .eq("batch_kind", "events")
+        .eq("status", INSTAGRAM_BATCH_PUBLISHED)
+        .gte("published_at", (moment - timedelta(minutes=2)).isoformat())
+        .order("published_at", desc=True)
+        .limit(1)
+        .execute()
+    ).data or []
+    return str(rows[0]["id"]) if rows else None
 
 
 def _after(school: str, report: dict[str, Any], waiting_before: tuple[str, int] | None) -> None:
     """Settle what the sitting left half done, then keep its report: a draft it prepared
     for posting by hand but never recorded (``hand_post.settle``), and a song it never
     recorded."""
+    draft = hand_post.prepared(school)
     settled = hand_post.settle(school)
+    if draft is not None and settled and settled.startswith("recorded"):
+        keep_for_later(school, str(draft["batch_id"]))
     if settled:
         report["problems"] = " ".join(filter(None, [report.get("problems"), f"Code {settled}."]))
     _log_report(school, report)
@@ -402,7 +507,7 @@ def sweeps_wait_for(now: datetime | None = None) -> list[str]:
     )
     to_post: set[str] = set()
     if _started(moment) and not PUBLISHING.post_through_api:
-        to_post = _ready_drafts(moment) - set(_sat_on(moment.date()))
+        to_post = _to_post(moment) - set(_sat_on(moment.date()))
     drafts = (
         school
         for school in EMULATOR.android_user_by_school
@@ -464,6 +569,20 @@ def _ready_drafts(moment: datetime) -> set[str]:
     if not PUBLISHING.post_drafts_automatically or _curating():
         return set()
     return postable_drafts(moment)
+
+
+def _to_post(moment: datetime) -> set[str]:
+    """Schools with a draft to post, and those whose draft an earlier sitting claimed and
+    never recorded (the worker stopped): its post is up or not, which a sitting settles on
+    the profile before any second pass begins."""
+    if PUBLISHING.post_through_api:
+        return _ready_drafts(moment)
+    claimed = {
+        school
+        for school in EMULATOR.android_user_by_school
+        if hand_post.prepared(school) is not None
+    }
+    return _ready_drafts(moment) | claimed
 
 
 def postable_drafts(at: datetime, drafted_before: datetime | None = None) -> set[str]:

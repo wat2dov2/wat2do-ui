@@ -54,7 +54,7 @@ from services.instagram_emulator.audio import (
     finish_post,
 )
 from services.instagram_emulator.device import EmulatorDevice
-from services.instagram_publishing.stories import hidden_school_batch
+from services.instagram_publishing.stories import hidden_school_account
 
 log = logging.getLogger(__name__)
 
@@ -388,12 +388,11 @@ _HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
 def slide_tags(batch_id: str) -> list[SlideTag]:
     """The club to tag on each event slide: the event's Instagram account, counting
     slides from the cover (0), as the carousel was posted. Our own accounts are never
-    tagged, and nobody is tagged on a hidden school's carousel: the test account's
-    carousels reuse real clubs' slides, and a real club must never be tagged on a test
-    post (Tony, 2026-12-02)."""
+    tagged. On a hidden school's carousel the test account tags itself in place of each
+    club: its carousels reuse real clubs' slides, and a real club must never be tagged on
+    a test post (Tony, 2026-12-02), yet the tagging steps are tested all the same."""
     try:
-        if hidden_school_batch(batch_id):
-            return []
+        own = hidden_school_account(batch_id)
         rows = (
             get_sb()
             .table(INSTAGRAM_PUBLISH_ITEMS)
@@ -409,6 +408,8 @@ def slide_tags(batch_id: str) -> list[SlideTag]:
     tags = []
     for slide, row in enumerate(rows, start=1):
         handle = ((row.get("event") or {}).get("ig_handle") or "").strip().lstrip("@").lower()
+        if own is not None:
+            handle = own
         if _HANDLE.fullmatch(handle) and not handle.startswith("wat2do"):
             tags.append(SlideTag(slide, handle))
     return tags

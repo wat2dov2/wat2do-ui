@@ -424,6 +424,12 @@ class _Screen:
     def adb(self, *args):
         self.taps_at.append(args)
 
+    def watch(self, look, *, seconds=None, fresh=False):
+        return look(self.screen())
+
+    def find(self, pattern, nodes=None):
+        return next((n for n in nodes or self.screen() if pattern.match(n.label)), None)
+
 
 SEND = Node("Send", "", (900, 1400, 1060, 1480))
 OK = Node("OK", "", (400, 900, 680, 980))
@@ -468,18 +474,51 @@ def test_a_shot_says_whether_the_keyboard_is_up(tmp_path, dumpsys, shown):
 def test_nothing_that_sends_can_be_tapped_by_label(label):
     device = _Screen([SEND, OK])
     with pytest.raises(moves.MoveError, match="Refused"):
-        moves.tap(device, SimpleNamespace(at=None, label=label))
+        moves.tap(device, SimpleNamespace(at=None, label=label, until=None))
     assert device.tapped == []
 
 
 def test_nothing_that_sends_can_be_tapped_by_point():
     device = _Screen([SEND, OK])
     with pytest.raises(moves.MoveError, match="Send button"):
-        moves.tap(device, SimpleNamespace(at="950,1440", label=None))
-    moves.tap(device, SimpleNamespace(at="500,940", label=None))
-    moves.tap(device, SimpleNamespace(at=None, label="ok"))
+        moves.tap(device, SimpleNamespace(at="950,1440", label=None, until=None))
+    moves.tap(device, SimpleNamespace(at="500,940", label=None, until=None))
+    moves.tap(device, SimpleNamespace(at=None, label="ok", until=None))
     assert device.taps_at == [("shell", "input", "tap", "500", "940")]
     assert device.tapped == ["OK"]
+
+
+def test_a_recorded_post_keeps_its_like_gif_and_repost_due(monkeypatch, tmp_path):
+    # 2027-01-01: the song was recorded before the plan was read again, and the sitting
+    # then had no like, GIF and repost to do.
+    monkeypatch.setenv("WAT2DO_SITTING_DIR", str(tmp_path))
+    monkeypatch.setenv("WAT2DO_SITTING_SCHOOL", "upenn")
+    posted = {"status": "published", "permalink": "https://x/p/NEW/", "batch_id": "b1"}
+    monkeypatch.setattr(moves.hand_post, "record", lambda school, permalink: dict(posted))
+    wanted = SimpleNamespace(kind="post", sharing=False, permalink=None)
+    monkeypatch.setenv("WAT2DO_SITTING_FIRST_PASS", "1")
+    moves.record_move(None, wanted)
+    assert moves._kept_engagement() is None
+    monkeypatch.delenv("WAT2DO_SITTING_FIRST_PASS")
+    assert moves.record_move(None, wanted) == posted
+    assert moves._kept_engagement() == {"batch_id": "b1", "gif_due": True}
+
+
+def test_a_lost_tap_is_made_again_until_the_next_screen_shows():
+    # The composer's first tap on "Select" was lost twice (2027-01-01).
+    class _Slow(_Screen):
+        def tap(self, node):
+            super().tap(node)
+            if len(self.tapped) == 2:
+                self.nodes = [Node("Cancel", "", (900, 1400, 1060, 1480))]
+
+    device = _Slow([Node("Select", "", (900, 1400, 1060, 1480))])
+    wanted = SimpleNamespace(at=None, label="Select", until="Cancel")
+    assert moves.tap(device, wanted) == {"tapped": "Select", "shows": "Cancel"}
+    assert device.tapped == ["Select", "Select"]
+    device = _Screen([OK])
+    with pytest.raises(moves.MoveError, match="never showed"):
+        moves.tap(device, SimpleNamespace(at=None, label="OK", until="Cancel"))
 
 
 def test_only_a_post_they_shared_in_the_thread_can_be_acted_on(monkeypatch, reader):
@@ -1001,12 +1040,9 @@ def test_the_later_sitting_gets_the_story_like_gif_and_repost_its_first_pass_lef
     assert "songs" not in plan
 
 
-def test_the_like_gif_and_repost_stay_due_after_the_song_is_recorded(
-    carousel, monkeypatch, tmp_path
-):
+def test_the_like_gif_and_repost_stay_due_after_the_song_is_recorded(monkeypatch, tmp_path):
     # 2026-12-24, on the test account: the sitting read its plan again after recording the
     # song, saw nothing due but the story, and never liked, commented or reposted.
-    monkeypatch.undo()
     monkeypatch.setenv("WAT2DO_SITTING_SCHOOL", "tmu")
     monkeypatch.setenv("WAT2DO_SITTING_DIR", str(tmp_path))
     monkeypatch.delenv("WAT2DO_SITTING_LEFT_FOR_LATER", raising=False)
@@ -1027,6 +1063,8 @@ def test_the_like_gif_and_repost_stay_due_after_the_song_is_recorded(
     # The repost, which comes last, is still due; a second GIF never is.
     after = plan(None)
     assert after["engage_due"] and after["gif"] is None
+    # Nor does a sitting that takes over after this one broke off.
+    assert moves.sitting.gif_done(WAITING["id"])
 
 
 def test_the_plan_remembers_what_it_gave_only_when_it_gave_the_like(
@@ -1204,11 +1242,14 @@ def test_record_post_records_the_post_made_by_hand(monkeypatch):
     monkeypatch.setattr(
         moves.hand_post,
         "record",
-        lambda school, permalink: recorded.append((school, permalink)) or {"status": "published"},
+        lambda school, permalink: (
+            recorded.append((school, permalink)) or {"status": "published", "batch_id": "b1"}
+        ),
     )
-    assert _record(["post", "--permalink", "https://www.instagram.com/p/NEW/"]) == {
-        "status": "published"
-    }
+    posted = _record(["post", "--permalink", "https://www.instagram.com/p/NEW/"])
+    assert posted == {"status": "published", "batch_id": "b1"}
+    # Noted at once: a worker that stops now still finds the like, GIF and story due.
+    assert list(moves.sitting._state().values()) == [{"left_for_later": {"tmu": "b1"}}]
     assert recorded == [("tmu", "https://www.instagram.com/p/NEW/")]
 
 
