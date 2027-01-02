@@ -1,8 +1,8 @@
 //! `/site-messages/`: what a visitor sends from the message bubble. It is kept
 //! for a person to read before anything else happens to it, then answered by the
 //! AI (`answer`) within the limits of `controlbox/site_messages.json`, which the
-//! visitor follows step by step (`steps`). The text is only ever stored and
-//! answered, never logged.
+//! visitor follows step by step (`steps`) and can rate (`rating`). The text is
+//! only ever stored and answered, never logged.
 
 pub(in crate::api) mod address;
 mod answer;
@@ -11,6 +11,7 @@ mod credit;
 mod matching;
 mod prompt;
 mod proof;
+pub(in crate::api) mod rating;
 mod search;
 mod steps;
 
@@ -31,7 +32,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::api::AppState;
-use crate::api::auth::{OptionalUser, find_user};
+use crate::api::auth::{AuthUser, OptionalUser, find_user};
 use crate::api::body::{Body, Extra, Str};
 use crate::api::client_ip::ClientIp;
 use crate::api::errors::ApiError;
@@ -155,6 +156,9 @@ pub struct SiteMessageResponse<'a> {
     /// The AI's answer; none when only a person will answer.
     #[schema(required)]
     reply: Option<String>,
+    /// Names the message, for its answer to be rated; none when only a person will answer.
+    #[schema(required)]
+    message_id: Option<Uuid>,
     /// The events the answer names, best first, as `GET /events/{event_id}` gives them.
     #[schema(max_items = 5)]
     events: Vec<EventResponse<'a>>,
@@ -228,15 +232,7 @@ pub async fn submit_site_message(
     let person = auth_user.as_ref().map_or(&client_ip, |user| &user.id);
     let answerable = LIMITER.check(person).is_ok();
 
-    let user = match auth_user {
-        Some(auth_user) => Some(
-            find_user(&state.db, &auth_user.id)
-                .await?
-                .ok_or_else(|| ApiError::not_found(USER_NOT_FOUND))?,
-        ),
-        None => None,
-    };
-    let user_id = user.as_ref().map(|user| user.id);
+    let user_id = account_id(&state.db, auth_user.as_ref()).await?;
     let school = schools::by_slug(&state.db, &message.school)
         .await?
         .ok_or_else(|| ApiError::validation(SITE_MESSAGE_SCHOOL_NOT_FOUND))?;
@@ -257,7 +253,7 @@ pub async fn submit_site_message(
     .ok_or_else(|| ApiError::validation(SITE_MESSAGE_PROOF_REFUSED))?;
 
     let can_write_back =
-        user.is_some() || gave_an_address(&state.db, message.conversation_id).await?;
+        user_id.is_some() || gave_an_address(&state.db, message.conversation_id).await?;
     let saved = SavedMessage {
         id,
         conversation_id: message.conversation_id,
@@ -295,12 +291,24 @@ async fn tell_the_answer(
         answer::Shown::default()
     };
     listener.tell(&SiteMessageEvent::Answer(Box::new(SiteMessageResponse {
+        message_id: shown.reply.is_some().then_some(message.id),
         reply: shown.reply,
         events: shown.events.iter().map(Event::public).collect(),
         positions: shown.positions,
         cards: shown.cards,
         can_write_back: message.can_write_back,
     })));
+}
+
+/// The account `auth_user` is signed in to, or none for a visitor without one.
+async fn account_id(db: &PgPool, auth_user: Option<&AuthUser>) -> Result<Option<Uuid>, ApiError> {
+    let Some(auth_user) = auth_user else {
+        return Ok(None);
+    };
+    let user = find_user(db, &auth_user.id)
+        .await?
+        .ok_or_else(|| ApiError::not_found(USER_NOT_FOUND))?;
+    Ok(Some(user.id))
 }
 
 /// Whether a visitor without an account typed an address into this conversation.
@@ -416,7 +424,6 @@ mod database_tests {
     use super::proof::tests::{SECRET, proof};
     use super::search::database_tests::TestSchool;
     use super::*;
-    use crate::api::auth::AuthUser;
     use crate::api::client_ip::Peer;
     use crate::api::routes::positions::positions_by_ids;
     use crate::api::test_database::{database, peer};
@@ -494,7 +501,7 @@ mod database_tests {
     /// The response when only a person will answer.
     fn left_to_a_person(can_write_back: bool) -> Value {
         json!({
-            "type": "answer", "reply": null, "events": [], "positions": [],
+            "type": "answer", "reply": null, "message_id": null, "events": [], "positions": [],
             "cards": {"clubs": [], "lists": [], "places": [], "noted": null, "questions": []},
             "can_write_back": can_write_back,
         })
@@ -520,6 +527,18 @@ mod database_tests {
         sqlx::query_as(
             "SELECT s.slug, m.body, m.email, m.user_id FROM public.site_messages AS m \
              LEFT JOIN public.schools AS s ON s.id = m.school_id WHERE m.conversation_id = $1",
+        )
+        .bind(conversation)
+        .fetch_one(db)
+        .await
+        .unwrap()
+    }
+
+    /// The id of the last message of `conversation`.
+    async fn newest_id(db: &PgPool, conversation: Uuid) -> Uuid {
+        sqlx::query_scalar(
+            "SELECT id FROM public.site_messages WHERE conversation_id = $1 \
+             ORDER BY created_at DESC LIMIT 1",
         )
         .bind(conversation)
         .fetch_one(db)
@@ -774,6 +793,7 @@ mod database_tests {
             json!({
                 "type": "answer",
                 "reply": "Quidditch Night is on, and the club needs a president.",
+                "message_id": newest_id(&db, conversation).await,
                 "events": [event.public()],
                 "positions": [role],
                 "cards": {
@@ -894,6 +914,93 @@ mod database_tests {
         assert_eq!(claude.requests.lock().unwrap().len(), answered);
         let refused = sender.send(json!({})).await.unwrap_err();
         assert!(matches!(refused, ApiError::RateLimited { .. }));
+    }
+
+    async fn rating_of(db: &PgPool, id: Uuid) -> Option<String> {
+        sqlx::query_scalar("SELECT ai_answer_rating FROM public.site_messages WHERE id = $1")
+            .bind(id)
+            .fetch_one(db)
+            .await
+            .unwrap()
+    }
+
+    #[tokio::test]
+    async fn a_visitor_rates_an_answer_changes_their_mind_and_takes_it_back() {
+        let Some(db) = database() else { return };
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let sender = Sender::new(&db, Some(&claude.client));
+        let conversation = Uuid::new_v4();
+        let answer = sender
+            .send(json!({"conversation_id": conversation}))
+            .await
+            .unwrap();
+        let id: Uuid = answer["message_id"].as_str().unwrap().parse().unwrap();
+        assert_eq!(rating_of(&db, id).await, None);
+
+        let app = crate::api::app(crate::api::router(sender.state.clone()));
+        let rate = async |id: Uuid, body: Value| {
+            let request = axum::http::Request::put(format!("/site-messages/{id}/rating"))
+                .header("content-type", "application/json")
+                .extension(Peer(sender.peer.clone()))
+                .body(axum::body::Body::from(body.to_string()))
+                .unwrap();
+            app.clone().oneshot(request).await.unwrap().status()
+        };
+        for rating in [json!("good"), json!("bad"), json!("bad"), Value::Null] {
+            let body = json!({"conversation_id": conversation, "rating": rating});
+            assert_eq!(rate(id, body).await, StatusCode::NO_CONTENT);
+            assert_eq!(rating_of(&db, id).await.as_deref(), rating.as_str());
+        }
+        for (id, conversation) in [(id, Uuid::new_v4()), (Uuid::new_v4(), conversation)] {
+            let body = json!({"conversation_id": conversation, "rating": "bad"});
+            assert_eq!(rate(id, body).await, StatusCode::NOT_FOUND);
+        }
+        assert_eq!(rating_of(&db, id).await, None);
+        let great = json!({"conversation_id": conversation, "rating": "great"});
+        assert_eq!(rate(id, great).await, StatusCode::UNPROCESSABLE_ENTITY);
+
+        let mut statuses = Vec::new();
+        for _ in 0..=SITE_MESSAGES.flood_limit.maximum_requests {
+            statuses.push(rate(id, json!({"conversation_id": conversation, "rating": null})).await);
+        }
+        assert_eq!(statuses.last(), Some(&StatusCode::TOO_MANY_REQUESTS));
+    }
+
+    #[tokio::test]
+    async fn only_the_visitor_it_answered_rates_an_answer() {
+        let Some(db) = database() else { return };
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let mut sender = Sender::new(&db, Some(&claude.client));
+        let conversation = Uuid::new_v4();
+        let sent = json!({"conversation_id": conversation});
+        sender.send(sent.clone()).await.unwrap();
+        let before_signing_in = newest_id(&db, conversation).await;
+        let user = new_user(&db).await;
+        sender.user = Some(user.to_string());
+        sender.send(sent).await.unwrap();
+        let as_an_account = newest_id(&db, conversation).await;
+
+        let someone_else = Some(new_user(&db).await);
+        for (id, visitor, theirs) in [
+            (before_signing_in, None, true),
+            (before_signing_in, Some(user), true),
+            (as_an_account, Some(user), true),
+            (as_an_account, None, false),
+            (as_an_account, someone_else, false),
+        ] {
+            let kept = rating::keep(&db, id, conversation, visitor, Some("good")).await;
+            assert_eq!(kept.unwrap(), theirs, "{visitor:?}");
+        }
+
+        // Only a person answers this one: there is nothing to rate.
+        let unanswered = Sender::new(&db, None);
+        let conversation = Uuid::new_v4();
+        let sent = json!({"conversation_id": conversation});
+        unanswered.send(sent).await.unwrap();
+        let id = newest_id(&db, conversation).await;
+        let kept = rating::keep(&db, id, conversation, None, Some("bad")).await;
+        assert!(!kept.unwrap());
+        assert_eq!(rating_of(&db, id).await, None);
     }
 
     #[tokio::test]

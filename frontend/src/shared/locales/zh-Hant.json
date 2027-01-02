@@ -140,6 +140,9 @@
     "received": "謝謝，我們收到了！會有真人來看。",
     "leaveEmail": "想收到回覆的話，在這裡輸入你的 Email。",
     "writing": "Minnie 正在寫回覆",
+    "goodResponse": "回覆得好",
+    "badResponse": "回覆得不好",
+    "ratingFailed": "無法儲存你的評價，請再試一次。",
     "steps": {
       "reading": "正在看你的訊息",
       "searchingEvents": "正在搜尋活動",

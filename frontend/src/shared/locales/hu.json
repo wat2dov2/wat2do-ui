@@ -143,6 +143,9 @@
     "received": "Köszi, megkaptuk! Valaki a csapatból megnézi.",
     "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
     "writing": "Minnie éppen válaszol",
+    "goodResponse": "Jó válasz",
+    "badResponse": "Rossz válasz",
+    "ratingFailed": "Nem sikerült elmenteni az értékelésedet. Próbáld újra.",
     "steps": {
       "reading": "Olvasom az üzeneted",
       "searchingEvents": "Eseményeket keresek",

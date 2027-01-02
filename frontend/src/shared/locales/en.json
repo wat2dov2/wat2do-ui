@@ -140,6 +140,9 @@
     "received": "Thanks, we got it! A person will take a look.",
     "leaveEmail": "Type your email here if you want a reply.",
     "writing": "Minnie is writing an answer",
+    "goodResponse": "Good response",
+    "badResponse": "Bad response",
+    "ratingFailed": "Couldn't save your rating. Please try again.",
     "steps": {
       "reading": "Reading your message",
       "searchingEvents": "Searching events",

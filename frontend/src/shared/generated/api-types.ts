@@ -2460,6 +2460,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site-messages/{message_id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Rate Site Message
+         * @description Keeps what the visitor thinks of the AI's answer to their message, in place of what they thought before.
+         *
+         *     - 404 if the message is not theirs or the AI did not answer it.
+         */
+        put: operations["rate_site_message_site_messages__message_id__rating_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/sponsor-submissions/": {
         parameters: {
             query?: never;
@@ -6165,9 +6187,24 @@ export interface components {
         };
         /** @enum {string} */
         SiteMessagePlace: "events" | "clubs" | "roles" | "map" | "calendar" | "add_event" | "add_club" | "add_role" | "sign_in" | "saved" | "email_settings" | "language" | "tickets" | "schools" | "about" | "data_policy" | "nominate_business" | "posters" | "instagram" | "linkedin" | "how_to_add_event" | "how_to_claim_club" | "how_to_get_reminders" | "how_to_give_tickets";
+        /** @enum {string} */
+        SiteMessageRating: "good" | "bad";
+        SiteMessageRatingUpdate: {
+            /**
+             * Format: uuid
+             * @description The conversation the message was sent in, which only its visitor knows.
+             */
+            conversation_id: string;
+            rating: components["schemas"]["SiteMessageRating"] | null;
+        };
         SiteMessageResponse: {
             /** @description The AI's answer; none when only a person will answer. */
             reply: string | null;
+            /**
+             * Format: uuid
+             * @description Names the message, for its answer to be rated; none when only a person will answer.
+             */
+            message_id: string | null;
             /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
             events: components["schemas"]["EventPublicResponse"][];
             /** @description The roles the answer names, best first, as `GET /positions/{position_id}` gives them. */
@@ -11569,6 +11606,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteMessageChallenge"];
+                };
+            };
+        };
+    };
+    rate_site_message_site_messages__message_id__rating_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteMessageRatingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

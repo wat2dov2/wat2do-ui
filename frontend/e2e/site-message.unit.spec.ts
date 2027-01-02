@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import i18next, { type TFunction } from "i18next";
 import siteMessages from "../../backend/controlbox/site_messages.json" with { type: "json" };
 import { cornerControls } from "../src/app/cornerControls";
-import { submitSiteMessage } from "../src/features/contact/api/contact.api";
+import { rateSiteMessage, submitSiteMessage } from "../src/features/contact/api/contact.api";
 import { solveProofOfWork } from "../src/features/contact/lib/proofOfWork";
 import { buildSiteMessage, rowsOnPage } from "../src/features/contact/lib/siteMessage";
 import { describeStep, paceSteps, type SiteMessageStep } from "../src/features/contact/lib/steps";
@@ -99,7 +99,8 @@ const written = (events: object[]) => events.map((event) => `data: ${JSON.string
 test.describe("an answer on its way", () => {
   const steps = [{ type: "reading" }, { type: "searching", listing: "events", words: "crêpes", from: null, to: null }];
   const noCards = { clubs: [], lists: [], places: [], noted: null, questions: [] };
-  const answer = { type: "answer", reply: "It's tomorrow.", events: [], positions: [], cards: { ...noCards, places: ["map"] }, can_write_back: true };
+  const messageId = "5d0c6a52-4a39-4b1e-8d8e-1f2e6b0c3a4f";
+  const answer = { type: "answer", reply: "It's tomorrow.", message_id: messageId, events: [], positions: [], cards: { ...noCards, places: ["map"] }, can_write_back: true };
   const originalFetch = globalThis.fetch;
   const originalError = console.error;
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -137,17 +138,30 @@ test.describe("an answer on its way", () => {
     expect(alone).toEqual({ answer, heard: [] });
   });
 
-  test("an API older than the page shows its answer without cards", async () => {
-    const older = { ...answer, cards: undefined };
+  test("an API older than the page shows its answer without cards or thumbs", async () => {
+    const older = { ...answer, cards: undefined, message_id: undefined };
     const { answer: shown } = await send(() => new Response(arriving([bytes(written([older]))]), { status: 201 }));
-    expect(shown).toEqual({ ...older, cards: noCards });
+    expect(shown).toEqual({ ...older, cards: noCards, message_id: null });
   });
 
   test("one that broke off is left to a person, as the message is kept", async () => {
     console.error = () => {};
     const { answer: left, heard } = await send(() => new Response(arriving([bytes(written(steps))], true), { status: 201 }));
-    expect(left).toEqual({ reply: null, events: [], positions: [], cards: noCards, can_write_back: false });
+    expect(left).toEqual({ reply: null, message_id: null, events: [], positions: [], cards: noCards, can_write_back: false });
     expect(heard).toEqual(steps);
+  });
+
+  test("what the visitor thinks of it goes to its message", async () => {
+    const sent: unknown[] = [];
+    globalThis.fetch = async (input, init) => {
+      sent.push([init?.method, String(input), JSON.parse(String(init?.body))]);
+      return new Response(null, { status: 204 });
+    };
+    await rateSiteMessage(messageId, { conversation_id: conversationId, rating: "bad" });
+    await rateSiteMessage(messageId, { conversation_id: conversationId, rating: null });
+    expect(sent).toEqual(["bad", null].map((rating) => [
+      "PUT", expect.stringMatching(new RegExp(`/site-messages/${messageId}/rating$`)), { conversation_id: conversationId, rating },
+    ]));
   });
 
   test("a refused message fails with the API's words", async () => {

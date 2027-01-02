@@ -146,6 +146,9 @@
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
     "leaveEmail": "Écrivez votre courriel ici si vous voulez une réponse.",
     "writing": "Minnie est en train d'écrire une réponse",
+    "goodResponse": "Bonne réponse",
+    "badResponse": "Mauvaise réponse",
+    "ratingFailed": "Impossible d'enregistrer votre avis. Veuillez réessayer.",
     "steps": {
       "reading": "Lecture de votre message",
       "searchingEvents": "Recherche d'événements",

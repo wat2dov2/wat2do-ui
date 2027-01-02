@@ -8505,6 +8505,52 @@
         }
       }
     },
+    "/site-messages/{message_id}/rating": {
+      "put": {
+        "tags": [
+          "site-messages"
+        ],
+        "summary": "Rate Site Message",
+        "description": "Keeps what the visitor thinks of the AI's answer to their message, in place of what they thought before.\n\n- 404 if the message is not theirs or the AI did not answer it.",
+        "operationId": "rate_site_message_site_messages__message_id__rating_put",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMessageRatingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sponsor-submissions/": {
       "get": {
         "tags": [
@@ -20134,10 +20180,43 @@
           "how_to_give_tickets"
         ]
       },
+      "SiteMessageRating": {
+        "type": "string",
+        "enum": [
+          "good",
+          "bad"
+        ]
+      },
+      "SiteMessageRatingUpdate": {
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "rating"
+        ],
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The conversation the message was sent in, which only its visitor knows."
+          },
+          "rating": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageRating",
+                "description": "None takes the last one back."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "SiteMessageResponse": {
         "type": "object",
         "required": [
           "reply",
+          "message_id",
           "events",
           "positions",
           "cards",
@@ -20150,6 +20229,14 @@
               "null"
             ],
             "description": "The AI's answer; none when only a person will answer."
+          },
+          "message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Names the message, for its answer to be rated; none when only a person will answer."
           },
           "events": {
             "type": "array",

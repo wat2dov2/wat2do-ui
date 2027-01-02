@@ -143,6 +143,9 @@
     "received": "Bedankt, we hebben het ontvangen! Iemand van ons kijkt ernaar.",
     "leaveEmail": "Typ hier je e-mailadres als je antwoord wilt.",
     "writing": "Minnie schrijft een antwoord",
+    "goodResponse": "Goed antwoord",
+    "badResponse": "Slecht antwoord",
+    "ratingFailed": "Je beoordeling kon niet worden opgeslagen. Probeer het opnieuw.",
     "steps": {
       "reading": "Leest je bericht",
       "searchingEvents": "Zoekt events",

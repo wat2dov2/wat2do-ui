@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
 import type { NonClubHosts } from "@/features/clubs/lib/nonClubHosts";
-import { submitSiteMessage } from "@/features/contact/api/contact.api";
+import { rateSiteMessage, submitSiteMessage } from "@/features/contact/api/contact.api";
 import { prefetchList } from "@/features/contact/hooks/useListTotal";
-import { buildSiteMessage, rowsOnPage, type SiteMessageAnswer, type SiteMessageRows } from "@/features/contact/lib/siteMessage";
+import { buildSiteMessage, rowsOnPage, type SiteMessageAnswer, type SiteMessageRating, type SiteMessageRows } from "@/features/contact/lib/siteMessage";
 import { paceSteps, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { getCurrentSchool } from "@/shared/constants/schools";
@@ -20,6 +20,8 @@ export interface SiteMessageExchange {
   step: SiteMessageStep | null;
   /** Null until the answer is there. */
   answer: SiteMessageAnswer | null;
+  /** What the visitor thinks of the answer, once it is kept. */
+  rating: SiteMessageRating | null;
 }
 
 /** An answer never waits longer than this for the page's rows. */
@@ -56,7 +58,7 @@ export function useSiteMessages() {
     if (!message || isWaiting) return;
 
     if (question === undefined) setBody("");
-    setExchanges((earlier) => [...earlier, { body: message.body, step: null, answer: null }]);
+    setExchanges((earlier) => [...earlier, { body: message.body, step: null, answer: null, rating: null }]);
     const updateNewest = (news: Partial<SiteMessageExchange>) =>
       setExchanges((shown) => shown.map((exchange, index) => (index === shown.length - 1 ? { ...exchange, ...news } : exchange)));
     const steps = paceSteps((step) => updateNewest({ step }));
@@ -83,5 +85,11 @@ export function useSiteMessages() {
     }
   };
 
-  return { body, setBody, exchanges, canSend: !isWaiting && body.trim() !== "", send };
+  /** Keeps what the visitor thinks of the answer to a message; null takes it back. */
+  const rate = async (messageId: string, rating: SiteMessageRating | null) => {
+    await rateSiteMessage(messageId, { conversation_id: conversationId, rating });
+    setExchanges((shown) => shown.map((exchange) => (exchange.answer?.message_id === messageId ? { ...exchange, rating } : exchange)));
+  };
+
+  return { body, setBody, exchanges, canSend: !isWaiting && body.trim() !== "", send, rate };
 }

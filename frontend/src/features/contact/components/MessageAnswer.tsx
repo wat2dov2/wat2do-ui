@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AnswerActions } from "@/features/contact/components/AnswerActions";
 import { AnswerCards } from "@/features/contact/components/AnswerCards";
 import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
-import type { SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
+import type { SiteMessageAnswer, SiteMessageRating } from "@/features/contact/lib/siteMessage";
 import { describeStep, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { positionDeadlineLabel } from "@/features/positions/lib/positionDates";
@@ -99,6 +100,9 @@ interface MessageAnswerProps {
   step: SiteMessageStep | null;
   /** Says that an AI writes it: only the conversation's first answer does. */
   labelled: boolean;
+  /** What the visitor thinks of it. */
+  rating: SiteMessageRating | null;
+  onRate: (messageId: string, rating: SiteMessageRating | null) => Promise<void>;
   /** Runs as the visitor follows a link in it. */
   onFollow: () => void;
   /** Sends a question to ask next; only the newest answer offers any. */
@@ -108,9 +112,10 @@ interface MessageAnswerProps {
 /**
  * What follows a visitor's message: what is being done about it while the
  * answer is on its way, then Minnie's words with a card for everything they
- * name that opens, or the one line that says a person will answer.
+ * name that opens and what to do with it all, or the one line that says a
+ * person will answer.
  */
-export function MessageAnswer({ answer, step, labelled, onFollow, onAsk }: MessageAnswerProps) {
+export function MessageAnswer({ answer, step, labelled, rating, onRate, onFollow, onAsk }: MessageAnswerProps) {
   const { t, i18n } = useTranslation();
   // An answer that was there before the panel opened comes with the panel.
   const [wasAwaited] = useState(answer === null);
@@ -139,6 +144,7 @@ export function MessageAnswer({ answer, step, labelled, onFollow, onAsk }: Messa
               {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
               <AnswerCards answer={answer} onFollow={onFollow} />
             </Stack>
+            {byPerson ? null : <AnswerActions answer={answer} rating={rating} onRate={onRate} />}
             {onAsk && answer.cards.questions.length > 0 ? <QuestionButtons questions={answer.cards.questions} onAsk={onAsk} /> : null}
           </Stack>
         )}

@@ -32,6 +32,11 @@ const nextMessage = async (page: Page) => {
   const request = await page.waitForRequest(sent => sent.method() === "POST" && /\/api\/site-messages/.test(sent.url()));
   return request.postDataJSON() as Record<string, unknown>;
 };
+/** What the visitor thinks of an answer, as it is sent. */
+const nextRating = async (page: Page) => {
+  const request = await page.waitForRequest(sent => sent.method() === "PUT" && /\/api\/site-messages\/[0-9a-f-]{36}\/rating$/.test(sent.url()));
+  return request.postDataJSON() as Record<string, unknown>;
+};
 const picture = (page: Page, name: string) => page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 const card = (page: Page, name: string | RegExp) => conversation(page).getByRole("link", { name });
 
@@ -166,7 +171,134 @@ async function depth(page: Page, line: Locator) {
 
 for (const name of ["mobile", "desktop"] as const) {
   const viewport = SCREENS[name];
+  const touch = name === "mobile";
   for (const theme of ["dark", "light"] as const) {
+    test.describe(`an answer is copied and rated (${name}, ${theme})`, () => {
+      // A phone as it is, so that what a finger can press is measured, and pictures that show an icon's lines.
+      test.use({ viewport, hasTouch: touch, isMobile: touch, deviceScaleFactor: SHARPNESS[name], permissions: ["clipboard-read", "clipboard-write"] });
+
+      const action = (page: Page, label: string) => conversation(page).getByRole("button", { name: label, exact: true });
+      const press = (button: Locator) => (touch ? button.tap() : button.click());
+      /** Sends `body` with the send button, as a phone does, and waits for its answer. */
+      async function ask(page: Page, body: string, answer: string) {
+        const sending = nextMessage(page);
+        await textBox(page).fill(body);
+        await press(sendButton(page));
+        const sent = await sending;
+        await expect(conversation(page).getByText(answer)).toBeVisible();
+        await settle(page);
+        return sent;
+      }
+
+      test.beforeEach(async ({ page }) => {
+        await previewing(page);
+        await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: BASE }]);
+      });
+
+      test("the buttons come with Minnie's finished answer, and copy it with its cards", async ({ page, next }) => {
+        const answer: MessageAnswer = { reply: "Yes, every day until 10 PM.", gate: new Gate() };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await press(bubble(page));
+        await settle(page);
+        await expect(action(page, "Copy")).toHaveCount(0);
+
+        await textBox(page).fill("Is the gym open late?");
+        await press(sendButton(page));
+        await expect(waiting(page)).toHaveCount(1);
+        await settle(page);
+        await expect(action(page, "Copy")).toHaveCount(0);
+        const line = conversation(page).getByText("Is the gym open late?");
+        const before = { panel: await panel(page).boundingBox(), line: await line.boundingBox() };
+        answer.gate!.open();
+        await expect(action(page, "Copy")).toBeVisible();
+        await settle(page);
+        expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }, "nothing moved").toEqual(before);
+        await picture(page, "actions-plain");
+
+        // A finger has 44px for each, and none of them reaches into the next one.
+        const boxes = await Promise.all(["Copy", "Good response", "Bad response"].map(async label => (await action(page, label).boundingBox())!));
+        expect(new Set(boxes.map(box => Math.round(box.y))).size).toBe(1);
+        const apart = boxes[1]!.x - boxes[0]!.x;
+        expect(boxes[2]!.x - boxes[1]!.x).toBeCloseTo(apart);
+        if (touch) expect(apart).toBeGreaterThanOrEqual(44);
+        // The first icon stands under the first letter.
+        const words = (await conversation(page).getByText(answer.reply!).boundingBox())!;
+        expect((await action(page, "Copy").locator("svg").first().boundingBox())!.x).toBeCloseTo(words.x, 0);
+
+        if (!touch) {
+          await action(page, "Good response").hover();
+          await expect(page.getByRole("tooltip")).toHaveText("Good response");
+          await settle(page);
+          await picture(page, "actions-label");
+        }
+
+        Object.assign(answer, { reply: "Two for you tomorrow.", events: EVENTS.slice(0, 2), gate: undefined });
+        await ask(page, "What's on tomorrow?", answer.reply!);
+        await expect(action(page, "Copy")).toHaveCount(2);
+        await picture(page, "actions-cards");
+        await press(action(page, "Copy").last());
+        await expect(action(page, "Copied")).toBeVisible();
+        await settle(page);
+        await picture(page, "actions-copied");
+        const [reply, blank, ...cards] = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
+        expect([reply, blank]).toEqual([answer.reply, ""]);
+        expect(cards).toHaveLength(2);
+        for (const [index, event] of EVENTS.slice(0, 2).entries()) {
+          expect(cards[index]).toMatch(/ · \w{3}, \w{3} \d+ · /);
+          expect(cards[index]!.startsWith(`${event.title} · `)).toBe(true);
+          expect(cards[index]!.endsWith(` · https://uwaterloo.wat2do.io/events/${event.id}`)).toBe(true);
+        }
+        await expect(action(page, "Copied")).toHaveCount(0);
+
+        // A person answers this one: there is nothing to copy or rate.
+        Object.assign(answer, { reply: undefined, events: [] });
+        await ask(page, "Can I speak to somebody?", PERSON_ANSWERS);
+        await expect(action(page, "Copy")).toHaveCount(2);
+        await expect(action(page, "Good response")).toHaveCount(2);
+      });
+
+      test("a thumb stays pressed until it is taken back", async ({ page, next }) => {
+        const answer: MessageAnswer = { reply: "Two for you tomorrow.", events: EVENTS.slice(0, 2) };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await press(bubble(page));
+        await settle(page);
+        const { conversation_id } = await ask(page, "What's on tomorrow?", answer.reply!);
+        const [good, bad] = [action(page, "Good response"), action(page, "Bad response")];
+        const rest = await good.boundingBox();
+
+        for (const [pressed, rating] of [[good, "good"], [bad, "bad"], [bad, null], [good, "good"]] as const) {
+          const sending = nextRating(page);
+          await press(pressed);
+          expect(await sending).toEqual({ conversation_id, rating });
+          await expect(good).toHaveAttribute("aria-pressed", String(rating === "good"));
+          await expect(bad).toHaveAttribute("aria-pressed", String(rating === "bad"));
+          await settle(page);
+          if (rating === "bad") await picture(page, "actions-bad");
+        }
+        expect(await good.boundingBox(), "nothing moved").toEqual(rest);
+        // Without the pointer on it, as it stays.
+        await page.mouse.move(0, 0);
+        await settle(page);
+        await picture(page, "actions-good");
+
+        await press(panel(page).getByRole("button", { name: "Close" }));
+        await expect(panel(page)).toHaveCount(0);
+        await press(bubble(page));
+        await expect(good).toHaveAttribute("aria-pressed", "true");
+
+        // It shows at once, and goes back if it could not be kept.
+        Object.assign(answer, { gate: new Gate(), ratingRefused: true });
+        await press(bad);
+        await expect(bad).toHaveAttribute("aria-pressed", "true");
+        answer.gate!.open();
+        await expect(page.locator("[data-sonner-toast]")).toHaveText("Couldn't save your rating. Please try again.");
+        await expect(good).toHaveAttribute("aria-pressed", "true");
+        await expect(bad).toHaveAttribute("aria-pressed", "false");
+      });
+    });
+
     test.describe(`message bubble (${name}, ${theme})`, () => {
       test.use({ viewport });
 

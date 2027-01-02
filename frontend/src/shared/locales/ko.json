@@ -140,6 +140,9 @@
     "received": "감사합니다, 잘 받았어요! 담당자가 직접 확인할게요.",
     "leaveEmail": "답변을 원하시면 여기에 이메일을 적어 주세요.",
     "writing": "Minnie가 답변을 쓰고 있어요",
+    "goodResponse": "좋은 답변",
+    "badResponse": "별로인 답변",
+    "ratingFailed": "평가를 저장하지 못했어요. 다시 시도해 주세요.",
     "steps": {
       "reading": "메시지를 읽는 중",
       "searchingEvents": "이벤트를 찾는 중",

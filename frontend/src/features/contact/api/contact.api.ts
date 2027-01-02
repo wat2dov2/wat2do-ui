@@ -67,6 +67,7 @@ export async function submitContactMessage(
 /** What is left of an answer whose way here broke off: a person has the message. */
 const LOST_ANSWER: SiteMessageAnswer = {
   reply: null,
+  message_id: null,
   events: [],
   positions: [],
   cards: { clubs: [], lists: [], places: [], noted: null, questions: [] },
@@ -90,6 +91,14 @@ export async function submitSiteMessage(
     else onStep(event);
   });
   return answer;
+}
+
+/** Keeps what the visitor thinks of the answer to a message, in place of what they thought before. */
+export async function rateSiteMessage(
+  messageId: string,
+  update: components["schemas"]["SiteMessageRatingUpdate"],
+): Promise<void> {
+  await api.put<void>(`/site-messages/${messageId}/rating`, update);
 }
 
 export async function submitBusinessSupportNomination(
