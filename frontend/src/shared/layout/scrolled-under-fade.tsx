@@ -34,7 +34,7 @@ export function ScrolledUnderFade() {
       data-slot="scrolled-under-fade"
       data-shown={shown}
       className={cn(
-        "pointer-events-none absolute top-full left-1/2 h-14 w-screen -translate-x-1/2 bg-background transition-opacity duration-150",
+        "pointer-events-none absolute top-full left-1/2 h-6 w-screen -translate-x-1/2 bg-background transition-opacity duration-150",
         !shown && "opacity-0",
       )}
       style={{ maskImage: edgeFadeMask("bottom"), WebkitMaskImage: edgeFadeMask("bottom") }}
