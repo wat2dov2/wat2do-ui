@@ -5,7 +5,6 @@ import {
   Building2,
   Calendar,
   Coins,
-  Flame,
   Instagram,
   Mail,
   Megaphone,
@@ -45,7 +44,7 @@ export interface PageShell {
 }
 
 export const PAGE_SHELLS: Readonly<Record<string, PageShell>> = {
-  [ROUTES.ADMIN]: { icon: Shield, titleKey: "navigation.adminPanel", descriptionKey: "admin.panelDescription", cards: 11, container: "lg", body: "dashboard" },
+  [ROUTES.ADMIN]: { icon: Shield, titleKey: "navigation.adminPanel", descriptionKey: "admin.panelDescription", cards: 9, container: "lg", body: "dashboard" },
   [ROUTES.ADMIN_EVENTS]: { icon: Calendar, titleKey: "admin.manageEvents", descriptionKey: "admin.manageEventsDesc", back: "admin", tabs: 3, container: "lg", body: "list" },
   [ROUTES.ADMIN_CLUBS]: { icon: Building2, titleKey: "admin.manageClubs", descriptionKey: "admin.manageClubsDesc", back: "admin", tabs: 4, container: "lg", body: "list" },
   [ROUTES.ADMIN_POSITIONS]: { icon: Users, titleKey: "navigation.positions", descriptionKey: "positions.searchPlaceholder", back: "admin", tabs: 2, container: "lg", body: "list" },
@@ -53,7 +52,6 @@ export const PAGE_SHELLS: Readonly<Record<string, PageShell>> = {
   [ROUTES.ADMIN_INSTAGRAM]: { icon: Instagram, titleKey: "admin.instagramPublishing.title", descriptionKey: "admin.instagramPublishing.description", back: "admin", container: "lg", tabs: 2, body: "list" },
   [ROUTES.ADMIN_SOCIAL]: { icon: BarChart3, titleKey: "admin.socialAccounts.title", descriptionKey: "admin.socialAccounts.description", back: "admin", container: "lg", body: "dashboard" },
   [ROUTES.ADMIN_DIAGNOSTICS]: { icon: Settings, titleKey: "admin.diagnostics.title", descriptionKey: "admin.diagnostics.description", back: "admin", container: "lg", tabs: 5, body: "list" },
-  [ROUTES.ADMIN_READING_MAP]: { icon: Flame, titleKey: "admin.readingMap.title", descriptionKey: "admin.readingMap.description", back: "admin", container: "sm", body: "sections" },
   [ROUTES.ADMIN_SPONSORS]: { icon: Building2, titleKey: "admin.sponsors.title", descriptionKey: "admin.sponsors.description", back: "admin", container: "lg", body: "list" },
   [ROUTES.ADMIN_PAIN_POINTS]: { icon: MessageCircle, titleKey: "admin.painPoints.title", descriptionKey: "admin.painPoints.description", back: "admin", tabs: 3, container: "lg", body: "list" },
   [ROUTES.ADMIN_OUTREACH]: { icon: Mail, titleKey: "admin.outreach.title", descriptionKey: "admin.outreach.description", back: "admin", container: "lg", body: "list" },

@@ -64,20 +64,6 @@
         "error": "No se pudo cargar la latencia de ingesta."
       }
     },
-    "readingMap": {
-      "title": "Mapa de lectura",
-      "description": "Hasta dónde lee la gente una página y en qué partes se detiene.",
-      "total": "Visitas: {{visits}}. Contando desde el {{date}}.",
-      "scale": "En pantalla {{time}} o más",
-      "seen": "En pantalla {{time}} o más: {{seen}} de {{visits}}",
-      "stayed": "En pantalla {{time}} de promedio",
-      "stopped": "Dejaron de desplazarse aquí: {{visits}}",
-      "finished": "Se desplazaron hasta el final: {{visits}}",
-      "few": "Todavía hay muy pocas visitas para fiarse de estos números. Espera a tener unas {{enough}}.",
-      "empty": "Todavía no se ha contado ninguna visita.",
-      "error": "No se pudo cargar el mapa de lectura.",
-      "who": "Solo se cuenta a quienes aceptan las cookies opcionales, cada vez que abren la página. Los administradores no se cuentan."
-    },
     "manageEvents": "Gestionar Eventos",
     "manageEventsDesc": "Ver, editar y eliminar eventos",
     "manageClubs": "Gestionar Organizaciones",

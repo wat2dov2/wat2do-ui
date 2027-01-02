@@ -216,10 +216,6 @@
               "term": "How you use the site.",
               "text": "Clicks, event views and shares, linked to your account when you're signed in and otherwise to a random ID that lasts for one browser tab. We also keep the words you search for and the filters you use, without linking them to you. If you haven't accepted optional cookies, the random ID lasts only until you reload or leave the page."
             },
-            "reading": {
-              "term": "How far you read.",
-              "text": "If you accept optional cookies, we count which parts of some pages, such as About, were on screen and for how long. We keep only daily totals, with nothing that says who read them."
-            },
             "network": {
               "term": "Device and network.",
               "text": "A scrambled (hashed) form of your IP address, which we use to limit abuse and spot fake clicks and poster scans. We don't store your IP address itself in our database, but the companies that deliver the site see it, and our server logs record it when a request goes over our rate limits. For poster scans we also keep your browser and system type, such as Chrome on iOS."

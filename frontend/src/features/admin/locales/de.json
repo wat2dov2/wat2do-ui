@@ -64,20 +64,6 @@
         "error": "Ingestion-Latenz konnte nicht geladen werden."
       }
     },
-    "readingMap": {
-      "title": "Lesekarte",
-      "description": "Wie weit eine Seite gelesen wird und an welchen Stellen Schluss ist.",
-      "total": "Besuche: {{visits}}. Gezählt seit {{date}}.",
-      "scale": "Mindestens {{time}} zu sehen",
-      "seen": "Mindestens {{time}} zu sehen: {{seen}} von {{visits}}",
-      "stayed": "Im Schnitt {{time}} zu sehen",
-      "stopped": "Hier nicht weitergescrollt: {{visits}}",
-      "finished": "Bis zum Ende gescrollt: {{visits}}",
-      "few": "Es sind noch zu wenige Besuche, um diesen Zahlen zu trauen. Warte auf etwa {{enough}}.",
-      "empty": "Es wurde noch kein Besuch gezählt.",
-      "error": "Die Lesekarte konnte nicht geladen werden.",
-      "who": "Gezählt wird nur, wer optionale Cookies akzeptiert, und zwar bei jedem Öffnen der Seite. Admins zählen nicht mit."
-    },
     "manageEvents": "Veranstaltungen verwalten",
     "manageEventsDesc": "Veranstaltungen anzeigen, bearbeiten und löschen",
     "manageClubs": "Organisationen verwalten",

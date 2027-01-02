@@ -216,10 +216,6 @@
               "term": "Wie du die Website nutzt.",
               "text": "Klicks, Aufrufe und das Teilen von Veranstaltungen, verknüpft mit deinem Konto, wenn du angemeldet bist, und sonst mit einer zufälligen ID, die für einen Browser-Tab gilt. Wir speichern auch die Suchbegriffe und Filter, die du verwendest, ohne sie mit dir zu verknüpfen. Wenn du optionale Cookies nicht akzeptiert hast, gilt die zufällige ID nur, bis du die Seite neu lädst oder verlässt."
             },
-            "reading": {
-              "term": "Wie weit du liest.",
-              "text": "Wenn du optionale Cookies akzeptierst, zählen wir, welche Teile mancher Seiten, zum Beispiel „Über uns“, auf dem Bildschirm zu sehen waren und wie lange. Wir speichern nur Tagessummen, ohne jeden Hinweis darauf, wer gelesen hat."
-            },
             "network": {
               "term": "Gerät und Netzwerk.",
               "text": "Eine unkenntlich gemachte (gehashte) Form deiner IP-Adresse, mit der wir Missbrauch begrenzen und gefälschte Klicks und Poster-Scans erkennen. Deine IP-Adresse selbst speichern wir nicht in unserer Datenbank, aber die Unternehmen, die die Website ausliefern, sehen sie, und unsere Server-Logs zeichnen sie auf, wenn eine Anfrage unsere Anfragelimits überschreitet. Bei Poster-Scans speichern wir außerdem deinen Browser- und Systemtyp, etwa Chrome auf iOS."

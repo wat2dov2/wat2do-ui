@@ -135,7 +135,6 @@ AUTHENTICATED_ENDPOINTS = (
     Endpoint("/going-events/", "/going-events/", True),
     Endpoint("/tickets/mine", "/tickets/mine", True),
     Endpoint("/ingestion-latency/", "/ingestion-latency/?days=7", True),
-    Endpoint("/reading-map/", "/reading-map/?page=/about", True),
     Endpoint(
         "/instagram-publishing/batches/",
         "/instagram-publishing/batches/?page=1&page_size=10",

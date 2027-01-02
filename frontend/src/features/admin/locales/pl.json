@@ -64,20 +64,6 @@
         "error": "Nie udało się wczytać opóźnienia importu."
       }
     },
-    "readingMap": {
-      "title": "Mapa czytania",
-      "description": "Jak daleko ludzie czytają stronę i na których częściach się zatrzymują.",
-      "total": "Wizyty: {{visits}}. Liczymy od: {{date}}.",
-      "scale": "Na ekranie co najmniej {{time}}",
-      "seen": "Na ekranie co najmniej {{time}}: {{seen}} z {{visits}}",
-      "stayed": "Na ekranie średnio {{time}}",
-      "stopped": "Tu przestano przewijać: {{visits}}",
-      "finished": "Przewinięto do końca: {{visits}}",
-      "few": "Wizyt jest jeszcze za mało, żeby ufać tym liczbom. Poczekaj, aż będzie ich około {{enough}}.",
-      "empty": "Nie policzono jeszcze żadnej wizyty.",
-      "error": "Nie udało się wczytać mapy czytania.",
-      "who": "Liczymy tylko osoby, które akceptują opcjonalne pliki cookie, przy każdym otwarciu strony. Administratorzy są pomijani."
-    },
     "manageEvents": "Zarządzaj wydarzeniami",
     "manageEventsDesc": "Przeglądaj, edytuj i usuwaj wydarzenia",
     "manageClubs": "Zarządzaj organizacjami",

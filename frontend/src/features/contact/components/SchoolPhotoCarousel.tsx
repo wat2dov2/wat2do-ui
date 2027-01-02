@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRequestSchool } from "@/app/client-providers";
 import { useTranslation } from "react-i18next";
@@ -40,12 +40,8 @@ const schoolPhotos = [
   { image: photo10, school: "University of Waterloo", schoolSlug: "uwaterloo" },
 ];
 
-interface SchoolPhotoCarouselProps extends ComponentProps<"div"> {
-  isLoading?: boolean;
-}
-
 /** Manual navigation keeps photos still for reading and avoids autoplay downloads. */
-export function SchoolPhotoCarousel({ isLoading = false, ...props }: SchoolPhotoCarouselProps) {
+export function SchoolPhotoCarousel({ isLoading = false }: { isLoading?: boolean }) {
   const { t } = useTranslation();
   /** What the photo to the right is: the next one, or the previous one in a right-to-left page. */
   const rightward = Direction.useDirection() === "rtl" ? -1 : 1;
@@ -78,7 +74,7 @@ export function SchoolPhotoCarousel({ isLoading = false, ...props }: SchoolPhoto
   };
 
   return (
-    <Stack gap={4} {...props}>
+    <Stack gap={4}>
       <Stack
         role="region"
         aria-busy={isLoading}

@@ -216,10 +216,6 @@
               "term": "Cách bạn sử dụng trang web.",
               "text": "Lượt nhấp, lượt xem và lượt chia sẻ sự kiện, được liên kết với tài khoản của bạn khi bạn đăng nhập, còn nếu không thì với một ID ngẫu nhiên chỉ tồn tại trong một thẻ trình duyệt. Chúng tôi cũng lưu các từ bạn tìm kiếm và bộ lọc bạn dùng, nhưng không liên kết chúng với bạn. Nếu bạn chưa chấp nhận cookie tùy chọn, ID ngẫu nhiên này chỉ tồn tại đến khi bạn tải lại hoặc rời khỏi trang."
             },
-            "reading": {
-              "term": "Bạn đọc đến đâu.",
-              "text": "Nếu bạn chấp nhận cookie tùy chọn, chúng tôi đếm những phần nào của một số trang, chẳng hạn như “Giới thiệu”, đã hiện trên màn hình và trong bao lâu. Chúng tôi chỉ giữ tổng số theo ngày, không có gì cho biết ai đã đọc."
-            },
             "network": {
               "term": "Thiết bị và mạng.",
               "text": "Một dạng đã xáo trộn (băm) của địa chỉ IP của bạn, được chúng tôi dùng để hạn chế lạm dụng và phát hiện lượt nhấp giả cũng như lượt quét poster giả. Chúng tôi không lưu chính địa chỉ IP của bạn trong cơ sở dữ liệu, nhưng các công ty phân phối trang web thấy địa chỉ này, và nhật ký máy chủ của chúng tôi ghi lại địa chỉ đó khi một yêu cầu vượt quá giới hạn tần suất của chúng tôi. Với lượt quét poster, chúng tôi cũng lưu loại trình duyệt và hệ điều hành của bạn, chẳng hạn Chrome trên iOS."
