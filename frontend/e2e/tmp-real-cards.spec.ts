@@ -31,7 +31,7 @@ for (const [school, size, theme, language] of LOOKS) {
     await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [STORAGE_KEYS.LANGUAGE, language] as const);
     await installMocks(page, next, openGates(), () => false, { campus: { ...record, events }, clubs, positions, directory });
     await page.goto(`${base}/about`);
-    const features = page.locator("[data-reading-section=features]");
+    const features = page.locator('[data-slot=section]:has([data-slot=form-grid])');
     await features.evaluate(element => element.scrollIntoView({ block: "start" }));
     await settle(page);
     for (const card of await features.locator("[data-slot=card]").all()) { await card.scrollIntoViewIfNeeded(); await settle(page); }
@@ -51,7 +51,7 @@ for (const size of ["phone", "laptop"] as const) {
     await context.addCookies([{ name: STORAGE_KEYS.THEME, value: "dark", url: "https://wat2do.io" }]);
     const page = await context.newPage();
     await page.goto("https://wat2do.io/about");
-    const features = page.locator("[data-reading-section=features]");
+    const features = page.locator('[data-slot=section]:has([data-slot=form-grid])');
     await expect(features).toBeVisible();
     await features.evaluate(element => element.scrollIntoView({ block: "start" }));
     await page.waitForTimeout(3000);
