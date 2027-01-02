@@ -216,6 +216,10 @@
               "term": "Votre utilisation du site.",
               "text": "Les clics, les consultations et les partages d'événements, associés à votre compte lorsque votre session est ouverte, et sinon à un identifiant aléatoire qui dure le temps d'un onglet de navigateur. Nous conservons aussi les mots que vous recherchez et les filtres que vous utilisez, sans les relier à vous. Si vous n'avez pas accepté les cookies facultatifs, l'identifiant aléatoire ne dure que jusqu'à ce que vous rechargiez ou quittiez la page."
             },
+            "reading": {
+              "term": "Jusqu'où vous lisez.",
+              "text": "Si vous acceptez les cookies facultatifs, nous comptons quelles parties de certaines pages, comme « À propos », ont été affichées à l'écran et pendant combien de temps. Nous ne conservons que des totaux par jour, sans rien qui indique qui les a lues."
+            },
             "network": {
               "term": "Appareil et réseau.",
               "text": "Une forme brouillée (hachée) de votre adresse IP, que nous utilisons pour limiter les abus et repérer les faux clics et les faux scans d'affiches. Nous ne stockons pas votre adresse IP elle-même dans notre base de données, mais les entreprises qui diffusent le site la voient, et les journaux de notre serveur l'enregistrent lorsqu'une requête dépasse nos limites de fréquence. Pour les scans d'affiches, nous conservons aussi votre type de navigateur et de système, comme Chrome sur iOS."

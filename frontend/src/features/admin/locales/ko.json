@@ -64,6 +64,20 @@
         "error": "수집 지연 시간을 불러올 수 없습니다."
       }
     },
+    "readingMap": {
+      "title": "읽기 지도",
+      "description": "사람들이 페이지를 어디까지 읽고 어느 부분에서 멈추는지 보여 줍니다.",
+      "total": "방문: {{visits}}. {{date}}부터 집계했습니다.",
+      "scale": "{{time}} 이상 표시됨",
+      "seen": "{{time}} 이상 표시됨: {{visits}} 중 {{seen}}",
+      "stayed": "평균 {{time}} 동안 표시됨",
+      "stopped": "여기서 스크롤을 멈춘 방문: {{visits}}",
+      "finished": "끝까지 스크롤한 방문: {{visits}}",
+      "few": "아직 방문이 너무 적어 이 숫자를 믿기 어렵습니다. 약 {{enough}}회가 될 때까지 기다려 주세요.",
+      "empty": "아직 집계된 방문이 없습니다.",
+      "error": "읽기 지도를 불러오지 못했습니다.",
+      "who": "선택 쿠키에 동의한 방문자만 페이지를 열 때마다 집계합니다. 관리자는 제외됩니다."
+    },
     "manageEvents": "이벤트 관리",
     "manageEventsDesc": "이벤트 보기, 편집 및 삭제",
     "manageClubs": "조직 관리",

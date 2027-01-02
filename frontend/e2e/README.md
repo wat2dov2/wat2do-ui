@@ -28,6 +28,8 @@ Use Node 22, matching CI.
 - `cookie-choice.spec.ts` answers the cookie box and the data policy's own choice, signed out and signed in, at phone and desktop size, light and dark, and checks that Google Analytics waits for a yes, that a no stops it and takes its cookies away, and that the chosen answer stands out without moving anything.
   `about-page.spec.ts` opens the About page in the same sizes and themes.
   CI runs both in the same job and keeps a picture of each state.
+- `reading-map.spec.ts` reads the About page as a visitor would and checks the one report sent as it is left, that nobody who refused cookies and no admin is counted, and the admin's reading map, at phone and desktop size, light and dark.
+  CI runs it in the same job and keeps a picture of each state of the map.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
   CI runs both in the same job, since only a browser can show either.

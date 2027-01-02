@@ -64,6 +64,20 @@
         "error": "匯入延遲資料載入失敗。"
       }
     },
+    "readingMap": {
+      "title": "閱讀地圖",
+      "description": "大家把頁面讀到哪裡，又停在哪些部分。",
+      "total": "造訪次數：{{visits}}。自 {{date}} 起統計。",
+      "scale": "停留至少 {{time}}",
+      "seen": "停留至少 {{time}}：{{seen}}/{{visits}}",
+      "stayed": "平均停留 {{time}}",
+      "stopped": "滑到這裡就停：{{visits}}",
+      "finished": "滑到最後：{{visits}}",
+      "few": "造訪次數還太少，這些數字暫時不可靠。請等到大約 {{enough}} 次。",
+      "empty": "還沒有統計到任何造訪。",
+      "error": "無法載入閱讀地圖。",
+      "who": "只統計接受選用 Cookie 的訪客，每次開啟頁面計一次。管理員不計入。"
+    },
     "manageEvents": "管理活動",
     "manageEventsDesc": "查看、編輯和刪除活動",
     "manageClubs": "管理社團",

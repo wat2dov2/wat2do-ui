@@ -64,6 +64,20 @@
         "error": "De verwerkingsvertraging kon niet worden geladen."
       }
     },
+    "readingMap": {
+      "title": "Leeskaart",
+      "description": "Hoe ver mensen een pagina lezen en bij welke delen ze stoppen.",
+      "total": "Bezoeken: {{visits}}. Geteld sinds {{date}}.",
+      "scale": "{{time}} of langer in beeld",
+      "seen": "{{time}} of langer in beeld: {{seen}} van {{visits}}",
+      "stayed": "Gemiddeld {{time}} in beeld",
+      "stopped": "Hier gestopt met scrollen: {{visits}}",
+      "finished": "Tot het einde gescrold: {{visits}}",
+      "few": "Er zijn nog te weinig bezoeken om op deze cijfers te vertrouwen. Wacht tot het er ongeveer {{enough}} zijn.",
+      "empty": "Er is nog geen bezoek geteld.",
+      "error": "De leeskaart kon niet worden geladen.",
+      "who": "Alleen bezoekers die optionele cookies accepteren worden geteld, elke keer dat ze de pagina openen. Beheerders tellen niet mee."
+    },
     "manageEvents": "Events beheren",
     "manageEventsDesc": "Events bekijken, bewerken en verwijderen",
     "manageClubs": "Clubs beheren",

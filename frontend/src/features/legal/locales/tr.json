@@ -216,6 +216,10 @@
               "term": "Siteyi nasıl kullandığın.",
               "text": "Tıklamalar, etkinlik görüntülemeleri ve paylaşımlar. Giriş yaptıysan bunlar hesabına, yapmadıysan tek bir tarayıcı sekmesi boyunca geçerli olan rastgele bir kimliğe bağlanır. Aradığın kelimeleri ve kullandığın filtreleri de saklıyoruz, ama bunları seninle ilişkilendirmiyoruz. İsteğe bağlı çerezleri kabul etmediysen rastgele kimlik yalnızca sayfayı yenileyene ya da sayfadan çıkana kadar geçerlidir."
             },
+            "reading": {
+              "term": "Nereye kadar okuduğun.",
+              "text": "İsteğe bağlı çerezleri kabul edersen, “Hakkımızda” gibi bazı sayfaların hangi bölümlerinin ekranda ve ne kadar süre göründüğünü sayarız. Yalnızca günlük toplamları saklarız; kimin okuduğunu gösteren hiçbir şey tutmayız."
+            },
             "network": {
               "term": "Cihaz ve ağ.",
               "text": "IP adresinin karıştırılmış (hash'lenmiş) hâli. Bunu kötüye kullanımı sınırlamak, sahte tıklamaları ve sahte afiş okutmalarını fark etmek için kullanıyoruz. IP adresinin kendisini veri tabanımızda saklamıyoruz, ama siteyi sana ulaştıran şirketler onu görür ve bir istek hız sınırlarımızı aştığında sunucu günlüklerimiz onu kaydeder. Afiş okutmalarında tarayıcının ve sisteminin türünü de saklıyoruz, örneğin iOS'ta Chrome."

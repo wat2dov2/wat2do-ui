@@ -64,6 +64,20 @@
         "error": "Nem sikerült betölteni a feldolgozás késleltetését."
       }
     },
+    "readingMap": {
+      "title": "Olvasási térkép",
+      "description": "Meddig olvasnak az emberek egy oldalt, és mely részeknél állnak meg.",
+      "total": "Látogatások: {{visits}}. Számlálás kezdete: {{date}}.",
+      "scale": "Legalább {{time}} a képernyőn",
+      "seen": "Legalább {{time}} a képernyőn: {{seen}} / {{visits}}",
+      "stayed": "Átlagosan {{time}} a képernyőn",
+      "stopped": "Itt állt meg a görgetés: {{visits}}",
+      "finished": "A végéig görgetve: {{visits}}",
+      "few": "Még túl kevés a látogatás ahhoz, hogy ezekben a számokban meg lehessen bízni. Várj, amíg körülbelül {{enough}} lesz.",
+      "empty": "Még egyetlen látogatást sem számoltunk.",
+      "error": "Nem sikerült betölteni az olvasási térképet.",
+      "who": "Csak az opcionális sütiket elfogadó látogatókat számoljuk, minden alkalommal, amikor megnyitják az oldalt. Az adminok kimaradnak."
+    },
     "manageEvents": "Események kezelése",
     "manageEventsDesc": "Események megtekintése, szerkesztése és törlése",
     "manageClubs": "Klubok kezelése",

@@ -64,6 +64,20 @@
         "error": "Latensi pemrosesan data masuk tidak bisa dimuat."
       }
     },
+    "readingMap": {
+      "title": "Peta baca",
+      "description": "Sejauh mana orang membaca sebuah halaman dan di bagian mana mereka berhenti.",
+      "total": "Kunjungan: {{visits}}. Dihitung sejak {{date}}.",
+      "scale": "Tampil {{time}} atau lebih",
+      "seen": "Tampil {{time}} atau lebih: {{seen}} dari {{visits}}",
+      "stayed": "Tampil rata-rata {{time}}",
+      "stopped": "Berhenti menggulir di sini: {{visits}}",
+      "finished": "Menggulir sampai akhir: {{visits}}",
+      "few": "Kunjungannya masih terlalu sedikit untuk memercayai angka ini. Tunggu sampai sekitar {{enough}}.",
+      "empty": "Belum ada kunjungan yang dihitung.",
+      "error": "Peta baca tidak dapat dimuat.",
+      "who": "Hanya pengunjung yang menerima cookie opsional yang dihitung, setiap kali mereka membuka halaman. Admin tidak dihitung."
+    },
     "manageEvents": "Kelola acara",
     "manageEventsDesc": "Lihat, edit, dan hapus acara",
     "manageClubs": "Kelola klub",

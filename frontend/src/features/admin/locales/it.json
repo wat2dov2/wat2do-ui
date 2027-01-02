@@ -64,6 +64,20 @@
         "error": "Impossibile caricare la latenza di ingestione."
       }
     },
+    "readingMap": {
+      "title": "Mappa di lettura",
+      "description": "Fin dove le persone leggono una pagina e in quali parti si fermano.",
+      "total": "Visite: {{visits}}. Conteggio dal {{date}}.",
+      "scale": "Sullo schermo {{time}} o più",
+      "seen": "Sullo schermo {{time}} o più: {{seen}} su {{visits}}",
+      "stayed": "Sullo schermo in media {{time}}",
+      "stopped": "Scorrimento fermato qui: {{visits}}",
+      "finished": "Scorrimento fino alla fine: {{visits}}",
+      "few": "Le visite sono ancora troppo poche per fidarsi di questi numeri. Aspetta di averne circa {{enough}}.",
+      "empty": "Nessuna visita è stata ancora contata.",
+      "error": "Impossibile caricare la mappa di lettura.",
+      "who": "Si conta solo chi accetta i cookie facoltativi, ogni volta che apre la pagina. Gli amministratori sono esclusi."
+    },
     "manageEvents": "Gestisci Eventi",
     "manageEventsDesc": "Visualizza, modifica ed elimina eventi",
     "manageClubs": "Gestisci Organizzazioni",

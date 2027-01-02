@@ -216,6 +216,10 @@
               "term": "Cum folosești site-ul.",
               "text": "Clicuri, vizualizări și distribuiri de evenimente, legate de contul tău când ești în cont, iar altfel de un ID aleatoriu care ține cât o filă de browser. Păstrăm și cuvintele pe care le cauți și filtrele pe care le folosești, fără să le legăm de tine. Dacă nu ai acceptat cookie-urile opționale, ID-ul aleatoriu ține doar până când reîncarci sau părăsești pagina."
             },
+            "reading": {
+              "term": "Până unde citești.",
+              "text": "Dacă accepți cookie-urile opționale, numărăm ce părți din unele pagini, cum ar fi „Despre noi”, au fost pe ecran și cât timp. Păstrăm doar totaluri pe zi, fără nimic care să spună cine le-a citit."
+            },
             "network": {
               "term": "Dispozitiv și rețea.",
               "text": "O formă codificată (hash) a adresei tale IP, pe care o folosim ca să limităm abuzurile și să depistăm clicurile false și scanările false de afișe. Nu păstrăm adresa IP propriu-zisă în baza noastră de date, dar companiile care livrează site-ul o văd, iar jurnalele serverului nostru o înregistrează când o cerere depășește limitele noastre de frecvență. La scanările de afișe păstrăm și tipul de browser și de sistem, de exemplu Chrome pe iOS."

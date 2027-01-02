@@ -216,6 +216,10 @@
               "term": "Como você usa o site.",
               "text": "Cliques, visualizações e compartilhamentos de eventos, vinculados à sua conta quando você está com a sessão iniciada e, caso contrário, a um ID aleatório que vale para uma única aba do navegador. Também guardamos as palavras que você pesquisa e os filtros que usa, sem vinculá-los a você. Se você não aceitou os cookies opcionais, o identificador aleatório dura só até você recarregar ou sair da página."
             },
+            "reading": {
+              "term": "Até onde você lê.",
+              "text": "Se você aceitar os cookies opcionais, contamos quais partes de algumas páginas, como “Sobre”, apareceram na tela e por quanto tempo. Guardamos apenas totais por dia, sem nada que diga quem leu."
+            },
             "network": {
               "term": "Dispositivo e rede.",
               "text": "Uma forma embaralhada (com hash) do seu endereço IP, que usamos para limitar abusos e identificar cliques falsos e leituras falsas de cartazes. Não guardamos o seu endereço IP em si no nosso banco de dados, mas as empresas que entregam o site o veem, e os logs do nosso servidor o registram quando uma requisição ultrapassa nossos limites de frequência. Nas leituras de cartazes, também guardamos o tipo do seu navegador e do seu sistema, como Chrome no iOS."

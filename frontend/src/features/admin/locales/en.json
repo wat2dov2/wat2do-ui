@@ -64,6 +64,20 @@
         "error": "Could not load ingestion latency."
       }
     },
+    "readingMap": {
+      "title": "Reading map",
+      "description": "How far people read a page and which parts they stop at.",
+      "total": "Visits: {{visits}}. Counting since {{date}}.",
+      "scale": "Stayed {{time}} or more",
+      "seen": "Stayed {{time}} or more: {{seen}} of {{visits}}",
+      "stayed": "Stayed {{time}} on average",
+      "stopped": "Stopped scrolling here: {{visits}}",
+      "finished": "Scrolled to the end: {{visits}}",
+      "few": "There are too few visits to trust these numbers yet. Wait for about {{enough}}.",
+      "empty": "No visit has been counted yet.",
+      "error": "Could not load the reading map.",
+      "who": "Only visitors who accept optional cookies are counted, each time they open the page. Admins are left out."
+    },
     "manageEvents": "Manage Events",
     "manageEventsDesc": "View, edit, and delete events",
     "manageClubs": "Manage Clubs",
