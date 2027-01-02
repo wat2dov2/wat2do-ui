@@ -7,20 +7,20 @@ Use Node 22, matching CI.
 - `npm run test:browser -- --list` checks browser test collection without launching anything.
 
 - `skeleton-layout.spec.ts` holds each page's data back, measures its loading state, releases the data and checks that every `data-skeleton-key` landmark keeps its box (within 1px) and that no layout shift is recorded, at 390x844 and 1440x900.
-  CI runs it in its own job against a `PLAYWRIGHT_TEST=1` build.
+  CI runs it with the browser specs below in one job against a `PLAYWRIGHT_TEST=1` build, its tests shared out over three runners, so a test must not count on another one having run before it.
   `SKELETON_LAYOUT_REPORT=1` records the numbers and before/after screenshots without failing, `SKELETON_LAYOUT_CPU_THROTTLE=4` runs it at phone speed (CI does), and `SKELETON_LAYOUT_BASE_URL` points it at an app on another port.
   When a loading state or the page it stands in for changes, mark the matching boxes on both sides with the same `data-skeleton-key`.
   The events page's HTML carries only its first screen, so the spec also holds the browser's request for the complete feed (`/api/discovery`) and checks that nothing moves when it replaces that first screen, and that a search made before it arrives waits for it.
   It also fails that request: after its retries the first screen must stay, nothing may move when the Try again notice appears, and Try again must recover.
 
 - `empty-pages.spec.ts` opens every page that can have nothing on it (events, clubs and positions with no result, an unknown campus, a page that does not exist, no tickets, no notifications), at phone and desktop size, light and dark, and uses the ways out: clearing the filters, past positions, and finding a campus.
-  CI runs it as its own step of the same job and keeps a picture of each page, to be looked at when one changes.
+  CI runs it in the same job and keeps a picture of each page, to be looked at when one changes.
 
 - `open-school.spec.ts` reads a school whose campus events are open to everyone, signed out: Clubs only until the reader picks another host choice, in the server's HTML and the browser.
   CI runs it in the same job, since no live school can show it before launch and the hidden test school is not in the school directory.
 
 - `events-map.spec.ts` opens a school's 3D campus map and another school's flat map, at phone and desktop size, takes the first out over the city and the world and back to campus, and checks that its pins hold every event with a place all the way and no two of their names touch, the cards of places on and off campus, the filters and the line about events with no place.
-  CI runs it as its own step of the same job and keeps a picture of each state, since only a browser can draw a map.
+  CI runs it in the same job and keeps a picture of each state, since only a browser can draw a map.
 - `message-bubble.spec.ts` sends a message from the bottom-right bubble, signed out and signed in, at phone and desktop size, light and dark, shows the fixed line, or Minnie's steps and answer, and checks that the bubble stands under the back-to-top arrow and makes way for dialogs and the map, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each state.
 - `search-suggestions.spec.ts` types in the search box of the events, positions and clubs pages, at phone and desktop size, light and dark, and checks what the list under it shows before and after the first letter, its keys, what a pick opens, that nothing under it moves, and that only the preview account has it.
