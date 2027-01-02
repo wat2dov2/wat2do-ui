@@ -73,8 +73,8 @@ def _standing_wall(reading: dict[str, Any]) -> str | None:
 def ingestion(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """Instagram posts reaching `ingestion_items` over a day, against earlier days.
 
-    No check of the last few hours (Tony, 2026-11-29): the post sweep reads active clubs
-    last, just before the 9 AM carousels, so evenings are quiet by design."""
+    No check of the last few hours (Tony, 2026-11-29): the post sweep reads quiet
+    clubs for hours on end, so some hours bring nothing by design."""
     red: list[str] = []
     yellow: list[str] = []
     day_baseline = _median(reading["day_baseline"])
