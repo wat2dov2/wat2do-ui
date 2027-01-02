@@ -137,6 +137,7 @@ const nextConfig: NextConfig = {
       maximum_body_length: eventChats.maximum_body_length,
       minimum_name_length: eventChats.minimum_name_length,
       maximum_name_length: eventChats.maximum_name_length,
+      read_only_after_days: eventChats.read_only_after_days,
       delete_after_days: eventChats.delete_after_days,
       slow_mode_seconds: eventChats.slow_mode_seconds,
       reactions: eventChats.reactions,

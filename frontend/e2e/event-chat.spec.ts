@@ -1,5 +1,6 @@
 import { test, type NextFixture } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
+import control from "../../backend/controlbox/event_chats.json" with { type: "json" };
 import arabic from "../src/features/event-chat/locales/ar.json" with { type: "json" };
 import { OTHER_CLUBS_EXECUTIVE } from "./campus-fixture";
 import {
@@ -300,9 +301,16 @@ for (const { size, device, theme } of LOOKS) {
       await panel(page).getByText("Reported 3 times").scrollIntoViewIfNeeded();
       await picture(page, "8-reported");
       await panel(page).getByRole("button", { name: words.message.remove, exact: true }).click();
+      const closing = page.getByRole("dialog", { name: words.confirm.removeTitle }).evaluate((dialog) => new Promise<string>((resolve) => {
+        new MutationObserver(() => { if (dialog.dataset.state === "closed") resolve(dialog.textContent); }).observe(dialog, { attributes: true, characterData: true, childList: true, subtree: true });
+      }));
       await page.getByRole("button", { name: words.confirm.remove, exact: true }).last().click();
+      expect(await closing, "it fades out with the words it asked with").toContain(words.confirm.removeTitle);
       await expect(panel(page).getByText(words.message.removed)).toBeVisible();
       await panel(page).getByRole("button", { name: words.settings.title }).click();
+      // The server counts both: nobody can write any more, and then it goes.
+      const days = control.read_only_after_days + control.delete_after_days;
+      await expect(panel(page).getByText(`Messages are deleted ${days} days after the event ends.`)).toBeVisible();
       await panel(page).getByRole("button", { name: "30 s" }).click();
       await panel(page).getByRole("switch", { name: words.settings.hostsOnly }).click();
       await expect.poll(() => server.room).toMatchObject({ slow_seconds: 30, hosts_only: true });

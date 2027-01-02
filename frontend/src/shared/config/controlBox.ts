@@ -31,6 +31,7 @@ const eventChats = JSON.parse(serializedEventChats) as Pick<
   | "maximum_body_length"
   | "minimum_name_length"
   | "maximum_name_length"
+  | "read_only_after_days"
   | "delete_after_days"
   | "slow_mode_seconds"
   | "reactions"
@@ -56,7 +57,8 @@ export const controlBox = {
     maximumBodyLength: eventChats.maximum_body_length,
     minimumNameLength: eventChats.minimum_name_length,
     maximumNameLength: eventChats.maximum_name_length,
-    deleteAfterDays: eventChats.delete_after_days,
+    /** From the event's end: first nobody can write any more, then it is deleted. */
+    deletedDaysAfterEnd: eventChats.read_only_after_days + eventChats.delete_after_days,
     slowModeSeconds: eventChats.slow_mode_seconds,
     reactions: eventChats.reactions,
     typingMs: secondsToMilliseconds(eventChats.typing_seconds),
