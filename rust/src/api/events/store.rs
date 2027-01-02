@@ -1445,7 +1445,10 @@ pub fn admin_conditions(
 ) -> (String, Vec<String>) {
     let mut conditions = vec!["entries.resource = $1".to_owned()];
     let mut values = Vec::new();
-    if let Some(pattern) = search.and_then(super::feed::search_pattern) {
+    for pattern in search
+        .and_then(super::feed::search_patterns)
+        .unwrap_or_default()
+    {
         values.push(pattern);
         conditions.push(format!("entries.search_text ~* ${}", values.len() + 1));
     }

@@ -37,6 +37,23 @@ export function matchesTerms(terms: readonly string[], texts: readonly Searchabl
 }
 
 /**
+ * Whether a text holds the letters inside one word, or across several from where
+ * one starts: "Workshop if you can" holds "shop" and "workshopif", but not
+ * "shopif". The server's twin is `holds_letters` (`rust/src/api/events/feed.rs`).
+ */
+function holdsLetters(text: string, letters: string): boolean {
+  const words = foldText(text).split(/[^\p{L}\p{N}]+/u);
+  const joined = words.join("");
+  if (!joined.includes(letters)) return false;
+  let start = 0;
+  return words.some((word) => {
+    const startsHere = joined.startsWith(letters, start);
+    start += word.length;
+    return startsHere || word.includes(letters);
+  });
+}
+
+/**
  * What a search box finds: something whose names or texts hold the query as
  * typed (spaces, punctuation and a handle's "@" aside), or whose names together
  * hold a word starting with each typed one. An empty query finds
@@ -49,10 +66,8 @@ export function textSearch(query: string): (names: readonly (string | null | und
   return (names, texts = []) => {
     if (!query.trim()) return true;
     if (!phrase) return false;
-    const holdsPhrase = [...names, ...texts].some((text) => {
-      if (!text) return false;
-      return foldText(text).includes(phrase) || (letters.length > 0 && searchableText(text).letters.includes(letters));
-    });
+    const holdsPhrase = [...names, ...texts].some((text) =>
+      text && (letters ? holdsLetters(text, letters) : foldText(text).includes(phrase)));
     return holdsPhrase || (terms.length > 0 && matchesTerms(terms, names.map((name) => searchableText(name ?? ""))));
   };
 }
