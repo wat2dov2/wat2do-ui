@@ -795,3 +795,27 @@ for (const [viewportName, viewport] of Object.entries({ wide: WIDE_DESKTOP, mobi
     expect(heights).toHaveLength(1);
   });
 }
+
+test("a card title cut to two lines shows nothing of its third", async ({ page, next }) => {
+  await page.setViewportSize(VIEWPORTS.mobile);
+  await installMocks(page, next, openGates(), () => false);
+  await page.goto(`${BASE}/events`);
+  const title = page.locator("main [data-slot=event-card-content] h3:visible").first();
+  await title.waitFor();
+  await settle(page);
+  const { box, text, line, letters } = await title.evaluate((heading) => {
+    (heading.querySelector("a") ?? heading).textContent = "Les Chroniques: une soirée gypsy jazz À L'ÉCOLE ".repeat(4);
+    const style = getComputedStyle(heading);
+    const canvas = document.createElement("canvas").getContext("2d")!;
+    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const { actualBoundingBoxAscent, actualBoundingBoxDescent } = canvas.measureText("ÀÉgp");
+    return {
+      box: heading.clientHeight, text: heading.scrollHeight, line: parseFloat(style.lineHeight),
+      letters: actualBoundingBoxAscent + actualBoundingBoxDescent,
+    };
+  });
+  expect(text, "the title is longer than two lines").toBeGreaterThan(box);
+  // The third line starts where the box ends, and no letter reaches out of its own line.
+  expect(box).toBe(2 * line);
+  expect(letters).toBeLessThanOrEqual(line);
+});
