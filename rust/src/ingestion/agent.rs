@@ -25,7 +25,7 @@ use url::Url;
 use super::changes;
 use super::items::{self, Item};
 use super::prompt::{self, ImageLine, poster_reference};
-use crate::claude::{self, Agent};
+use crate::claude::{self, Agent, Answered};
 use crate::constants::BUCKET_EVENT_IMAGES;
 use crate::controlbox::INGESTION;
 use crate::images::{fetch_image, is_carousel_post, single_post_video_url};
@@ -459,7 +459,7 @@ async fn run(prompt: &str, workdir: &Path) -> Result<Reading> {
             "summary": {"type": "string"},
         },
     });
-    let answer = claude::run_agent(
+    let answered = claude::run_agent_with_denials(
         prompt,
         workdir,
         Agent {
@@ -476,8 +476,19 @@ async fn run(prompt: &str, workdir: &Path) -> Result<Reading> {
         },
     )
     .await?;
+    reading(&answered)
+}
+
+/// What the run did. One that changed nothing after a command of its was refused fails,
+/// so its source is read again and never filed as not an event: on 2027-01-01 one refused
+/// command ended the run for two posts with 56 and 16 dates to come.
+fn reading(Answered { answer, denied }: &Answered) -> Result<Reading> {
     let changed = match answer.get("outcome").and_then(Value::as_str) {
         Some("added" | "updated") => true,
+        Some("nothing") if !denied.is_empty() => bail!(
+            "Ingestion agent changed nothing after {} refused tool calls",
+            denied.len()
+        ),
         Some("nothing") => false,
         _ => bail!("Ingestion agent gave no outcome"),
     };
@@ -813,6 +824,24 @@ mod tests {
             own_description(&json!({"caption": "Jam night"}), "instagram", "Jam night"),
             "Jam night"
         );
+    }
+
+    #[test]
+    fn nothing_after_a_refused_command_is_read_again_and_not_filed() {
+        let answered = |outcome: &str, denied: &[&str]| Answered {
+            answer: json!({"outcome": outcome, "summary": "Why"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            denied: denied.iter().map(|&shape| shape.to_owned()).collect(),
+        };
+        let refused = ["Bash wat2do-sql"];
+        assert!(reading(&answered("nothing", &refused)).is_err());
+        let nothing = reading(&answered("nothing", &[])).unwrap();
+        assert!(!nothing.changed);
+        assert_eq!(nothing.note, "Why");
+        // It found its way around the refusal.
+        assert!(reading(&answered("added", &refused)).unwrap().changed);
     }
 
     #[test]

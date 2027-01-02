@@ -6,7 +6,7 @@
 //! the account's usage limit is reached fails with [`Limited`].
 //!
 //! Every run appends one line of numbers (job, model, login, cost, tokens, turns,
-//! duration, outcome; never the prompt or answer) to
+//! duration, outcome, the kinds of tool calls refused; never the prompt or answer) to
 //! `~/.local/state/wat2do/claude-runs/<local date>.jsonl`, the log Python's runs
 //! share and `maintain_wat2do.py claude-usage` adds up.
 //!
@@ -91,6 +91,13 @@ impl std::fmt::Display for LoggedOut {
 
 impl std::error::Error for LoggedOut {}
 
+/// What a run answered, and the tool calls it was refused ([`denied_shapes`]).
+#[derive(Debug)]
+pub struct Answered {
+    pub answer: Map<String, Value>,
+    pub denied: Vec<String>,
+}
+
 /// Run one agent in `workdir` and return its answer, which matches the schema.
 /// The agent's `CLAUDE_CONFIG_DIR` is the preferred login; a limited or logged-out
 /// login hands the run to the other one ([`login_order`]).
@@ -99,16 +106,26 @@ pub async fn run_agent(
     workdir: &Path,
     agent: Agent<'_>,
 ) -> Result<Map<String, Value>> {
+    Ok(run_agent_with_denials(prompt, workdir, agent).await?.answer)
+}
+
+/// [`run_agent`] for an agent whose answer cannot be taken at its word when a tool call
+/// was refused.
+pub async fn run_agent_with_denials(
+    prompt: &str,
+    workdir: &Path,
+    agent: Agent<'_>,
+) -> Result<Answered> {
     run_agent_from(&home(), prompt, workdir, agent).await
 }
 
-/// `run_agent` with the run log and the logins file under `home`.
+/// `run_agent_with_denials` with the run log and the logins file under `home`.
 async fn run_agent_from(
     home: &Path,
     prompt: &str,
     workdir: &Path,
     agent: Agent<'_>,
-) -> Result<Map<String, Value>> {
+) -> Result<Answered> {
     let runs = home.join(CLAUDE_RUNS_DIRECTORY);
     let Some(preferred) = login_of(&agent.env) else {
         let result = run(prompt, workdir, &agent, &runs).await;
@@ -292,15 +309,16 @@ fn write_holds(path: &Path, login: &str, hold: Option<Value>) {
     }
 }
 
-async fn run(
-    prompt: &str,
-    workdir: &Path,
-    agent: &Agent<'_>,
-    runs: &Path,
-) -> Result<Map<String, Value>> {
+async fn run(prompt: &str, workdir: &Path, agent: &Agent<'_>, runs: &Path) -> Result<Answered> {
     let started = Instant::now();
     let (result, printed) = match launch(prompt, workdir, agent).await {
-        Ok((status, printed)) => (answer(agent.name, status, &printed), printed),
+        Ok((status, printed)) => {
+            let answered = answer(agent.name, status, &printed).map(|answer| Answered {
+                answer,
+                denied: denied_shapes(&printed),
+            });
+            (answered, printed)
+        }
         Err(error) => (Err(error), Value::Null),
     };
     let limited = result
@@ -432,7 +450,40 @@ fn run_line(
     if limited {
         line["limited"] = Value::Bool(true);
     }
+    let denied = denied_shapes(printed);
+    if !denied.is_empty() {
+        line["denied"] = json!(denied);
+    }
     line
+}
+
+/// The tool calls `dontAsk` refused, each as its tool and, for Bash, the command's first
+/// word ("Bash python3", "Read"), as Python's `denied_shapes` writes them: enough to see
+/// which shape an agent tripped on, never the rest of a command, which can hold the text
+/// it was writing.
+fn denied_shapes(printed: &Value) -> Vec<String> {
+    printed
+        .get("permission_denials")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_object)
+        .map(|denial| {
+            let tool = denial
+                .get("tool_name")
+                .and_then(Value::as_str)
+                .unwrap_or("?");
+            let word = denial
+                .get("tool_input")
+                .and_then(|input| input.get("command"))
+                .and_then(Value::as_str)
+                .and_then(|command| command.split_whitespace().next());
+            match word {
+                Some(word) => format!("{tool} {}", word.chars().take(40).collect::<String>()),
+                None => tool.to_owned(),
+            }
+        })
+        .collect()
 }
 
 /// Append one line to `<directory>/<today>.jsonl`. The first line of a day also
@@ -803,6 +854,31 @@ mod tests {
     }
 
     #[test]
+    fn a_run_line_names_denied_tool_calls_without_their_text() {
+        let schema = json!({});
+        let printed = json!({
+            "permission_denials": [
+                {"tool_name": "Bash", "tool_input": {"command": "wat2do-sql <<'SQL'\nINSERT INTO events"}},
+                {"tool_name": "Bash", "tool_input": {"command": "which wat2do-sql"}},
+                {"tool_name": "Read", "tool_input": {"file_path": "/tmp/screen.png"}},
+            ]
+        });
+        let line = run_line(
+            &agent(&schema, HashMap::new()),
+            &printed,
+            true,
+            false,
+            Duration::from_secs(1),
+            at("2027-01-01T19:19:00Z"),
+        );
+        assert_eq!(
+            line["denied"],
+            json!(["Bash wat2do-sql", "Bash which", "Read"])
+        );
+        assert!(!line.to_string().contains("INSERT"));
+    }
+
+    #[test]
     fn a_run_that_printed_nothing_logs_its_wall_time_and_a_limit_is_marked() {
         let schema = json!({});
         let silent = run_line(
@@ -984,12 +1060,18 @@ mod tests {
             "api_error_status": 429,
             "result": "You've hit your weekly limit · resets Jan 2, 2099, 5:30am (UTC)",
         });
-        let answered = json!({"is_error": false, "structured_output": {"outcome": "created"}});
-        fake_claude(&bin, &turned_away, &answered);
+        let healthy = json!({
+            "is_error": false,
+            "structured_output": {"outcome": "created"},
+            "permission_denials": [
+                {"tool_name": "Bash", "tool_input": {"command": "wat2do-sql -c 'SELECT 1'"}},
+            ],
+        });
+        fake_claude(&bin, &turned_away, &healthy);
         let schema = json!({});
 
         for _ in 0..2 {
-            let answer = run_agent_from(
+            let answered = run_agent_from(
                 &state,
                 "prompt",
                 &work,
@@ -997,7 +1079,11 @@ mod tests {
             )
             .await
             .unwrap();
-            assert_eq!(Value::Object(answer), json!({"outcome": "created"}));
+            assert_eq!(
+                Value::Object(answered.answer),
+                json!({"outcome": "created"})
+            );
+            assert_eq!(answered.denied, ["Bash wat2do-sql"]);
         }
         // The second run went straight to the healthy login.
         assert_eq!(ran(&log), ["default", "second", "second"]);
@@ -1050,10 +1136,10 @@ mod tests {
             "api_error_status": null,
             "result": "Failed to authenticate: this login reached its time limit and cannot be renewed. Run `claude auth login` to sign in again",
         });
-        let answered = json!({ "structured_output": { "ok": true } });
-        fake_claude(&bin, &expired, &answered);
+        let healthy = json!({ "structured_output": { "ok": true } });
+        fake_claude(&bin, &expired, &healthy);
         let schema = json!({});
-        let answer = run_agent_from(
+        let answered = run_agent_from(
             &state,
             "prompt",
             &work,
@@ -1061,7 +1147,7 @@ mod tests {
         )
         .await
         .unwrap();
-        assert_eq!(answer.get("ok"), Some(&json!(true)));
+        assert_eq!(answered.answer.get("ok"), Some(&json!(true)));
         assert_eq!(ran(&log), ["default", "second"]);
     }
 
