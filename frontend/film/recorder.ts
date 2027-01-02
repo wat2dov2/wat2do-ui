@@ -71,7 +71,8 @@ export class Take {
       list.push(`file ${kept.length - 1}.jpg`);
       writeFileSync(`${folder}/list.txt`, list.join("\n"));
       execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-i", `${folder}/list.txt`, "-vf", "fps=30,scale=in_range=pc:out_range=tv,format=yuv420p", "-t", String(length), "-c:v", "libx264", "-preset", "veryfast", "-crf", "12", `${OUT}/${name}.mp4`]);
-      console.log(`TAKE ${name}: ${kept.length} pictures in ${length.toFixed(1)} s`);
+      const size = execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", `${OUT}/${name}.mp4`]).toString().trim();
+      console.log(`TAKE ${name} ${size}: ${kept.length} pictures in ${length.toFixed(1)} s`);
     }
   }
 }

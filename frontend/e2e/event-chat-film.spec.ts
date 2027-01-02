@@ -1,11 +1,39 @@
 import { test, type NextFixture } from "next/experimental/testmode/playwright.js";
 import { expect, type Locator, type Page } from "@playwright/test";
-import { OTHER_CLUBS_EXECUTIVE } from "./campus-fixture";
+import { EXECUTIVE, type Visitor } from "./campus-fixture";
 import { EVENT, EVENT_PAGE, LOOKS, box, bubble, card, install, panel, send, words } from "./event-chat-fixture";
 import { ChatServer, Refusal } from "./event-chat-server";
 import { Take, glide, hold, showTouches, tap, type } from "../film/recorder";
 
 /* The film of an event's chat: every chapter is played on the built site, by made-up people. */
+
+// A page is filmed in the pixels its browser was started with, whatever a test makes it believe.
+test.use({ launchOptions: { args: ["--force-device-scale-factor=2"] }, timezoneId: "America/Toronto" });
+Object.assign(EVENT, {
+  title: "Board Games Night", club: "Test Club", location: "SLC 2105",
+  description: "Bring a friend, or come alone and we find you a table.\nNo experience needed.",
+});
+const PEOPLE: Record<string, Visitor> = Object.fromEntries([["ana", "Ana"], ["ben", "Ben"], ["omar", "عمر"], ["host", "Test Club"]]
+  .map(([id, name]) => [id, { ...EXECUTIVE, club: null, email: `${id}@example.com`, name }]));
+
+let poster: Buffer | null = null;
+/** The event and who is signed in, as the film needs them. */
+async function put(page: Page, next: NextFixture, address: string, { as = "ana", ...set }: Parameters<typeof install>[3] = {}) {
+  if (!poster) {
+    const easel = await page.context().newPage();
+    await easel.setViewportSize({ width: 540, height: 540 });
+    await easel.goto("about:blank");
+    await easel.setContent(`<body style="margin:0;background:#f2b632"><svg width="540" height="540" viewBox="0 0 540 540" font-family="Arial Black,Liberation Sans,sans-serif" font-weight="900" fill="#1d2b53">
+      <text x="40" y="118" font-size="86" letter-spacing="-3">Board</text><text x="40" y="204" font-size="86" letter-spacing="-3">Games</text><text x="40" y="290" font-size="86" letter-spacing="-3">Night</text>
+      <g transform="rotate(-12 200 430)"><rect x="130" y="360" width="130" height="130" rx="24" fill="#fff"/><circle cx="163" cy="393" r="12"/><circle cx="195" cy="425" r="12"/><circle cx="227" cy="457" r="12"/></g>
+      <g transform="rotate(14 380 400)"><rect x="310" y="330" width="150" height="150" rx="28" fill="#d6402b"/><g fill="#fff"><circle cx="350" cy="370" r="14"/><circle cx="420" cy="370" r="14"/><circle cx="350" cy="440" r="14"/><circle cx="420" cy="440" r="14"/></g></g></svg>`);
+    poster = await easel.screenshot();
+    await easel.close();
+  }
+  const asked = await install(page, next, address, { as, visitor: PEOPLE[as], ...set });
+  await page.route(`**/${new URL(EVENT.source_image_url).pathname.split("/").at(-1)}*`, (route) => route.fulfill({ contentType: "image/png", body: poster! }));
+  return asked;
+}
 
 const servers: ChatServer[] = [];
 test.afterEach(async () => { await Promise.all(servers.splice(0).map((server) => server.close())); });
@@ -39,7 +67,7 @@ async function two(page: Page, next: NextFixture, server: ChatServer, right: str
   const address = await server.open();
   const other = await page.context().newPage();
   for (const [each, as, side] of [[page, "ana", "left"], [other, right, "right"]] as const) {
-    await install(each, next, address, { as });
+    await put(each, next, address, { as });
     await showTouches(each);
     await each.goto(EVENT_PAGE);
     await expect(card(each).getByRole("heading").first()).toBeVisible();
@@ -67,7 +95,7 @@ async function write(page: Page, text: string, seconds: number) {
 }
 
 test.describe("phones", () => {
-  test.use(LOOKS[0]!.device);
+  test.use({ ...LOOKS[0]!.device, deviceScaleFactor: 2 });
 
   test("one", async ({ page, next }) => {
     const take = new Take("one");
@@ -178,12 +206,13 @@ test.describe("phones", () => {
     const lines = ["Same here", "See you there", "Is it ok to come late?", "Yes, the doors stay open", "Perfect, thanks!", "Do I need my student card?", "I'd bring it, just in case", "Which bus do you take?", "The 201, it stops right there"];
     for (let index = 0; index < 27; index += 1) server.write(["priya", "ben", "omar"][index % 3]!, lines[index % lines.length]!, { minutesAgo: 400 - index * 9 });
     server.write("ana", "See you all tomorrow", { minutesAgo: 120 });
-    seen(server, "ana", "ben");
+    seen(server, "ana");
     server.write("priya", "Who else is coming from residence?", { minutesAgo: 44 });
     server.write("omar", "أنا! نلتقي عند الباب", { minutesAgo: 41 });
     server.write("priya", "Great, 5:30 at the bus stop", { minutesAgo: 40 });
     server.write("host", "We opened a second room, so there's space for everyone", { minutesAgo: 22 });
     server.write("priya", "🎉🎉", { minutesAgo: 20 });
+    seen(server, "ben");
     const other = await two(page, next, server, "ben", ["right"]);
     await card(page).evaluate((node) => node.scrollIntoView({ block: "center" }));
     await page.waitForTimeout(300);
@@ -293,12 +322,15 @@ test.describe("phones", () => {
     await take.at("slow", 2.5);
     await tap(other, panel(other).getByRole("switch", { name: words.settings.hostsOnly }));
     await expect(panel(page).getByText(words.closed.hosts_only)).toBeVisible();
-    await take.at("slow", 3.9);
+    await take.at("slow", 3.7);
     await tap(other, button(other, "Back"));
-    await take.at("slow", 4.6);
+    await take.at("slow", 4.2);
     await hold(other, lineOf(other, "Buy my notes"));
-    await take.at("slow", 6.9);
+    await take.at("slow", 6.1);
     await tap(other, item(other, words.message.remove));
+    await take.at("slow", 7.1);
+    await tap(other, other.getByRole("button", { name: words.confirm.remove, exact: true }).last());
+    await expect(panel(page).getByText(words.message.removed)).toBeVisible();
     await take.end();
   });
 
@@ -310,13 +342,15 @@ test.describe("phones", () => {
     const other = await two(page, next, server, "ben");
     await take.begin({ left: page, right: other });
     await take.at("moved", 0.6);
-    server.changeRoom({ moved: { starts_at: EVENT.occurrences[0]!.dtstart_utc, location: "DC 1350" } });
+    server.changeRoom({ moved: { starts_at: new Date(Date.parse(EVENT.occurrences[0]!.dtstart_utc) - 2 * 3600_000).toISOString(), location: "DC 1350" } });
     await take.at("moved", 2.3);
     server.changeRoom({ moved: null, cancelled: true });
     await expect(panel(page).getByText(words.notice.cancelled)).toBeVisible();
     await take.at("over", 0.5);
     server.changeRoom({ cancelled: false, over: true });
     await expect(panel(page).getByText(words.closed.over)).toBeVisible();
+    await take.at("over", 2.2);
+    await tap(other, button(other, words.settings.title));
     await take.end();
   });
 
@@ -325,7 +359,7 @@ test.describe("phones", () => {
     const server = people();
     before(server);
     seen(server, "omar");
-    await install(page, next, await server.open(), { as: "omar", theme: "light", language: "ar" });
+    await put(page, next, await server.open(), { as: "omar", theme: "light", language: "ar" });
     await page.goto(EVENT_PAGE);
     await openIt(page);
     await page.waitForTimeout(500);
@@ -335,12 +369,27 @@ test.describe("phones", () => {
     await take.end();
   });
 
-  for (const [side, set] of [["left", {}], ["right", { visitor: OTHER_CLUBS_EXECUTIVE, isPreview: false }]] as const) {
+  test("size", async ({ page }) => {
+    await page.goto(`${EVENT_PAGE.split("/events")[0]}/healthz`);
+    const session = await page.context().newCDPSession(page);
+    const measure = async (name: string) => {
+      const shot = new Promise<Buffer>((resolve) => session.once("Page.screencastFrame", ({ data }) => resolve(Buffer.from(data, "base64"))));
+      await session.send("Page.startScreencast", { format: "png" });
+      const png = await shot;
+      await session.send("Page.stopScreencast");
+      console.log(`SIZE ${name}: ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+    };
+    await measure("as started");
+    await session.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, scale: 2 });
+    await measure("scaled");
+  });
+
+  for (const [side, set] of [["left", {}], ["right", { as: "ben", isPreview: false }]] as const) {
     test(`only, ${side}`, async ({ page, next }) => {
       const take = new Take("only");
       const server = people();
       before(server);
-      await install(page, next, await server.open(), set);
+      await put(page, next, await server.open(), set);
       await showTouches(page);
       await page.goto(EVENT_PAGE);
       await expect(page.getByRole("heading", { name: EVENT.title }).first()).toBeVisible();
@@ -348,8 +397,8 @@ test.describe("phones", () => {
       if (side === "right") await expect(card(page)).toHaveCount(0);
       await take.begin({ [side]: page });
       await take.at("you", 1.2);
-      // As far as the chat is on the page that has one.
-      await page.evaluate((by) => window.scrollTo({ top: by, behavior: "smooth" }), 420);
+      // The chat is under it on the page that has one.
+      await bring(page.getByRole("button", { name: "Going", exact: true }));
       await take.at("end", 1.9);
       if (side === "left") await tap(page, card(page).getByRole("button").last());
       await take.end();
@@ -358,14 +407,14 @@ test.describe("phones", () => {
 });
 
 test.describe("laptop", () => {
-  test.use({ viewport: { width: 1120, height: 720 }, deviceScaleFactor: 1.5 });
+  test.use({ viewport: { width: 1120, height: 720 }, deviceScaleFactor: 2 });
 
   test("wide, the laptop", async ({ page, next }) => {
     const take = new Take("wide");
     const server = people();
     before(server);
     seen(server, "ben");
-    await install(page, next, await server.open(), { as: "ben", theme: "light" });
+    await put(page, next, await server.open(), { as: "ben", theme: "light" });
     await page.goto(EVENT_PAGE);
     await openIt(page);
     await page.waitForTimeout(500);
