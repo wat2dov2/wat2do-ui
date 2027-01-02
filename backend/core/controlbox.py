@@ -679,6 +679,7 @@ class SiteMessagesAiControl(_ControlModel):
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     dollars_per_million_tokens: dict[str, TokenPricesControl]
     credit: AiCreditControl
+    # The newest messages of a conversation that it reads, the one it answers among them.
     maximum_turns: int = Field(gt=0, le=50)
     # How often one answer may ask for searches, and how many it gets in all.
     maximum_search_rounds: int = Field(gt=0, le=5)
@@ -700,6 +701,48 @@ class SiteMessagesAiControl(_ControlModel):
         if self.model not in self.dollars_per_million_tokens:
             raise ValueError("dollars_per_million_tokens must have the prices of the model")
         return self
+
+
+class DangerWordsControl(_ControlModel):
+    """Words that sound like somebody in danger, who is then shown where help is.
+
+    Patterns in the syntax of Rust's regex crate, in any case; its tests find one it
+    cannot read. The harmless ones are taken out of a text before it is compared.
+    """
+
+    patterns: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1)
+    harmless: list[Annotated[str, Field(min_length=1)]]
+
+
+class HelpOfficeControl(_ControlModel):
+    """An office that helps students, as its own page gives it."""
+
+    name: str = Field(min_length=1)
+    phone: str | None = Field(default=None, pattern=r"^\+1\d{10}$")
+    extension: str | None = Field(default=None, pattern=r"^\d+$")
+    # The phone number as the page writes it, with its extension.
+    written: str | None = Field(default=None, min_length=1)
+    email: EmailStr | None = None
+    source: HttpUrl
+
+    @model_validator(mode="after")
+    def validate_ways(self) -> "HelpOfficeControl":
+        if (self.phone is None) == (self.email is None):
+            raise ValueError("an office has a phone or else an email address")
+        if (self.phone is None) != (self.written is None):
+            raise ValueError("a phone number also stands as its page writes it")
+        if self.phone is None and self.extension is not None:
+            raise ValueError("an extension needs its phone number")
+        return self
+
+
+class CampusHelpControl(_ControlModel):
+    """Who helps somebody in danger at one school. One we know no number of is left out."""
+
+    country: Literal["CA", "US"]
+    counselling: HelpOfficeControl | None = None
+    sexual_violence: HelpOfficeControl | None = None
+    campus_security: HelpOfficeControl | None = None
 
 
 class SiteMessagesControl(_ControlModel):
@@ -2933,13 +2976,6 @@ class EventChatStreamControl(_ControlModel):
     waiting_changes: int = Field(gt=0)
 
 
-class DangerWordsControl(_ControlModel):
-    """Patterns in the syntax of Rust's regex crate, whose tests find one it cannot read."""
-
-    patterns: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1)
-    harmless: list[Annotated[str, Field(min_length=1)]]
-
-
 class EventChatsControl(_ControlModel):
     """The chat on every event.
 
@@ -2971,7 +3007,6 @@ class EventChatsControl(_ControlModel):
     stream: EventChatStreamControl
     reserved_names: list[Annotated[str, Field(min_length=1)]]
     refused_word_hashes: list[Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]]
-    danger: DangerWordsControl
 
     @model_validator(mode="after")
     def _the_limits_fit_together(self) -> EventChatsControl:
@@ -3016,6 +3051,9 @@ class ControlBox(_ControlModel):
     contact: ContactControl
     site_messages: SiteMessagesControl
     poster_reading: PosterReadingControl
+    danger_words: DangerWordsControl
+    # By the school's slug.
+    campus_help: dict[str, CampusHelpControl]
     admin: AdminControl
     uploads: UploadsControl
     public_attendance: PublicAttendanceControl

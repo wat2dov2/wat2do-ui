@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "Ask Minnie",
+    "openNew": "Ask Minnie, new answer",
     "title": "Ask Minnie",
     "name": "Minnie",
     "prompt": "Hi, I'm Minnie! Ask me what's on, about a club, or about Wat2Do. I'm an AI, and the team reads along.",
     "placeholder": "Ask anything",
     "send": "Send",
+    "held": "I'm still on your last message. Send this right after.",
+    "full": "That's the most one message can hold. Send the rest in a second one.",
     "received": "Thanks, we got it! A person will take a look.",
     "leaveEmail": "Type your email here if you want a reply.",
+    "askAgain": "Ask again",
+    "unanswered": {
+      "personLimit": "I can answer {{messages}} messages every {{minutes}} minutes. Ask me again {{when}}.",
+      "networkLimit": "A lot of messages are coming from your network. Ask me again {{when}}, or sign in and ask right away.",
+      "dayLimit": "I've answered all I can for today. I'm back {{when}}, and a person will read your message.",
+      "monthLimit": "I can't answer right now, but a person will read your message.",
+      "failed": "Sorry, I couldn't answer that just now. Ask me again, and a person will read it too.",
+      "refused": "I can't help with that one, but a person will read your message.",
+      "lost": "The connection dropped before my answer got to you. We have your message, and you can ask me again."
+    },
+    "notSent": {
+      "offline": "You're offline, so this didn't go out. It's back in the box: send it once you're connected.",
+      "unreachable": "We can't be reached right now, so this didn't go out. It's back in the box: try again in a minute.",
+      "refused": "That didn't go out. It's back in the box: please send it again.",
+      "flood": "Too many messages are coming from your network, so this one didn't go out. It's back in the box: send it again {{when}}."
+    },
+    "help": {
+      "title": "People who can help now",
+      "now": "Please don't wait for an answer here. These people can talk to you now.",
+      "anyTime": "Call or text, day or night",
+      "callNumber": "Call {{number}}",
+      "textNumber": "Text {{number}}",
+      "call": "Call",
+      "email": "Write an email",
+      "inDanger": "In danger right now",
+      "emergency": "Police, ambulance, fire",
+      "crisisLineCa": "9-8-8 Suicide Crisis Helpline",
+      "crisisLineUs": "988 Suicide & Crisis Lifeline",
+      "assaultHotline": "National Sexual Assault Hotline",
+      "allDay": "{{number}}, 24 hours a day"
+    },
     "writing": "Minnie is writing an answer",
     "goodResponse": "Good response",
     "badResponse": "Bad response",
@@ -157,7 +191,8 @@
       "foundPositions": "Found {{count}} position",
       "foundPositions_other": "Found {{count}} positions",
       "foundNothing": "Nothing found",
-      "writing": "Writing"
+      "writing": "Writing",
+      "stillWorking": "Still working on it"
     },
     "nextEvent": "Next: {{event}}",
     "noted": "Sent to the team",

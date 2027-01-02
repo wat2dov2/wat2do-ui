@@ -576,7 +576,10 @@ An email address the visitor types is kept in `email` for the team, and `site_me
 The endpoint answers with server-sent events (`site_messages/steps.rs`): what is being done, told only as it really happens, and the answer as the last one, checked as a whole before any of it is sent.
 A refused message is an ordinary HTTP error instead, and an event must never hold words of the AI that `answer.rs` has not checked.
 The answer is worked out as the response is read, so a visitor who leaves stops it.
-Without a key, past a limit and on any failure, `reply` is null and the page says that a person will take a look.
+Without a key, past a limit and on any failure, `reply` is null, and `unanswered` says why and, where it is known, for how long: `features/contact/lib/unanswered.ts` has our words for each reason.
+The AI is asked once more only when the API itself spoiled its answer (`schema_enforcement_failed`), within the same time limit and brake.
+Somebody in danger never waits for an answer: a message with one of the words of `controlbox/danger_words.json` (`rust/src/api/danger.rs`) brings the card of who can help, also when nothing answers it, and the AI can name that card too (`help_911`, `help_now`, `help_assault`).
+The numbers on it are in `controlbox/campus_help.json`, each with the official page it stands on: look at every one again each term, leave out an office without one and never guess, and let no button text 911, which reaches nobody in most of Canada.
 The brake on its cost is `site_messages/credit.rs`: the Claude API does not say how much of our credit is left, so before every request the most it can cost is set aside in `site_message_ai_days`, and the price of the tokens it used takes that place afterwards.
 No request is sent that could pass `ai.credit` of `controlbox/site_messages.json` (what must be left of the month's credit, and the most a UTC day may cost), or that cannot be counted.
 One that fails keeps what was set aside, so the count can be too high but never too low: keep it so, and send no request to the Claude API around it.
@@ -584,10 +587,12 @@ The credit renews during its day, so that day counts for both months.
 Another model needs its own prices in `ai.dollars_per_million_tokens`.
 Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
 
-On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.
+On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the page asks for where a person will answer, while the answer's `can_write_back` is false.
+The conversation lives in the page alone: signing in goes on with it, and signing out ends it, as computers are shared.
 Where an answer will come, one line (`StepLine` in `shared/ui/step.tsx`, which shares its marks with the steps of reading a poster) says what is being done, in our own translated words around the words searched for; the answer takes its place without moving what the visitor is reading.
 `features/contact/lib/steps.ts` keeps each step long enough to be read, shows none for a quick answer, and never makes an answer wait; a screen reader hears one line for all of them.
-A message that fails goes back to the box, and an answer that never comes, as when the connection breaks off, is the fixed line.
+A message that did not go out goes back to the box, with the cause in our own words above it (`features/contact/lib/sendFailure.ts`) and never in an error's; a refused proof of work is made again once without a word.
+When the connection breaks after that, the message is kept and only its answer is lost: the page says so and offers to ask again.
 The events and open roles an answer names are `ItemRow` cards (`MessageAnswer.tsx`) with the same facts as their own pages: the club, and for a role its deadline in the words of `positionDeadlineLabel`.
 A role has no page of its own, so its card opens the positions page searched for its title.
 Everything else an answer shows is in its `cards`, which `site_messages/cards.rs` works out and `AnswerCards.tsx` draws: clubs, lists, places, the event a visitor told us about, and up to two questions to ask next.
@@ -657,7 +662,7 @@ On a release `Rooms::close` ends the open chats at once, which would otherwise h
 What others get of a person is the name they typed for the chats, their photo if they switched it on, and `event_chat_people.id`; never send a user id, an email address or the account's name.
 What a reader sees of a message is decided in one place, `event_chats/view.rs`: blocked, reported, held, deleted and removed messages keep their place and lose their words.
 Three people's reports hide a message until one of us has looked (`POST .../keep` or a delete); a host's own delete settles no report.
-Words that sound like danger (`danger` in the control file) never stop a message: its writer is shown where help is, and we get a report.
+Words that sound like danger (`controlbox/danger_words.json`, the same as in the message bubble) never stop a message: its writer is shown where help is, and we get a report.
 The refused words are kept as hashes of the form `rules::plain` gives them, so they stand nowhere in this public repository.
 A chat is read only `read_only_after_days` after its event's last date and deleted `delete_after_days` later (`store::clean_up`, hourly), and deleting an account or an event takes its messages along; only a report's copy of the words stays until it is settled.
 There are no pictures in chats, since nothing here can tell what is on one.

@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "问问 Minnie",
+    "openNew": "问问 Minnie，有新回复",
     "title": "问问 Minnie",
     "name": "Minnie",
     "prompt": "你好，我是 Minnie！想知道有什么活动，或想了解社团和 Wat2Do，都可以问我。我是 AI，团队也会看消息。",
     "placeholder": "有问题，尽管问",
     "send": "发送",
+    "held": "我还在回复你的上一条消息。等我回完再发这条。",
+    "full": "一条消息最多只能写这么长。剩下的请放在第二条里发。",
     "received": "谢谢，我们收到了！会有真人查看。",
     "leaveEmail": "如需回复，请在这里输入你的邮箱。",
+    "askAgain": "再问一次",
+    "unanswered": {
+      "personLimit": "我每 {{minutes}} 分钟能回答 {{messages}} 条消息。请{{when}}再问我。",
+      "networkLimit": "你所在的网络发来了很多消息。请{{when}}再问我，或登录后马上提问。",
+      "dayLimit": "今天能回答的我都回答完了。我{{when}}回来，会有真人阅读你的消息。",
+      "monthLimit": "我现在无法回答，但会有真人阅读你的消息。",
+      "failed": "抱歉，刚才没能回答你。请再问我一次，也会有真人阅读。",
+      "refused": "这个我帮不上忙，但会有真人阅读你的消息。",
+      "lost": "我的回复还没送到，连接就断了。我们已收到你的消息，你可以再问我一次。"
+    },
+    "notSent": {
+      "offline": "你当前没有联网，所以消息没有发出。内容已放回输入框：联网后再发送。",
+      "unreachable": "现在无法连接到我们，所以消息没有发出。内容已放回输入框：请过一分钟再试。",
+      "refused": "消息没有发出。内容已放回输入框：请重新发送。",
+      "flood": "你所在的网络发来的消息太多，所以这条没有发出。内容已放回输入框：请{{when}}再发送。"
+    },
+    "help": {
+      "title": "现在就能帮你的人",
+      "now": "请不要在这里等回复。这些人现在就可以和你说话。",
+      "anyTime": "打电话或发短信，白天黑夜都可以",
+      "callNumber": "拨打 {{number}}",
+      "textNumber": "发短信给 {{number}}",
+      "call": "打电话",
+      "email": "写邮件",
+      "inDanger": "现在正处于危险中",
+      "emergency": "警察、救护车、消防",
+      "crisisLineCa": "9-8-8 自杀危机求助热线",
+      "crisisLineUs": "988 自杀危机求助热线",
+      "assaultHotline": "全国性侵犯求助热线（美国）",
+      "allDay": "{{number}}，全天 24 小时"
+    },
     "writing": "Minnie 正在写回复",
     "goodResponse": "回复得好",
     "badResponse": "回复得不好",
@@ -157,7 +191,8 @@
       "foundPositions": "找到 {{count}} 个职位",
       "foundPositions_other": "找到 {{count}} 个职位",
       "foundNothing": "没有找到",
-      "writing": "正在写回复"
+      "writing": "正在写回复",
+      "stillWorking": "还在处理"
     },
     "nextEvent": "下一场：{{event}}",
     "noted": "已转给团队",

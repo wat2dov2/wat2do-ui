@@ -137,13 +137,47 @@
   },
   "siteMessage": {
     "open": "Pitaj Minnie",
+    "openNew": "Pitaj Minnie, novi odgovor",
     "title": "Pitaj Minnie",
     "name": "Minnie",
     "prompt": "Ćao, ja sam Minnie! Pitaj me šta ima na kampusu ili bilo šta o klubovima i sajtu Wat2Do. Ja sam AI, a poruke čita i naš tim.",
     "placeholder": "Pitaj bilo šta",
     "send": "Pošalji",
+    "held": "Još odgovaram na tvoju prethodnu poruku. Ovu pošalji odmah posle.",
+    "full": "Toliko staje u jednu poruku. Ostatak pošalji u drugoj.",
     "received": "Hvala, stiglo je! Neko iz tima će pogledati.",
     "leaveEmail": "Ako želiš odgovor, upiši ovde svoju mejl adresu.",
+    "askAgain": "Pitaj ponovo",
+    "unanswered": {
+      "personLimit": "Mogu da odgovorim na {{messages}} poruka na svakih {{minutes}} minuta. Pitaj me ponovo {{when}}.",
+      "networkLimit": "Sa tvoje mreže stiže mnogo poruka. Pitaj me ponovo {{when}} ili se uloguj i pitaj odmah.",
+      "dayLimit": "To su svi odgovori koje danas mogu da dam. Vraćam se {{when}}, a tvoju poruku će pročitati neko iz tima.",
+      "monthLimit": "Trenutno ne mogu da odgovorim, ali će tvoju poruku pročitati neko iz tima.",
+      "failed": "Žao mi je, sada nisam uspela da odgovorim. Pitaj me ponovo, a pročitaće i neko iz tima.",
+      "refused": "Sa tim ne mogu da pomognem, ali će tvoju poruku pročitati neko iz tima.",
+      "lost": "Veza se prekinula pre nego što ti je stigao moj odgovor. Imamo tvoju poruku i možeš ponovo da me pitaš."
+    },
+    "notSent": {
+      "offline": "Nema internet veze, pa ovo nije poslato. Ponovo je u polju: pošalji kad se veza vrati.",
+      "unreachable": "Trenutno nismo dostupni, pa ovo nije poslato. Ponovo je u polju: probaj za minut.",
+      "refused": "Ovo nije poslato. Ponovo je u polju: pošalji još jednom.",
+      "flood": "Sa tvoje mreže stiže previše poruka, pa ova nije poslata. Ponovo je u polju: pošalji je opet {{when}}."
+    },
+    "help": {
+      "title": "Ljudi koji mogu da pomognu sada",
+      "now": "Nemoj ovde da čekaš odgovor. Ovi ljudi mogu sada da razgovaraju sa tobom.",
+      "anyTime": "Pozovi ili pošalji SMS, danju i noću",
+      "callNumber": "Pozovi {{number}}",
+      "textNumber": "SMS na {{number}}",
+      "call": "Pozovi",
+      "email": "Napiši mejl",
+      "inDanger": "U opasnosti u ovom trenutku",
+      "emergency": "Policija, hitna pomoć, vatrogasci",
+      "crisisLineCa": "9-8-8 Linija za pomoć u suicidalnoj krizi",
+      "crisisLineUs": "988 Linija za pomoć u suicidalnoj krizi",
+      "assaultHotline": "Nacionalna linija za pomoć kod seksualnog nasilja (SAD)",
+      "allDay": "{{number}}, 24 sata dnevno"
+    },
     "writing": "Minnie piše odgovor",
     "goodResponse": "Dobar odgovor",
     "badResponse": "Loš odgovor",
@@ -169,7 +203,8 @@
       "foundPositions_few": "Pronađene pozicije: {{count}}",
       "foundPositions_other": "Pronađene pozicije: {{count}}",
       "foundNothing": "Ništa nije pronađeno",
-      "writing": "Pišem odgovor"
+      "writing": "Pišem odgovor",
+      "stillWorking": "Još radim na tome"
     },
     "nextEvent": "Sledeće: {{event}}",
     "noted": "Kod našeg tima",

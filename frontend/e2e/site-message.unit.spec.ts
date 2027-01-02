@@ -4,10 +4,13 @@ import siteMessages from "../../backend/controlbox/site_messages.json" with { ty
 import { cornerControls } from "../src/app/cornerControls";
 import { rateSiteMessage, submitSiteMessage } from "../src/features/contact/api/contact.api";
 import { solveProofOfWork } from "../src/features/contact/lib/proofOfWork";
-import { buildSiteMessage, rowsOnPage } from "../src/features/contact/lib/siteMessage";
+import { sendFailure, sendFailureText } from "../src/features/contact/lib/sendFailure";
+import { buildSiteMessage, rowsOnPage, type SiteMessageAnswer } from "../src/features/contact/lib/siteMessage";
 import { describeStep, paceSteps, type SiteMessageStep } from "../src/features/contact/lib/steps";
+import { noAnswer } from "../src/features/contact/lib/unanswered";
 import en from "../src/shared/locales/en.json" with { type: "json" };
 import fr from "../src/shared/locales/fr.json" with { type: "json" };
+import { ApiError } from "../src/shared/services/apiClient";
 import { readServerSentEvents } from "../src/shared/services/serverSentEvents";
 import type { Event } from "../src/shared/types";
 import { makeEvent } from "./campus-fixture";
@@ -97,10 +100,10 @@ const bytes = (text: string) => new TextEncoder().encode(text);
 const written = (events: object[]) => events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join("");
 
 test.describe("an answer on its way", () => {
-  const steps = [{ type: "reading" }, { type: "searching", listing: "events", words: "crêpes", from: null, to: null }];
-  const noCards = { clubs: [], lists: [], places: [], noted: null, questions: [] };
+  const steps = [{ type: "reading", cards: null }, { type: "searching", listing: "events", words: "crêpes", from: null, to: null }];
+  const noCards = { clubs: [], lists: [], places: [], help: null, noted: null, questions: [] };
   const messageId = "5d0c6a52-4a39-4b1e-8d8e-1f2e6b0c3a4f";
-  const answer = { type: "answer", reply: "It's tomorrow.", message_id: messageId, events: [], positions: [], cards: { ...noCards, places: ["map"] }, can_write_back: true };
+  const answer = { type: "answer", reply: "It's tomorrow.", message_id: messageId, unanswered: null, events: [], positions: [], cards: { ...noCards, places: ["map"] }, can_write_back: true };
   const originalFetch = globalThis.fetch;
   const originalError = console.error;
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -114,12 +117,13 @@ test.describe("an answer on its way", () => {
     else Reflect.deleteProperty(globalThis, "window");
   });
 
-  /** Sends a message that `answered` is the response to, and says what was heard of it. */
-  async function send(answered: () => Response) {
-    globalThis.fetch = async (input) => (String(input).endsWith("/challenge") ? Response.json(challenge) : answered());
+  /** Sends a message that `answered` is the response to, the nth time it is asked, and says what was heard of it. */
+  async function send(answered: (attempt: number) => Response) {
+    let attempts = 0;
+    globalThis.fetch = async (input) => (String(input).endsWith("/challenge") ? Response.json(challenge) : answered(++attempts));
     const heard: SiteMessageStep[] = [];
     const message = buildSiteMessage({ conversationId, body: "crêpes?" }, page)!;
-    return { answer: await submitSiteMessage(message, (step) => heard.push(step)), heard };
+    return { answer: await submitSiteMessage(message, (step) => heard.push(step)), heard, attempts };
   }
 
   test("events are read as they arrive, wherever the network cuts them", async () => {
@@ -133,22 +137,46 @@ test.describe("an answer on its way", () => {
 
   test("its steps are heard and it comes back, also without them", async () => {
     const all = await send(() => new Response(arriving([bytes(written([...steps, answer]))]), { status: 201 }));
-    expect(all).toEqual({ answer, heard: steps });
+    // That it is read is said from the start.
+    expect(all).toEqual({ answer, heard: steps.slice(1), attempts: 1 });
     const alone = await send(() => new Response(arriving([bytes(written([answer]))]), { status: 201 }));
-    expect(alone).toEqual({ answer, heard: [] });
+    expect(alone).toEqual({ answer, heard: [], attempts: 1 });
   });
 
   test("an API older than the page shows its answer without cards or thumbs", async () => {
-    const older = { ...answer, cards: undefined, message_id: undefined };
+    const older = { ...answer, cards: undefined, message_id: undefined, unanswered: undefined };
     const { answer: shown } = await send(() => new Response(arriving([bytes(written([older]))]), { status: 201 }));
-    expect(shown).toEqual({ ...older, cards: noCards, message_id: null });
+    expect(shown).toEqual({ ...older, cards: noCards, message_id: null, unanswered: null });
   });
 
-  test("one that broke off is left to a person, as the message is kept", async () => {
+  test("one that broke off says so and is not sent again, as the message is kept", async () => {
     console.error = () => {};
-    const { answer: left, heard } = await send(() => new Response(arriving([bytes(written(steps))], true), { status: 201 }));
-    expect(left).toEqual({ reply: null, message_id: null, events: [], positions: [], cards: noCards, can_write_back: false });
-    expect(heard).toEqual(steps);
+    const lost = {
+      reply: null, message_id: null, unanswered: { type: "lost", seconds: null }, events: [], positions: [], cards: noCards, can_write_back: false,
+    };
+    const { answer: left, heard, attempts } = await send(() => new Response(arriving([bytes(written(steps))], true), { status: 201 }));
+    expect(left).toEqual(lost);
+    expect(heard).toEqual(steps.slice(1));
+    expect(attempts).toBe(1);
+    // An API that restarts ends it without an error.
+    expect((await send(() => new Response(arriving([]), { status: 201 }))).answer).toEqual(lost);
+    // Who can help came before the answer, for whoever needs them.
+    const cards = { ...noCards, places: ["help_now"], help: { country: "CA", office: null } };
+    const urgent = written([{ type: "reading", cards }]);
+    expect((await send(() => new Response(arriving([bytes(urgent)], true), { status: 201 }))).answer).toEqual({ ...lost, cards });
+  });
+
+  test("a refused proof is made again, once and without a word", async () => {
+    console.error = () => {};
+    const refused = () => Response.json({ detail: "The proof has expired" }, { status: 400 });
+    const second = await send((attempt) => (attempt === 1 ? refused() : new Response(arriving([bytes(written([answer]))]), { status: 201 })));
+    expect(second).toEqual({ answer, heard: [], attempts: 2 });
+    let attempts = 0;
+    await expect(send((attempt) => { attempts = attempt; return refused(); })).rejects.toThrow("The proof has expired");
+    expect(attempts).toBe(2);
+    // Where a second try would not help, there is none.
+    await expect(send((attempt) => { attempts = attempt; return new Response("<html>", { status: 502 }); })).rejects.toThrow();
+    expect(attempts).toBe(1);
   });
 
   test("what the visitor thinks of it goes to its message", async () => {
@@ -164,8 +192,82 @@ test.describe("an answer on its way", () => {
     ]));
   });
 
-  test("a refused message fails with the API's words", async () => {
-    await expect(send(() => Response.json({ detail: "Too many messages" }, { status: 429 }))).rejects.toThrow("Too many messages");
+});
+
+test.describe("what is said without an answer", () => {
+  const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+  const online = (onLine: boolean) => Object.defineProperty(globalThis, "navigator", { configurable: true, value: { onLine } });
+  test.beforeEach(() => { online(true); });
+  test.afterEach(() => { if (originalNavigator) Object.defineProperty(globalThis, "navigator", originalNavigator); });
+
+  async function words() {
+    const i18n = i18next.createInstance();
+    await i18n.init({
+      lng: "en", fallbackLng: "en", interpolation: { escapeValue: false },
+      resources: { en: { translation: en }, fr: { translation: fr } },
+    });
+    return (language: string) => i18n.getFixedT(language) as TFunction;
+  }
+
+  test("a message that did not go out says why, never in the error's words", async () => {
+    const t = await words();
+    const text = (error: unknown, language = "en") => sendFailureText(sendFailure(error), t(language), language).replaceAll(/[\u202f\u00a0]/g, " ");
+    const unreachable = "We can't be reached right now, so this didn't go out. It's back in the box: try again in a minute.";
+    const refused = "That didn't go out. It's back in the box: please send it again.";
+    for (const error of [new TypeError("Failed to fetch"), new DOMException("signal timed out", "TimeoutError"), new ApiError(502, "<html>"), new ApiError(429, null)]) {
+      expect(text(error), error.message).toBe(unreachable);
+    }
+    for (const error of [new ApiError(400, { detail: "The proof has expired" }), new ApiError(422, {}), new Error("The proof of work took too long")]) {
+      expect(text(error), error.message).toBe(refused);
+    }
+    const flood = new ApiError(429, { detail: "Too many messages" }, 61);
+    expect(text(flood)).toBe("Too many messages are coming from your network, so this one didn't go out. It's back in the box: send it again in 2 minutes.");
+    expect(text(flood, "fr")).toContain("dans 2 minutes");
+    online(false);
+    expect(text(new TypeError("Load failed"))).toBe("You're offline, so this didn't go out. It's back in the box: send it once you're connected.");
+    // What the API has answered did not fail for want of a connection.
+    expect(text(flood)).toContain("your network");
+  });
+
+  test("a message nobody answers says why, for how long and what to do", async () => {
+    const t = await words();
+    const left = (unanswered: SiteMessageAnswer["unanswered"], more: Partial<SiteMessageAnswer> = {}) => noAnswer({
+      reply: null, message_id: null, unanswered, events: [], positions: [], can_write_back: false,
+      cards: { clubs: [], lists: [], places: [], help: null, noted: null, questions: [] }, ...more,
+    }, t("en"), "en");
+    const nothing = { canAskAgain: false, needsEmail: false };
+    // Both numbers are the limit's own.
+    expect([siteMessages.rate_limit.maximum_requests, siteMessages.rate_limit.window_seconds]).toEqual([10, 600]);
+    expect(left({ type: "person_limit", seconds: 200 })).toEqual({ ...nothing, text: "I can answer 10 messages every 10 minutes. Ask me again in 4 minutes." });
+    expect(left({ type: "network_limit", seconds: 30 })).toEqual({
+      ...nothing, text: "A lot of messages are coming from your network. Ask me again in 1 minute, or sign in and ask right away.",
+    });
+    const byDay = { type: "day_limit", seconds: 4 * 3600 + 60 } as const;
+    expect(left(byDay)).toEqual({
+      canAskAgain: false, needsEmail: true, text: "I've answered all I can for today. I'm back in 5 hours, and a person will read your message.",
+    });
+    expect(left(byDay, { can_write_back: true }).needsEmail).toBe(false);
+    expect(left({ type: "month_limit", seconds: null })).toEqual({
+      canAskAgain: false, needsEmail: true, text: "I can't answer right now, but a person will read your message.",
+    });
+    expect(left({ type: "failed", seconds: null })).toEqual({
+      canAskAgain: true, needsEmail: false, text: "Sorry, I couldn't answer that just now. Ask me again, and a person will read it too.",
+    });
+    expect(left({ type: "refused", seconds: null })).toEqual({ ...nothing, text: "I can't help with that one, but a person will read your message." });
+    expect(left({ type: "lost", seconds: null })).toEqual({
+      canAskAgain: true, needsEmail: false, text: "The connection dropped before my answer got to you. We have your message, and you can ask me again.",
+    });
+    // An older API gives no reason, and a newer one may give another.
+    for (const unknown of [null, { type: "asleep", seconds: null } as unknown as SiteMessageAnswer["unanswered"]]) {
+      expect(left(unknown)).toEqual({ canAskAgain: false, needsEmail: true, text: "Thanks, we got it! A person will take a look." });
+    }
+    // Whoever needs help is never told to wait, whatever the reason is.
+    const help = { clubs: [], lists: [], places: ["help_now"], help: null, noted: null, questions: [] } as SiteMessageAnswer["cards"];
+    for (const type of ["person_limit", "day_limit", "failed", "lost"] as const) {
+      expect(left({ type, seconds: 200 } as SiteMessageAnswer["unanswered"], { cards: help }), type).toEqual({
+        ...nothing, text: "Please don't wait for an answer here. These people can talk to you now.",
+      });
+    }
   });
 });
 
@@ -221,6 +323,12 @@ test.describe("the steps of an answer", () => {
     expect(shownOf(quick, 1600)).toEqual([[300, "reading"], [900, "searching"], [1500, "found"]]);
   });
 
+  test("one that takes long says that it is still worked on, until the next one", () => {
+    expect(shownOf([[0, reading], [12_000, searching]], 30_000)).toEqual([
+      [300, "reading"], [10_300, "still_working"], [12_000, "searching"], [22_000, "still_working"],
+    ]);
+  });
+
   test("each one says in the reader's language what was searched for and found", async () => {
     const i18n = i18next.createInstance();
     await i18n.init({
@@ -243,6 +351,7 @@ test.describe("the steps of an answer", () => {
     expect(say({ ...found, count: 1, listing: "roles" })).toBe("Found 1 position");
     expect(say({ ...found, count: 2, listing: "clubs" }, "fr")).toBe("2 clubs trouvés");
     expect(say({ ...found, count: 0 })).toBe("Nothing found");
+    expect(say({ type: "still_working" })).toBe("Still working on it");
   });
 });
 

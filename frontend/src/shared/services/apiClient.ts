@@ -290,8 +290,8 @@ async function request<T>(
 }
 
 export const api = {
-  get<T>(path: string): Promise<T> {
-    return request<T>(path, { method: "GET" });
+  get<T>(path: string, signal?: AbortSignal): Promise<T> {
+    return request<T>(path, { method: "GET", signal });
   },
 
   post<T>(path: string, data?: unknown): Promise<T> {
@@ -301,9 +301,12 @@ export const api = {
     });
   },
 
-  /** Posts to a route that answers with server-sent events, and hands each over as it arrives. */
-  postForEvents<T>(path: string, data: unknown, onEvent: (event: T) => void): Promise<void> {
-    return request<void>(path, { method: "POST", body: JSON.stringify(data) }, (event) => onEvent(event as T));
+  /**
+   * Posts to a route that answers with server-sent events, and hands each over
+   * as it arrives. Once they have begun, `signal` ends them like a lost connection.
+   */
+  postForEvents<T>(path: string, data: unknown, onEvent: (event: T) => void, signal?: AbortSignal): Promise<void> {
+    return request<void>(path, { method: "POST", body: JSON.stringify(data), signal }, (event) => onEvent(event as T));
   },
 
   patch<T>(path: string, data?: unknown): Promise<T> {

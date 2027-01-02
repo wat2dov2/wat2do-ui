@@ -47,8 +47,8 @@ export type PlaceCard = {
   | { kind: "language" }
 );
 
-/** The places that are a list are drawn as one (`siteLists.ts`). */
-type OtherPlace = Exclude<SiteMessagePlace, "events" | "clubs" | "roles">;
+/** The places that are a list are drawn as one (`siteLists.ts`), and those that are people to call as theirs (`help.ts`). */
+type OtherPlace = Exclude<SiteMessagePlace, "events" | "clubs" | "roles" | "help_911" | "help_now" | "help_assault">;
 
 /**
  * Every place an answer can show, with its exact link. Null for one the reader

@@ -30,6 +30,7 @@ use self::store::{ChatRow, NewMessage, OneMessage, Told, Which};
 use self::view::Eyes;
 use super::AppState;
 use super::auth::User;
+use super::danger::sounds_like_danger;
 use super::errors::ApiError;
 use super::messages::{EVENT_NOT_FOUND, NOT_AUTHORIZED, RATE_LIMIT_EXCEEDED};
 use crate::controlbox::EVENT_CHATS;
@@ -230,7 +231,7 @@ pub async fn send(
     writing: &Writing,
     limit: impl FnOnce() -> Result<(), ApiError>,
 ) -> Result<EventChatSentResponse, ApiError> {
-    let danger = rules::sounds_like_danger(&writing.body);
+    let danger = sounds_like_danger(&writing.body);
     if !already_sent(&state.db, event_id, user, writing.id).await? {
         limit()?;
         let row = chat(state, event_id, Some(user)).await?;
@@ -319,7 +320,7 @@ pub async fn edit(
     let role = view::role(&row, user);
     may_write(&row, role)?;
     may_say(&row, role, body)?;
-    let danger = rules::sounds_like_danger(body);
+    let danger = sounds_like_danger(body);
     let mut transaction = state.db.begin().await?;
     let revision = store::next_revision(&mut transaction, event_id).await?;
     let message = message_in(&mut *transaction, event_id, id).await?;

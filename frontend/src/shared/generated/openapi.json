@@ -21646,6 +21646,7 @@
           "clubs",
           "lists",
           "places",
+          "help",
           "noted",
           "questions"
         ],
@@ -21672,6 +21673,17 @@
               "$ref": "#/components/schemas/SiteMessagePlace"
             },
             "maxItems": 2
+          },
+          "help": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageHelp",
+                "description": "Beside a place that is a card of help."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "noted": {
             "oneOf": [
@@ -21845,9 +21857,21 @@
             "type": "object",
             "description": "The AI is given the message.",
             "required": [
+              "cards",
               "type"
             ],
             "properties": {
+              "cards": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/SiteMessageCards",
+                    "description": "What a page shows if the connection breaks before the answer: who can\nhelp, when the message sounds like danger."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "type": {
                 "type": "string",
                 "enum": [
@@ -22006,6 +22030,70 @@
           "career"
         ]
       },
+      "SiteMessageHelp": {
+        "type": "object",
+        "description": "What a card of help needs to know of the page's school: the numbers that are\nthe same everywhere are the page's own.",
+        "required": [
+          "country",
+          "office"
+        ],
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "The crisis line has the same number in both, and another name.",
+            "enum": [
+              "CA",
+              "US"
+            ]
+          },
+          "office": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageHelpOffice",
+                "description": "The school's own office for this card, where we know one."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "SiteMessageHelpOffice": {
+        "type": "object",
+        "description": "An office with a phone or an email address.",
+        "required": [
+          "name",
+          "number",
+          "dial",
+          "email"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Its phone number as people write it, with its extension."
+          },
+          "dial": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The same one as a phone dials it, such as \"+15195550100,4616\"."
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "SiteMessageHosts": {
         "type": "string",
         "enum": [
@@ -22065,7 +22153,10 @@
           "how_to_add_event",
           "how_to_claim_club",
           "how_to_get_reminders",
-          "how_to_give_tickets"
+          "how_to_give_tickets",
+          "help_911",
+          "help_now",
+          "help_assault"
         ]
       },
       "SiteMessageRating": {
@@ -22105,6 +22196,7 @@
         "required": [
           "reply",
           "message_id",
+          "unanswered",
           "events",
           "positions",
           "cards",
@@ -22125,6 +22217,17 @@
             ],
             "format": "uuid",
             "description": "Names the message, for its answer to be rated; none when only a person will answer."
+          },
+          "unanswered": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageUnanswered",
+                "description": "Why only a person will answer; none beside an answer."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "events": {
             "type": "array",
@@ -22223,6 +22326,40 @@
           "new",
           "popular",
           "claimed"
+        ]
+      },
+      "SiteMessageUnanswered": {
+        "type": "object",
+        "description": "What a page says instead of an answer.",
+        "required": [
+          "type",
+          "seconds"
+        ],
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/SiteMessageUnansweredReason"
+          },
+          "seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "How long until the AI answers again, where that is known.",
+            "minimum": 1
+          }
+        }
+      },
+      "SiteMessageUnansweredReason": {
+        "type": "string",
+        "description": "Why a message waits for a person.",
+        "enum": [
+          "person_limit",
+          "network_limit",
+          "day_limit",
+          "month_limit",
+          "failed",
+          "refused"
         ]
       },
       "SponsorSubmissionCreate": {

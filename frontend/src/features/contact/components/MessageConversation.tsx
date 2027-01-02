@@ -5,6 +5,7 @@ import { MessageAnswer } from "@/features/contact/components/MessageAnswer";
 import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
 import type { SiteMessageExchange } from "@/features/contact/hooks/useSiteMessages";
 import { firstQuestions } from "@/features/contact/lib/firstQuestions";
+import { isHelpPlace } from "@/features/contact/lib/help";
 import type { SiteMessageRating } from "@/features/contact/lib/siteMessage";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { getCurrentSchool } from "@/shared/constants/schools";
@@ -63,6 +64,7 @@ export function MessageConversation({ exchanges, onFollow, onAsk, onRate }: Mess
   }, [exchanges.length]);
 
   const firstByAi = exchanges.findIndex(({ answer }) => answer?.reply !== null);
+  const helpShown = exchanges.map(({ answer }) => answer?.cards.places.find(isHelpPlace));
 
   return (
     <div
@@ -91,7 +93,9 @@ export function MessageConversation({ exchanges, onFollow, onAsk, onRate }: Mess
                     rating={rating}
                     onRate={onRate}
                     onFollow={onFollow}
+                    helpRepeated={helpShown.indexOf(helpShown[index]) < index}
                     onAsk={newest ? onAsk : undefined}
+                    onAskAgain={newest ? () => onAsk(body) : undefined}
                   />
                 </div>
               </Stack>

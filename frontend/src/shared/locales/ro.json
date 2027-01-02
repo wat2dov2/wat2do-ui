@@ -137,13 +137,47 @@
   },
   "siteMessage": {
     "open": "Întreab-o pe Minnie",
+    "openNew": "Întreab-o pe Minnie, răspuns nou",
     "title": "Întreab-o pe Minnie",
     "name": "Minnie",
     "prompt": "Salut, sunt Minnie! Întreabă-mă ce evenimente sunt, despre un club sau despre Wat2Do. Sunt un AI, iar mesajele le citește și echipa.",
     "placeholder": "Întreabă orice",
     "send": "Trimite",
+    "held": "Încă răspund la ultimul tău mesaj. Trimite-l pe acesta imediat după.",
+    "full": "Atât încape într-un mesaj. Trimite restul într-al doilea.",
     "received": "Mulțumim, am primit mesajul! Se va uita cineva peste el.",
     "leaveEmail": "Scrie-ți aici adresa de e-mail dacă vrei un răspuns.",
+    "askAgain": "Întreabă din nou",
+    "unanswered": {
+      "personLimit": "Pot răspunde la {{messages}} mesaje la fiecare {{minutes}} minute. Întreabă-mă din nou {{when}}.",
+      "networkLimit": "Vin multe mesaje din rețeaua ta. Întreabă-mă din nou {{when}} sau intră în cont și întreabă imediat.",
+      "dayLimit": "Am dat toate răspunsurile pe care le pot da azi. Revin {{when}}, iar cineva din echipă îți va citi mesajul.",
+      "monthLimit": "Nu pot răspunde acum, dar cineva din echipă îți va citi mesajul.",
+      "failed": "Îmi pare rău, nu am reușit să răspund acum. Întreabă-mă din nou; îl va citi și cineva din echipă.",
+      "refused": "Cu asta nu te pot ajuta, dar cineva din echipă îți va citi mesajul.",
+      "lost": "Conexiunea s-a întrerupt înainte să ajungă răspunsul meu la tine. Avem mesajul tău și mă poți întreba din nou."
+    },
+    "notSent": {
+      "offline": "Nu ai conexiune la internet, așa că mesajul nu a plecat. Este din nou în casetă: trimite-l când te reconectezi.",
+      "unreachable": "Nu putem fi contactați acum, așa că mesajul nu a plecat. Este din nou în casetă: încearcă iar peste un minut.",
+      "refused": "Mesajul nu a plecat. Este din nou în casetă: te rugăm să-l trimiți încă o dată.",
+      "flood": "Vin prea multe mesaje din rețeaua ta, așa că acesta nu a plecat. Este din nou în casetă: trimite-l iar {{when}}."
+    },
+    "help": {
+      "title": "Oameni care pot ajuta acum",
+      "now": "Te rugăm să nu aștepți un răspuns aici. Acești oameni pot vorbi cu tine acum.",
+      "anyTime": "Sună sau trimite SMS, zi și noapte",
+      "callNumber": "Sună la {{number}}",
+      "textNumber": "SMS la {{number}}",
+      "call": "Sună",
+      "email": "Scrie un e-mail",
+      "inDanger": "În pericol chiar acum",
+      "emergency": "Poliție, ambulanță, pompieri",
+      "crisisLineCa": "9-8-8 Linie de ajutor în criză suicidară",
+      "crisisLineUs": "988 Linie de ajutor în criză suicidară",
+      "assaultHotline": "Linia națională de ajutor pentru agresiuni sexuale (SUA)",
+      "allDay": "{{number}}, 24 de ore din 24"
+    },
     "writing": "Minnie scrie un răspuns",
     "goodResponse": "Răspuns bun",
     "badResponse": "Răspuns slab",
@@ -169,7 +203,8 @@
       "foundPositions_few": "Posturi găsite: {{count}}",
       "foundPositions_other": "Posturi găsite: {{count}}",
       "foundNothing": "Nu am găsit nimic",
-      "writing": "Scriu răspunsul"
+      "writing": "Scriu răspunsul",
+      "stillWorking": "Încă lucrez la asta"
     },
     "nextEvent": "Urmează: {{event}}",
     "noted": "A ajuns la echipă",

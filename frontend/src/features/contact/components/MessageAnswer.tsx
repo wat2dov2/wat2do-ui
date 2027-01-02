@@ -3,9 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import { AnswerActions } from "@/features/contact/components/AnswerActions";
 import { AnswerCards } from "@/features/contact/components/AnswerCards";
+import { HelpCard } from "@/features/contact/components/HelpCard";
 import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
+import { Unbroken } from "@/features/contact/components/Unbroken";
 import type { SiteMessageAnswer, SiteMessageRating } from "@/features/contact/lib/siteMessage";
 import { describeStep, type SiteMessageStep } from "@/features/contact/lib/steps";
+import { noAnswer } from "@/features/contact/lib/unanswered";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { positionDeadlineLabel } from "@/features/positions/lib/positionDates";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "@/features/positions/store/positionFilters.store";
@@ -93,6 +96,21 @@ function AnswerPositionRow({ position, onFollow }: { position: SiteMessageAnswer
   );
 }
 
+/** What a visitor reads when only a person will answer: why, and what they can do. */
+function NoAnswerText({ answer, onAskAgain }: { answer: SiteMessageAnswer; onAskAgain?: () => void }) {
+  const { t, i18n } = useTranslation();
+  const { text, canAskAgain, needsEmail } = noAnswer(answer, t, i18n.language);
+  return (
+    <>
+      <p>
+        <span className="block">{text}</span>
+        {needsEmail ? <span className="block">{t("siteMessage.leaveEmail")}</span> : null}
+      </p>
+      {canAskAgain && onAskAgain ? <QuestionButtons questions={[t("siteMessage.askAgain")]} onAsk={onAskAgain} /> : null}
+    </>
+  );
+}
+
 interface MessageAnswerProps {
   /** Null while it is on its way. */
   answer: SiteMessageAnswer | null;
@@ -105,17 +123,20 @@ interface MessageAnswerProps {
   onRate: (messageId: string, rating: SiteMessageRating | null) => Promise<void>;
   /** Runs as the visitor follows a link in it. */
   onFollow: () => void;
+  /** Whether the chat has shown this answer's card of help before. */
+  helpRepeated: boolean;
   /** Sends a question to ask next; only the newest answer offers any. */
   onAsk?: (question: string) => void;
+  /** Sends the message once more, in the newest answer alone. */
+  onAskAgain?: () => void;
 }
 
 /**
  * What follows a visitor's message: what is being done about it while the
  * answer is on its way, then Minnie's words with a card for everything they
- * name that opens and what to do with it all, or the one line that says a
- * person will answer.
+ * name that opens and what to do with it all, or why only a person will answer.
  */
-export function MessageAnswer({ answer, step, labelled, rating, onRate, onFollow, onAsk }: MessageAnswerProps) {
+export function MessageAnswer({ answer, step, labelled, rating, onRate, onFollow, helpRepeated, onAsk, onAskAgain }: MessageAnswerProps) {
   const { t, i18n } = useTranslation();
   // An answer that was there before the panel opened comes with the panel.
   const [wasAwaited] = useState(answer === null);
@@ -132,14 +153,12 @@ export function MessageAnswer({ answer, step, labelled, rating, onRate, onFollow
         {answer === null ? null : (
           <Stack gap={3} className={cn(wasAwaited && "motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-(--motion-base)")}>
             {byPerson ? (
-              <p>
-                <span className="block">{t("siteMessage.received")}</span>
-                {answer.can_write_back ? null : <span className="block">{t("siteMessage.leaveEmail")}</span>}
-              </p>
+              <NoAnswerText answer={answer} onAskAgain={onAskAgain} />
             ) : (
-              <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
+              <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere"><Unbroken text={answer.reply ?? ""} /></p>
             )}
             <Stack gap={2} className="empty:hidden">
+              <HelpCard cards={answer.cards} repeated={helpRepeated} />
               {answer.events.map((event) => <AnswerEventRow key={`event-${event.id}`} event={event} onFollow={onFollow} />)}
               {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
               <AnswerCards answer={answer} onFollow={onFollow} />

@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Frag Minnie",
+    "openNew": "Frag Minnie, neue Antwort",
     "title": "Frag Minnie",
     "name": "Minnie",
     "prompt": "Hi, ich bin Minnie! Frag mich, was los ist, oder frag nach einem Club oder nach Wat2Do. Ich bin eine KI, und das Team liest mit.",
     "placeholder": "Frag, was du willst",
     "send": "Senden",
+    "held": "Ich bin noch bei deiner letzten Nachricht. Schick diese gleich danach.",
+    "full": "Mehr passt nicht in eine Nachricht. Schick den Rest in einer zweiten.",
     "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
     "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",
+    "askAgain": "Noch mal fragen",
+    "unanswered": {
+      "personLimit": "Ich kann alle {{minutes}} Minuten {{messages}} Nachrichten beantworten. Frag mich {{when}} noch mal.",
+      "networkLimit": "Aus deinem Netzwerk kommen gerade sehr viele Nachrichten. Frag mich {{when}} noch mal, oder melde dich an und frag sofort.",
+      "dayLimit": "Für heute habe ich alle Antworten gegeben, die ich geben kann. Ich bin {{when}} wieder da, und ein Mensch liest deine Nachricht.",
+      "monthLimit": "Ich kann gerade nicht antworten, aber ein Mensch liest deine Nachricht.",
+      "failed": "Tut mir leid, das konnte ich gerade nicht beantworten. Frag mich noch mal, und ein Mensch liest es auch.",
+      "refused": "Dabei kann ich nicht helfen, aber ein Mensch liest deine Nachricht.",
+      "lost": "Die Verbindung ist abgebrochen, bevor meine Antwort bei dir war. Wir haben deine Nachricht, und du kannst mich noch mal fragen."
+    },
+    "notSent": {
+      "offline": "Du bist offline, deshalb ging das nicht raus. Es steht wieder im Textfeld: Schick es ab, sobald du verbunden bist.",
+      "unreachable": "Wir sind gerade nicht erreichbar, deshalb ging das nicht raus. Es steht wieder im Textfeld: Versuch es in einer Minute noch mal.",
+      "refused": "Das ging nicht raus. Es steht wieder im Textfeld: Bitte schick es noch mal.",
+      "flood": "Aus deinem Netzwerk kommen zu viele Nachrichten, deshalb ging diese nicht raus. Sie steht wieder im Textfeld: Schick sie {{when}} noch mal."
+    },
+    "help": {
+      "title": "Hier bekommst du jetzt Hilfe",
+      "now": "Bitte warte hier nicht auf eine Antwort. Diese Menschen können jetzt mit dir sprechen.",
+      "anyTime": "Anruf oder SMS, Tag und Nacht",
+      "callNumber": "{{number}} anrufen",
+      "textNumber": "SMS an {{number}}",
+      "call": "Anrufen",
+      "email": "E-Mail schreiben",
+      "inDanger": "Gerade in Gefahr",
+      "emergency": "Polizei, Rettungsdienst, Feuerwehr",
+      "crisisLineCa": "9-8-8 Krisenhilfe bei Suizidgedanken",
+      "crisisLineUs": "988 Krisenhilfe bei Suizidgedanken",
+      "assaultHotline": "Nationale Hotline bei sexueller Gewalt (USA)",
+      "allDay": "{{number}}, rund um die Uhr"
+    },
     "writing": "Minnie schreibt eine Antwort",
     "goodResponse": "Gute Antwort",
     "badResponse": "Schlechte Antwort",
@@ -163,7 +197,8 @@
       "foundPositions_one": "{{count}} Position gefunden",
       "foundPositions_other": "{{count}} Positionen gefunden",
       "foundNothing": "Nichts gefunden",
-      "writing": "Schreibt"
+      "writing": "Schreibt",
+      "stillWorking": "Ich bin noch dran"
     },
     "nextEvent": "Als Nächstes: {{event}}",
     "noted": "Liegt beim Team",

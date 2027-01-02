@@ -5,13 +5,22 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 // Each is built once and kept, as dateTimeFormat keeps its own.
 const relativeTimeFormats = new Map<string, Intl.RelativeTimeFormat>();
 
-function relativeDayFormat(locale: string): Intl.RelativeTimeFormat {
-  let formatter = relativeTimeFormats.get(locale);
+/** With `auto` a day away is "tomorrow", with `always` "in 1 day". */
+function relativeTimeFormat(locale: string, numeric: "auto" | "always"): Intl.RelativeTimeFormat {
+  const key = `${locale} ${numeric}`;
+  let formatter = relativeTimeFormats.get(key);
   if (!formatter) {
-    formatter = new Intl.RelativeTimeFormat(dateLocales(locale), { numeric: "auto" });
-    relativeTimeFormats.set(locale, formatter);
+    formatter = new Intl.RelativeTimeFormat(dateLocales(locale), { numeric });
+    relativeTimeFormats.set(key, formatter);
   }
   return formatter;
+}
+
+/** "in 5 minutes", and from an hour on "in 2 hours": rounded up, so that it is never too early. */
+export function formatTimeUntil(seconds: number, locale: string): string {
+  const minutes = Math.ceil(seconds / 60);
+  const formatter = relativeTimeFormat(locale, "always");
+  return minutes < 60 ? formatter.format(minutes, "minute") : formatter.format(Math.ceil(minutes / 60), "hour");
 }
 
 /** Calendar-only dates use UTC fields for arithmetic, not as event instants. */
@@ -323,7 +332,7 @@ export function formatCardDate(
     if (Number.isNaN(date.getTime())) return "";
 
     const formatRelativeDate = (offset: 0 | 1): string => {
-      const label = relativeDayFormat(locale).format(offset, "day");
+      const label = relativeTimeFormat(locale, "auto").format(offset, "day");
       return `${label.charAt(0).toLocaleUpperCase(locale)}${label.slice(1)}`;
     };
 

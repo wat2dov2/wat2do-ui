@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Vraag het aan Minnie",
+    "openNew": "Vraag het aan Minnie, nieuw antwoord",
     "title": "Vraag het aan Minnie",
     "name": "Minnie",
     "prompt": "Hoi, ik ben Minnie! Vraag me wat er te doen is, of stel een vraag over een club of over Wat2Do. Ik ben een AI, en het team leest mee.",
     "placeholder": "Vraag maar raak",
     "send": "Versturen",
+    "held": "Ik ben nog bezig met je vorige bericht. Stuur dit er meteen achteraan.",
+    "full": "Meer past er niet in één bericht. Stuur de rest in een tweede.",
     "received": "Bedankt, we hebben het ontvangen! Iemand van ons kijkt ernaar.",
     "leaveEmail": "Typ hier je e-mailadres als je antwoord wilt.",
+    "askAgain": "Opnieuw vragen",
+    "unanswered": {
+      "personLimit": "Ik kan elke {{minutes}} minuten {{messages}} berichten beantwoorden. Vraag het me {{when}} opnieuw.",
+      "networkLimit": "Er komen veel berichten van je netwerk. Vraag het me {{when}} opnieuw, of log in en vraag het meteen.",
+      "dayLimit": "Ik heb alle antwoorden gegeven die ik vandaag kan geven. Ik ben {{when}} terug, en iemand van ons leest je bericht.",
+      "monthLimit": "Ik kan nu niet antwoorden, maar iemand van ons leest je bericht.",
+      "failed": "Sorry, dat kon ik net niet beantwoorden. Vraag het me opnieuw; iemand van ons leest het ook.",
+      "refused": "Daar kan ik niet bij helpen, maar iemand van ons leest je bericht.",
+      "lost": "De verbinding viel weg voordat mijn antwoord bij je was. We hebben je bericht, en je kunt het me opnieuw vragen."
+    },
+    "notSent": {
+      "offline": "Je bent offline, dus dit is niet verstuurd. Het staat weer in het tekstvak: verstuur het zodra je verbinding hebt.",
+      "unreachable": "We zijn nu niet bereikbaar, dus dit is niet verstuurd. Het staat weer in het tekstvak: probeer het over een minuut opnieuw.",
+      "refused": "Dat is niet verstuurd. Het staat weer in het tekstvak: verstuur het nog een keer.",
+      "flood": "Er komen te veel berichten van je netwerk, dus dit bericht is niet verstuurd. Het staat weer in het tekstvak: verstuur het {{when}} opnieuw."
+    },
+    "help": {
+      "title": "Mensen die nu kunnen helpen",
+      "now": "Wacht hier alsjeblieft niet op een antwoord. Deze mensen kunnen nu met je praten.",
+      "anyTime": "Bel of sms, dag en nacht",
+      "callNumber": "Bel {{number}}",
+      "textNumber": "Sms {{number}}",
+      "call": "Bellen",
+      "email": "E-mail schrijven",
+      "inDanger": "Nu in gevaar",
+      "emergency": "Politie, ambulance, brandweer",
+      "crisisLineCa": "9-8-8 Hulplijn bij zelfmoordgedachten",
+      "crisisLineUs": "988 Hulplijn bij zelfmoordgedachten",
+      "assaultHotline": "Nationale hulplijn bij seksueel geweld (VS)",
+      "allDay": "{{number}}, dag en nacht"
+    },
     "writing": "Minnie schrijft een antwoord",
     "goodResponse": "Goed antwoord",
     "badResponse": "Slecht antwoord",
@@ -163,7 +197,8 @@
       "foundPositions_one": "{{count}} vacature gevonden",
       "foundPositions_other": "{{count}} vacatures gevonden",
       "foundNothing": "Niets gevonden",
-      "writing": "Schrijft een antwoord"
+      "writing": "Schrijft een antwoord",
+      "stillWorking": "Ik ben er nog mee bezig"
     },
     "nextEvent": "Volgende: {{event}}",
     "noted": "Ligt bij het team",

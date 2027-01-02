@@ -15,8 +15,10 @@ use utoipa::ToSchema;
 
 use super::answer::{Answer, EventDetails, Kind, MAXIMUM_LISTINGS, check_plain};
 use super::search::{Found, Listing, Search};
+use crate::api::danger::sounds_like_danger;
 use crate::api::json;
 use crate::api::routes::clubs::{ClubResponse, clubs_by_ids};
+use crate::controlbox::{CAMPUS_HELP, HelpCountry, HelpOffice};
 
 const MAXIMUM_PLACES: usize = 2;
 const MAXIMUM_QUESTIONS: usize = 2;
@@ -26,7 +28,8 @@ const MAXIMUM_QUESTION_LENGTH: usize = 60;
 const MAXIMUM_DETAIL_LENGTH: usize = 200;
 
 // A place on the site, or something one does there that we have steps for. The
-// page knows where each is (`features/contact/lib/places.ts`).
+// page knows where each is (`features/contact/lib/places.ts`). No doc comments
+// here: they would become a part of the schema the AI gets.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(inline)]
@@ -56,6 +59,18 @@ pub enum Place {
     HowToClaimClub,
     HowToGetReminders,
     HowToGiveTickets,
+    // Who to call: in danger right now, in a crisis, and after an assault. Each
+    // card stands alone, with the numbers of the page's school.
+    #[serde(rename = "help_911")]
+    Help911,
+    HelpNow,
+    HelpAssault,
+}
+
+impl Place {
+    fn is_help(self) -> bool {
+        matches!(self, Self::Help911 | Self::HelpNow | Self::HelpAssault)
+    }
 }
 
 /// The places we have among those the AI named.
@@ -89,6 +104,64 @@ pub struct ClubCard {
     next_event: Option<NextEvent>,
 }
 
+/// What a card of help needs to know of the page's school: the numbers that are
+/// the same everywhere are the page's own.
+#[derive(Debug, Serialize, ToSchema)]
+#[schema(as = SiteMessageHelp)]
+pub struct Help {
+    #[schema(inline)]
+    country: HelpCountry,
+    /// The school's own office for this card, where we know one.
+    #[schema(required)]
+    office: Option<Office>,
+}
+
+/// An office with a phone or an email address.
+#[derive(Debug, Serialize, ToSchema)]
+#[schema(as = SiteMessageHelpOffice)]
+pub struct Office {
+    name: &'static str,
+    /// Its phone number as people write it, with its extension.
+    #[schema(required)]
+    number: Option<&'static str>,
+    /// The same one as a phone dials it, such as "+15195550100,4616".
+    #[schema(required)]
+    dial: Option<String>,
+    #[schema(required)]
+    email: Option<&'static str>,
+}
+
+impl From<&'static HelpOffice> for Office {
+    fn from(office: &'static HelpOffice) -> Self {
+        let dial = office.phone.as_ref().map(|phone| {
+            // The comma waits for the call to be taken.
+            let extension = office.extension.as_ref();
+            extension.map_or(phone.clone(), |extension| format!("{phone},{extension}"))
+        });
+        Self {
+            name: &office.name,
+            number: office.written.as_deref(),
+            dial,
+            email: office.email.as_deref(),
+        }
+    }
+}
+
+/// What `place` needs to know of `school`, if it is a card of help.
+fn help(place: Place, school: &str) -> Option<Help> {
+    let campus = CAMPUS_HELP.get(school);
+    let office = match place {
+        Place::Help911 => campus.map(|campus| &campus.campus_security),
+        Place::HelpNow => campus.map(|campus| &campus.counselling),
+        Place::HelpAssault => campus.map(|campus| &campus.sexual_violence),
+        _ => return None,
+    };
+    Some(Help {
+        country: campus.map_or(HelpCountry::Canada, |campus| campus.country),
+        office: office.and_then(Option::as_ref).map(Office::from),
+    })
+}
+
 /// What an answer shows besides its words, its events and its roles.
 #[derive(Debug, Default, Serialize, ToSchema)]
 #[schema(as = SiteMessageCards)]
@@ -102,6 +175,9 @@ pub struct Cards {
     lists: Vec<Search>,
     #[schema(max_items = 2)]
     places: Vec<Place>,
+    /// Beside a place that is a card of help.
+    #[schema(required)]
+    help: Option<Help>,
     /// The event the visitor told us about, in their words.
     #[schema(required)]
     noted: Option<EventDetails>,
@@ -110,9 +186,31 @@ pub struct Cards {
     questions: Vec<String>,
 }
 
+impl Cards {
+    /// The card of `place` alone, on the pages of `school`.
+    pub fn only(place: Place, school: &str) -> Self {
+        Self {
+            places: vec![place],
+            help: help(place, school),
+            ..Self::default()
+        }
+    }
+
+    /// Who can help, when `message` sounds like danger.
+    pub fn in_danger(message: &str, school: &str) -> Option<Self> {
+        sounds_like_danger(message).then(|| Self::only(Place::HelpNow, school))
+    }
+}
+
 /// Leaves in `answer` only what may be shown: clubs its searches `found`, a few
 /// places, and plain questions. `known` is what `check_plain` takes.
 pub fn check(answer: &mut Answer, found: &[&Found], known: &str) {
+    // Whoever needs help gets that card and nothing beside it to choose from.
+    if let Some(help) = answer.places.iter().copied().find(|place| place.is_help()) {
+        answer.places = vec![help];
+        answer.questions.clear();
+        answer.event.name.clear();
+    }
     let room = MAXIMUM_LISTINGS
         .saturating_sub(answer.event_ids.len())
         .saturating_sub(answer.position_ids.len());
@@ -167,13 +265,13 @@ pub async fn club_cards(db: &PgPool, answer: &Answer, found: &[&Found]) -> Resul
     Ok(answer.club_ids.iter().filter_map(club_card).collect())
 }
 
-/// The cards of a checked `answer` with its `clubs`, `today` at its school.
+/// The cards of a checked `answer` with its `clubs`, `today` at its `school`.
 pub fn cards(
     answer: &Answer,
     clubs: Vec<ClubCard>,
     searched: &[(Search, Found)],
     known: &str,
-    today: NaiveDate,
+    (school, today): (&str, NaiveDate),
 ) -> Cards {
     let pages = answer
         .places
@@ -183,6 +281,7 @@ pub fn cards(
         clubs,
         lists: lists(answer, searched, today),
         places: pages.take(MAXIMUM_PLACES).copied().collect(),
+        help: answer.places.iter().find_map(|place| help(*place, school)),
         noted: noted(answer, known),
         questions: answer.questions.clone(),
     }
@@ -201,8 +300,12 @@ fn listing(place: Place) -> Option<Listing> {
 /// The lists to open, each narrowed like the search most of its cards come
 /// from: those with more than the cards show, and those the answer names. One
 /// it names without showing anything of it is narrowed like a search for days or
-/// kinds ("everything this week"), and else whole.
+/// kinds ("everything this week"), and else whole. Whoever reports a problem or
+/// needs help is not offered more to look through.
 fn lists(answer: &Answer, found: &[(Search, Found)], today: NaiveDate) -> Vec<Search> {
+    if answer.kind == Kind::Problem || answer.places.iter().any(|place| place.is_help()) {
+        return Vec::new();
+    }
     [
         (Listing::Events, &answer.event_ids),
         (Listing::Clubs, &answer.club_ids),
@@ -346,6 +449,71 @@ mod tests {
         let all_shown = [(search(json!({"words": "chess"})), found(2, &[1, 2], &[]))];
         let both = answer(json!({"event_ids": [1, 2]}));
         assert!(lists(&both, &all_shown, today()).is_empty());
+    }
+
+    #[test]
+    fn whoever_needs_help_gets_that_card_alone() {
+        let searched = [(search(json!({"words": "chess"})), found(9, &[1, 2], &[3]))];
+        let mut needs_help = answer(json!({
+            "places": ["map", "help_assault", "Help_911", "events"],
+            "questions": ["Free food today?"],
+            "event_ids": [1],
+        }));
+        assert_eq!(needs_help.places[2], Place::Help911);
+        check(&mut needs_help, &[&searched[0].1], "");
+        assert_eq!(needs_help.places, [Place::HelpAssault]);
+        let here = ("uwaterloo", today());
+        let shown = cards(&needs_help, Vec::new(), &searched, "", here);
+        assert_eq!(
+            serde_json::to_value(shown).unwrap(),
+            json!({
+                "clubs": [], "lists": [], "places": ["help_assault"],
+                "help": {"country": "CA", "office": {
+                    "name": "Sexual Violence Prevention and Response Office",
+                    "number": null, "dial": null, "email": "svpro@uwaterloo.ca",
+                }},
+                "noted": null, "questions": [],
+            })
+        );
+        let mut told = answer(json!({"places": ["help_911"]}));
+        check(&mut told, &[], "");
+        assert_eq!(noted(&told, ""), None, "an event they told us about");
+        assert_eq!(json!(told.places), json!(["help_911"]));
+    }
+
+    #[test]
+    fn each_card_of_help_has_the_schools_own_office() {
+        let help = |place, school| json!(Cards::only(place, school).help);
+        assert_eq!(
+            help(Place::HelpNow, "uwindsor")["office"],
+            json!({
+                "name": "Student Counselling Centre", "number": "(519) 253-3000 extension 4616",
+                "dial": "+15192533000,4616", "email": null,
+            })
+        );
+        let constables = &help(Place::Help911, "uwaterloo")["office"];
+        assert_eq!(constables["dial"], "+15198884911");
+        assert_eq!(help(Place::HelpNow, "temple")["country"], "US");
+        // A school we know no number of, and one that is new.
+        for school in ["brocku", "new-school"] {
+            let unknown = help(Place::HelpNow, school);
+            assert_eq!(
+                unknown,
+                json!({"country": "CA", "office": null}),
+                "{school}"
+            );
+        }
+        assert_eq!(help(Place::SignIn, "uwaterloo"), Value::Null);
+    }
+
+    #[test]
+    fn a_reported_problem_is_offered_no_list() {
+        let searched = [(search(json!({"words": "chess"})), found(2, &[1, 2], &[]))];
+        let shown = |kind: &str| {
+            let wrong_time = answer(json!({"kind": kind, "event_ids": [1]}));
+            lists(&wrong_time, &searched, today()).len()
+        };
+        assert_eq!((shown("problem"), shown("question")), (0, 1));
     }
 
     #[test]

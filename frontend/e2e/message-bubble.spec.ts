@@ -27,6 +27,8 @@ const waiting = (page: Page) => conversation(page).getByText("Minnie is writing 
 const step = (page: Page) => conversation(page).locator("[data-slot=step-line] > span > span").last();
 const PERSON_ANSWERS = "Thanks, we got it! A person will take a look.";
 const LEAVE_EMAIL = "Type your email here if you want a reply.";
+const HELD = "I'm still on your last message. Send this right after.";
+const HELP_TITLE = "People who can help now";
 /** The message itself, not the challenge its proof of work answers. */
 const nextMessage = async (page: Page) => {
   const request = await page.waitForRequest(sent => sent.method() === "POST" && /\/api\/site-messages/.test(sent.url()));
@@ -384,8 +386,9 @@ for (const name of ["mobile", "desktop"] as const) {
         await expect(step(page)).toHaveText("Reading your message");
         // The next message can be typed, and waits.
         await textBox(page).fill("And on Friday?");
-        await expect(sendButton(page)).toBeDisabled();
+        await expect(panel(page).getByText(HELD)).toHaveCount(0);
         await textBox(page).press("Enter");
+        await expect(panel(page).getByText(HELD)).toBeVisible();
         await expect(textBox(page)).toHaveValue("And on Friday?");
         await expect(line).toHaveCount(1);
         await settle(page);
@@ -395,6 +398,8 @@ for (const name of ["mobile", "desktop"] as const) {
         answer.gate!.open();
         await expect(conversation(page).getByText(answer.reply!)).toBeInViewport();
         await expect(waiting(page)).toHaveCount(0);
+        await expect(panel(page).getByText(HELD)).toHaveCount(0);
+        await expect(textBox(page)).toHaveValue("And on Friday?");
         await expect(sendButton(page)).toBeEnabled();
         await settle(page);
         expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }).toEqual(before);
@@ -534,28 +539,259 @@ for (const name of ["mobile", "desktop"] as const) {
         expect((await reply.boundingBox())!.y).toBe(places[0]!.y);
       });
 
-      test("a message that did not reach us goes back to the box", async ({ page, next }) => {
-        const answer: MessageAnswer = { refusal: "Too many messages. Try again in a few minutes.", gate: new Gate() };
+      test("a message that did not go out is in the box again, with why", async ({ page, next }) => {
+        test.slow();
+        const answer: MessageAnswer = { reply: "Yes, lots!", refusals: [{ status: 502 }], gate: new Gate() };
         await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
         await page.goto(`${BASE}/events`);
         await bubble(page).click();
         await settle(page);
+        const why = panel(page).getByRole("alert");
+        const question = "Is there anything for first years?";
 
-        await say(page, "Is there anything for first years?");
+        await say(page, question);
         await expect(waiting(page)).toHaveCount(1);
         await textBox(page).fill("Or for exchange students?");
         answer.gate!.open();
-        await expect(textBox(page)).toHaveValue("Is there anything for first years?\nOr for exchange students?");
+        await expect(why).toHaveText("We can't be reached right now, so this didn't go out. It's back in the box: try again in a minute.");
+        await expect(textBox(page)).toHaveValue(`${question}\nOr for exchange students?`);
         await expect(waiting(page)).toHaveCount(0);
-        await expect(conversation(page).getByText("Is there anything for first years?")).toHaveCount(0);
-        const toast = page.locator("[data-sonner-toast]");
-        await expect(toast).toHaveText(answer.refusal!);
+        await expect(conversation(page).getByText(question)).toHaveCount(0);
         await expect(sendButton(page)).toBeEnabled();
         await settle(page);
-        // The toast leaves the words that came back in sight.
-        const [toastBox, panelBox] = [(await toast.boundingBox())!, (await panel(page).boundingBox())!];
-        expect(toastBox.y + toastBox.height).toBeLessThan(panelBox.y);
-        await picture(page, "failed");
+        await picture(page, "unsent-unreachable");
+
+        // A proof that ran out is made again without a word; one that is refused again is not.
+        answer.refusals = [{ status: 400 }, { status: 400 }];
+        await say(page, question);
+        await expect(why).toHaveText("That didn't go out. It's back in the box: please send it again.");
+        answer.refusals = [{ status: 429, headers: { "Retry-After": "240" } }];
+        await say(page, question);
+        await expect(why).toHaveText("Too many messages are coming from your network, so this one didn't go out. It's back in the box: send it again in 4 minutes.");
+        await settle(page);
+        await picture(page, "unsent-flood");
+
+        await page.context().setOffline(true);
+        // A mocked API would answer without a network too.
+        const challenges = "**/api/site-messages/challenge";
+        await page.route(challenges, route => route.abort("internetdisconnected"));
+        await textBox(page).press("Enter");
+        await expect(why).toHaveText("You're offline, so this didn't go out. It's back in the box: send it once you're connected.");
+        await expect(textBox(page)).toHaveValue(question);
+        await settle(page);
+        await picture(page, "unsent-offline");
+        await page.context().setOffline(false);
+        await page.unroute(challenges);
+
+        answer.refusals = [{ status: 400 }];
+        await say(page, question);
+        await expect(conversation(page).getByText(answer.reply!)).toBeVisible();
+        await expect(conversation(page).getByText(question)).toHaveCount(1);
+        await expect(why).toHaveCount(0);
+        await expect(page.locator("[data-sonner-toast]")).toHaveCount(0);
+      });
+
+      test("a message nobody answers says why, and what to do", async ({ page, next }) => {
+        test.slow();
+        const answer: MessageAnswer = {};
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+        const askAgain = conversation(page).getByRole("button", { name: "Ask again" });
+        // `emails` counts how often an email was asked for by then.
+        for (const { name: reason, words, emails, more } of [
+          {
+            name: "person_limit", words: "I can answer 10 messages every 10 minutes. Ask me again in 4 minutes.", emails: 0,
+            more: { unanswered: { type: "person_limit", seconds: 200 } },
+          },
+          {
+            name: "network_limit", words: "A lot of messages are coming from your network. Ask me again in 9 minutes, or sign in and ask right away.", emails: 0,
+            more: { unanswered: { type: "network_limit", seconds: 500 }, cards: { places: ["sign_in"] } },
+          },
+          {
+            name: "day_limit", words: "I've answered all I can for today. I'm back in 5 hours, and a person will read your message.", emails: 1,
+            more: { unanswered: { type: "day_limit", seconds: 17_000 } },
+          },
+          {
+            name: "month_limit", words: "I can't answer right now, but a person will read your message.", emails: 2,
+            more: { unanswered: { type: "month_limit", seconds: null } },
+          },
+          {
+            name: "refused", words: "I can't help with that one, but a person will read your message.", emails: 2,
+            more: { unanswered: { type: "refused", seconds: null } },
+          },
+        ] satisfies { name: string; words: string; emails: number; more: MessageAnswer }[]) {
+          Object.assign(answer, { unanswered: null, cards: {} }, more);
+          await say(page, `What's on? (${reason})`);
+          await expect(conversation(page).getByText(words)).toBeInViewport();
+          await expect(conversation(page).getByText(LEAVE_EMAIL)).toHaveCount(emails);
+          if (reason === "network_limit") await expect(card(page, "Sign in")).toHaveAttribute("href", "/login?returnTo=%2Fevents");
+          await expect(askAgain).toHaveCount(0);
+          await settle(page);
+          await picture(page, `no-answer-${reason}`);
+        }
+
+        // These two can go better at once: a tap sends the same words, once.
+        for (const [reason, words, more] of [
+          ["failed", "Sorry, I couldn't answer that just now. Ask me again, and a person will read it too.", { unanswered: { type: "failed", seconds: null }, lost: false }],
+          ["lost", "The connection dropped before my answer got to you. We have your message, and you can ask me again.", { lost: true }],
+        ] as const) {
+          Object.assign(answer, { unanswered: null, cards: {}, reply: undefined }, more);
+          const body = `Any chess? (${reason})`;
+          await say(page, body);
+          await expect(conversation(page).getByText(words)).toBeInViewport();
+          await settle(page);
+          await picture(page, `no-answer-${reason}`);
+          Object.assign(answer, { lost: false, unanswered: null, reply: `Chess on Friday, after it ${reason}.` });
+          const sending = nextMessage(page);
+          await askAgain.click();
+          expect(await sending).toMatchObject({ body });
+          await expect(conversation(page).getByText(answer.reply!)).toBeVisible();
+          await expect(conversation(page).getByText(body)).toHaveCount(2);
+          // Only the newest message can be asked again.
+          await expect(askAgain).toHaveCount(0);
+        }
+      });
+
+      test("a card of help comes first, whether Minnie answers or not", async ({ page, next }) => {
+        test.slow();
+        const counselling = { name: "Counselling Services", number: "519-888-4567, ext. 32655", dial: "+15198884567,32655", email: null };
+        const answer: MessageAnswer = {
+          reply: "I'm really glad you told me. Please call or text 9-8-8 now: someone is there day and night. If you're in danger this minute, call 911.",
+          cards: { places: ["help_now"], help: { country: "CA", office: counselling } },
+        };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+        const help = conversation(page).getByRole("group", { name: HELP_TITLE });
+        const hrefs = (group: Locator) => group.getByRole("link").evaluateAll(links => links.map(link => link.getAttribute("href")));
+        const seen = async (shown: string) => {
+          await settle(page);
+          expect(await conversation(page).evaluate(log => log.scrollWidth - log.clientWidth), `${shown}: nothing runs off its side`).toBe(0);
+          await picture(page, `help-${shown}`);
+          await conversation(page).evaluate(log => log.scrollTo({ top: log.scrollHeight }));
+          await picture(page, `help-${shown}-end`);
+        };
+
+        await say(page, "i don't want to be here anymore");
+        await expect(help).toBeVisible();
+        expect(await hrefs(help)).toEqual(["tel:988", "sms:988", "tel:911", "tel:+15198884567,32655"]);
+        // A laptop cannot call: every number is there to read.
+        for (const number of ["Call 988", "Text 988", "Call 911", counselling.number]) await expect(help.getByText(number)).toBeVisible();
+        await expect(help.getByRole("link", { name: `Call ${counselling.name}` })).toBeVisible();
+        for (const link of await help.getByRole("link").all()) {
+          if (name === "mobile") expect((await link.boundingBox())!.height, "a fingertip tall").toBeGreaterThanOrEqual(44);
+        }
+        await seen("now");
+
+        // The same card again is only who to call first.
+        await say(page, "it's all too much");
+        await expect(help).toHaveCount(2);
+        expect(await hrefs(help.last())).toEqual(["tel:988", "sms:988"]);
+        await expect(conversation(page).getByText(HELP_TITLE)).toHaveCount(1);
+        await seen("again");
+
+        Object.assign(answer, {
+          reply: "Get somewhere with other people if you can, and call 911 now.",
+          cards: { places: ["help_911"], help: { country: "CA", office: { name: "Special Constable Service", number: "519-888-4911", dial: "+15198884911", email: null } } },
+        });
+        await say(page, "someone is following me");
+        await expect(help).toHaveCount(3);
+        expect(await hrefs(help.last())).toEqual(["tel:911", "tel:+15198884911", "tel:988", "sms:988"]);
+        await seen("911");
+
+        Object.assign(answer, {
+          reply: "I'm so sorry that happened to you. It's not your fault, and you decide what happens next.",
+          cards: { places: ["help_assault"], help: { country: "US", office: { name: "Sexual Misconduct Response and Prevention", number: "212-555-0100", dial: "+12125550100", email: null } } },
+        });
+        await say(page, "i was assaulted at a party");
+        await expect(help).toHaveCount(4);
+        expect(await hrefs(help.last())).toEqual(["tel:911", "tel:+12125550100", "tel:+18006564673", "tel:988", "sms:988"]);
+        await expect(help.last().getByText("988 Suicide & Crisis Lifeline")).toHaveCount(1);
+        await seen("assault-us");
+      });
+
+      test("who needs help is not told to wait when there is no answer", async ({ page, next }) => {
+        const answer: MessageAnswer = {
+          unanswered: { type: "day_limit", seconds: 17_000 },
+          cards: { places: ["help_now"], help: { country: "CA", office: null } },
+        };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+        await say(page, "i want to kill myself");
+        await expect(conversation(page).getByText("Please don't wait for an answer here. These people can talk to you now.")).toBeInViewport();
+        await expect(conversation(page).getByRole("group", { name: HELP_TITLE })).toBeVisible();
+        await expect(conversation(page).getByText(LEAVE_EMAIL)).toHaveCount(0);
+        await expect(conversation(page).getByText("answered all I can")).toHaveCount(0);
+        await settle(page);
+        await picture(page, "help-unanswered");
+
+        // The same when the connection breaks: the card came before the answer.
+        Object.assign(answer, { lost: true });
+        await say(page, "please help me");
+        await expect(conversation(page).getByRole("group", { name: HELP_TITLE })).toHaveCount(2);
+        await expect(conversation(page).getByRole("button", { name: "Ask again" })).toHaveCount(0);
+      });
+
+      test("the box counts down a long message, and holds no more than it can send", async ({ page, next }) => {
+        const answer: MessageAnswer = { reply: "Noted.", refusals: [{ status: 502 }], gate: new Gate() };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+        const full = panel(page).getByText("That's the most one message can hold. Send the rest in a second one.");
+        const words = (length: number) => "Chairs please. ".repeat(80).slice(0, length - 1) + ".";
+        await textBox(page).fill(words(899));
+        await expect(panel(page).getByText("/ 1,000")).toHaveCount(0);
+        await textBox(page).fill(words(940));
+        await expect(panel(page).getByText("940 / 1,000")).toBeVisible();
+        await expect(full).toHaveCount(0);
+        await settle(page);
+        await picture(page, "long-940");
+        // Pasted, as the box itself stops what is typed.
+        await textBox(page).fill("");
+        await textBox(page).focus();
+        await page.evaluate(text => document.execCommand("insertText", false, text), words(1200));
+        await expect(panel(page).getByText("1,000 / 1,000")).toBeVisible();
+        await expect(full).toBeVisible();
+        await expect(sendButton(page)).toBeEnabled();
+        await settle(page);
+        await picture(page, "long-full");
+
+        // One that comes back in front of a new draft is more than the API takes.
+        await sendButton(page).click();
+        await textBox(page).fill("And tables.");
+        answer.gate!.open();
+        await expect(panel(page).getByRole("alert")).toBeVisible();
+        await expect(panel(page).getByText("1,012 / 1,000")).toBeVisible();
+        await expect(sendButton(page)).toBeDisabled();
+        await textBox(page).fill("Chairs, please.");
+        await expect(sendButton(page)).toBeEnabled();
+      });
+
+      test("an answer that comes while the chat is closed puts a dot on the bubble", async ({ page, next }) => {
+        const answer: MessageAnswer = { reply: "Here you go.", gate: new Gate() };
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
+        await page.goto(`${BASE}/events`);
+        await bubble(page).click();
+        await settle(page);
+        await say(page, "What's on?");
+        await panel(page).getByRole("button", { name: "Close" }).click();
+        await expect(panel(page)).toHaveCount(0);
+        await expect(bubble(page)).toBeVisible();
+        answer.gate!.open();
+        const marked = page.getByRole("button", { name: "Ask Minnie, new answer" });
+        await expect(marked).toBeVisible();
+        await settle(page);
+        await picture(page, "new-answer");
+        await marked.click();
+        await expect(conversation(page).getByText(answer.reply!)).toBeInViewport();
+        await page.keyboard.press("Escape");
+        await expect(bubble(page)).toBeVisible();
       });
     });
   }
@@ -730,6 +966,34 @@ for (const name of ["mobile", "desktop"] as const) {
       await expect(conversation(page).getByText(LEAVE_EMAIL)).toHaveCount(0);
     });
 
+    test("the chat goes on when its visitor signs in, and ends when they sign out", async ({ page, next }) => {
+      await asPreviewAccount(page, EXECUTIVE.email);
+      await cacheSignIn(page, EXECUTIVE);
+      await installMocks(page, next, openGates(), () => false, { visitor: EXECUTIVE, messageAnswer: { reply: "Hello!" } });
+      await page.goto(`${BASE}/clubs`);
+      await bubble(page).click();
+      const first = await say(page, "My secret plan");
+      await expect(conversation(page).getByText("Hello!")).toBeVisible();
+      await textBox(page).fill("And the rest of it");
+
+      // As another tab signs out and in.
+      const account = (email: string | null) => page.evaluate(([key, address]) => {
+        if (address) localStorage.setItem(key, JSON.stringify(address));
+        else localStorage.removeItem(key);
+        window.dispatchEvent(new StorageEvent("storage"));
+      }, [STORAGE_KEYS.USER_EMAIL, email] as const);
+      await account(null);
+      await expect(conversation(page).getByText("My secret plan")).toHaveCount(0);
+      await expect(textBox(page)).toHaveValue("");
+
+      const second = await say(page, "Hi, I'm new here");
+      expect(second.conversation_id).not.toBe(first.conversation_id);
+      await expect(conversation(page).getByText("Hello!")).toBeVisible();
+      await account(EXECUTIVE.email);
+      await expect(conversation(page).getByText("Hi, I'm new here")).toBeVisible();
+      expect((await say(page, "And now?")).conversation_id).toBe(second.conversation_id);
+    });
+
     test("a visitor has no bubble", async ({ page, next }) => {
       await installMocks(page, next, openGates(), () => false);
       await page.goto(`${BASE}/clubs`);
@@ -830,6 +1094,37 @@ test.describe("where the places lead", () => {
   });
 });
 
+test.describe("the card of help in other languages", () => {
+  test.use({ viewport: SCREENS.mobile, deviceScaleFactor: SHARPNESS.mobile });
+
+  // The longest words of all for texting a number.
+  for (const language of ["pt", "ml"]) {
+    test(`its buttons fit (${language})`, async ({ page, next }) => {
+      await previewing(page);
+      await page.addInitScript(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [STORAGE_KEYS.LANGUAGE, language] as const);
+      const cards: MessageAnswer["cards"] = { places: ["help_now"], help: { country: "CA", office: null } };
+      await installMocks(page, next, openGates(), () => false, { messageAnswer: { reply: "9-8-8", cards } });
+      await page.goto(`${BASE}/events`);
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      await settle(page);
+      await page.locator("button:has(> .lucide-message-circle)").click();
+      const box = page.getByRole("dialog").getByRole("textbox");
+      await box.fill("?");
+      await box.press("Enter");
+      const help = page.getByRole("log").getByRole("group");
+      const frame = (await help.boundingBox())!;
+      for (const link of await help.getByRole("link").all()) {
+        const button = (await link.boundingBox())!;
+        expect(button.x).toBeGreaterThanOrEqual(frame.x);
+        expect(button.x + button.width).toBeLessThanOrEqual(frame.x + frame.width);
+        expect(await link.evaluate(shown => shown.scrollWidth <= shown.clientWidth)).toBe(true);
+      }
+      await settle(page);
+      await picture(page, `help-${language}`);
+    });
+  }
+});
+
 test.describe("the cards in Arabic", () => {
   test.use({ viewport: SCREENS.mobile, deviceScaleFactor: SHARPNESS.mobile });
 
@@ -846,7 +1141,12 @@ test.describe("the cards in Arabic", () => {
     await page.locator("button:has(> .lucide-message-circle)").click();
     await settle(page);
     await picture(page, "arabic-panel");
-    for (const { name, question, answer } of ANSWERS) {
+    const office = { name: "Counselling Services", number: "519-888-4567, ext. 32655", dial: "+15198884567,32655", email: null };
+    const urgent: (typeof ANSWERS)[number] = {
+      name: "help", question: "i don't want to be here anymore",
+      answer: { reply: "Please call or text 9-8-8 now.", cards: { places: ["help_now"], help: { country: "CA", office } } },
+    };
+    for (const { name, question, answer } of [...ANSWERS, urgent]) {
       Object.assign(messageAnswer, { events: [], cards: {} }, answer);
       const box = page.getByRole("dialog").getByRole("textbox");
       await box.fill(question);

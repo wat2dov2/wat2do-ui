@@ -6700,6 +6700,7 @@ export interface components {
              */
             lists: components["schemas"]["SiteMessageSearch"][];
             places: components["schemas"]["SiteMessagePlace"][];
+            help: components["schemas"]["SiteMessageHelp"] | null;
             noted: components["schemas"]["SiteMessageEventDetails"] | null;
             /** @description What the visitor could ask next. */
             questions: string[];
@@ -6745,6 +6746,7 @@ export interface components {
             new_event_ids?: number[] | null;
         };
         SiteMessageEvent: {
+            cards: components["schemas"]["SiteMessageCards"] | null;
             /** @enum {string} */
             type: "reading";
         } | {
@@ -6782,6 +6784,27 @@ export interface components {
         };
         /** @enum {string} */
         SiteMessageEventKind: "any" | "sports" | "competition" | "career";
+        /**
+         * @description What a card of help needs to know of the page's school: the numbers that are
+         *     the same everywhere are the page's own.
+         */
+        SiteMessageHelp: {
+            /**
+             * @description The crisis line has the same number in both, and another name.
+             * @enum {string}
+             */
+            country: "CA" | "US";
+            office: components["schemas"]["SiteMessageHelpOffice"] | null;
+        };
+        /** @description An office with a phone or an email address. */
+        SiteMessageHelpOffice: {
+            name: string;
+            /** @description Its phone number as people write it, with its extension. */
+            number: string | null;
+            /** @description The same one as a phone dials it, such as "+15195550100,4616". */
+            dial: string | null;
+            email: string | null;
+        };
         /** @enum {string} */
         SiteMessageHosts: "any" | "clubs" | "university";
         /** @enum {string} */
@@ -6793,7 +6816,7 @@ export interface components {
             dtstart_utc: string;
         };
         /** @enum {string} */
-        SiteMessagePlace: "events" | "clubs" | "roles" | "map" | "calendar" | "add_event" | "add_club" | "add_role" | "sign_in" | "saved" | "email_settings" | "language" | "tickets" | "schools" | "about" | "data_policy" | "nominate_business" | "posters" | "instagram" | "linkedin" | "how_to_add_event" | "how_to_claim_club" | "how_to_get_reminders" | "how_to_give_tickets";
+        SiteMessagePlace: "events" | "clubs" | "roles" | "map" | "calendar" | "add_event" | "add_club" | "add_role" | "sign_in" | "saved" | "email_settings" | "language" | "tickets" | "schools" | "about" | "data_policy" | "nominate_business" | "posters" | "instagram" | "linkedin" | "how_to_add_event" | "how_to_claim_club" | "how_to_get_reminders" | "how_to_give_tickets" | "help_911" | "help_now" | "help_assault";
         /** @enum {string} */
         SiteMessageRating: "good" | "bad";
         SiteMessageRatingUpdate: {
@@ -6812,6 +6835,7 @@ export interface components {
              * @description Names the message, for its answer to be rated; none when only a person will answer.
              */
             message_id: string | null;
+            unanswered: components["schemas"]["SiteMessageUnanswered"] | null;
             /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
             events: components["schemas"]["EventPublicResponse"][];
             /** @description The roles the answer names, best first, as `GET /positions/{position_id}` gives them. */
@@ -6837,6 +6861,20 @@ export interface components {
         };
         /** @enum {string} */
         SiteMessageShow: "all" | "featured" | "new" | "popular" | "claimed";
+        /** @description What a page says instead of an answer. */
+        SiteMessageUnanswered: {
+            type: components["schemas"]["SiteMessageUnansweredReason"];
+            /**
+             * Format: int64
+             * @description How long until the AI answers again, where that is known.
+             */
+            seconds: number | null;
+        };
+        /**
+         * @description Why a message waits for a person.
+         * @enum {string}
+         */
+        SiteMessageUnansweredReason: "person_limit" | "network_limit" | "day_limit" | "month_limit" | "failed" | "refused";
         SponsorSubmissionCreate: {
             /** Format: email */
             email: string;

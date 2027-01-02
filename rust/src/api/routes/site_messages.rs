@@ -48,7 +48,8 @@ use crate::controlbox::SITE_MESSAGES;
 use crate::schools::{self, School};
 
 pub use answer::client as claude_client;
-use cards::Cards;
+use answer::{Reason, Shown, Unanswered};
+use cards::{Cards, Place};
 use search::Page;
 use steps::{Listener, SiteMessageEvent};
 
@@ -159,6 +160,9 @@ pub struct SiteMessageResponse<'a> {
     /// Names the message, for its answer to be rated; none when only a person will answer.
     #[schema(required)]
     message_id: Option<Uuid>,
+    /// Why only a person will answer; none beside an answer.
+    #[schema(required)]
+    unanswered: Option<Unanswered>,
     /// The events the answer names, best first, as `GET /events/{event_id}` gives them.
     #[schema(max_items = 5)]
     events: Vec<EventResponse<'a>>,
@@ -229,8 +233,16 @@ pub async fn submit_site_message(
     let message = parse_site_message(Body::parse(&bytes, &headers, Extra::Forbid)?)?;
     let nonce = proof::solved_nonce(&message.proof, state.settings)?;
     FLOOD_LIMITER.check(&client_ip)?;
-    let person = auth_user.as_ref().map_or(&client_ip, |user| &user.id);
-    let answerable = LIMITER.check(person).is_ok();
+    let (person, limit) = match &auth_user {
+        Some(user) => (&user.id, Reason::PersonLimit),
+        None => (&client_ip, Reason::NetworkLimit),
+    };
+    let limited = match LIMITER.check(person) {
+        Err(ApiError::RateLimited { retry_after, .. }) => {
+            Some(Unanswered::for_now(limit, retry_after))
+        }
+        checked => checked.map(|()| None)?,
+    };
 
     let user_id = account_id(&state.db, auth_user.as_ref()).await?;
     let school = schools::by_slug(&state.db, &message.school)
@@ -268,7 +280,7 @@ pub async fn submit_site_message(
         can_write_back,
     };
     let (sender, mut told) = mpsc::unbounded_channel();
-    let answering = tell_the_answer(state, saved, answerable, Listener(sender));
+    let answering = tell_the_answer(state, saved, limited, Listener(sender));
     // Both run while the visitor reads, and stop when they leave.
     let events = stream::select(
         stream::poll_fn(move |context| told.poll_recv(context)),
@@ -278,21 +290,39 @@ pub async fn submit_site_message(
     Ok((StatusCode::CREATED, Sse::new(events)).into_response())
 }
 
-/// Answers `message`, if the AI may, and tells its steps and what came of it.
+/// Answers `message`, unless its sender is `limited`, and tells its steps and what came of it.
 async fn tell_the_answer(
     state: AppState,
     message: SavedMessage,
-    answerable: bool,
+    limited: Option<Unanswered>,
     listener: Listener,
 ) {
-    let shown = if answerable {
-        answer::answer(&state, &message, &listener).await
-    } else {
-        answer::Shown::default()
+    let answered = match limited {
+        Some(unanswered) => Err(unanswered),
+        None => answer::answer(&state, &message, &listener).await,
+    };
+    let (shown, unanswered) = match answered {
+        Ok(shown) => (shown, None),
+        Err(unanswered) => {
+            let school = &message.school.slug;
+            let sign_in = || {
+                unanswered
+                    .ends_with_an_account()
+                    .then(|| Cards::only(Place::SignIn, school))
+            };
+            let shown = Shown {
+                cards: Cards::in_danger(&message.body, school)
+                    .or_else(sign_in)
+                    .unwrap_or_default(),
+                ..Shown::default()
+            };
+            (shown, Some(unanswered))
+        }
     };
     listener.tell(&SiteMessageEvent::Answer(Box::new(SiteMessageResponse {
         message_id: shown.reply.is_some().then_some(message.id),
         reply: shown.reply,
+        unanswered,
         events: shown.events.iter().map(Event::public).collect(),
         positions: shown.positions,
         cards: shown.cards,
@@ -498,11 +528,14 @@ mod database_tests {
             .collect()
     }
 
-    /// The response when only a person will answer.
-    fn left_to_a_person(can_write_back: bool) -> Value {
+    /// The response when only a person will answer, for `reason`.
+    fn left_to_a_person(reason: &str, can_write_back: bool) -> Value {
         json!({
-            "type": "answer", "reply": null, "message_id": null, "events": [], "positions": [],
-            "cards": {"clubs": [], "lists": [], "places": [], "noted": null, "questions": []},
+            "type": "answer", "reply": null, "message_id": null,
+            "unanswered": {"type": reason, "seconds": null}, "events": [], "positions": [],
+            "cards": {
+                "clubs": [], "lists": [], "places": [], "help": null, "noted": null, "questions": [],
+            },
             "can_write_back": can_write_back,
         })
     }
@@ -566,7 +599,8 @@ mod database_tests {
         let visitor = Uuid::new_v4();
         let text = "<b>Hi</b> '; DROP TABLE x; -- a@Example.com";
         let sent = json!({"conversation_id": visitor, "body": text, "school": "uwaterloo"});
-        assert_eq!(sender.send(sent).await.unwrap(), left_to_a_person(true));
+        let left = left_to_a_person("month_limit", true);
+        assert_eq!(sender.send(sent).await.unwrap(), left);
         assert_eq!(
             stored(&db, visitor).await,
             (
@@ -581,7 +615,7 @@ mod database_tests {
         sender.user = Some(user.to_string());
         let account = Uuid::new_v4();
         let sent = json!({"conversation_id": account});
-        assert_eq!(sender.send(sent).await.unwrap(), left_to_a_person(true));
+        assert_eq!(sender.send(sent).await.unwrap(), left);
         assert_eq!(
             stored(&db, account).await,
             (Some("uwaterloo".into()), "Hi".into(), None, Some(user))
@@ -794,6 +828,7 @@ mod database_tests {
                 "type": "answer",
                 "reply": "Quidditch Night is on, and the club needs a president.",
                 "message_id": newest_id(&db, conversation).await,
+                "unanswered": null,
                 "events": [event.public()],
                 "positions": [role],
                 "cards": {
@@ -801,6 +836,7 @@ mod database_tests {
                     "clubs": [{"club": club, "next_event": null}],
                     "lists": [searches_json(&[in_clubs])["searches"][0]],
                     "places": ["map"],
+                    "help": null,
                     "noted": null,
                     "questions": [],
                 },
@@ -833,43 +869,88 @@ mod database_tests {
     }
 
     #[tokio::test]
-    async fn a_conversation_is_answered_up_to_its_limit_and_kept_with_the_answers() {
+    async fn a_long_conversation_goes_on_with_its_newest_messages() {
         let Some(db) = database() else { return };
         let answer = answer_json("What time does it start?");
         let claude = MockClaude::says(std::slice::from_ref(&answer)).await;
         let mut sender = Sender::new(&db, Some(&claude.client));
         let conversation = Uuid::new_v4();
         let turns = SITE_MESSAGES.ai.maximum_turns;
-        for turn in 0..=turns {
-            // One person is answered less often than a conversation is long.
+        for turn in 0..turns + 2 {
+            // One person is answered less often than this conversation is long.
             sender.peer = peer();
             let sent = json!({"conversation_id": conversation, "body": format!("Turn {turn}")});
             let response = sender.send(sent).await.unwrap();
-            let expected = (turn < turns).then_some("What time does it start?");
-            assert_eq!(response["reply"], json!(expected), "turn {turn}");
+            assert_eq!(response["reply"], "What time does it start?", "turn {turn}");
         }
         let kept = answers(&db, conversation).await;
-        assert_eq!(kept.len(), turns + 1);
-        assert_eq!(kept[0], ("Turn 0".into(), Some(answer)));
-        assert_eq!(kept[turns], (format!("Turn {turns}"), None));
-        {
-            let requests = claude.requests.lock().unwrap();
-            assert_eq!(requests.len(), turns);
-            let last = requests[turns - 1].1["messages"].as_array().unwrap();
-            assert_eq!(last.len(), turns * 2 - 1);
-            assert_eq!(last[0]["content"], "> Turn 0");
-            assert_eq!(last[1]["content"], "What time does it start?");
-        }
-
-        // Someone else who names the same conversation is told nothing of it.
-        sender.user = Some(new_user(&db).await.to_string());
-        sender
-            .send(json!({"conversation_id": conversation, "body": "What did they say?"}))
-            .await
-            .unwrap();
+        assert_eq!(kept.len(), turns + 2);
+        assert_eq!(
+            kept[turns + 1],
+            (format!("Turn {}", turns + 1), Some(answer))
+        );
         let requests = claude.requests.lock().unwrap();
-        let asked = requests.last().unwrap().1["messages"].as_array().unwrap();
-        assert_eq!(asked.len(), 1);
+        // The first one that forgets, and the one after it.
+        for (request, oldest) in [(turns - 1, 0), (turns, 1), (turns + 1, 2)] {
+            let read = requests[request].1["messages"].as_array().unwrap();
+            assert_eq!(read.len(), turns * 2 - 1);
+            assert_eq!(read[0]["content"], format!("> Turn {oldest}"));
+            assert_eq!(read[1]["content"], "What time does it start?");
+            assert_eq!(read[2]["content"], format!("> Turn {}", oldest + 1));
+        }
+    }
+
+    #[tokio::test]
+    async fn signing_in_keeps_the_conversation_and_nobody_else_reads_it() {
+        let Some(db) = database() else { return };
+        let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
+        let mut sender = Sender::new(&db, Some(&claude.client));
+        let conversation = Uuid::new_v4();
+        let account = Some(new_user(&db).await.to_string());
+        let other_account = Some(new_user(&db).await.to_string());
+        for (user, body, known) in [
+            (None, "Signed out", vec![]),
+            (account, "Signed in", vec!["> Signed out"]),
+            (None, "Signed out again", vec!["> Signed out"]),
+            (
+                other_account,
+                "Someone else",
+                vec!["> Signed out", "> Signed out again"],
+            ),
+        ] {
+            sender.user = user;
+            let sent = json!({"conversation_id": conversation, "body": body});
+            sender.send(sent).await.unwrap();
+            let requests = claude.requests.lock().unwrap();
+            let read = requests.last().unwrap().1["messages"].as_array().unwrap();
+            let earlier: Vec<&str> = read[..read.len() - 1]
+                .iter()
+                .filter(|turn| turn["role"] == "user")
+                .map(|turn| turn["content"].as_str().unwrap())
+                .collect();
+            assert_eq!(earlier, known, "{body}");
+        }
+    }
+
+    #[tokio::test]
+    async fn words_of_danger_nobody_answers_come_with_help() {
+        let Some(db) = database() else { return };
+        let sender = Sender::new(&db, None);
+        for (body, places) in [
+            ("i want to KILL myself", json!(["help_now"])),
+            ("free pizza?", json!([])),
+        ] {
+            let response = sender.send(json!({"body": body})).await.unwrap();
+            assert_eq!(response["cards"]["places"], places, "{body}");
+            let office = &response["cards"]["help"]["office"]["name"];
+            assert_eq!(office == "Counselling Services", places != json!([]));
+        }
+        // An answer has the help that the AI chose for it.
+        let claude = MockClaude::says(&[answer_json("Please call 911 now.")]).await;
+        let sender = Sender::new(&db, Some(&claude.client));
+        let sent = json!({"body": "my roommate won't wake up"});
+        let response = sender.send(sent).await.unwrap();
+        assert_eq!(response["cards"]["places"], json!([]));
     }
 
     #[tokio::test]
@@ -892,7 +973,7 @@ mod database_tests {
             }
         );
         assert_eq!(kept, [("Hi".into(), None)], "kept while the AI thinks");
-        assert_eq!(response.unwrap(), left_to_a_person(false));
+        assert_eq!(response.unwrap(), left_to_a_person("failed", false));
         assert_eq!(answers(&db, conversation).await, [("Hi".into(), None)]);
     }
 
@@ -900,20 +981,44 @@ mod database_tests {
     async fn past_the_limit_a_message_is_kept_unanswered_and_a_flood_is_refused() {
         let Some(db) = database() else { return };
         let claude = MockClaude::says(&[answer_json("Thanks!")]).await;
-        let sender = Sender::new(&db, Some(&claude.client));
-        let answered = SITE_MESSAGES.rate_limit.maximum_requests;
+        let mut sender = Sender::new(&db, Some(&claude.client));
+        let limit = SITE_MESSAGES.rate_limit;
+        let answered = limit.maximum_requests;
+        let is_limited = |response: &Value, reason: &str| {
+            let unanswered = &response["unanswered"];
+            let seconds = unanswered["seconds"].as_u64().unwrap();
+            unanswered["type"] == reason && (1..=limit.window_seconds).contains(&seconds)
+        };
         for sent in 0..SITE_MESSAGES.flood_limit.maximum_requests {
             let conversation = Uuid::new_v4();
             let response = sender
                 .send(json!({"conversation_id": conversation}))
                 .await
                 .unwrap();
-            assert_eq!(response["reply"].is_string(), sent < answered, "{sent}");
+            if sent < answered {
+                assert!(response["reply"].is_string(), "{sent}");
+                assert_eq!(response["unanswered"], Value::Null, "{sent}");
+            } else {
+                assert!(is_limited(&response, "network_limit"), "{response}");
+                assert_eq!(response["cards"]["places"], json!(["sign_in"]));
+            }
             assert_eq!(answers(&db, conversation).await.len(), 1);
         }
         assert_eq!(claude.requests.lock().unwrap().len(), answered);
         let refused = sender.send(json!({})).await.unwrap_err();
         assert!(matches!(refused, ApiError::RateLimited { .. }));
+
+        // An account has its own count, wherever it writes from.
+        sender.user = Some(new_user(&db).await.to_string());
+        for sent in 0..=answered {
+            sender.peer = peer();
+            let response = sender.send(json!({})).await.unwrap();
+            assert_eq!(response["reply"].is_string(), sent < answered, "{sent}");
+            if sent == answered {
+                assert!(is_limited(&response, "person_limit"), "{response}");
+                assert_eq!(response["cards"]["places"], json!([]));
+            }
+        }
     }
 
     async fn rating_of(db: &PgPool, id: Uuid) -> Option<String> {
@@ -1014,7 +1119,7 @@ mod database_tests {
         );
         assert_eq!(
             sender.submit(&message).await.unwrap(),
-            left_to_a_person(false)
+            left_to_a_person("month_limit", false)
         );
         for refused in [
             sender.submit(&message).await,

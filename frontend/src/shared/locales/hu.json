@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Kérdezd Minnie-t",
+    "openNew": "Kérdezd Minnie-t, új válasz",
     "title": "Kérdezd Minnie-t",
     "name": "Minnie",
     "prompt": "Szia, Minnie vagyok! Kérdezz arról, hogy mi lesz a kampuszon, egy klubról vagy a Wat2Do-ról. AI vagyok, és a csapat is olvassa az üzeneteket.",
     "placeholder": "Kérdezz bármit",
     "send": "Küldés",
+    "held": "Még az előző üzeneteden dolgozom. Ezt küldd el rögtön utána.",
+    "full": "Ennyi fér egy üzenetbe. A többit küldd el egy másodikban.",
     "received": "Köszi, megkaptuk! Valaki a csapatból megnézi.",
     "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
+    "askAgain": "Kérdezd újra",
+    "unanswered": {
+      "personLimit": "{{minutes}} percenként {{messages}} üzenetre tudok válaszolni. Kérdezz újra {{when}}.",
+      "networkLimit": "Sok üzenet érkezik a hálózatodról. Kérdezz újra {{when}}, vagy jelentkezz be, és kérdezz most rögtön.",
+      "dayLimit": "Mára minden választ megadtam, amit tudtam. {{when}} jövök vissza, és az üzenetedet egy ember is elolvassa.",
+      "monthLimit": "Most nem tudok válaszolni, de az üzenetedet egy ember elolvassa.",
+      "failed": "Sajnálom, erre most nem tudtam válaszolni. Kérdezz újra, és egy ember is elolvassa.",
+      "refused": "Ebben nem tudok segíteni, de az üzenetedet egy ember elolvassa.",
+      "lost": "Megszakadt a kapcsolat, mielőtt a válaszom megérkezett volna hozzád. Az üzeneted megvan, és újra megkérdezhetsz."
+    },
+    "notSent": {
+      "offline": "Nincs internetkapcsolatod, ezért ez nem ment el. Visszakerült a mezőbe: küldd el, amikor újra van kapcsolatod.",
+      "unreachable": "Most nem vagyunk elérhetők, ezért ez nem ment el. Visszakerült a mezőbe: próbáld újra egy perc múlva.",
+      "refused": "Ez nem ment el. Visszakerült a mezőbe: kérlek, küldd el újra.",
+      "flood": "Túl sok üzenet érkezik a hálózatodról, ezért ez nem ment el. Visszakerült a mezőbe: küldd el újra {{when}}."
+    },
+    "help": {
+      "title": "Akik most segíteni tudnak",
+      "now": "Kérlek, ne itt várj válaszra. Ezek az emberek most tudnak beszélni veled.",
+      "anyTime": "Hívd vagy írj SMS-t, éjjel-nappal",
+      "callNumber": "Hívás: {{number}}",
+      "textNumber": "SMS: {{number}}",
+      "call": "Hívás",
+      "email": "E-mail írása",
+      "inDanger": "Most közvetlen veszélyben",
+      "emergency": "Rendőrség, mentők, tűzoltók",
+      "crisisLineCa": "9-8-8 Öngyilkossági krízisvonal",
+      "crisisLineUs": "988 Öngyilkossági krízisvonal",
+      "assaultHotline": "Országos segélyvonal szexuális erőszak esetére (USA)",
+      "allDay": "{{number}}, a nap 24 órájában"
+    },
     "writing": "Minnie éppen válaszol",
     "goodResponse": "Jó válasz",
     "badResponse": "Rossz válasz",
@@ -163,7 +197,8 @@
       "foundPositions_one": "{{count}} pozíció található",
       "foundPositions_other": "{{count}} pozíció található",
       "foundNothing": "Nincs találat",
-      "writing": "Írom a választ"
+      "writing": "Írom a választ",
+      "stillWorking": "Még dolgozom rajta"
     },
     "nextEvent": "Következő: {{event}}",
     "noted": "Már a csapatnál van",

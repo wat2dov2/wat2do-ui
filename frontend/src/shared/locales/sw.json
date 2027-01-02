@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Muulize Minnie",
+    "openNew": "Muulize Minnie, jibu jipya",
     "title": "Muulize Minnie",
     "name": "Minnie",
     "prompt": "Habari, mimi ni Minnie! Niulize kuhusu matukio yaliyopo, klabu fulani au Wat2Do. Mimi ni AI, na timu yetu pia husoma ujumbe huu.",
     "placeholder": "Uliza chochote",
     "send": "Tuma",
+    "held": "Bado ninashughulikia ujumbe wako uliopita. Tuma huu mara baada ya hapo.",
+    "full": "Huo ndio mwisho wa ujumbe mmoja. Tuma unaobaki katika ujumbe wa pili.",
     "received": "Asante, tumeupata! Mtu wa timu yetu atauangalia.",
     "leaveEmail": "Andika barua pepe yako hapa ukitaka jibu.",
+    "askAgain": "Uliza tena",
+    "unanswered": {
+      "personLimit": "Ninaweza kujibu ujumbe {{messages}} kila dakika {{minutes}}. Niulize tena {{when}}.",
+      "networkLimit": "Ujumbe mwingi unatoka kwenye mtandao wako. Niulize tena {{when}}, au ingia kwenye akaunti uulize sasa hivi.",
+      "dayLimit": "Nimetoa majibu yote ninayoweza kwa leo. Nitarudi {{when}}, na mtu atasoma ujumbe wako.",
+      "monthLimit": "Siwezi kujibu sasa hivi, lakini mtu atasoma ujumbe wako.",
+      "failed": "Samahani, sikuweza kujibu sasa hivi. Niulize tena, na mtu pia atausoma.",
+      "refused": "Siwezi kusaidia na hilo, lakini mtu atasoma ujumbe wako.",
+      "lost": "Muunganisho ulikatika kabla jibu langu halijakufikia. Tuna ujumbe wako, na unaweza kuniuliza tena."
+    },
+    "notSent": {
+      "offline": "Huna mtandao, kwa hiyo ujumbe huu haukutumwa. Umerudi kwenye kisanduku: utume ukipata mtandao.",
+      "unreachable": "Hatupatikani kwa sasa, kwa hiyo ujumbe huu haukutumwa. Umerudi kwenye kisanduku: jaribu tena baada ya dakika moja.",
+      "refused": "Ujumbe huo haukutumwa. Umerudi kwenye kisanduku: tafadhali utume tena.",
+      "flood": "Ujumbe mwingi mno unatoka kwenye mtandao wako, kwa hiyo huu haukutumwa. Umerudi kwenye kisanduku: utume tena {{when}}."
+    },
+    "help": {
+      "title": "Watu wanaoweza kusaidia sasa",
+      "now": "Tafadhali usisubiri jibu hapa. Watu hawa wanaweza kuzungumza nawe sasa.",
+      "anyTime": "Piga simu au tuma SMS, mchana na usiku",
+      "callNumber": "Piga simu {{number}}",
+      "textNumber": "Tuma SMS {{number}}",
+      "call": "Piga simu",
+      "email": "Andika barua pepe",
+      "inDanger": "Hatarini sasa hivi",
+      "emergency": "Polisi, ambulensi, zimamoto",
+      "crisisLineCa": "9-8-8 Simu ya msaada kwa mawazo ya kujiua",
+      "crisisLineUs": "988 Simu ya msaada kwa mawazo ya kujiua",
+      "assaultHotline": "Simu ya kitaifa ya msaada kwa unyanyasaji wa kingono (Marekani)",
+      "allDay": "{{number}}, saa 24 kwa siku"
+    },
     "writing": "Minnie anaandika jibu",
     "goodResponse": "Jibu zuri",
     "badResponse": "Jibu baya",
@@ -163,7 +197,8 @@
       "foundPositions_one": "Nafasi zilizopatikana: {{count}}",
       "foundPositions_other": "Nafasi zilizopatikana: {{count}}",
       "foundNothing": "Hakuna kilichopatikana",
-      "writing": "Ninaandika jibu"
+      "writing": "Ninaandika jibu",
+      "stillWorking": "Bado ninaishughulikia"
     },
     "nextEvent": "Lijalo: {{event}}",
     "noted": "Timu yetu imelipokea",

@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 
+import { helpLines } from "@/features/contact/lib/help";
 import { placeCard, type PlaceReader } from "@/features/contact/lib/places";
 import type { SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
 import { eventShareLocale } from "@/features/events/lib/eventShareCard";
@@ -29,6 +30,7 @@ export function answerText(
   const locale = eventShareLocale(language);
   const onSite = (school: string | null | undefined, path: string) => getSchoolCanonicalUrl(school ?? reader.school, path);
   const lines = [
+    ...helpLines(cards, t).map(({ title, reach }) => [title, reach]),
     ...events.map((event) => {
       const { title, facts, url } = buildEventShareMessage(
         event,

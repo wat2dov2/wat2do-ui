@@ -137,13 +137,47 @@
   },
   "siteMessage": {
     "open": "Chiedi a Minnie",
+    "openNew": "Chiedi a Minnie, nuova risposta",
     "title": "Chiedi a Minnie",
     "name": "Minnie",
     "prompt": "Ciao, sono Minnie! Chiedimi che eventi ci sono, di un club o di Wat2Do. Sono un'IA e anche il team legge i messaggi.",
     "placeholder": "Chiedi quello che vuoi",
     "send": "Invia",
+    "held": "Sto ancora rispondendo al tuo ultimo messaggio. Invia questo subito dopo.",
+    "full": "Un messaggio non può essere più lungo. Invia il resto in un secondo messaggio.",
     "received": "Grazie, ricevuto! Una persona darà un'occhiata.",
     "leaveEmail": "Scrivi qui la tua email se vuoi una risposta.",
+    "askAgain": "Chiedi di nuovo",
+    "unanswered": {
+      "personLimit": "Posso rispondere a {{messages}} messaggi ogni {{minutes}} minuti. Chiedimelo di nuovo {{when}}.",
+      "networkLimit": "Stanno arrivando molti messaggi dalla tua rete. Chiedimelo di nuovo {{when}}, oppure accedi e chiedi subito.",
+      "dayLimit": "Per oggi ho dato tutte le risposte che potevo. Torno {{when}}, e una persona leggerà il tuo messaggio.",
+      "monthLimit": "In questo momento non posso rispondere, ma una persona leggerà il tuo messaggio.",
+      "failed": "Mi dispiace, stavolta non sono riuscita a rispondere. Chiedimelo di nuovo; lo leggerà anche una persona.",
+      "refused": "Con questo non posso aiutarti, ma una persona leggerà il tuo messaggio.",
+      "lost": "La connessione è caduta prima che la mia risposta ti arrivasse. Abbiamo il tuo messaggio, e puoi chiedermelo di nuovo."
+    },
+    "notSent": {
+      "offline": "Sei offline, quindi il messaggio non è partito. È di nuovo nella casella: invialo quando torna la connessione.",
+      "unreachable": "In questo momento non siamo raggiungibili, quindi il messaggio non è partito. È di nuovo nella casella: riprova tra un minuto.",
+      "refused": "Il messaggio non è partito. È di nuovo nella casella: invialo ancora, per favore.",
+      "flood": "Stanno arrivando troppi messaggi dalla tua rete, quindi questo non è partito. È di nuovo nella casella: invialo ancora {{when}}."
+    },
+    "help": {
+      "title": "Persone che possono aiutare adesso",
+      "now": "Per favore, non aspettare una risposta qui. Queste persone possono parlare con te adesso.",
+      "anyTime": "Chiama o scrivi un SMS, giorno e notte",
+      "callNumber": "Chiama il {{number}}",
+      "textNumber": "SMS al {{number}}",
+      "call": "Chiama",
+      "email": "Scrivi un'email",
+      "inDanger": "In pericolo in questo momento",
+      "emergency": "Polizia, ambulanza, vigili del fuoco",
+      "crisisLineCa": "9-8-8 Linea di aiuto per crisi suicidarie",
+      "crisisLineUs": "988 Linea di aiuto per crisi suicidarie",
+      "assaultHotline": "Linea nazionale contro la violenza sessuale (USA)",
+      "allDay": "{{number}}, 24 ore su 24"
+    },
     "writing": "Minnie sta scrivendo una risposta",
     "goodResponse": "Buona risposta",
     "badResponse": "Cattiva risposta",
@@ -169,7 +203,8 @@
       "foundPositions_many": "{{count}} posizioni trovate",
       "foundPositions_other": "{{count}} posizioni trovate",
       "foundNothing": "Nessun risultato",
-      "writing": "Scrivo"
+      "writing": "Scrivo",
+      "stillWorking": "Ci sto ancora lavorando"
     },
     "nextEvent": "Prossimo: {{event}}",
     "noted": "Ora ce l'ha il team",

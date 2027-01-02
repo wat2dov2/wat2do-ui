@@ -140,13 +140,47 @@
   },
   "siteMessage": {
     "open": "Zapytaj Minnie",
+    "openNew": "Zapytaj Minnie, nowa odpowiedź",
     "title": "Zapytaj Minnie",
     "name": "Minnie",
     "prompt": "Hej, jestem Minnie! Zapytaj mnie, co się dzieje, o klub albo o Wat2Do. Jestem AI, a zespół też czyta wiadomości.",
     "placeholder": "Zapytaj o cokolwiek",
     "send": "Wyślij",
+    "held": "Jeszcze zajmuję się Twoją ostatnią wiadomością. Wyślij tę zaraz potem.",
+    "full": "Więcej nie zmieści się w jednej wiadomości. Resztę wyślij w drugiej.",
     "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
     "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",
+    "askAgain": "Zapytaj ponownie",
+    "unanswered": {
+      "personLimit": "Co {{minutes}} minut mogę odpowiedzieć na {{messages}} wiadomości. Zapytaj mnie ponownie {{when}}.",
+      "networkLimit": "Z Twojej sieci przychodzi dużo wiadomości. Zapytaj mnie ponownie {{when}} albo zaloguj się i zapytaj od razu.",
+      "dayLimit": "Na dziś to wszystkie odpowiedzi, jakich mogę udzielić. Wracam {{when}}, a Twoją wiadomość przeczyta człowiek.",
+      "monthLimit": "Nie mogę teraz odpowiedzieć, ale Twoją wiadomość przeczyta człowiek.",
+      "failed": "Przepraszam, nie udało mi się teraz odpowiedzieć. Zapytaj ponownie, a wiadomość przeczyta też człowiek.",
+      "refused": "W tym nie mogę pomóc, ale Twoją wiadomość przeczyta człowiek.",
+      "lost": "Połączenie zostało przerwane, zanim dotarła do Ciebie moja odpowiedź. Mamy Twoją wiadomość i możesz zapytać mnie ponownie."
+    },
+    "notSent": {
+      "offline": "Nie masz połączenia z internetem, więc wiadomość nie została wysłana. Jest z powrotem w polu tekstowym: wyślij ją, gdy wróci połączenie.",
+      "unreachable": "Nie można się teraz z nami połączyć, więc wiadomość nie została wysłana. Jest z powrotem w polu tekstowym: spróbuj ponownie za minutę.",
+      "refused": "Wiadomość nie została wysłana. Jest z powrotem w polu tekstowym: wyślij ją jeszcze raz.",
+      "flood": "Z Twojej sieci przychodzi zbyt wiele wiadomości, więc ta nie została wysłana. Jest z powrotem w polu tekstowym: wyślij ją ponownie {{when}}."
+    },
+    "help": {
+      "title": "Ludzie, którzy mogą pomóc teraz",
+      "now": "Proszę, nie czekaj tu na odpowiedź. Te osoby mogą porozmawiać z Tobą teraz.",
+      "anyTime": "Zadzwoń lub wyślij SMS, w dzień i w nocy",
+      "callNumber": "Zadzwoń pod {{number}}",
+      "textNumber": "SMS na {{number}}",
+      "call": "Zadzwoń",
+      "email": "Napisz e-mail",
+      "inDanger": "W niebezpieczeństwie w tej chwili",
+      "emergency": "Policja, pogotowie, straż pożarna",
+      "crisisLineCa": "9-8-8 Telefon zaufania w kryzysie samobójczym",
+      "crisisLineUs": "988 Telefon zaufania w kryzysie samobójczym",
+      "assaultHotline": "Ogólnokrajowa infolinia dla ofiar napaści seksualnej (USA)",
+      "allDay": "{{number}}, całą dobę"
+    },
     "writing": "Minnie pisze odpowiedź",
     "goodResponse": "Dobra odpowiedź",
     "badResponse": "Słaba odpowiedź",
@@ -175,7 +209,8 @@
       "foundPositions_many": "Znalezione stanowiska: {{count}}",
       "foundPositions_other": "Znalezione stanowiska: {{count}}",
       "foundNothing": "Nic nie znaleziono",
-      "writing": "Piszę odpowiedź"
+      "writing": "Piszę odpowiedź",
+      "stillWorking": "Wciąż nad tym pracuję"
     },
     "nextEvent": "Następne: {{event}}",
     "noted": "Przekazane zespołowi",

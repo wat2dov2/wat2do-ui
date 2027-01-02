@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import i18next, { type TFunction } from "i18next";
 import { answerText } from "../src/features/contact/lib/answerText";
 import { firstQuestions } from "../src/features/contact/lib/firstQuestions";
+import { helpLines, isHelpPlace } from "../src/features/contact/lib/help";
 import { placeCard, type PlaceReader } from "../src/features/contact/lib/places";
 import type { SiteMessageAnswer, SiteMessageCards, SiteMessageList, SiteMessagePlace } from "../src/features/contact/lib/siteMessage";
 import { describeList, listLink } from "../src/features/contact/lib/siteLists";
@@ -25,8 +26,9 @@ import { CLUBS, makeEvent, POSITIONS } from "./campus-fixture";
 const TODAY = "2027-01-08";
 const visitor: PlaceReader = { school: "uwaterloo", today: TODAY, path: "/clubs/7", signedIn: false, hasClub: false };
 const executive: PlaceReader = { ...visitor, signedIn: true, hasClub: true };
-const PLACES = openapi.components.schemas.SiteMessagePlace.enum as SiteMessagePlace[];
-const LISTS = ["events", "clubs", "roles"];
+const ALL_PLACES = openapi.components.schemas.SiteMessagePlace.enum as SiteMessagePlace[];
+/** The lists and the people to call have cards of their own. */
+const PLACES = ALL_PLACES.filter((place) => !["events", "clubs", "roles"].includes(place) && !isHelpPlace(place));
 
 let t: TFunction;
 const storage = new Map<string, string>();
@@ -54,7 +56,7 @@ test.beforeEach(() => {
 test.afterEach(() => { delete nodeGlobals.window; });
 
 const hrefs = (reader: PlaceReader, named?: SiteMessageCards["clubs"]) => Object.fromEntries(
-  PLACES.filter((place) => !LISTS.includes(place)).map((place) => {
+  PLACES.map((place) => {
     const card = placeCard(place, reader, t, named);
     return [place, card && ("href" in card ? card.href : card.kind)];
   }),
@@ -265,6 +267,13 @@ test("an answer is copied with a line for each card, its link last", () => {
   const role = { ...POSITIONS[2]!, title: "Photographer", club_id: 7, club_name: "UW Robotics Team", deadline_date: "2027-01-15" };
 
   expect(copied({})).toBe("Here.");
+  expect(copied({ cards: { places: ["help_now"], help: COUNSELLING } })).toBe([
+    "Here.",
+    "",
+    "9-8-8 Suicide Crisis Helpline · 988",
+    "In danger right now · 911",
+    "Counselling Services · 519-888-4567, ext. 32655",
+  ].join("\n"));
   // Its own day, not "tomorrow": the text is read later.
   expect(copied({ events: [event, { ...event, id: 42, location: null, cancelled: true }], positions: [role] })).toBe([
     "Here.",
@@ -290,6 +299,56 @@ test("an answer is copied with a line for each card, its link last", () => {
     "Add an event · https://uwaterloo.wat2do.io/events/submit",
     "Wat2Do on Instagram · https://www.instagram.com/wat2do.uwaterloo/",
   ].join("\n"));
+});
+
+type Help = SiteMessageCards["help"];
+const COUNSELLING: Help = { country: "CA", office: { name: "Counselling Services", number: "519-888-4567, ext. 32655", dial: "+15198884567,32655", email: null } };
+
+test("a card of help names who to call first, and how", () => {
+  const lines = (place: SiteMessagePlace, help: Help) =>
+    helpLines({ places: [place], help }, t).map(({ title, actions, isMain = false }) => [title, actions.map(({ href }) => href), isMain]);
+  const danger = (isMain = false) => ["In danger right now", ["tel:911"], isMain];
+  const crisis = (isMain = false) => ["9-8-8 Suicide Crisis Helpline", ["tel:988", "sms:988"], isMain];
+  const office = (isMain = false) => ["Counselling Services", ["tel:+15198884567,32655"], isMain];
+
+  expect(lines("help_now", COUNSELLING)).toEqual([crisis(true), danger(), office()]);
+  expect(lines("help_911", COUNSELLING)).toEqual([danger(true), office(), crisis()]);
+  expect(lines("help_assault", COUNSELLING)).toEqual([danger(), office(true), crisis()]);
+  // A school whose office we know no number of, or an API that says nothing of it: never an empty row.
+  for (const help of [{ country: "CA", office: null }, null] as Help[]) {
+    expect(lines("help_now", help)).toEqual([crisis(true), danger()]);
+    expect(lines("help_assault", help)).toEqual([danger(true), crisis()]);
+  }
+  const byEmail: Help = { country: "CA", office: { name: "Sexual Violence Office", number: null, dial: null, email: "help@example.ca" } };
+  expect(lines("help_assault", byEmail)[1]).toEqual(["Sexual Violence Office", ["mailto:help@example.ca"], true]);
+  expect(helpLines({ places: ["map", "sign_in"], help: null }, t)).toEqual([]);
+});
+
+test("the United States have their own names and hotline", () => {
+  const office = { name: "Title IX Office", number: "212-555-0100", dial: "+12125550100", email: null };
+  const lines = helpLines({ places: ["help_assault"], help: { country: "US", office } }, t);
+  expect(lines.map(({ title, reach }) => [title, reach])).toEqual([
+    ["In danger right now", "911"],
+    ["Title IX Office", "212-555-0100"],
+    ["National Sexual Assault Hotline", "800-656-4673"],
+    ["988 Suicide & Crisis Lifeline", "988"],
+  ]);
+  expect(lines[2]!.actions[0]!.href).toBe("tel:+18006564673");
+});
+
+test("no button ever texts 911, and every button has its words", () => {
+  const helpPlaces = ALL_PLACES.filter(isHelpPlace);
+  expect(helpPlaces).toHaveLength(3);
+  for (const place of helpPlaces) {
+    for (const country of ["CA", "US"] as const) {
+      for (const { title, line, actions } of helpLines({ places: [place], help: { ...COUNSELLING!, country } }, t)) {
+        for (const { label, name = label, href } of actions) {
+          expect(href, place).not.toMatch(/^sms:.*911/);
+          for (const words of [title, line, label, name]) expect(words, place).not.toMatch(/\{\{|^[a-z]+(\.[a-zA-Z]+)+$/);
+        }
+      }
+    }
+  }
 });
 
 test("the first questions fit what is on", () => {
