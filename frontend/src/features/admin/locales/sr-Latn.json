@@ -64,20 +64,6 @@
         "error": "Podaci o kašnjenju uvoza nisu učitani."
       }
     },
-    "readingMap": {
-      "title": "Mapa čitanja",
-      "description": "Dokle ljudi čitaju stranicu i na kojim delovima staju.",
-      "total": "Posete: {{visits}}. Brojimo od {{date}}.",
-      "scale": "Na ekranu {{time}} ili duže",
-      "seen": "Na ekranu {{time}} ili duže: {{seen}} od {{visits}}",
-      "stayed": "Na ekranu u proseku {{time}}",
-      "stopped": "Skrolovanje stalo ovde: {{visits}}",
-      "finished": "Skrolovano do kraja: {{visits}}",
-      "few": "Poseta je još premalo da bi se ovim brojevima verovalo. Sačekaj da ih bude oko {{enough}}.",
-      "empty": "Još nije izbrojana nijedna poseta.",
-      "error": "Mapa čitanja nije mogla da se učita.",
-      "who": "Broje se samo posetioci koji prihvate opcione kolačiće, svaki put kad otvore stranicu. Administratori se ne broje."
-    },
     "manageEvents": "Upravljanje događajima",
     "manageEventsDesc": "Pogledaj, izmeni i obriši događaje",
     "manageClubs": "Upravljanje klubovima",

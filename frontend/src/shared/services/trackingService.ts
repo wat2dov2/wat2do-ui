@@ -66,11 +66,6 @@ export function trackDiscoveryQuery(data: components["schemas"]["DiscoveryQueryC
   setTimeout(() => { void send().catch(() => undefined); }, 0);
 }
 
-/** What one visit read of a page, as it is left. Lost reports are not retried. */
-export function sendReadingReport(report: components["schemas"]["ReadingReport"]): void {
-  void postTrackingPayload("/reading-map/", JSON.stringify(report)).catch(() => undefined);
-}
-
 // Low-signal leftovers still debounce; clicks/going flush immediately.
 class Tracker {
   private queue: QueuedInteraction[] = [];

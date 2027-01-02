@@ -64,20 +64,6 @@
         "error": "Nou pa ka montre konbyen tan evènman yo pran pou yo antre."
       }
     },
-    "readingMap": {
-      "title": "Kat lekti",
-      "description": "Ki kote moun li yon paj rive ak nan ki pati yo kanpe.",
-      "total": "Vizit: {{visits}}. N ap konte depi {{date}}.",
-      "scale": "Rete sou ekran {{time}} oswa plis",
-      "seen": "Rete sou ekran {{time}} oswa plis: {{seen}} sou {{visits}}",
-      "stayed": "Rete sou ekran {{time}} an mwayèn",
-      "stopped": "Sispann desann isit la: {{visits}}",
-      "finished": "Desann jis nan bout: {{visits}}",
-      "few": "Poko gen ase vizit pou fè chif sa yo konfyans. Tann jiskaske gen anviwon {{enough}}.",
-      "empty": "Poko gen okenn vizit ki konte.",
-      "error": "Nou pa t kapab chaje kat lekti a.",
-      "who": "Se sèlman vizitè ki aksepte cookies opsyonèl yo ki konte, chak fwa yo louvri paj la. Administratè yo pa konte."
-    },
     "manageEvents": "Jere evènman yo",
     "manageEventsDesc": "Gade, modifye ak efase evènman",
     "manageClubs": "Jere klib yo",

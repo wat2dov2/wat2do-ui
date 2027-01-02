@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -28,7 +28,7 @@ const EMPTY_MESSAGE: ContactMessage = {
   message: "",
 };
 
-export function ContactForm(props: ComponentProps<typeof Card>) {
+export function ContactForm() {
   const { t } = useTranslation();
   const [form, setForm] = useState<ContactMessage>(EMPTY_MESSAGE);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,7 +71,7 @@ export function ContactForm(props: ComponentProps<typeof Card>) {
   };
 
   return (
-    <Card {...props}>
+    <Card>
       <CardHeader>
         <CardTitle>{t("contact.form.title")}</CardTitle>
         <CardDescription>{t("contact.form.description")}</CardDescription>

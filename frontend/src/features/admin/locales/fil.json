@@ -64,20 +64,6 @@
         "error": "Hindi ma-load ang ingestion latency."
       }
     },
-    "readingMap": {
-      "title": "Mapa ng pagbabasa",
-      "description": "Kung hanggang saan binabasa ng mga tao ang isang page at kung saang bahagi sila humihinto.",
-      "total": "Mga bisita: {{visits}}. Binibilang mula {{date}}.",
-      "scale": "Nasa screen nang {{time}} o higit pa",
-      "seen": "Nasa screen nang {{time}} o higit pa: {{seen}} sa {{visits}}",
-      "stayed": "Nasa screen nang {{time}} sa karaniwan",
-      "stopped": "Huminto rito ang pag-scroll: {{visits}}",
-      "finished": "Nag-scroll hanggang dulo: {{visits}}",
-      "few": "Masyado pang kaunti ang mga pagbisita para pagkatiwalaan ang mga numerong ito. Hintaying umabot sa humigit-kumulang {{enough}}.",
-      "empty": "Wala pang nabibilang na pagbisita.",
-      "error": "Hindi ma-load ang mapa ng pagbabasa.",
-      "who": "Ang mga bisitang tumatanggap lang ng mga opsyonal na cookie ang binibilang, sa tuwing binubuksan nila ang page. Hindi kasama ang mga admin."
-    },
     "manageEvents": "Pamahalaan ang mga event",
     "manageEventsDesc": "Tingnan, i-edit, at tanggalin ang mga kaganapan",
     "manageClubs": "Pamahalaan ang mga organisasyon",

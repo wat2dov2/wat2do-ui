@@ -707,23 +707,6 @@ def test_discovery_query_limits_are_validated(tmp_path, field, value):
         load_controlbox(directory)
 
 
-@pytest.mark.parametrize(
-    "change",
-    [
-        {"pages": {"about": ["story"]}},
-        {"pages": {"/about": []}},
-        {"pages": {"/about": ["story", "story"]}},
-        {"pages": {"/about": ["Our story"]}},
-        {"seen_after_seconds": 200},
-        {"maximum_section_seconds": 0},
-    ],
-)
-def test_reading_map_sections_and_limits_are_validated(tmp_path, change):
-    directory = _write_control(tmp_path, "reading_map", lambda payload: payload.update(change))
-    with pytest.raises(ValidationError):
-        load_controlbox(directory)
-
-
 def test_discovery_controls_load_checked_in_feature_sources():
     assert controlbox.database.read_attempts == 3
     assert controlbox.image_delivery.first_row_image_count == 6

@@ -216,10 +216,6 @@
               "term": "Cómo usas el sitio.",
               "text": "Los clics, las vistas de eventos y las veces que los compartes, vinculados a tu cuenta cuando tienes la sesión iniciada y, si no, a un identificador aleatorio que dura lo mismo que una pestaña del navegador. También guardamos las palabras que buscas y los filtros que usas, sin vincularlos contigo. Si no has aceptado las cookies opcionales, el identificador aleatorio dura solo hasta que recargas la página o sales de ella."
             },
-            "reading": {
-              "term": "Hasta dónde lees.",
-              "text": "Si aceptas las cookies opcionales, contamos qué partes de algunas páginas, como «Nosotros», estuvieron en pantalla y durante cuánto tiempo. Solo guardamos totales por día, sin nada que indique quién las leyó."
-            },
             "network": {
               "term": "Dispositivo y red.",
               "text": "Una forma codificada (hash) de tu dirección IP, que usamos para limitar abusos y detectar clics falsos y escaneos falsos de pósters. No guardamos tu dirección IP como tal en nuestra base de datos, pero las empresas que entregan el sitio la ven, y los registros de nuestro servidor la anotan cuando una solicitud supera nuestros límites de frecuencia. En los escaneos de pósters también guardamos tu tipo de navegador y de sistema, como Chrome en iOS."

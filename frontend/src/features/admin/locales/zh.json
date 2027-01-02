@@ -64,20 +64,6 @@
         "error": "无法加载摄取延迟。"
       }
     },
-    "readingMap": {
-      "title": "阅读地图",
-      "description": "大家把页面读到了哪里，又停在了哪些部分。",
-      "total": "访问次数：{{visits}}。从{{date}}开始统计。",
-      "scale": "停留至少{{time}}",
-      "seen": "停留至少{{time}}：{{seen}}/{{visits}}",
-      "stayed": "平均停留{{time}}",
-      "stopped": "滑到这里就停：{{visits}}",
-      "finished": "滑到最后：{{visits}}",
-      "few": "访问次数还太少，这些数字暂时不可靠。请等到大约 {{enough}} 次。",
-      "empty": "还没有统计到任何访问。",
-      "error": "无法加载阅读地图。",
-      "who": "只统计接受可选 Cookie 的访客，每次打开页面计一次。管理员不计入。"
-    },
     "manageEvents": "活动管理",
     "manageEventsDesc": "查看、编辑和删除活动",
     "manageClubs": "组织管理",

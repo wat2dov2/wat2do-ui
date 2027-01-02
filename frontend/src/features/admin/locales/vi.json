@@ -64,20 +64,6 @@
         "error": "Không thể tải độ trễ thu thập."
       }
     },
-    "readingMap": {
-      "title": "Bản đồ đọc",
-      "description": "Mọi người đọc một trang đến đâu và dừng lại ở phần nào.",
-      "total": "Lượt xem: {{visits}}. Tính từ {{date}}.",
-      "scale": "Hiển thị {{time}} trở lên",
-      "seen": "Hiển thị {{time}} trở lên: {{seen}} trên {{visits}}",
-      "stayed": "Hiển thị trung bình {{time}}",
-      "stopped": "Dừng cuộn ở đây: {{visits}}",
-      "finished": "Cuộn đến cuối trang: {{visits}}",
-      "few": "Lượt xem còn quá ít để tin vào các con số này. Hãy chờ đến khoảng {{enough}}.",
-      "empty": "Chưa có lượt xem nào được tính.",
-      "error": "Không thể tải bản đồ đọc.",
-      "who": "Chỉ tính những người chấp nhận cookie tùy chọn, mỗi lần họ mở trang. Quản trị viên không được tính."
-    },
     "manageEvents": "Quản lý sự kiện",
     "manageEventsDesc": "Xem, chỉnh sửa và xóa sự kiện",
     "manageClubs": "Quản lý tổ chức",

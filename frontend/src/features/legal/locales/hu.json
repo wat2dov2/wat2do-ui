@@ -216,10 +216,6 @@
               "term": "Az oldal használata.",
               "text": "Kattintások, események megnyitása és megosztása: ha be vagy jelentkezve, a fiókodhoz kötve, egyébként egy véletlenszerű azonosítóhoz, amely egyetlen böngészőlapra érvényes. Megőrizzük azt is, milyen szavakra keresel és milyen szűrőket használsz, de ezeket nem kötjük hozzád. Ha nem fogadtad el az opcionális sütiket (cookie-kat), a véletlenszerű azonosító csak addig él, amíg újra nem töltöd vagy el nem hagyod az oldalt."
             },
-            "reading": {
-              "term": "Meddig olvasol.",
-              "text": "Ha elfogadod az opcionális sütiket, megszámoljuk, hogy egyes oldalak, például a „Rólunk”, mely részei voltak a képernyőn és mennyi ideig. Csak napi összesítéseket őrzünk, amelyekből nem derül ki, ki olvasta őket."
-            },
             "network": {
               "term": "Eszköz és hálózat.",
               "text": "Az IP-címed felismerhetetlenné tett (hashelt) változata, amellyel a visszaéléseket korlátozzuk, és kiszűrjük a hamis kattintásokat és plakátbeolvasásokat. Magát az IP-címedet nem tároljuk az adatbázisunkban, de az oldalt kiszolgáló cégek látják, és a szervernaplóinkba is bekerül, ha egy kérés túllépi a megengedett gyakoriságot. Plakát beolvasásakor a böngésződ és a rendszered típusát is megőrizzük, például: Chrome, iOS."

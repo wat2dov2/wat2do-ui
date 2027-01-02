@@ -216,10 +216,6 @@
               "term": "Jak korzystasz z serwisu.",
               "text": "Kliknięcia, wyświetlenia i udostępnienia wydarzeń, powiązane po zalogowaniu z Twoim kontem, a bez zalogowania z losowym identyfikatorem, który istnieje tylko w obrębie jednej karty przeglądarki. Zapisujemy też wyszukiwane przez Ciebie słowa i używane filtry, bez łączenia ich z Tobą. Jeśli nie zaakceptowano opcjonalnych plików cookie, losowy identyfikator działa tylko do odświeżenia lub opuszczenia strony."
             },
-            "reading": {
-              "term": "Jak daleko czytasz.",
-              "text": "Jeśli zaakceptujesz opcjonalne pliki cookie, liczymy, które części niektórych stron, na przykład „O nas”, były na ekranie i jak długo. Przechowujemy tylko sumy dzienne, bez niczego, co mówi, kto je czytał."
-            },
             "network": {
               "term": "Urządzenie i sieć.",
               "text": "Zamaskowana (zahashowana) postać Twojego adresu IP, której używamy, aby ograniczać nadużycia i wykrywać fałszywe kliknięcia oraz skany plakatów. Samego adresu IP nie przechowujemy w naszej bazie danych, ale widzą go firmy, które dostarczają serwis, a nasze logi serwera zapisują go, gdy żądanie przekroczy nasze limity częstotliwości zapytań. Przy skanach plakatów zapisujemy też rodzaj przeglądarki i systemu, na przykład Chrome na iOS."

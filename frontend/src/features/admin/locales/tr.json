@@ -64,20 +64,6 @@
         "error": "Etkinlik ekleme gecikmesi yüklenemedi."
       }
     },
-    "readingMap": {
-      "title": "Okuma haritası",
-      "description": "İnsanların bir sayfayı nereye kadar okuduğu ve hangi bölümlerde durduğu.",
-      "total": "Ziyaret: {{visits}}. Sayım başlangıcı: {{date}}.",
-      "scale": "Ekranda {{time}} veya daha uzun",
-      "seen": "Ekranda {{time}} veya daha uzun: {{visits}} ziyaretten {{seen}}",
-      "stayed": "Ekranda ortalama {{time}}",
-      "stopped": "Kaydırmayı burada bırakan: {{visits}}",
-      "finished": "Sona kadar kaydıran: {{visits}}",
-      "few": "Bu sayılara güvenmek için henüz çok az ziyaret var. Yaklaşık {{enough}} olmasını bekle.",
-      "empty": "Henüz hiç ziyaret sayılmadı.",
-      "error": "Okuma haritası yüklenemedi.",
-      "who": "Yalnızca isteğe bağlı çerezleri kabul eden ziyaretçiler, sayfayı her açtıklarında sayılır. Yöneticiler sayılmaz."
-    },
     "manageEvents": "Etkinlikleri yönet",
     "manageEventsDesc": "Etkinlikleri gör, düzenle ve sil",
     "manageClubs": "Kulüpleri yönet",

@@ -216,10 +216,6 @@
               "term": "Kung paano mo ginagamit ang site.",
               "text": "Mga click, view at share ng event, na naka-link sa account mo kapag naka-sign in ka, at kung hindi, sa isang random na ID na tumatagal lang sa isang browser tab. Itinatago rin namin ang mga salitang hinahanap mo at ang mga filter na ginagamit mo, nang hindi ini-link ang mga ito sa iyo. Kung hindi mo tinanggap ang mga opsyonal na cookie, tumatagal lang ang random na ID hanggang i-reload mo o iwan ang page."
             },
-            "reading": {
-              "term": "Kung hanggang saan ka nagbabasa.",
-              "text": "Kung tatanggapin mo ang mga opsyonal na cookie, binibilang namin kung aling mga bahagi ng ilang page, gaya ng About, ang lumabas sa screen at kung gaano katagal. Mga kabuuan lang bawat araw ang itinatago namin, at walang nagsasabi kung sino ang nagbasa."
-            },
             "network": {
               "term": "Device at network.",
               "text": "Isang naka-scramble (naka-hash) na anyo ng IP address mo, na ginagamit namin para limitahan ang pang-aabuso at matukoy ang mga pekeng click at scan ng poster. Hindi namin iniimbak sa aming database ang mismong IP address mo, pero nakikita ito ng mga kumpanyang naghahatid ng site, at itinatala ito ng aming mga server log kapag lumampas ang isang request sa aming mga rate limit. Para sa mga scan ng poster, itinatago rin namin ang uri ng browser at system mo, gaya ng Chrome sa iOS."

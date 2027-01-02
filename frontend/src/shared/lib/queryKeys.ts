@@ -6,7 +6,6 @@ export const queryKeys = {
     count: (resource: string) => [...queryKeys.admin.all, resource, "pending-count"] as const,
     submission: (id: string | null) => [...queryKeys.admin.all, "submission", id] as const,
     ingestionLatency: (days: number) => [...queryKeys.admin.all, "ingestion-latency", days] as const,
-    readingMap: (page: string, days: number | null) => [...queryKeys.admin.all, "reading-map", page, days] as const,
   },
   meta: {
     all: ["meta"] as const,

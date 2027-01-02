@@ -1546,27 +1546,6 @@ class DiscoveryQueriesControl(_ControlModel):
         return self
 
 
-class ReadingMapControl(_ControlModel):
-    # The sections of each measured page, top to bottom, named by what they say.
-    pages: dict[
-        Annotated[str, Field(pattern=r"^/[a-z0-9/-]*$")],
-        Annotated[tuple[Annotated[str, Field(pattern=r"^[a-z_]+$")], ...], Field(min_length=1)],
-    ]
-    # A section counts as seen once it was on screen this long.
-    seen_after_seconds: int = Field(gt=0)
-    # One visit adds at most this to a section, so a page left open does not outweigh the readers.
-    maximum_section_seconds: int = Field(gt=0, le=3600)
-    rate_limit: RateLimitControl
-
-    @model_validator(mode="after")
-    def validate_sections(self) -> "ReadingMapControl":
-        if any(len(set(sections)) != len(sections) for sections in self.pages.values()):
-            raise ValueError("a page names each section once")
-        if self.seen_after_seconds > self.maximum_section_seconds:
-            raise ValueError("seen_after_seconds cannot exceed maximum_section_seconds")
-        return self
-
-
 class PositionsControl(_ControlModel):
     undated_visibility_months: int = Field(gt=0, le=12)
 
@@ -2992,7 +2971,6 @@ class ControlBox(_ControlModel):
     discovery_cache: DiscoveryCacheControl
     discovery_queries: DiscoveryQueriesControl
     google_analytics: GoogleAnalyticsControl
-    reading_map: ReadingMapControl
     signup_prompt: SignupPromptControl
     event_discovery: EventDiscoveryControl
     client_cache: ClientCacheControl
