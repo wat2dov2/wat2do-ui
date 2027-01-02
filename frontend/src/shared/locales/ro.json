@@ -117,7 +117,6 @@
       "cta": "Vezi evenimente de relaxare"
     },
     "localUniversity": "universitatea ta",
-    "newYear": "Un an nou fericit! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, la {{venue}}. Ai {{discount}} reducere cu codul {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. Ai {{discount}} reducere cu codul {{code}}.",

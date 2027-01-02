@@ -21,8 +21,8 @@ const BANNER_ROUTES = new Set<string>([ROUTES.EVENTS, ROUTES.CLUBS, ROUTES.POSIT
 
 /**
  * What the strip says: the site-wide announcement, a partner business's next
- * event at this school, good luck to the school's students on their exams, when
- * their next term starts, or a happy new year.
+ * event at this school, good luck to the school's students on their exams, or
+ * when their next term starts.
  */
 export type SiteBannerContent =
   | {
@@ -48,13 +48,11 @@ export type SiteBannerContent =
       /** No school name: the strip says it on the school's own site (Tony, 2026-12-12). */
       kind: "examSeason";
     }
-  | ({ kind: "termStart" } & TermStart)
-  | { kind: "newYear" };
+  | ({ kind: "termStart" } & TermStart);
 
 interface SiteBannerStripProps {
   content: SiteBannerContent;
-  /** What the call to action opens; the new year's strip only wishes something and has none. */
-  ctaHref?: string;
+  ctaHref: string;
 }
 
 /**
@@ -64,7 +62,7 @@ interface SiteBannerStripProps {
 function useStripCopy(
   content: SiteBannerContent,
   nameLink: ReactElement,
-): { message: ReactNode; ctaLabel?: string } | null {
+): { message: ReactNode; ctaLabel: string } | null {
   const { t, i18n } = useTranslation();
   const pageClock = usePageClock();
   if (content.kind === "announcement") {
@@ -85,7 +83,6 @@ function useStripCopy(
       ctaLabel: t("siteBanner.examSeason.cta"),
     };
   }
-  if (content.kind === "newYear") return { message: t("siteBanner.newYear") };
   if (content.kind === "termStart") {
     return {
       message: t(`siteBanner.termStart.${content.term}`, {
@@ -164,7 +161,7 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
   const pathname = usePathname();
   const strip = useRef<HTMLDivElement>(null);
   const offSite = content.kind === "partnerEvent" && content.linksTo === "instagramPost";
-  const stripCopy = useStripCopy(content, ctaHref ? <StripLink href={ctaHref} offSite={offSite} /> : <span />);
+  const stripCopy = useStripCopy(content, <StripLink href={ctaHref} offSite={offSite} />);
   const copy = BANNER_ROUTES.has(pathname.replace(/\/$/, "") || "/") ? stripCopy : null;
   const isVisible = copy !== null;
 
@@ -193,19 +190,14 @@ export function SiteBannerStrip({ content, ctaHref }: SiteBannerStripProps) {
       className="fixed inset-x-0 top-0 z-nav border-b border-border bg-surface px-4 py-2 text-center text-xs leading-relaxed text-foreground sm:text-sm"
     >
       <p>
-        {copy.message}
-        {ctaHref ? (
-          <>
-            {" "}
-            <StripLink
-              href={ctaHref}
-              offSite={offSite}
-              onClick={content.kind === "examSeason" ? showExamDestressEvents : undefined}
-            >
-              {copy.ctaLabel}
-            </StripLink>
-          </>
-        ) : null}
+        {copy.message}{" "}
+        <StripLink
+          href={ctaHref}
+          offSite={offSite}
+          onClick={content.kind === "examSeason" ? showExamDestressEvents : undefined}
+        >
+          {copy.ctaLabel}
+        </StripLink>
       </p>
     </div>
   );

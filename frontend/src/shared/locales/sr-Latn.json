@@ -117,7 +117,6 @@
       "cta": "Pogledaj događaje za opuštanje"
     },
     "localUniversity": "na kom studiraš",
-    "newYear": "Srećna Nova godina! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}, {{venue}}. Uz kod {{code}} popust je {{discount}}.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> pop-up: {{when}}. Uz kod {{code}} popust je {{discount}}.",

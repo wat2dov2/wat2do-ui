@@ -114,7 +114,6 @@
       "cta": "Gade evènman pou detann ou"
     },
     "localUniversity": "inivèsite ou a",
-    "newYear": "Bòn ane! 🎉",
     "partnerEvent": {
       "message": "Estann <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Rabè {{discount}} ak kòd {{code}}.",
       "messageWithoutVenue": "Estann <partnerLink>{{partner}}</partnerLink>: {{when}}. Rabè {{discount}} ak kòd {{code}}.",

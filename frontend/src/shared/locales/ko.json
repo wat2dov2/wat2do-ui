@@ -111,7 +111,6 @@
       "cta": "시험 스트레스 해소 이벤트 보기"
     },
     "localUniversity": "우리 학교",
-    "newYear": "새해 복 많이 받으세요! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}, {{venue}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> 팝업: {{when}}. 할인 코드 {{code}} 사용 시 {{discount}} 할인.",

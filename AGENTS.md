@@ -163,7 +163,6 @@ While a partner's event at a school is on or starts within `banner_lead_days`, t
 Partner banners are data only: a person adds a partner to `partners.json`, and no agent ever writes code or settings for a post, since the ingestion agent reads untrusted Instagram posts (Tony, 2026-11-21).
 When no partner event shows and today on a school's own clock is inside its `finals_prep` display window (`controlbox/event_discovery.json` `campus_seasons`, set each term: the week up to its first exam day, the same as `exam_destress`, Tony 2026-12-23: "destress period is only like a week or so max"), its strip wishes its students luck on their exams in place of the global banner (without the school's name, Tony 2026-12-12), and its call to action opens the events page filtered to Exam de-stress (Tony, 2026-12-12; `frontend/src/features/events/lib/examSeasonBanner.ts`).
 A school counts as Canadian by its IANA time zone, since schools keep no country; a school with no verified finals window shows no exam banner.
-On the first `new_year_days` days of January (`controlbox/site_banner.json`, every year; Tony, 2027-01-01) the strip then only wishes a happy new year, with no link, in place of the term's first day and the global banner (`frontend/src/app/newYearBanner.ts`).
 The earlier fixed pipeline (`services/scraper/pipeline.py`, `reconciler.py`, candidate matching in `dedup.py`, and the event and position writers) is vestigial and kept on purpose; do not delete it.
 
 When Instagram collapses a notification into "account posted and N others", the

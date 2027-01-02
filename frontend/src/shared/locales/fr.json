@@ -117,7 +117,6 @@
       "cta": "Voir les activités pour décompresser"
     },
     "localUniversity": "votre université",
-    "newYear": "Bonne année ! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink> : {{when}}, {{venue}}. {{discount}} de réduction avec le code {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink> : {{when}}. {{discount}} de réduction avec le code {{code}}.",

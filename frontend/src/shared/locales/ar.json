@@ -126,7 +126,6 @@
       "cta": "عرض فعاليات تخفيف التوتر"
     },
     "localUniversity": "جامعتك",
-    "newYear": "سنة جديدة سعيدة! 🎉",
     "partnerEvent": {
       "message": "متجر <partnerLink>{{partner}}</partnerLink> المؤقت: {{when}}، في {{venue}}. خصم {{discount}} باستخدام الرمز {{code}}.",
       "messageWithoutVenue": "متجر <partnerLink>{{partner}}</partnerLink> المؤقت: {{when}}. خصم {{discount}} باستخدام الرمز {{code}}.",
