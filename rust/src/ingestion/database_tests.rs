@@ -62,7 +62,7 @@ fn instagram_item(source_url: &str, school: &str, post: Option<serde_json::Value
 }
 
 /// An Instagram post's address nobody else uses.
-fn instagram_post() -> String {
+pub(super) fn instagram_post() -> String {
     format!(
         "https://www.instagram.com/p/{}/",
         &Uuid::new_v4().simple().to_string()[..11]

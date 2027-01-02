@@ -3397,6 +3397,11 @@ export interface components {
              * @default false
              */
             verified: boolean;
+            /**
+             * @description Which of `club_page`, `ig` and `discord` no longer lead anywhere
+             *     (`ingestion::source_checks`); the site does not link to them.
+             */
+            gone_links?: string[];
         };
         /** @description A club in the admin review queue, with its owner and who submitted it. */
         ClubSubmissionResponse: components["schemas"]["AdminClubResponse"] & {
@@ -3734,6 +3739,12 @@ export interface components {
             school?: string | null;
             /** Source Url */
             source_url?: string | null;
+            /**
+             * Source Gone
+             * @description The page at `source_url` was taken down: the site says so and no longer links to it
+             * @default false
+             */
+            source_gone: boolean;
             /** Category */
             category?: string | null;
             /** Club */
@@ -3859,6 +3870,12 @@ export interface components {
             school?: string | null;
             /** Source Url */
             source_url?: string | null;
+            /**
+             * Source Gone
+             * @description The page at `source_url` was taken down: the site says so and no longer links to it
+             * @default false
+             */
+            source_gone: boolean;
             /** Category */
             category?: string | null;
             /** Club */
@@ -3984,6 +4001,12 @@ export interface components {
             title_svg: string | null;
             /** Source Url */
             source_url?: string | null;
+            /**
+             * Source Gone
+             * @description The page at `source_url` was taken down: the site says so and no longer links to it
+             * @default false
+             */
+            source_gone: boolean;
             /** Category */
             category?: string | null;
             /** Club */
@@ -5442,6 +5465,8 @@ export interface components {
             /** Format: int32 */
             club_id: number;
             source_url: string;
+            /** @description The post was taken down, so the role is closed and the site no longer links to it. */
+            source_gone: boolean;
             source_image_url?: string | null;
             is_active: boolean;
             /** Format: date-time */

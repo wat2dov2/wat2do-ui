@@ -136,6 +136,8 @@
     "aboutEvent": "Tentang acara",
     "fetchingDetails": "Memuat detail...",
     "sourceUrl": "Link sumber",
+    "postTakenDown": "Klub telah menghapus postingannya tentang acara ini.",
+    "pageTakenDown": "Halaman tempat acara ini diumumkan telah dihapus.",
     "youreIn": "Sip, kamu hadir!",
     "startingIn": "Dimulai dalam",
     "startsIn": "{{time}} lagi",

@@ -1297,6 +1297,12 @@ class MaintenanceControl(_ControlModel):
     # The clubs' Discord announcements are read every few minutes
     # (`discord_announcements.json`); not for this long turns the discord check red.
     discord_silence_minutes: int = Field(ge=10, le=1440)
+    # The source checks write their status every look_again_minutes; older than this means
+    # they stalled. Listed addresses waiting a day past their turn turn source_checks yellow and
+    # red at these counts.
+    source_checks_status_max_minutes: int = Field(ge=30, le=1440)
+    source_checks_overdue_yellow: int = Field(ge=1)
+    source_checks_overdue_red: int = Field(ge=1)
 
     @model_validator(mode="after")
     def validate_thresholds(self) -> "MaintenanceControl":
@@ -1310,6 +1316,8 @@ class MaintenanceControl(_ControlModel):
             raise ValueError("a LaunchAgent is either kept alive or scheduled")
         if self.title_svg_yellow_minutes >= self.title_svg_red_minutes:
             raise ValueError("title_svg_yellow_minutes must be below title_svg_red_minutes")
+        if self.source_checks_overdue_yellow >= self.source_checks_overdue_red:
+            raise ValueError("source_checks_overdue_yellow must be below source_checks_overdue_red")
         if self.posted_carousel_red_hours >= self.posted_carousel_days * 24:
             raise ValueError("posted_carousel_red_hours must be under posted_carousel_days")
         return self
@@ -1589,6 +1597,59 @@ class PostSweepControl(_ControlModel):
             or self.schedule[-1].read_every_hours >= self.dormant_read_every_hours
         ):
             raise ValueError("The post sweep reads older posters less often, step by step")
+        return self
+
+
+class SourceChecksControl(_ControlModel):
+    """Whether the addresses events, roles and clubs came from still answer
+    (rust/src/ingestion/source_checks.rs), which the processor reads live."""
+
+    enabled: bool
+    # Off, misses are recorded and listed in the maintenance report, and nothing is hidden.
+    hide_gone: bool
+    # What an open role, an event to come or a club names is asked again this long after it
+    # was last asked or seen; what a past event names, after the past recheck days, with
+    # what is left of the pace.
+    recheck_hours: int = Field(ge=24, le=24 * 14)
+    # A source is gone only once a second answer, at least this long after the first, says so.
+    confirm_after_hours: int = Field(ge=12, le=72)
+    past_recheck_days: int = Field(ge=14, le=365)
+    # Instagram posts are asked signed out, in the same pause as the post sweep's reads.
+    posts_per_hour: float = Field(gt=0, le=120, allow_inf_nan=False)
+    past_posts_per_hour: float = Field(gt=0, le=120, allow_inf_nan=False)
+    # With nothing due, the checks look again after this long. It is also the longest one
+    # round asks one host for, and the wait between two rounds.
+    look_again_minutes: int = Field(ge=5, le=720)
+    # Two requests to one host are at least this far apart, more where its robots.txt says so.
+    page_delay_seconds: float = Field(ge=2, le=120, allow_inf_nan=False)
+    page_timeout_seconds: float = Field(gt=0, le=60, allow_inf_nan=False)
+    page_hosts_at_once: int = Field(ge=1, le=64)
+    # A role or an event to come whose post is gone moves to another post of the same
+    # account: a later one with the same caption (this share of the words of both, and at
+    # least so many), or one the reader filed under the listing that names this share of
+    # its title's words. This many are asked.
+    reposts_asked: int = Field(ge=1, le=10)
+    repost_same_caption: float = Field(gt=0.5, le=1, allow_inf_nan=False)
+    repost_min_shared_words: int = Field(ge=3, le=50)
+    repost_names_title: float = Field(gt=0, le=1, allow_inf_nan=False)
+    # Nothing is confirmed gone while fewer than the minimum answers came in the guard's
+    # hours, or more than the share of them were new misses: then the check is wrong, not
+    # the posts. On 2027-01-01, 3 of 90 listed posts were gone (at most 9 % with 95 %
+    # confidence) and 8 of 363 pages. A host with this many misses waiting and more than
+    # the share of its pages missing has moved or broken, and waits until it is named in
+    # hosts_confirmed_gone.
+    guard_hours: int = Field(ge=12, le=168)
+    guard_min_answers: int = Field(ge=20, le=1000)
+    guard_max_missing_share: float = Field(gt=0, le=0.25, allow_inf_nan=False)
+    guard_host_missing: int = Field(ge=2, le=100)
+    hosts_confirmed_gone: list[str]
+
+    @model_validator(mode="after")
+    def validate_order(self) -> "SourceChecksControl":
+        if self.confirm_after_hours >= self.recheck_hours:
+            raise ValueError("A missing source is asked again before its next turn")
+        if self.past_posts_per_hour > self.posts_per_hour:
+            raise ValueError("Past events' posts are asked no faster than listed ones")
         return self
 
 
@@ -2760,6 +2821,7 @@ class ControlBox(_ControlModel):
     ingestion: IngestionControl
     discord_announcements: DiscordAnnouncementsControl
     post_sweep: PostSweepControl
+    source_checks: SourceChecksControl
     reel_transcription: ReelTranscriptionControl
     email_delivery: EmailDeliveryControl
     contact: ContactControl

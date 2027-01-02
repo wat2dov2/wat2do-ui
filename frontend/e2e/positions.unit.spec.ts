@@ -78,13 +78,15 @@ test("past positions are exactly the ones the open list leaves out, under the sa
     // No deadline, and older than an open one may be.
     { ...position("2026-05-01T00:00:00Z"), id: 4 },
     { ...position("2026-09-01T00:00:00Z", "2026-09-10"), id: 5, title: "Treasurer", position_type: "executive" as const },
+    // The club took down the post it came from.
+    { ...position("2026-09-01T00:00:00Z", "2026-10-05"), id: 6, source_gone: true },
   ];
   const ids = (extra: Partial<typeof filters> & { positionType?: Position["position_type"] }) =>
     filterPositions(directory, { ...filters, ...extra }, TORONTO, now).map((item) => item.id);
   expect(ids({})).toEqual([1]);
-  expect(ids({ past: true })).toEqual([2, 3, 4, 5]);
+  expect(ids({ past: true })).toEqual([2, 3, 4, 5, 6]);
   expect(ids({ past: true, search: "treasurer" })).toEqual([5]);
-  expect(ids({ past: true, positionType: "committee" })).toEqual([2, 3, 4]);
+  expect(ids({ past: true, positionType: "committee" })).toEqual([2, 3, 4, 6]);
 });
 
 test("one read of the past positions answers every role type and search", () => {

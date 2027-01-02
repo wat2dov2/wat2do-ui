@@ -16,7 +16,7 @@ use utoipa::ToSchema;
 use crate::api::AppState;
 use crate::api::cache_control;
 use crate::api::errors::{ApiError, get_or_404};
-use crate::api::events::store::announced_at;
+use crate::api::events::store::{announced_at, source_gone};
 use crate::api::json;
 use crate::api::messages::POSITION_NOT_FOUND;
 use crate::api::pagination::{DEFAULT_MAX_ROWS, Pagination};
@@ -39,7 +39,8 @@ const SORT_ORDERS: &[&str] = &["asc", "desc"];
 
 /// When a position counts as open: active, and either its deadline is still ahead
 /// (the exact time when it states one, else the end of its day at its own school)
-/// or, undated, it was added within `undated_visibility_months`.
+/// or, undated, it was added within `undated_visibility_months`, and the post it came
+/// from is not gone.
 #[derive(Debug, Clone, Copy)]
 pub struct OpenWindow {
     pub now: DateTime<Utc>,
@@ -64,6 +65,16 @@ impl OpenWindow {
     /// Whether position `alias` is open, with the window's `now` and `cutoff`
     /// bound to the given placeholders.
     pub fn sql(alias: &str, now: &str, cutoff: &str) -> String {
+        format!(
+            concat!("{} AND NOT ", source_gone!("{alias}")),
+            Self::accepting_sql(alias, now, cutoff),
+            alias = alias,
+        )
+    }
+
+    /// [`Self::sql`] whatever became of the post: the source checks go on asking for the
+    /// post of a role it closed.
+    pub fn accepting_sql(alias: &str, now: &str, cutoff: &str) -> String {
         format!(
             "{alias}.is_active \
              AND ({alias}.deadline_at IS NULL OR {alias}.deadline_at > {now}::timestamptz) \
@@ -112,6 +123,8 @@ pub struct PositionResponse {
     pub id: i64,
     pub club_id: i32,
     pub source_url: String,
+    /// The post was taken down, so the role is closed and the site no longer links to it.
+    pub source_gone: bool,
     pub source_image_url: Option<String>,
     pub is_active: bool,
     #[schema(value_type = String, format = DateTime)]
@@ -185,6 +198,8 @@ pub(crate) const POSITION_COLUMNS: &str = concat!(
      p.commitment, p.compensation, p.is_paid, p.location, p.contact_email, p.deadline_date, \
      p.deadline_at, p.source_video_url, p.id, p.club_id, p.source_url, p.source_image_url, \
      p.is_active, p.added_at, ",
+    source_gone!("p"),
+    " AS source_gone, ",
     announced_at!("p", "post.posted_at"),
     " AS announced_at, p.updated_at, \
      c.club_name, c.logo_url AS club_logo_url, c.club_page, c.ig AS club_ig, \
@@ -227,6 +242,7 @@ impl PositionResponse {
             id,
             club_id: row.try_get("club_id")?,
             source_url: row.try_get("source_url")?,
+            source_gone: row.try_get("source_gone")?,
             source_image_url: row.try_get("source_image_url")?,
             is_active: row.try_get("is_active")?,
             added_at: row.try_get("added_at")?,
@@ -537,15 +553,27 @@ mod tests {
         assert_eq!(at("2027-06-30T12:00:00Z"), "2027-02-28T12:00:00+00:00");
     }
 
+    #[test]
+    fn school_filters_take_a_slug_or_a_name() {
+        assert_eq!(
+            school_lookup(" UWaterloo "),
+            (Some("uwaterloo".into()), Some("UWaterloo".into()))
+        );
+    }
+}
+
+#[cfg(test)]
+mod database_tests {
+    use super::*;
+    use crate::api::test_database::database;
+
     #[tokio::test]
     async fn a_position_closes_at_its_own_schools_midnight() {
-        let Some(db) = crate::api::test_database::database() else {
-            return;
-        };
+        let Some(db) = database() else { return };
         // Due January 15 at a school on Eastern time and at one on Pacific time.
         let mut due = Vec::new();
-        for school in ["uwaterloo", "ubc"] {
-            let id: i32 = sqlx::query_scalar(
+        for school in ["uwaterloo", "berkeley"] {
+            let id: i64 = sqlx::query_scalar(
                 "WITH host AS ( \
                      INSERT INTO public.clubs (club_name, school_id, status) \
                      SELECT $1, id, 'approved' FROM public.schools WHERE slug = $2 \
@@ -566,18 +594,18 @@ mod tests {
             .unwrap();
             due.push((id, school));
         }
-        let ids: Vec<i32> = due.iter().map(|(id, _)| *id).collect();
+        let ids: Vec<i64> = due.iter().map(|(id, _)| *id).collect();
         for (instant, open) in [
             // 7:30 PM in Waterloo, when UTC is already on the 16th.
-            ("2027-01-16T00:30:00Z", &["uwaterloo", "ubc"][..]),
-            // 11:30 PM and 12:30 AM in Waterloo, then the same in Vancouver.
-            ("2027-01-16T04:30:00Z", &["uwaterloo", "ubc"][..]),
-            ("2027-01-16T05:30:00Z", &["ubc"][..]),
-            ("2027-01-16T07:30:00Z", &["ubc"][..]),
+            ("2027-01-16T00:30:00Z", &["uwaterloo", "berkeley"][..]),
+            // 11:30 PM and 12:30 AM in Waterloo, then the same in Berkeley.
+            ("2027-01-16T04:30:00Z", &["uwaterloo", "berkeley"][..]),
+            ("2027-01-16T05:30:00Z", &["berkeley"][..]),
+            ("2027-01-16T07:30:00Z", &["berkeley"][..]),
             ("2027-01-16T08:30:00Z", &[][..]),
         ] {
             let window = OpenWindow::at(instant.parse().unwrap());
-            let listed: Vec<i32> = sqlx::query_scalar(&format!(
+            let listed: Vec<i64> = sqlx::query_scalar(&format!(
                 "SELECT p.id FROM public.positions p WHERE p.id = ANY($1) AND {} ORDER BY p.id",
                 OpenWindow::sql("p", "$2", "$3")
             ))
@@ -598,11 +626,9 @@ mod tests {
 
     #[tokio::test]
     async fn an_exact_deadline_closes_at_its_time_and_never_outlives_its_day() {
-        let Some(db) = crate::api::test_database::database() else {
-            return;
-        };
+        let Some(db) = database() else { return };
         // Due January 15 at 5 PM in Waterloo.
-        let id: i32 = sqlx::query_scalar(
+        let id: i64 = sqlx::query_scalar(
             "WITH host AS ( \
                  INSERT INTO public.clubs (club_name, school_id, status) \
                  SELECT $1, id, 'approved' FROM public.schools WHERE slug = 'uwaterloo' \
@@ -652,13 +678,5 @@ mod tests {
         assert!(kept_time("2027-01-15").await);
         assert!(!kept_time("2027-02-20").await);
         assert!(listed("2027-01-15T22:00:00Z").await);
-    }
-
-    #[test]
-    fn school_filters_take_a_slug_or_a_name() {
-        assert_eq!(
-            school_lookup(" UWaterloo "),
-            (Some("uwaterloo".into()), Some("UWaterloo".into()))
-        );
     }
 }

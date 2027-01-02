@@ -65,6 +65,7 @@ def _readers(context: readings.Context) -> dict[str, Callable[[], Any]]:
         "account_status": database(readings.account_status),
         "claude_logins": lambda: readings.claude_logins(context),
         "title_svgs": lambda: readings.title_svgs(context),
+        "source_checks": lambda: readings.source_checks(context),
     }
 
 

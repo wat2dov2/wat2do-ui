@@ -85,14 +85,26 @@ async fn get(url: &str, iframe: bool) -> Result<Page, FetchBlocked> {
     Ok(Page { status, url, body })
 }
 
-/// The post, or None when its page has no post (usually deleted or private).
-pub async fn fetch_post(shortcode: &str) -> Result<Option<Value>, FetchBlocked> {
+/// What a post's public page shows a visitor who is not signed in.
+#[derive(Debug, PartialEq)]
+pub enum PostPage {
+    Post(Value),
+    /// Its account is private, which says nothing about the post.
+    Private,
+    /// Instagram says there is no such post.
+    Deleted,
+    /// A page that is none of these.
+    Unread,
+}
+
+/// The post as its public page shows it.
+pub async fn fetch_post(shortcode: &str) -> Result<PostPage, FetchBlocked> {
     let page = get(&format!("https://www.instagram.com/p/{shortcode}/"), false).await?;
     if page.url.contains("/accounts/login") || page.status == 429 {
         return Err(FetchBlocked("Instagram asked for a login".into()));
     }
     if page.status == 404 {
-        return Ok(None);
+        return Ok(PostPage::Deleted);
     }
     if page.status != 200 {
         return Err(FetchBlocked(format!(
@@ -100,7 +112,29 @@ pub async fn fetch_post(shortcode: &str) -> Result<Option<Value>, FetchBlocked> 
             page.status
         )));
     }
-    Ok(post_media(&page.body, shortcode).and_then(|media| project(&media, shortcode)))
+    Ok(post_page(&page.body, shortcode))
+}
+
+fn post_page(html: &str, shortcode: &str) -> PostPage {
+    if let Some(post) = post_media(html, shortcode).and_then(|media| project(&media, shortcode)) {
+        PostPage::Post(post)
+    } else if nothing_there(html, "MEDIA") {
+        PostPage::Deleted
+    } else if html.contains(r#""pageID":"privatePostPage""#) {
+        PostPage::Private
+    } else {
+        PostPage::Unread
+    }
+}
+
+/// Whether the page is Instagram's error page for an address with nothing at it: a
+/// deleted post or a made-up code (`MEDIA`), a deleted or renamed account (`PROFILE`).
+/// It answers HTTP 200 and names a reason when there is one, so a page closed to some
+/// readers (by age, say) is not one of these (2027-01-01, five posts and one account).
+fn nothing_there(html: &str, kind: &str) -> bool {
+    html.contains(&format!(
+        r#""failure_reason":null,"restricted_age":null,"page_type":"{kind}""#
+    ))
 }
 
 /// A profile's display name and picture, read from its rendered public page.
@@ -169,15 +203,31 @@ pub async fn serves_profiles() -> bool {
     matches!(fetch_profile(CONTROL_HANDLE).await, Ok(Some(_)))
 }
 
-/// `fetch_profile_posts`: the newest posts in a profile's grid, read logged out (none when
-/// the handle is gone or private), or None when Lightpanda did not render the page;
-/// blocked when the page shows no profile (see [`serves_profiles`]).
-pub async fn fetch_profile_posts(handle: &str) -> Result<Option<Vec<GridPost>>, FetchBlocked> {
+/// What a handle's profile page shows logged out.
+#[derive(Debug, PartialEq)]
+pub enum Grid {
+    /// The newest posts in its grid; none when the account is private.
+    Posts(Vec<GridPost>),
+    /// No account has this handle any more: it was deleted or renamed.
+    Gone,
+}
+
+/// `fetch_profile_posts`: a profile's grid, or None when Lightpanda did not render the
+/// page; blocked when the page shows no profile (see [`serves_profiles`]).
+pub async fn fetch_profile_posts(handle: &str) -> Result<Option<Grid>, FetchBlocked> {
     let Some(html) = render_profile(handle).await else {
         return Ok(None);
     };
     // The same check fetch_profile makes: a page without profile tags is a wall.
-    Ok(rendered_profile(&html, handle)?.map(|_| grid_posts(&html)))
+    Ok(rendered_profile(&html, handle)?.map(|_| grid(&html)))
+}
+
+fn grid(html: &str) -> Grid {
+    if nothing_there(html, "PROFILE") {
+        Grid::Gone
+    } else {
+        Grid::Posts(grid_posts(html))
+    }
 }
 
 static GRID_POST: LazyLock<Regex> = LazyLock::new(|| {
@@ -581,6 +631,44 @@ mod tests {
         assert_eq!(post["childPosts"][1]["videoUrl"], "https://a/2.mp4");
         assert_eq!(post["coauthors"], json!([{"username": "friend"}]));
         assert_eq!(post["taggedUsers"], json!([{"username": "tagged"}]));
+    }
+
+    /// The one line of Instagram's error page that tells it from every other page.
+    fn error_page(reason: &str, kind: &str) -> String {
+        format!(
+            r#"<title>Instagram</title><script type="application/json">{{"props":{{"page_logging":{{"name":"httpErrorPage","params":{{}}}},"failure_reason":{reason},"restricted_age":null,"page_type":"{kind}"}},"polarisRouteConfig":{{"pageID":"httpErrorPage"}}}}</script>"#
+        )
+    }
+
+    #[test]
+    fn only_instagrams_own_error_page_says_a_post_is_deleted() {
+        assert_eq!(
+            post_page(&error_page("null", "MEDIA"), "ABC"),
+            PostPage::Deleted
+        );
+        let private = r#"<script type="application/json">{"polarisRouteConfig":{"pageID":"privatePostPage"}}</script>"#;
+        assert_eq!(post_page(private, "ABC"), PostPage::Private);
+        for tells_nothing in [
+            error_page(r#""AGE_RESTRICTED""#, "MEDIA"),
+            error_page("null", "PROFILE"),
+            "<title>Login • Instagram</title>".to_owned(),
+            r#"{"pageID":"postPage"}"#.to_owned(),
+            String::new(),
+        ] {
+            assert_eq!(
+                post_page(&tells_nothing, "ABC"),
+                PostPage::Unread,
+                "{tells_nothing}"
+            );
+        }
+        let live = r#"<script type="application/json">{"pageID":"postPage","media":{"code":"ABC","taken_at":1761955200,"user":{"username":"club"},"image_versions2":{"candidates":[{"url":"https://a/1.jpg","width":1,"height":1}]}}}</script>"#;
+        assert!(matches!(post_page(live, "ABC"), PostPage::Post(_)));
+    }
+
+    #[test]
+    fn a_handle_without_an_account_is_not_an_empty_grid() {
+        assert_eq!(grid(&error_page("null", "PROFILE")), Grid::Gone);
+        assert_eq!(grid(r#"{"is_private":true}"#), Grid::Posts(Vec::new()));
     }
 
     #[test]

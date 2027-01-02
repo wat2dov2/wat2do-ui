@@ -18,6 +18,7 @@ use utoipa::ToSchema;
 
 use super::answer::in_any_case;
 use super::{address, matching};
+use crate::api::events::store::listed_sql;
 use crate::api::routes::positions::OpenWindow;
 use crate::pyjson;
 use crate::schools::School;
@@ -258,7 +259,7 @@ async fn listed_events(
     school: &School,
     hosts: Option<&[i32]>,
 ) -> sqlx::Result<Vec<ListedEvent>> {
-    sqlx::query_as(
+    sqlx::query_as(&format!(
         "SELECT e.id::int8 AS id, e.title, e.club, \
              array_remove(e.club_id || e.cohost_club_ids, NULL) AS host_ids, e.cancelled, \
              e.location, e.price, e.food, e.registration, \
@@ -272,8 +273,10 @@ async fn listed_events(
          FROM public.events e \
          WHERE e.school_id = $1 \
              AND ($2::int4[] IS NULL OR e.club_id = ANY($2) OR e.cohost_club_ids && $2) \
+             AND {} \
          ORDER BY e.id",
-    )
+        listed_sql()
+    ))
     .bind(school.id)
     .bind(hosts)
     .fetch_all(db)

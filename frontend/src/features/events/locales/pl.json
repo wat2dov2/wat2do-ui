@@ -138,6 +138,8 @@
     "aboutEvent": "Informacje o wydarzeniu",
     "fetchingDetails": "Pobieranie szczegółów...",
     "sourceUrl": "Źródło",
+    "postTakenDown": "Klub usunął swój post o tym wydarzeniu.",
+    "pageTakenDown": "Strona, na której ogłoszono to wydarzenie, została usunięta.",
     "youreIn": "Gotowe!",
     "startingIn": "Rozpoczyna się za",
     "startsIn": "Za {{time}}",

@@ -19,4 +19,6 @@ export interface Club {
   position_count?: number;
   /** Someone runs the club on Wat2Do (it has an owner or a team), so it shows the verified check. */
   verified?: boolean;
+  /** Which of `club_page`, `ig` and `discord` no longer lead anywhere. */
+  gone_links?: string[];
 }

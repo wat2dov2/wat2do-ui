@@ -136,6 +136,8 @@
     "aboutEvent": "イベントについて",
     "fetchingDetails": "詳細を読み込み中...",
     "sourceUrl": "情報元のリンク",
+    "postTakenDown": "サークルはこのイベントの投稿を削除しました。",
+    "pageTakenDown": "このイベントが掲載されていたページは削除されました。",
     "youreIn": "参加決定！",
     "startingIn": "開始まで",
     "startsIn": "開始まで{{time}}",

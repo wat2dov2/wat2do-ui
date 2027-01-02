@@ -537,7 +537,6 @@ mod database_tests {
     use axum::body::Body as HttpBody;
     use axum::http::{Request, header};
     use chrono::{DateTime, Duration};
-    use http_body_util::BodyExt;
     use serde_json::Value;
     use tower::ServiceExt;
     use uuid::Uuid;
@@ -546,7 +545,7 @@ mod database_tests {
     use crate::api::auth::test_tokens::access_token;
     use crate::api::client_ip::Peer;
     use crate::api::router;
-    use crate::api::test_database::{database, peer};
+    use crate::api::test_database::{database, get, peer};
     use crate::settings::{Settings, test_settings};
 
     #[tokio::test]
@@ -583,23 +582,6 @@ mod database_tests {
                 );
             }
         }
-    }
-
-    /// An unsigned GET through the whole app: its JSON body.
-    async fn get(state: &AppState, uri: &str) -> Value {
-        let mut request = Request::builder()
-            .uri(uri)
-            .header(header::HOST, "testserver")
-            .body(HttpBody::empty())
-            .unwrap();
-        request.extensions_mut().insert(Peer(peer()));
-        let response = crate::api::app(router(state.clone()))
-            .oneshot(request)
-            .await
-            .unwrap();
-        assert_eq!(response.status(), StatusCode::OK, "{uri}");
-        let body = response.into_body().collect().await.unwrap().to_bytes();
-        serde_json::from_slice(&body).unwrap()
     }
 
     #[tokio::test]

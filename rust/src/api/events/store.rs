@@ -223,9 +223,10 @@ pub(crate) use campus_event_kept_out;
 
 /// Whether Wat2Do may promote the event `$event` (an alias of `public.events`):
 /// its club has not asked to stay out of carousels, it is not the campus's own
-/// ([`campus_event_kept_out`]), and the ingestion agent did not judge it
-/// unpromotable by `instagram_publishing/promotion_rules.md` (null, never judged,
-/// counts as promotable). Carousel candidates and featured events both use it.
+/// ([`campus_event_kept_out`]), its source is not gone ([`unlisted_event`]), and the
+/// ingestion agent did not judge it unpromotable by
+/// `instagram_publishing/promotion_rules.md` (null, never judged, counts as
+/// promotable). Carousel candidates and featured events both use it.
 macro_rules! promotable_event {
     ($event:literal) => {
         concat!(
@@ -233,6 +234,8 @@ macro_rules! promotable_event {
             $crate::api::events::store::excluded_club!($event),
             " AND NOT ",
             $crate::api::events::store::campus_event_kept_out!($event),
+            " AND NOT ",
+            $crate::api::events::store::unlisted_event!($event),
             " AND ",
             $event,
             ".promotable IS NOT FALSE)"
@@ -240,6 +243,35 @@ macro_rules! promotable_event {
     };
 }
 pub(crate) use promotable_event;
+
+/// Whether the page the event or role `$listing` came from is gone: twice in a row, hours
+/// apart, it was not there (`ingestion::source_checks`).
+macro_rules! source_gone {
+    ($listing:literal) => {
+        concat!(
+            "EXISTS (SELECT 1 FROM public.source_checks sc WHERE sc.url = ",
+            $listing,
+            ".source_url AND sc.gone_at IS NOT NULL)"
+        )
+    };
+}
+pub(crate) use source_gone;
+
+/// Whether the event `$event`, still to come, is off every list, email and carousel because
+/// its source is gone ([`source_gone`]). Its own page stays. One a person put up stands on
+/// that person's word and only loses the link.
+macro_rules! unlisted_event {
+    ($event:literal) => {
+        concat!(
+            "(",
+            $crate::api::events::store::source_gone!($event),
+            " AND ",
+            $event,
+            ".ingestion_source NOT IN ('manual', 'submission'))"
+        )
+    };
+}
+pub(crate) use unlisted_event;
 
 /// Whether the event `$event` was read from a video: an Instagram post
 /// (`ingestion_items.post`, matched by `source_url`) of type `Video`, or a
@@ -438,7 +470,9 @@ const EVENT_OBJECT: &str = concat!(
     "'title_svg', CASE WHEN e.title_svg IS NOT NULL AND ",
     featurable_event!("e"),
     " THEN e.title_svg END, ",
-    "'source_url', e.source_url, 'category', e.category, 'club', e.club, 'ig_handle', e.ig_handle, ",
+    "'source_url', e.source_url, 'source_gone', ",
+    source_gone!("e"),
+    ", 'category', e.category, 'club', e.club, 'ig_handle', e.ig_handle, ",
     "'cancelled', e.cancelled, 'added_at', ",
     micros!("e.added_at"),
     ", 'announced_at', ",
@@ -543,6 +577,7 @@ struct EventJson {
     source_video_url: Option<String>,
     title_svg: Option<String>,
     source_url: Option<String>,
+    source_gone: bool,
     category: Option<String>,
     club: Option<String>,
     ig_handle: Option<String>,
@@ -592,6 +627,7 @@ impl EventJson {
             source_video_url: self.source_video_url,
             title_svg: self.title_svg,
             source_url: self.source_url,
+            source_gone: self.source_gone,
             category: self.category,
             club: self.club,
             ig_handle: self.ig_handle,
@@ -920,9 +956,7 @@ struct LatestJson {
     club_logo_url: Option<String>,
 }
 
-/// Whether event `e` still has an occurrence on now or ahead: the condition of
-/// `get_latest_added_event` (selecting it searches the feed, which hides ended
-/// events) and of a club's upcoming events in its club panel.
+/// Whether event `e` still has an occurrence on now or ahead.
 pub fn not_ended_sql() -> String {
     format!(
         "EXISTS (SELECT 1 FROM public.event_dates d WHERE d.event_id = e.id AND {})",
@@ -930,22 +964,35 @@ pub fn not_ended_sql() -> String {
     )
 }
 
+/// Whether event `e` is listed as still to come: the condition of
+/// `get_latest_added_event` (selecting it searches the feed, which hides ended
+/// events) and of a club's upcoming events in its club panel.
+pub fn upcoming_sql() -> String {
+    format!("{} AND NOT {}", not_ended_sql(), unlisted_event!("e"))
+}
+
+/// Whether event `e` belongs on a list that holds events over as well: one whose source is
+/// gone does once it is over.
+pub fn listed_sql() -> String {
+    format!("NOT ({} AND {})", unlisted_event!("e"), not_ended_sql())
+}
+
 /// `get_latest_added_event`'s scalar subquery; `$school` is its school id parameter.
 fn latest_sql(school_parameter: Option<&str>) -> String {
     // The newest event first, then its club (PostgREST's embed), so the club
     // join never runs over every event.
-    let not_ended = not_ended_sql();
+    let upcoming = upcoming_sql();
     let newest = match school_parameter {
         Some(parameter) => format!(
             "SELECT e.title, e.added_at, e.club_id FROM public.events e \
-             WHERE e.school_id = {parameter} AND {not_ended} ORDER BY e.added_at DESC LIMIT 1"
+             WHERE e.school_id = {parameter} AND {upcoming} ORDER BY e.added_at DESC LIMIT 1"
         ),
         // Across schools, each school's newest through its (school_id, added_at)
         // index instead of reading every event; ties go to the lowest id.
         None => format!(
             "SELECT newest_of_school.title, newest_of_school.added_at, newest_of_school.club_id \
              FROM public.schools s CROSS JOIN LATERAL (SELECT e.title, e.added_at, e.club_id, e.id \
-             FROM public.events e WHERE e.school_id = s.id AND {not_ended} \
+             FROM public.events e WHERE e.school_id = s.id AND {upcoming} \
              ORDER BY e.added_at DESC, e.id LIMIT 1) \
              newest_of_school ORDER BY newest_of_school.added_at DESC, newest_of_school.id LIMIT 1"
         ),
@@ -1067,7 +1114,9 @@ pub async fn date_page(
     with_latest: bool,
 ) -> Result<FeedPage, ApiError> {
     let mut binds = Binds::default();
-    let conditions = window_conditions(window, &mut binds).join(" AND ");
+    let mut conditions = window_conditions(window, &mut binds);
+    conditions.push(listed_sql());
+    let conditions = conditions.join(" AND ");
     // `_load_lightweight_date_page_ids`: the first `cap * 5` rows in feed
     // order, deduped to `cap` events, sliced to the page.
     let required = cap.min(offset + limit);
@@ -1112,7 +1161,8 @@ pub async fn date_page(
 #[derive(Debug, Clone, Default)]
 pub struct ScanFilters {
     pub window: DateWindow,
-    /// `ids` (and `club_ids`) narrow the scan to these events.
+    /// `ids` (and `club_ids`) narrow the scan to these events. Whoever asks for an event by
+    /// its id (someone who saved it) gets it though its source is gone.
     pub event_ids: Option<Vec<i64>>,
     /// Each club must host or cohost the event (`_load_club_event_ids`).
     pub club_ids: Vec<i64>,
@@ -1189,11 +1239,12 @@ pub fn hosted_by(club: &str) -> String {
 
 fn scan_sql(filters: &ScanFilters, binds: &mut Binds) -> String {
     let mut conditions = window_conditions(&filters.window, binds);
-    if let Some(ids) = &filters.event_ids {
-        conditions.push(format!(
+    match &filters.event_ids {
+        Some(ids) => conditions.push(format!(
             "d.event_id = ANY({}::int8[])",
             binds.push(Bind::Ints(ids.clone()))
-        ));
+        )),
+        None => conditions.push(listed_sql()),
     }
     for club_id in &filters.club_ids {
         conditions.push(hosted_by(&binds.push(Bind::Int(*club_id))));
@@ -1297,9 +1348,11 @@ pub async fn upcoming_ids(
     let sql = format!(
         "SELECT firsts.event_id::int8 FROM (SELECT scanned.event_id, min(scanned.dtstart_utc) AS first_start \
          FROM (SELECT d.event_id, d.dtstart_utc FROM public.event_dates d JOIN public.events e ON e.id = d.event_id \
-         WHERE {} AND e.school_id = $2 ORDER BY d.dtstart_utc, d.event_id, d.id LIMIT $3) scanned \
+         WHERE {} AND e.school_id = $2 AND NOT {} \
+         ORDER BY d.dtstart_utc, d.event_id, d.id LIMIT $3) scanned \
          GROUP BY scanned.event_id) firsts ORDER BY firsts.first_start, firsts.event_id LIMIT $4",
-        still_on_at("$1")
+        still_on_at("$1"),
+        unlisted_event!("e")
     );
     Ok(read_with_retry(|| {
         sqlx::query_scalar::<_, i64>(&sql)

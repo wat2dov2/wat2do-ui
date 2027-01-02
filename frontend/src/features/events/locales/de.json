@@ -139,6 +139,8 @@
     "aboutEvent": "Über die Veranstaltung",
     "fetchingDetails": "Details werden abgerufen...",
     "sourceUrl": "Quelle",
+    "postTakenDown": "Der Club hat seinen Beitrag zu dieser Veranstaltung gelöscht.",
+    "pageTakenDown": "Die Seite, auf der diese Veranstaltung stand, wurde entfernt.",
     "youreIn": "Du bist dabei!",
     "startingIn": "Beginnt in",
     "startsIn": "In {{time}}",

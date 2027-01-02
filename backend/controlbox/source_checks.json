@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "hide_gone": false,
+  "recheck_hours": 84,
+  "confirm_after_hours": 12,
+  "past_recheck_days": 90,
+  "posts_per_hour": 40,
+  "past_posts_per_hour": 20,
+  "look_again_minutes": 30,
+  "page_delay_seconds": 10,
+  "page_timeout_seconds": 20,
+  "page_hosts_at_once": 16,
+  "reposts_asked": 3,
+  "repost_same_caption": 0.8,
+  "repost_min_shared_words": 8,
+  "repost_names_title": 0.6,
+  "guard_hours": 24,
+  "guard_min_answers": 50,
+  "guard_max_missing_share": 0.1,
+  "guard_host_missing": 5,
+  "hosts_confirmed_gone": []
+}

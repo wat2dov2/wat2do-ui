@@ -146,6 +146,8 @@
     "aboutEvent": "O događaju",
     "fetchingDetails": "Učitavamo detalje…",
     "sourceUrl": "Link izvora",
+    "postTakenDown": "Klub je uklonio svoju objavu o ovom događaju.",
+    "pageTakenDown": "Stranica na kojoj je ovaj događaj bio objavljen je uklonjena.",
     "youreIn": "Vidimo se!",
     "startingIn": "Počinje za",
     "startsIn": "Za {{time}}",

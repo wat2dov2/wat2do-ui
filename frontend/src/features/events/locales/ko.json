@@ -136,6 +136,8 @@
     "aboutEvent": "이벤트 정보",
     "fetchingDetails": "세부 정보 가져오는 중...",
     "sourceUrl": "출처 URL",
+    "postTakenDown": "동아리가 이 이벤트에 관한 게시물을 내렸습니다.",
+    "pageTakenDown": "이 이벤트가 올라와 있던 페이지가 삭제되었습니다.",
     "youreIn": "참석 확정!",
     "startingIn": "시작까지",
     "startsIn": "{{time}} 후 시작",

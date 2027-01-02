@@ -146,6 +146,8 @@
     "aboutEvent": "על האירוע",
     "fetchingDetails": "טוענים פרטים...",
     "sourceUrl": "קישור למקור",
+    "postTakenDown": "המועדון הסיר את הפוסט שלו על האירוע הזה.",
+    "pageTakenDown": "העמוד שבו פורסם האירוע הזה הוסר.",
     "youreIn": "אתם בפנים!",
     "startingIn": "מתחיל בעוד",
     "startsIn": "מתחיל בעוד {{time}}",

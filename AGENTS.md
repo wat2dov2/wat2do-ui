@@ -483,6 +483,26 @@ The maintenance agent (`maintain_wat2do.py agent`, LaunchAgent `io.wat2do.mainte
 Every headless Claude Code run (Rust's `rust/src/claude.rs`, Python's `services/claude_code.py`, each naming its `job`, and the watchdog's login probe) appends one line of numbers to `~/.local/state/wat2do/claude-runs/<local date>.jsonl`: job, model, login, cost, tokens, turns, duration and outcome, never the prompt or the answer; files older than 30 days are deleted.
 `maintain_wat2do.py claude-usage [--days N] [--json]` adds them up by day and job, to see which job spends the Claude quota.
 
+### Source checks
+
+Every address an open role, an event to come or a club names is asked about twice a week whether it is still there, and past events' slowly after them (Tony, 2027-01-01, after a role whose post had been deleted: "every like twice per week we should be going over all the urls"), by the same processor (`rust/src/ingestion/source_checks.rs`, `controlbox/source_checks.json`, read live).
+`public.source_checks` holds one row per address, and nothing is ever written on a listing: the lists leave out what has a gone source when they are read, so one that answers again brings its listings back by itself.
+Gone takes two misses in a row at least `confirm_after_hours` apart; only Instagram's own error page for a post or an account that is not there (`fetch.rs` `nothing_there`) and HTTP 404 and 410 are misses, and a refusal, a timeout, a sign-in page, a site's front page or a private account never is.
+Instagram's post embed never tells: a club can turn embedding off on a post that is there, so the post's own page is read (`fetch.rs` `post_page`).
+The post sweep says most of it for free: a post in a profile's grid is there, and a listed one missing from the time the grid covers is asked next (`read_by_sweep`), so about a third of the posts need a request of their own.
+Those go out signed out, one at a time, `posts_per_hour` (past events' `past_posts_per_hour`), and stop with the sweep whenever Instagram refuses.
+Pages elsewhere are asked under our own name, each host `page_delay_seconds` apart or its robots.txt's `Crawl-delay`, never one it leaves out; a Discord invite is asked about at Discord's public API, since its page looks the same for a dead one.
+A Discord message is never asked about: signed out its page is the same for every message, and a deleted one says nothing of what it announced.
+An open role or an event to come whose post is gone moves to another live post of the same account about it, at once (`follow_repost`) or when the club posts it again (`post_read`); only its link changes.
+Without one the role is closed (`OpenWindow`) and the event leaves every list, email and carousel (`unlisted_event!`).
+The event's own page stays and says that the club took its post down; it is never marked cancelled and nobody is alerted.
+An event a person put up stays listed, and it, a past event and a club only lose the dead link (`source_gone`, `gone_links`).
+Use `source_gone!`, `unlisted_event!`, `upcoming_sql` and `listed_sql` (`rust/src/api/events/store.rs`) in every new list of events or roles.
+While more than `guard_max_missing_share` of a day's answers are new misses, or `guard_host_missing` pages and that share of one host, nothing more is confirmed, since then the check is wrong and not the sources; a site that really moved is let through by naming its host in `hosts_confirmed_gone`.
+With `hide_gone` off misses are counted and nothing is hidden.
+`wat2do-ingest source-checks` prints where the checks stand and what every missing source hides or would hide, and with `--ask N` what the next N posts and pages answer, and changes nothing.
+The watchdog's `source_checks` check reads `source_checks.json` in the ingestion state directory and names the clubs whose Instagram account is gone, with the new handle when one of their posts told it.
+
 ### Rust services
 
 The backend is being ported to Rust one component at a time, in the single crate under `rust/`.

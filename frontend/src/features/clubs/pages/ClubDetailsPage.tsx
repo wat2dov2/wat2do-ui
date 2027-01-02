@@ -84,8 +84,10 @@ function ClubDetailsContent({
   const managesClub = !preview && clubs.some((managedClub) => managedClub.id === club.id);
   // A page the campus runs is a simpler campus office page: no claim, team or positions, only what is to come.
   const campusOffice = useIsCampusClub(club.id, club.school);
-  const clubPageHref = sanitizeHref(club.club_page);
-  const discordHref = sanitizeHref(club.discord ?? "");
+  // A link that leads nowhere any more is left out; the club's form still has it to correct.
+  const isGone = (link: string) => club.gone_links?.includes(link);
+  const clubPageHref = isGone("club_page") ? "" : sanitizeHref(club.club_page);
+  const discordHref = isGone("discord") ? "" : sanitizeHref(club.discord ?? "");
   // A claim link (`?claim=1`, offered after sending an event for this club) opens the claim form.
   const claimRequested = !preview && !managesClub && !campusOffice && isClaimRequested(searchParams);
   const closeClaimModal = () => {
@@ -159,7 +161,7 @@ function ClubDetailsContent({
                     {club.club_page}
                   </IconLink>
                 ) : null}
-                {club.ig ? (
+                {club.ig && !isGone("ig") ? (
                   <IconLink
                     href={`https://instagram.com/${club.ig}`}
                     target="_blank"

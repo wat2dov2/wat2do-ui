@@ -6,7 +6,15 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;
 
+use axum::body::Body;
+use axum::http::{Request, StatusCode, header};
+use http_body_util::BodyExt;
+use serde_json::Value;
 use sqlx::PgPool;
+use tower::ServiceExt;
+
+use super::client_ip::Peer;
+use super::{AppState, router};
 
 /// The test database, or `None` when this run has none.
 pub fn database() -> Option<PgPool> {
@@ -35,6 +43,23 @@ pub fn database() -> Option<PgPool> {
 pub fn peer() -> String {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     format!("database-test-{}", NEXT.fetch_add(1, Ordering::SeqCst))
+}
+
+/// An unsigned GET through the whole app: its JSON body.
+pub async fn get(state: &AppState, uri: &str) -> Value {
+    let mut request = Request::builder()
+        .uri(uri)
+        .header(header::HOST, "testserver")
+        .body(Body::empty())
+        .unwrap();
+    request.extensions_mut().insert(Peer(peer()));
+    let response = crate::api::app(router(state.clone()))
+        .oneshot(request)
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK, "{uri}");
+    let body = response.into_body().collect().await.unwrap().to_bytes();
+    serde_json::from_slice(&body).unwrap()
 }
 
 /// Held by a test while it fills `career_labels` or counts what is in it, as

@@ -94,5 +94,8 @@
   "title_svg_yellow_minutes": 30,
   "title_svg_red_minutes": 120,
   "title_svg_red_count": 10,
-  "discord_silence_minutes": 60
+  "discord_silence_minutes": 60,
+  "source_checks_status_max_minutes": 150,
+  "source_checks_overdue_yellow": 300,
+  "source_checks_overdue_red": 1500
 }

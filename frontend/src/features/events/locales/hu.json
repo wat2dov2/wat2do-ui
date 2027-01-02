@@ -141,6 +141,8 @@
     "aboutEvent": "Az eseményről",
     "fetchingDetails": "Részletek betöltése…",
     "sourceUrl": "Forrás linkje",
+    "postTakenDown": "A klub levette az eseményről szóló bejegyzését.",
+    "pageTakenDown": "Az oldalt, ahol ez az esemény szerepelt, eltávolították.",
     "youreIn": "Ott leszel!",
     "startingIn": "Kezdésig",
     "startsIn": "Kezdésig: {{time}}",

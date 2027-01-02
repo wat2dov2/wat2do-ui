@@ -131,6 +131,7 @@ export function buildSubmittedPreviewEvent({
     announced_at: submittedAt,
     // Only ingestion lists directory events, and only a featured event shows a drawn title.
     is_directory_event: false,
+    source_gone: false,
     featured: false,
     title_svg: null,
   };

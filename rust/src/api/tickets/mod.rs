@@ -76,6 +76,7 @@ pub(crate) mod tests {
             title_svg: None,
             source_video_url: None,
             source_url: None,
+            source_gone: false,
             category: None,
             club: Some("Board Game Club".into()),
             club_logo_url: None,

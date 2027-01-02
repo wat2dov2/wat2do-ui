@@ -137,6 +137,8 @@
     "aboutEvent": "About Event",
     "fetchingDetails": "Fetching details...",
     "sourceUrl": "Source URL",
+    "postTakenDown": "The club has taken down its post about this event.",
+    "pageTakenDown": "The page this event was listed on has been taken down.",
     "youreIn": "You're in!",
     "startingIn": "Starting in",
     "startsIn": "Starts in {{time}}",

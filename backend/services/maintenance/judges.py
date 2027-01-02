@@ -292,6 +292,85 @@ def title_svgs(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     )
 
 
+# How many clubs whose Instagram account is gone one line names.
+_NAMED_ACCOUNTS = 10
+# Fewer answers than this in a day say nothing about whether Instagram's pages are read right.
+_ENOUGH_ANSWERS = 50
+
+
+def source_checks(reading: dict[str, Any], control: MaintenanceControl) -> Check:
+    """Whether the posts and pages events, roles and clubs came from are still there
+    (Tony, 2027-01-01: all of them about twice a week): the checks run, keep up, and
+    believe what they see. The clubs whose Instagram account is gone are named every day."""
+    red: list[str] = []
+    yellow: list[str] = []
+    if not reading["enabled"]:
+        return verdict(
+            "source_checks", [], ["the source checks are switched off (source_checks.json)"]
+        )
+    status, age = reading["status"], reading["age_minutes"]
+    if status is None:
+        return verdict("source_checks", ["the source checks have written no status"])
+    if age > control.source_checks_status_max_minutes:
+        red.append(f"the source checks last wrote their status {age:.0f} min ago (stalled?)")
+    for name, kind in status["kinds"].items():
+        if kind["held"] and kind["hold"] == "too many missing":
+            red.append(
+                f"{kind['held']} {name}s look gone, too many at once to believe: nothing is "
+                "hidden until the check is looked at"
+            )
+        elif kind["held"] and kind["hold"]:
+            yellow.append(f"{kind['held']} {name}s look gone, {kind['hold']} to believe it")
+        if kind["due"] and not kind["asked"]:
+            # A processor just started on them has asked nothing yet.
+            (red if kind["last_asked_at"] else yellow).append(
+                f"no {name} was asked in 24 h while {kind['due']} are due"
+            )
+    posts = status["kinds"]["post"]
+    if posts["asked"] >= _ENOUGH_ANSWERS and posts["unclear"] * 2 > posts["asked"]:
+        red.append(
+            f"{posts['unclear']} of {posts['asked']} post pages told nothing: Instagram's page "
+            "may have changed (fetch.rs)"
+        )
+    overdue = sum(kind["overdue"] for kind in status["kinds"].values())
+    backlog = f"{overdue} listed sources are over a day past their turn"
+    if overdue >= control.source_checks_overdue_red:
+        red.append(backlog)
+    elif overdue >= control.source_checks_overdue_yellow:
+        yellow.append(backlog)
+    if hosts := status["broken_hosts"]:
+        yellow.append(
+            "sites most of whose pages are missing, kept until named in hosts_confirmed_gone: "
+            + ", ".join(
+                f"{host['host']} ({host['missing']} of {host['missing'] + host['live']})"
+                for host in hosts
+            )
+        )
+    if not status["hide_gone"]:
+        held = sum(kind["held"] for kind in status["kinds"].values())
+        yellow.append(f"hide_gone is off: {held} sources gone twice are still shown")
+    numbers = "; ".join(
+        f"{name}s: {kind['asked']} asked in 24 h, {kind['waiting']} missing once, "
+        f"{kind['gone']} gone ({kind['gone_today']} today)"
+        for name, kind in status["kinds"].items()
+    )
+    if accounts := status["gone_accounts"]:
+        named = ", ".join(_gone_account(account) for account in accounts[:_NAMED_ACCOUNTS])
+        more = len(accounts) - _NAMED_ACCOUNTS
+        numbers += f"; clubs whose Instagram account is gone: {named}" + (
+            f" and {more} more (wat2do-ingest source-checks)" if more > 0 else ""
+        )
+    check = verdict("source_checks", red, yellow, numbers)
+    return (
+        check if check.status == "green" else replace(check, summary=f"{check.summary}; {numbers}")
+    )
+
+
+def _gone_account(account: dict[str, Any]) -> str:
+    renamed = f", {account['note']}" if account["note"] else ""
+    return f"@{account['handle']} ({account['club']}, {account['school']}{renamed})"
+
+
 def recorder(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     """The emulator's notification recorder: hearing every Android user, and dispatching."""
     red: list[str] = []
@@ -775,6 +854,7 @@ JUDGES = {
     "account_status": account_status,
     "claude_logins": claude_logins,
     "title_svgs": title_svgs,
+    "source_checks": source_checks,
 }
 
 

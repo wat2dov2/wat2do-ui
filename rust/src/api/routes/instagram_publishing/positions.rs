@@ -18,6 +18,7 @@ use super::batches::{
     BatchRow, HIDDEN_CATEGORIES, KIND_EVENTS, caption_school, club_handle, excluded_club_handles,
 };
 use crate::api::errors::ApiError;
+use crate::api::events::store::source_gone;
 use crate::db::read_with_retry;
 
 /// What students run, as opposed to unions and the campus (`clubs.organizer_kind`).
@@ -68,16 +69,19 @@ pub(super) async fn position_posts(
     Ok(open_posts(roles, &excluded, today))
 }
 
-/// The school's active positions added in the batch's window, oldest first.
+/// The school's active positions added in the batch's window whose post is still up,
+/// oldest first.
 async fn window_roles(db: &PgPool, row: &BatchRow) -> Result<Vec<Role>, ApiError> {
     Ok(read_with_retry(|| {
-        sqlx::query_as::<_, Role>(
+        sqlx::query_as::<_, Role>(concat!(
             "SELECT p.title, p.deadline_date, p.source_url, p.source_image_url, p.club_id, \
                  c.club_name AS club, c.ig AS ig_handle, c.organizer_kind, c.categories \
              FROM public.positions p JOIN public.clubs c ON c.id = p.club_id \
              WHERE p.school_id = $1 AND p.is_active AND p.added_at >= $2 AND p.added_at < $3 \
-             ORDER BY p.id",
-        )
+             AND NOT ",
+            source_gone!("p"),
+            " ORDER BY p.id",
+        ))
         .bind(row.school_id)
         .bind(row.window_start)
         .bind(row.window_end)

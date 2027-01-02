@@ -136,6 +136,8 @@
     "aboutEvent": "关于活动",
     "fetchingDetails": "正在获取详情...",
     "sourceUrl": "来源链接",
+    "postTakenDown": "社团已删除有关此活动的帖子。",
+    "pageTakenDown": "发布此活动的网页已被移除。",
     "youreIn": "门票到手！",
     "startingIn": "距开始",
     "startsIn": "{{time}}后开始",

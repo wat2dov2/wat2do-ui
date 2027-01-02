@@ -1,6 +1,6 @@
-//! What a site's robots.txt asks of every reader (`User-agent: *`), kept by the
-//! campus calendars' reader and the announcements': the paths it leaves out and the
-//! seconds between requests.
+//! What a site's robots.txt asks of every reader (`User-agent: *`), kept by the campus
+//! calendars' reader, the announcements' and the source checks: the paths it leaves out
+//! and the seconds between requests.
 //!
 //! A site without the file allows everything; one that refuses to show it, or
 //! answers with a page of its own instead, is taken to refuse its pages too.

@@ -26,6 +26,7 @@ export function mosaicEvents({ school, events }: MosaicEventsFile): (Event | nul
     cancelled: false,
     featured: false,
     is_directory_event: false,
+    source_gone: false,
     title_svg: null,
     added_at: "",
     school,

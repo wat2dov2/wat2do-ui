@@ -2,10 +2,11 @@
 //!
 //! The JSON is embedded at compile time, so a binary runs with the settings of
 //! the checkout it was built from; `core.controlbox` in Python validates the
-//! complete files, and these structs read only the fields Rust needs. Two files are
+//! complete files, and these structs read only the fields Rust needs. Three files are
 //! read again whenever they change, so they can be tuned while their service runs:
-//! `instagram_account_guard.json` in the browser worker ([`instagram_account_guard`]) and
-//! `post_sweep.json` in the ingestion processor ([`post_sweep`]).
+//! `instagram_account_guard.json` in the browser worker ([`instagram_account_guard`]), and
+//! `post_sweep.json` ([`post_sweep`]) and `source_checks.json` ([`source_checks`]) in the
+//! ingestion processor.
 
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -316,6 +317,34 @@ pub struct PostSweepNight {
 
 fn yes() -> bool {
     true
+}
+
+/// `controlbox/source_checks.json`, every field: whether the addresses of events, roles
+/// and clubs still answer, which the processor reads live ([`source_checks`]).
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceChecksControl {
+    pub enabled: bool,
+    /// Off, misses are recorded and nothing is ever confirmed gone.
+    pub hide_gone: bool,
+    pub recheck_hours: i32,
+    pub confirm_after_hours: i32,
+    pub past_recheck_days: i32,
+    pub posts_per_hour: f64,
+    pub past_posts_per_hour: f64,
+    pub look_again_minutes: u64,
+    pub page_delay_seconds: f64,
+    pub page_timeout_seconds: f64,
+    pub page_hosts_at_once: usize,
+    pub reposts_asked: usize,
+    pub repost_same_caption: f64,
+    pub repost_min_shared_words: usize,
+    pub repost_names_title: f64,
+    pub guard_hours: i32,
+    pub guard_min_answers: i64,
+    pub guard_max_missing_share: f64,
+    pub guard_host_missing: i64,
+    pub hosts_confirmed_gone: Vec<String>,
 }
 
 /// One step of `controlbox/post_sweep.json` `steps`: how many lanes read, each one profile
@@ -1384,6 +1413,37 @@ pub fn post_sweep() -> std::sync::Arc<PostSweepControl> {
 #[cfg(test)]
 pub fn post_sweep() -> std::sync::Arc<PostSweepControl> {
     std::sync::Arc::new(POST_SWEEP.clone())
+}
+
+/// The source check controls as built, read again like the guard's (see [`source_checks`]).
+pub static SOURCE_CHECKS: LazyLock<SourceChecksControl> = LazyLock::new(|| {
+    parse(
+        "source_checks",
+        include_str!("../../backend/controlbox/source_checks.json"),
+    )
+});
+
+/// `controlbox/source_checks.json`, read live: the checks are slowed, stopped or let hide
+/// things while the processor runs (see [`live`]).
+#[cfg(not(test))]
+pub fn source_checks() -> std::sync::Arc<SourceChecksControl> {
+    static LIVE: live::LiveControl<SourceChecksControl> = live::LiveControl::new(
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../backend/controlbox/source_checks.json"
+        ),
+        || SOURCE_CHECKS.clone(),
+    );
+    LIVE.current()
+}
+
+/// Tests always use the built-in values, and hide what is gone.
+#[cfg(test)]
+pub fn source_checks() -> std::sync::Arc<SourceChecksControl> {
+    std::sync::Arc::new(SourceChecksControl {
+        hide_gone: true,
+        ..SOURCE_CHECKS.clone()
+    })
 }
 
 /// A control file read live: the file beside the crate this binary was built from is

@@ -136,6 +136,8 @@
     "aboutEvent": "活動介紹",
     "fetchingDetails": "詳細資訊載入中…",
     "sourceUrl": "來源連結",
+    "postTakenDown": "社團已刪除這個活動的貼文。",
+    "pageTakenDown": "刊登這個活動的網頁已被移除。",
     "youreIn": "搞定，到時見！",
     "startingIn": "距離開始還有",
     "startsIn": "{{time}}後開始",

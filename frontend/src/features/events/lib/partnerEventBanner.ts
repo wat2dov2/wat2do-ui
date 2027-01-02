@@ -55,10 +55,10 @@ function venueName(mapLocation: string | null | undefined): string | null {
 
 /**
  * The partner's own Instagram post about the event, which the event was read
- * from, or the event's page here when it came from anywhere else.
+ * from, or the event's page here when it came from anywhere else or the post is gone.
  */
 function partnerEventLink(event: Event): PartnerEventLink {
-  const postUrl = instagramPostUrl(event.source_url);
+  const postUrl = event.source_gone ? null : instagramPostUrl(event.source_url);
   return postUrl
     ? { kind: "instagramPost", href: postUrl }
     : { kind: "eventPage", href: eventPagePath(event.id) };

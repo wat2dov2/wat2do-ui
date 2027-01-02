@@ -57,6 +57,13 @@ test("only a partner's own events that are not cancelled, at its own schools", (
   ).toBe(post);
 });
 
+test("a partner's event whose post was taken down links to its own page", () => {
+  const gone = { ...popUp, source_gone: true } as Event;
+  expect(findPartnerEventBanner([gone], "tmu", at("2026-11-20T20:00:00Z"))?.link).toEqual({
+    kind: "eventPage", href: "/events/47001",
+  });
+});
+
 test("of several partner events, the soonest wins", () => {
   const laterPost = "https://www.instagram.com/p/DgLaterPost1/";
   const later = {
