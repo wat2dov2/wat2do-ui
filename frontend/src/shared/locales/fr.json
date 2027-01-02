@@ -517,27 +517,27 @@
       "title": "Ce que vous pouvez faire sur Wat2Do",
       "schools": {
         "title": "Changer d'école",
-        "desc": "Utilisez le menu des écoles, en haut à gauche, pour voir ce qui se passe dans n'importe quelle école."
+        "desc": "{{schools}} au Canada et aux États-Unis."
       },
       "discover": {
         "title": "Voir ce qui se passe",
-        "desc": "Consultez les événements à la une et les nouveautés, filtrez selon la nourriture, le prix et plus encore, affichez-les en mode grille, carte ou calendrier et partagez-les avec vos amis."
+        "desc": "En liste, sur une carte ou dans un calendrier. Filtrez par nourriture, prix et jour."
       },
       "positions": {
-        "title": "Postes à pourvoir",
-        "desc": "Parcourez les postes et les occasions à saisir sur le campus."
+        "title": "Postes à pourvoir"
       },
       "clubs": {
         "title": "Répertoire des clubs",
-        "desc": "Voyez tous les clubs de votre école et, si vous faites partie de l'exécutif, revendiquez le vôtre pour gérer sa page."
+        "count": "Les {{clubs}} clubs : {{school}}.",
+        "desc": "Vous en dirigez un ? Revendiquez-le."
       },
       "submit": {
-        "title": "Ajoutez le vôtre !",
-        "desc": "Ajoutez un événement, un poste ou un club qui n'est pas encore sur Wat2Do."
+        "title": "Ajoutez le vôtre",
+        "desc": "Téléversez l'affiche. Wat2Do remplit le reste."
       },
       "account": {
         "title": "Connectez-vous pour en faire plus",
-        "desc": "Un compte vous permet d'enregistrer des événements, d'indiquer ceux où vous allez pour recevoir des rappels et des mises à jour, et d'utiliser les outils pour gérer un club."
+        "desc": "Enregistrez des événements et recevez des rappels."
       }
     },
     "help": {

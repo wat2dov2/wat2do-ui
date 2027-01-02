@@ -508,27 +508,27 @@
       "title": "Was du mit Wat2Do machen kannst",
       "schools": {
         "title": "Hochschule wechseln",
-        "desc": "Im Hochschul-Menü oben links kannst du sehen, was an jeder anderen Hochschule los ist."
+        "desc": "{{schools}} in Kanada und den USA."
       },
       "discover": {
         "title": "Sieh, was los ist",
-        "desc": "Sieh dir empfohlene und neue Veranstaltungen an, filtere nach Essen, Preis und mehr, wechsle zwischen Raster, Karte und Kalender und teile sie mit Freunden."
+        "desc": "Als Liste, Karte oder Kalender. Filtere nach Essen, Preis und Tag."
       },
       "positions": {
-        "title": "Offene Positionen",
-        "desc": "Stöbere in offenen Positionen und Möglichkeiten auf dem Campus."
+        "title": "Offene Positionen"
       },
       "clubs": {
         "title": "Club-Verzeichnis",
-        "desc": "Sieh dir alle Clubs an deiner Hochschule an und beanspruche deinen Club als Vorstandsmitglied, um seine Seite zu verwalten."
+        "count": "Alle {{clubs}} Clubs: {{school}}.",
+        "desc": "Du leitest einen? Beanspruche ihn."
       },
       "submit": {
-        "title": "Reich selbst etwas ein!",
-        "desc": "Trag eine Veranstaltung, eine Position oder einen Club ein, wenn hier noch etwas fehlt."
+        "title": "Reich selbst etwas ein",
+        "desc": "Lade das Poster hoch. Wat2Do füllt den Rest aus."
       },
       "account": {
         "title": "Mit Konto geht mehr",
-        "desc": "Mit einem Konto kannst du Veranstaltungen speichern, bei Veranstaltungen „Dabei“ wählen, um Erinnerungen und Updates zu bekommen, und einen Club verwalten."
+        "desc": "Speichere Veranstaltungen und lass dich erinnern."
       }
     },
     "help": {

@@ -5,6 +5,8 @@ import { controlBox } from "@/shared/config/controlBox";
 import { resolveSchool } from "@/shared/constants/schools";
 import { fetchServerSnapshot, getServerApiBaseUrl } from "@/shared/services/serverApi";
 import { normalizeClub } from "@/features/clubs/api/clubService";
+import { isClubInHostScope, openNonClubHosts } from "@/features/clubs/lib/nonClubHosts";
+import { getSchoolDirectoryOrNone } from "@/shared/api/schools.server";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import type { Club } from "@/shared/types";
 
@@ -73,4 +75,11 @@ async function fetchClubDirectoryPage(
 export async function getClubDirectorySnapshot(school: string) {
   const slug = resolveSchool(school);
   return readDiscoverySnapshot(slug, "clubs", () => buildClubDirectorySnapshot(slug));
+}
+
+/** The clubs of `school`'s directory its clubs page lists to a reader who chose nothing: none of the school's other hosts. */
+export async function getDefaultListClubs(school: string): Promise<Club[]> {
+  const [directory, schools] = await Promise.all([getClubDirectorySnapshot(school), getSchoolDirectoryOrNone()]);
+  const nonClubs = openNonClubHosts(schools.find((record) => record.slug === resolveSchool(school)));
+  return directory.items.filter((club) => isClubInHostScope(club.id, "clubs", nonClubs));
 }

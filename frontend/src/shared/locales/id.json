@@ -499,27 +499,27 @@
       "title": "Yang bisa kamu lakukan di Wat2Do",
       "schools": {
         "title": "Ganti universitas",
-        "desc": "Pakai menu universitas di kiri atas untuk lihat ada apa saja di universitas mana pun."
+        "desc": "{{schools}} di Kanada dan AS."
       },
       "discover": {
         "title": "Lihat ada acara apa",
-        "desc": "Lihat acara pilihan dan acara baru, filter menurut makanan, harga, dan lainnya, tampilkan sebagai grid, peta, atau kalender, lalu bagikan ke teman-temanmu."
+        "desc": "Sebagai daftar, peta, atau kalender. Filter menurut makanan, harga, dan hari."
       },
       "positions": {
-        "title": "Posisi yang dibuka",
-        "desc": "Lihat posisi yang dibuka dan berbagai peluang di seluruh kampus."
+        "title": "Posisi yang dibuka"
       },
       "clubs": {
         "title": "Direktori klub",
-        "desc": "Lihat semua klub di universitasmu. Kalau kamu pengurus, klaim klubmu untuk mengelola halamannya."
+        "count": "Semua {{clubs}} klub di {{school}}.",
+        "desc": "Kamu pengurusnya? Klaim saja."
       },
       "submit": {
-        "title": "Ajukan punyamu!",
-        "desc": "Tambahkan acara, posisi, atau klub yang belum ada di sini."
+        "title": "Ajukan punyamu",
+        "desc": "Unggah posternya. Wat2Do mengisi sisanya."
       },
       "account": {
         "title": "Masuk untuk fitur lainnya",
-        "desc": "Dengan akun, kamu bisa menyimpan acara, menandai acara yang akan kamu hadiri supaya dapat pengingat dan kabar terbaru, dan memakai alat untuk mengelola klub."
+        "desc": "Simpan acara dan dapatkan pengingat."
       }
     },
     "help": {

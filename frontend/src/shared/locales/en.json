@@ -498,28 +498,28 @@
     "features": {
       "title": "What you can do on Wat2Do",
       "schools": {
-        "title": "Switch schools",
-        "desc": "Use the school dropdown in the top left to see what is happening at any school."
+        "title": "Switch university",
+        "desc": "{{schools}} in Canada and the US."
       },
       "discover": {
         "title": "See what's happening",
-        "desc": "See featured and new events, filter by food, price and more, view them as a grid, map, or calendar, and share them with friends."
+        "desc": "As a list, a map or a calendar. Filter by food, price and day."
       },
       "positions": {
-        "title": "Open positions",
-        "desc": "Browse open positions and opportunities across campus."
+        "title": "Open positions"
       },
       "clubs": {
         "title": "Club directory",
-        "desc": "See all clubs at your school and claim your club as an exec to manage its page."
+        "count": "All {{clubs}} at {{school}}.",
+        "desc": "Run one? Claim it."
       },
       "submit": {
-        "title": "Submit your own!",
-        "desc": "Add an event, a position or a club that is not listed yet."
+        "title": "Submit your own",
+        "desc": "Upload the poster. Wat2Do fills in the rest."
       },
       "account": {
         "title": "Sign in for more",
-        "desc": "An account lets you save events, mark the ones you're going to for reminders and updates, and use the tools for running a club."
+        "desc": "Save events and get reminders."
       }
     },
     "help": {

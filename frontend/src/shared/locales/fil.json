@@ -508,27 +508,27 @@
       "title": "Ano ang magagawa mo sa Wat2Do",
       "schools": {
         "title": "Magpalit ng school",
-        "desc": "Gamitin ang school dropdown sa kaliwang itaas para makita kung ano ang nangyayari sa kahit anong school."
+        "desc": "{{schools}} sa Canada at US."
       },
       "discover": {
         "title": "Tingnan ang mga nangyayari",
-        "desc": "Tingnan ang mga featured at bagong event, i-filter ayon sa pagkain, presyo at iba pa, tingnan sila sa grid, mapa o kalendaryo, at ibahagi sa mga kaibigan."
+        "desc": "Bilang listahan, mapa o kalendaryo. I-filter ayon sa pagkain, presyo at araw."
       },
       "positions": {
-        "title": "Mga bukas na posisyon",
-        "desc": "Tingnan ang mga bukas na posisyon at oportunidad sa buong campus."
+        "title": "Mga bukas na posisyon"
       },
       "clubs": {
         "title": "Directory ng mga club",
-        "desc": "Tingnan ang lahat ng club sa school mo, at kung exec ka, i-claim ang club mo para ikaw ang mag-manage ng page nito."
+        "count": "Lahat ng {{clubs}} sa {{school}}.",
+        "desc": "May hawak kang club? I-claim mo."
       },
       "submit": {
-        "title": "Idagdag ang sa iyo!",
-        "desc": "Magdagdag ng event, posisyon, o club na wala pa sa listahan."
+        "title": "Idagdag ang sa iyo",
+        "desc": "I-upload ang poster. Wat2Do na ang bahala sa iba."
       },
       "account": {
         "title": "Mag-sign in para sa higit pa",
-        "desc": "Kapag may account ka, puwede kang mag-save ng mga event, markahan ang mga pupuntahan mo para sa mga paalala at update, at gamitin ang mga tool sa pagpapatakbo ng club."
+        "desc": "Mag-save ng mga event at makatanggap ng paalala."
       }
     },
     "help": {

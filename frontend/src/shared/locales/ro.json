@@ -517,27 +517,27 @@
       "title": "Ce poți face pe Wat2Do",
       "schools": {
         "title": "Schimbă universitatea",
-        "desc": "Folosește meniul de universități din stânga sus ca să vezi ce se întâmplă la oricare dintre ele."
+        "desc": "{{schools}} în Canada și SUA."
       },
       "discover": {
         "title": "Vezi ce se întâmplă",
-        "desc": "Vezi evenimentele recomandate și pe cele noi, filtrează-le după mâncare, preț și altele, afișează-le ca grilă, hartă sau calendar și distribuie-le prietenilor."
+        "desc": "Ca listă, hartă sau calendar. Filtrează după mâncare, preț și zi."
       },
       "positions": {
-        "title": "Posturi libere",
-        "desc": "Vezi posturile libere și oportunitățile din tot campusul."
+        "title": "Posturi libere"
       },
       "clubs": {
         "title": "Lista cluburilor",
-        "desc": "Vezi toate cluburile de la universitatea ta, iar dacă faci parte din conducerea unuia, revendică-l ca să-i administrezi pagina."
+        "count": "Toate cele {{clubs}} de la {{school}}.",
+        "desc": "Conduci unul? Revendică-l."
       },
       "submit": {
-        "title": "Adaugă și tu ceva!",
-        "desc": "Adaugă un eveniment, un post sau un club care nu apare încă pe site."
+        "title": "Adaugă și tu ceva",
+        "desc": "Încarcă afișul. Wat2Do completează restul."
       },
       "account": {
         "title": "Intră în cont pentru mai multe",
-        "desc": "Cu un cont poți să salvezi evenimente, să le marchezi pe cele la care participi ca să primești remindere și noutăți și să folosești instrumentele pentru administrarea unui club."
+        "desc": "Salvează evenimente și primește remindere."
       }
     },
     "help": {

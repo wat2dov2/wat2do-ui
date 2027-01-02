@@ -40,8 +40,16 @@ function DateTile(props: { dtstartUtc: string; locale: string; timeZone: string 
   )
 }
 
-/** An image tile's sizes, with the CSS px of the image it holds. `lg` leads three lines of text, where a poster should be seen. */
-const IMAGE_SIZES = { default: { className: "", pixels: 40 }, lg: { className: "size-14 rounded-md", pixels: 56 } } as const
+/**
+ * An image tile's sizes, with the CSS px of the image it holds. `lg` leads three lines of text, where a poster should be
+ * seen; the portrait ones have a poster's own shape, so a club's square logo shows whole in them.
+ */
+const IMAGE_SIZES = {
+  default: { className: "", width: 40, height: 40, logoFit: "cover" },
+  lg: { className: "size-14 rounded-md", width: 56, height: 56, logoFit: "cover" },
+  poster: { className: "h-18 w-14.5 rounded-md", width: 58, height: 72, logoFit: "contain" },
+  "poster-lg": { className: "h-33 w-26 rounded-lg", width: 104, height: 132, logoFit: "contain" },
+} as const
 
 const THUMBNAIL_URL = { poster: posterThumbnailUrl, logo: logoThumbnailUrl } as const
 
@@ -70,8 +78,9 @@ function ImageTile({ src, kind, fallback, size = "default" }: {
         src={THUMBNAIL_URL[kind](src)}
         fallbackSrc={src}
         alt=""
-        width={IMAGE_SIZES[size].pixels}
-        height={IMAGE_SIZES[size].pixels}
+        width={IMAGE_SIZES[size].width}
+        height={IMAGE_SIZES[size].height}
+        fit={kind === "logo" ? IMAGE_SIZES[size].logoFit : "cover"}
         className="size-full"
         fallback={fallback}
       />

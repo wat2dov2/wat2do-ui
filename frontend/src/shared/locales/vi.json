@@ -499,27 +499,27 @@
       "title": "Bạn có thể làm gì trên Wat2Do",
       "schools": {
         "title": "Đổi trường",
-        "desc": "Dùng menu chọn trường ở góc trên bên trái để xem trường nào đang có gì hay."
+        "desc": "{{schools}} trường ở Canada và Mỹ."
       },
       "discover": {
         "title": "Xem trường đang có gì",
-        "desc": "Xem các sự kiện nổi bật và sự kiện mới, lọc theo đồ ăn, giá cả và nhiều tiêu chí khác, xem dưới dạng lưới, bản đồ hoặc lịch, và chia sẻ với bạn bè."
+        "desc": "Xem dạng danh sách, bản đồ hoặc lịch. Lọc theo đồ ăn, giá và ngày."
       },
       "positions": {
-        "title": "Vị trí đang tuyển",
-        "desc": "Xem các vị trí và cơ hội đang mở ở trường."
+        "title": "Vị trí đang tuyển"
       },
       "clubs": {
         "title": "Danh bạ câu lạc bộ",
-        "desc": "Xem tất cả câu lạc bộ ở trường bạn. Nếu bạn ở trong ban điều hành, hãy nhận quản lý để tự chăm sóc trang của câu lạc bộ mình."
+        "count": "Cả {{clubs}} câu lạc bộ ở {{school}}.",
+        "desc": "Bạn điều hành một câu lạc bộ? Hãy nhận quản lý."
       },
       "submit": {
-        "title": "Tự đăng lên nhé!",
-        "desc": "Thêm sự kiện, vị trí hoặc câu lạc bộ chưa có trong danh sách."
+        "title": "Tự đăng lên nhé",
+        "desc": "Tải áp phích lên. Wat2Do điền phần còn lại."
       },
       "account": {
         "title": "Đăng nhập để dùng thêm tính năng",
-        "desc": "Tài khoản giúp bạn lưu sự kiện, đánh dấu những sự kiện bạn sẽ đi để nhận lời nhắc và cập nhật, và dùng công cụ quản lý câu lạc bộ."
+        "desc": "Lưu sự kiện và nhận lời nhắc."
       }
     },
     "help": {

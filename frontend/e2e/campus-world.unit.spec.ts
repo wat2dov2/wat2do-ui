@@ -9,7 +9,7 @@ import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable,
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
 import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, placeNames, projectToWorld, webMapZoom, worldToLatLon, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
-import { CAMPUS_PICTURE, type CampusPictureAsset } from "../src/features/events/lib/campusPicture";
+import { busiestPart, CAMPUS_CARD, CAMPUS_PICTURE, type CampusPictureAsset } from "../src/features/events/lib/campusPicture";
 
 const ORIGIN: [number, number] = [43.47275, -80.5495];
 /** A 20 m square in half metres, centred on (x, z) metres. */
@@ -286,17 +286,37 @@ function readWorld(school: string): CampusWorldAsset {
   return JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-worlds/${school}.json`, import.meta.url), "utf8")) as CampusWorldAsset;
 }
 
-test("every campus world has its small picture, with its pins in sight", () => {
+const PICTURE: CampusPictureAsset["places"] = {
+  SLC: { name: "SLC", at: [800, 400] },
+  QNC: { name: "QNC", at: [880, 430] },
+  MC: { name: "MC", at: [800, 405] },
+  CIF: { name: "CIF", at: [60, 60] },
+};
+
+test("the busiest part of a campus is where the most events are, each building named once and none over another", () => {
+  const { middle, labels } = busiestPart(PICTURE, [{ id: "CIF", count: 2 }, { id: "MC", count: 1 }, { id: "QNC", count: 4 }, { id: "SLC", count: 9 }, { id: "GONE", count: 50 }]);
+  expect(labels.map(({ text }) => text)).toEqual(["SLC (9)", "QNC (4)"]);
+  expect(middle).toEqual([840, 415]);
+});
+
+test("a campus with nothing on in its picture shows its middle and names nothing", () => {
+  const middle = [CAMPUS_PICTURE.width / 2, CAMPUS_PICTURE.height / 2];
+  expect(busiestPart(PICTURE, [])).toEqual({ middle, labels: [] });
+  // So close to the edge that the picture would not fill its frame around it.
+  expect(busiestPart(PICTURE, [{ id: "CIF", count: 2 }])).toEqual({ middle, labels: [] });
+});
+
+test("every campus world has its picture, with its card's pins in sight", () => {
   for (const school of WORLDS) {
-    const { shapes, pins } = JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-pictures/${school}.json`, import.meta.url), "utf8")) as CampusPictureAsset;
+    const { shapes, places, card } = JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-pictures/${school}.json`, import.meta.url), "utf8")) as CampusPictureAsset;
     expect(shapes.length, school).toBeGreaterThan(20);
-    expect(pins.length, school).toBeGreaterThan(0);
-    for (const [x, y] of pins) {
-      // A pin is 17 tall and 12 wide, from its tip.
-      expect(x, school).toBeGreaterThanOrEqual(6);
-      expect(x, school).toBeLessThanOrEqual(CAMPUS_PICTURE.width - 6);
-      expect(y, school).toBeGreaterThanOrEqual(17);
-      expect(y, school).toBeLessThanOrEqual(CAMPUS_PICTURE.height);
+    expect(card.length, school).toBeGreaterThan(0);
+    for (const [x, y] of card.map(id => places[id].at)) {
+      // A pin is 25.5 tall and 18 wide, from its tip.
+      expect(x, school).toBeGreaterThanOrEqual(CAMPUS_CARD.x + 9);
+      expect(x, school).toBeLessThanOrEqual(CAMPUS_CARD.x + CAMPUS_CARD.width - 9);
+      expect(y, school).toBeGreaterThanOrEqual(CAMPUS_CARD.y + 25.5);
+      expect(y, school).toBeLessThanOrEqual(CAMPUS_CARD.y + CAMPUS_CARD.height);
     }
   }
 });

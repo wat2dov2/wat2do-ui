@@ -34,16 +34,26 @@ import wlu from "@/shared/campus/buildings/wlu.json" with { type: "json" };
 import yorku from "@/shared/campus/buildings/yorku.json" with { type: "json" };
 import type { CampusBuilding } from "@/shared/lib/campusBuildings";
 
+/** A building and where it stands. */
+type PlacedBuilding = CampusBuilding & { lat: number; lng: number };
+
 /**
  * Schools with a building table. Add one by exporting its table (with its
  * campus world), listing it here and in `rust/src/campus_buildings.rs`. Each
  * building's `lat` and `lng` are for the map location worker, which places
- * events at them; the page never needs them, so they stay on the server.
+ * events at them, and for counting events by building on the server.
  */
+const PLACED_TABLES: Record<string, readonly PlacedBuilding[]> = { berkeley, brocku, carleton, columbia, concordia, dalhousie, guelph, mcgill, mcmaster, mit, mun, nyu, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, umich, upenn, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku };
+
+/** The same tables as the page gets them, without where each building stands, which it never needs. */
 const TABLES: Record<string, readonly CampusBuilding[]> = Object.fromEntries(
-  Object.entries({ berkeley, brocku, carleton, columbia, concordia, dalhousie, guelph, mcgill, mcmaster, mit, mun, nyu, ocadu, ontariotech, ottawa, queensu, tmu, ualberta, ubc, ucalgary, ulaval, umanitoba, umich, upenn, uqam, usask, utm, utsc, utsg, uwaterloo, uwindsor, uwo, wlu, yorku })
-    .map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
+  Object.entries(PLACED_TABLES).map(([school, buildings]) => [school, buildings.map(({ id, name, code, aliases }) => ({ id, name, code, aliases }))]),
 );
+
+/** `school`'s buildings and where each stands, none when it has no building table. */
+export function placedBuildings(school: string): readonly PlacedBuilding[] {
+  return PLACED_TABLES[school] ?? [];
+}
 
 /**
  * `school`'s building table, or null when it has none. Server only: the page

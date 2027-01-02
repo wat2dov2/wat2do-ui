@@ -526,27 +526,27 @@
       "title": "Co możesz robić na Wat2Do",
       "schools": {
         "title": "Zmień uczelnię",
-        "desc": "Użyj menu uczelni w lewym górnym rogu, aby zobaczyć, co dzieje się na dowolnej uczelni."
+        "desc": "{{schools}} w Kanadzie i USA."
       },
       "discover": {
         "title": "Zobacz, co się dzieje",
-        "desc": "Przeglądaj polecane i nowe wydarzenia, filtruj według jedzenia, ceny i nie tylko, wyświetlaj je jako siatkę, na mapie lub w kalendarzu i udostępniaj znajomym."
+        "desc": "Jako lista, mapa lub kalendarz. Filtruj według jedzenia, ceny i dnia."
       },
       "positions": {
-        "title": "Otwarte stanowiska",
-        "desc": "Przeglądaj otwarte stanowiska i możliwości na kampusie."
+        "title": "Otwarte stanowiska"
       },
       "clubs": {
         "title": "Katalog klubów",
-        "desc": "Zobacz wszystkie kluby na swojej uczelni i przejmij swój klub jako członek zarządu, aby zarządzać jego stroną."
+        "count": "Wszystkie kluby ({{clubs}}): {{school}}.",
+        "desc": "Prowadzisz któryś? Przejmij go."
       },
       "submit": {
-        "title": "Dodaj własne!",
-        "desc": "Dodaj wydarzenie, stanowisko lub klub, których jeszcze nie ma na liście."
+        "title": "Dodaj własne",
+        "desc": "Prześlij plakat. Wat2Do uzupełni resztę."
       },
       "account": {
         "title": "Zaloguj się, by zyskać więcej",
-        "desc": "Konto pozwala zapisywać wydarzenia, zaznaczać te, na które idziesz, by dostawać przypomnienia i aktualizacje, oraz korzystać z narzędzi do prowadzenia klubu."
+        "desc": "Zapisuj wydarzenia i dostawaj przypomnienia."
       }
     },
     "help": {

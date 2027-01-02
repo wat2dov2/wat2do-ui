@@ -508,27 +508,27 @@
       "title": "Sa ou ka fè sou Wat2Do",
       "schools": {
         "title": "Chanje inivèsite",
-        "desc": "Sèvi ak meni inivèsite yo, anwo agoch, pou wè sa k ap fèt nan nenpòt inivèsite."
+        "desc": "{{schools}} nan Kanada ak Etazini."
       },
       "discover": {
         "title": "Gade sa k ap fèt",
-        "desc": "Gade evènman an vedèt ak nouvo evènman yo, filtre yo dapre manje, pri ak lòt bagay, wè yo sou fòm griy, kat oswa kalandriye, epi pataje yo ak zanmi ou yo."
+        "desc": "Sou fòm lis, kat oswa kalandriye. Filtre dapre manje, pri ak jou."
       },
       "positions": {
-        "title": "Pòs ki louvri",
-        "desc": "Gade pòs ki louvri ak lòt okazyon toupatou sou kanpis la."
+        "title": "Pòs ki louvri"
       },
       "clubs": {
         "title": "Lis klib yo",
-        "desc": "Gade tout klib ki nan inivèsite ou a. Si ou se manm egzekitif, reklame klib ou a pou w jere paj li."
+        "count": "Tout {{clubs}} klib nan {{school}}.",
+        "desc": "Ou jere youn? Reklame l."
       },
       "submit": {
-        "title": "Soumèt pa w la!",
-        "desc": "Ajoute yon evènman, yon pòs oswa yon klib ki poko sou lis la."
+        "title": "Soumèt pa w la",
+        "desc": "Telechaje afich la. Wat2Do ranpli rès la."
       },
       "account": {
         "title": "Konekte pou w fè plis",
-        "desc": "Ak yon kont, ou ka sere evènman, make sa ou prale yo pou w resevwa rapèl ak mizajou, epi sèvi ak zouti pou jere yon klib."
+        "desc": "Sere evènman epi resevwa rapèl."
       }
     },
     "help": {

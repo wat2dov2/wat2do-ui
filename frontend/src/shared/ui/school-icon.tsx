@@ -5,11 +5,19 @@ import { School } from "lucide-react";
 import { getSchoolIconSrc } from "@/shared/constants/schoolIcons";
 import { cn } from "@/shared/lib/utils";
 
+/** Each size's box, the room around the mark in it, the mark's pixels, and the glyph that stands in for a missing mark. */
+const SIZES = {
+  sm: { box: "size-5 rounded-[2px]", inset: "p-0.5 dark:bg-white", pixels: 20, glyph: "size-3.5", loading: undefined },
+  // A page of cards runs past the screen; a line's mark shows with its text.
+  md: { box: "size-10 rounded-md", inset: "p-1 dark:bg-white", pixels: 40, glyph: "size-5", loading: "lazy" },
+  tile: { box: "aspect-square w-full rounded-lg", inset: "bg-muted p-[16%] dark:bg-white", pixels: 40, glyph: "size-5", loading: "lazy" },
+} as const;
+
 interface SchoolIconProps {
   /** The school's slug. */
   school: string;
-  /** `md` (40px) leads a card; `sm` (20px) sits in a line of text. */
-  size?: "sm" | "md";
+  /** `md` (40px) leads a card; `sm` (20px) sits in a line of text; `tile` fills its column in a wall of marks. */
+  size?: keyof typeof SIZES;
   className?: string;
 }
 
@@ -24,6 +32,7 @@ export function SchoolIcon({ school, size = "sm", className }: SchoolIconProps) 
   const src = getSchoolIconSrc(school);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = src !== null && failedSrc !== src;
+  const { box, inset, pixels, glyph, loading } = SIZES[size];
 
   return (
     <span
@@ -31,8 +40,8 @@ export function SchoolIcon({ school, size = "sm", className }: SchoolIconProps) 
       aria-hidden
       className={cn(
         "inline-flex shrink-0 items-center justify-center overflow-hidden",
-        size === "md" ? "size-10 rounded-md" : "size-5 rounded-[2px]",
-        showImage ? cn("dark:bg-white", size === "md" ? "p-1" : "p-0.5") : "bg-muted text-muted-foreground",
+        box,
+        showImage ? inset : "bg-muted text-muted-foreground",
         className,
       )}
     >
@@ -41,17 +50,16 @@ export function SchoolIcon({ school, size = "sm", className }: SchoolIconProps) 
         <img
           src={src}
           alt=""
-          width={size === "md" ? 40 : 20}
-          height={size === "md" ? 40 : 20}
-          // A page of cards runs past the screen; a line's mark shows with its text.
-          loading={size === "md" ? "lazy" : undefined}
+          width={pixels}
+          height={pixels}
+          loading={loading}
           decoding="async"
           draggable={false}
           className="size-full rounded-[2px] object-contain"
           onError={() => setFailedSrc(src)}
         />
       ) : (
-        <School className={size === "md" ? "size-5" : "size-3.5"} strokeWidth={2} />
+        <School className={glyph} strokeWidth={2} />
       )}
     </span>
   );

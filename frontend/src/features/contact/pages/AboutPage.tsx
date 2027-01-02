@@ -1,8 +1,9 @@
 "use client";
 
+import type { ReactNode } from "react";
 import NextLink from "next/link";
 import { ROUTES } from "@/shared/constants/routes";
-import { Container, FormGrid, Section, Stack } from "@/shared/layout";
+import { Container, PageBleed, Section, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
   Card,
@@ -15,22 +16,26 @@ import { useTranslation } from "react-i18next";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { floorCount } from "@/shared/utils/count";
 import type { SiteTotals } from "@/features/contact/api/siteTotals.server";
+import { FeatureCards } from "@/features/contact/components/FeatureCards";
 import { SchoolPhotoCarousel } from "@/features/contact/components/SchoolPhotoCarousel";
 import { ContactForm } from "@/features/contact/components/ContactForm";
-
-const FEATURES = ["schools", "discover", "positions", "clubs", "submit", "account"] as const;
 
 /** Holds the sentence's place while the totals load, with as many digits as the real ones have. */
 const PLACEHOLDER_TOTALS: SiteTotals = { events: 10_000, groups: 10_000 };
 
-interface AboutPageProps {
+interface CapturedTotalsProps {
   /** Null when they could not be read. */
   totals?: SiteTotals | null;
   isLoading?: boolean;
 }
 
+interface AboutPageProps extends CapturedTotalsProps {
+  /** The cards of what Wat2Do does (`FeatureCards`), which the page reads and sends after the rest of itself. */
+  features?: ReactNode;
+}
+
 /** The story's last sentence, left out when a count is missing rather than reading zero. */
-function CapturedTotals({ totals = null, isLoading = false }: AboutPageProps) {
+function CapturedTotals({ totals = null, isLoading = false }: CapturedTotalsProps) {
   const { t, i18n } = useTranslation();
   const { schools } = useSchoolDirectory();
   const shown = isLoading ? PLACEHOLDER_TOTALS : totals;
@@ -46,7 +51,7 @@ function CapturedTotals({ totals = null, isLoading = false }: AboutPageProps) {
   );
 }
 
-export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
+export function AboutPage({ totals, features = <FeatureCards isLoading />, isLoading = false }: AboutPageProps) {
   const { t } = useTranslation();
 
   return (
@@ -72,22 +77,14 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Section title={t("contact.features.title")}>
-          <FormGrid columns={2}>
-            {FEATURES.map((feature) => (
-              <Card key={feature}>
-                <CardHeader>
-                  <CardTitle>{t(`contact.features.${feature}.title`)}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CardDescription>
-                    {t(`contact.features.${feature}.desc`)}
-                  </CardDescription>
-                </CardContent>
-              </Card>
-            ))}
-          </FormGrid>
-        </Section>
+        {/* Wider than the page's column of words: its cards hold pictures. */}
+        <PageBleed>
+          <Container size="lg" className="px-2 sm:px-4">
+            <Section title={t("contact.features.title")} titleSize="display">
+              {features}
+            </Section>
+          </Container>
+        </PageBleed>
 
         <ContactForm />
 
