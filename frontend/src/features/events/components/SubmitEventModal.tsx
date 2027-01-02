@@ -15,8 +15,8 @@ import {
 } from "@/shared/ui/drawer";
 import { ImageParseStep } from "@/shared/components/ImageParseStep";
 import { useImageParse } from "@/shared/hooks/useImageParse";
-import { parseEventImage, type UploadProgress } from "@/shared/services/uploadService";
-import { eventPosterDetails } from "@/shared/utils/posterDetails";
+import { readEventPoster, type EventPoster, type PosterListener } from "@/shared/services/uploadService";
+import { missingEventDetails } from "@/shared/utils/posterDetails";
 import { getCurrentSchool } from "@/shared/constants/schools";
 import { useEventForm } from "@/features/events/hooks/useEventForm";
 import {
@@ -110,12 +110,10 @@ export function SubmitEventFlow({
     },
     [onPreviewEventChange],
   );
-  const openForm = useCallback(() => setHasInitiated(true), []);
   const flyerParseCopy = useMemo(
     () => ({
       failedTitle: t("events.flyerParseFailed"),
       failedDescription: t("events.flyerParseFailedDescription"),
-      extracted: t("events.flyerExtracted"),
     }),
     [t],
   );
@@ -129,29 +127,39 @@ export function SubmitEventFlow({
     fixedClub: isEditMode ? null : ownClub,
   });
 
-  const { applyParsedEvent } = eventForm;
+  const { fillFromFlyer, holdImage } = eventForm;
   const parseFlyer = useCallback(
-    async (file: File, onProgress?: UploadProgress) => {
-      const askedAt = Date.now();
-      const parsed = await parseEventImage(file, getCurrentSchool(), onProgress);
-      applyParsedEvent(parsed);
-      if (onProgress) return eventPosterDetails(parsed, { askedAt, answeredAt: Date.now() }, i18n.language);
+    (file: File, listener: PosterListener<EventPoster>) => readEventPoster(file, getCurrentSchool(), listener),
+    [],
+  );
+  const openWithFlyer = useCallback(
+    (file: File, stored: Promise<string | null>) => {
+      holdImage(file, stored);
+      setHasInitiated(true);
     },
-    [applyParsedEvent, i18n.language],
+    [holdImage],
+  );
+  const handleFlyerRead = useCallback(
+    (flyer: EventPoster, complete: boolean) => {
+      fillFromFlyer(flyer, complete);
+      return missingEventDetails(flyer, i18n.language);
+    },
+    [fillFromFlyer, i18n.language],
   );
 
   const imageParse = useImageParse({
     active,
     copy: flyerParseCopy,
     parse: parseFlyer,
-    onSettled: openForm,
+    onPicked: openWithFlyer,
+    onRead: handleFlyerRead,
   });
 
   const handleSubmitted = useCallback((eventId: number | null) => {
     setSubmitResult({ createdEventId: eventId });
   }, []);
 
-  const { imageFile, isValid, markAllFieldsTouched, takeFormData } = eventForm;
+  const { storeImage, isValid, markAllFieldsTouched, takeFormData } = eventForm;
   const { isSubmitting, handleSubmit: submitEvent } = useSubmitEvent({
     isEditMode,
     editEventId,
@@ -163,8 +171,8 @@ export function SubmitEventFlow({
   });
 
   const handleSubmit = useCallback(
-    () => submitEvent(takeFormData(), imageFile, markAllFieldsTouched, isValid),
-    [imageFile, isValid, markAllFieldsTouched, submitEvent, takeFormData],
+    () => submitEvent(takeFormData(), storeImage, markAllFieldsTouched, isValid),
+    [storeImage, isValid, markAllFieldsTouched, submitEvent, takeFormData],
   );
 
   // A host that owns the save button (the carousel drawer's Save draft) needs
@@ -201,7 +209,6 @@ export function SubmitEventFlow({
     return (
       <ImageParseStep
         title={t("events.uploadEventFlyer")}
-        processingLabel={t("events.processingEventImage")}
         imageParse={imageParse}
       />
     );

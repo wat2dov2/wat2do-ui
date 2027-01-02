@@ -1,36 +1,61 @@
-//! One vision completion from OpenAI's chat API (`extractor.openai_completion`),
-//! retried the way the Python SDK retries it.
+//! A picture read by OpenAI's chat API, line by line as the model writes them.
+//! A request that could not be answered is sent again the way OpenAI's own
+//! Python library does.
 
+use std::sync::LazyLock;
 use std::time::Duration;
 
 use anyhow::{Context, Result, bail};
+use base64::Engine;
+use bytes::Bytes;
+use futures_util::stream::BoxStream;
+use futures_util::{StreamExt, TryStreamExt};
 use serde_json::{Value, json};
 
+use crate::controlbox::POSTER_READING;
+
 const CHAT_COMPLETIONS_URL: &str = "https://api.openai.com/v1/chat/completions";
-/// The Python SDK's defaults: two retries, 0.5 s doubling to at most 8 s,
-/// and ten minutes for a whole request (five seconds to connect).
+/// The library's defaults: two retries, 0.5 s doubling to at most 8 s.
 const MAX_RETRIES: u32 = 2;
 const INITIAL_RETRY_DELAY: f64 = 0.5;
 const MAX_RETRY_DELAY: f64 = 8.0;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(600);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
-/// The user message: the prompt, then each image after an `Image N:` marker,
-/// which the model keys `image_index` off.
-fn messages(system: &str, prompt: &str, image_urls: &[String]) -> Value {
-    let mut content = vec![json!({"type": "text", "text": prompt})];
-    for (index, url) in image_urls.iter().enumerate() {
-        content.push(json!({"type": "text", "text": format!("Image {index}:")}));
-        content.push(json!({"type": "image_url", "image_url": {"url": url}}));
-    }
-    json!([
-        {"role": "system", "content": system},
-        {"role": "user", "content": content},
-    ])
+/// One client for every poster, so that the next one finds the connection open.
+static CLIENT: LazyLock<wreq::Client> = LazyLock::new(|| {
+    wreq::Client::builder()
+        .timeout(Duration::from_secs(POSTER_READING.answer_timeout_seconds))
+        .connect_timeout(CONNECT_TIMEOUT)
+        .build()
+        .expect("the OpenAI client builds")
+});
+
+/// A picture as the model is given it.
+pub struct Picture<'a> {
+    pub data: &'a [u8],
+    pub content_type: &'a str,
 }
 
-/// `_should_retry`: the server's `x-should-retry`, else timeouts, conflicts,
-/// rate limits and server errors.
+fn question(model: &str, prompt: &str, picture: &Picture) -> Value {
+    let url = format!(
+        "data:{};base64,{}",
+        picture.content_type,
+        base64::engine::general_purpose::STANDARD.encode(picture.data)
+    );
+    json!({
+        "model": model,
+        "stream": true,
+        "reasoning_effort": POSTER_READING.reasoning_effort,
+        "service_tier": POSTER_READING.service_tier,
+        "messages": [
+            {"role": "system", "content": prompt},
+            {"role": "user", "content": [{"type": "image_url", "image_url": {"url": url}}]},
+        ],
+    })
+}
+
+/// The server's `x-should-retry`, else timeouts, conflicts, rate limits and
+/// server errors.
 fn should_retry(status: u16, should_retry_header: Option<&str>) -> bool {
     match should_retry_header {
         Some("true") => true,
@@ -39,7 +64,7 @@ fn should_retry(status: u16, should_retry_header: Option<&str>) -> bool {
     }
 }
 
-/// `_parse_retry_after_header`: `retry-after-ms`, else `retry-after` in seconds.
+/// `retry-after-ms`, else `retry-after`, in seconds.
 fn retry_after(headers: &wreq::header::HeaderMap) -> Option<f64> {
     let header = |name: &str| {
         headers
@@ -52,8 +77,8 @@ fn retry_after(headers: &wreq::header::HeaderMap) -> Option<f64> {
         .or_else(|| header("retry-after"))
 }
 
-/// `_calculate_retry_timeout`: a server's wait of up to a minute, else
-/// exponential backoff with up to 25% jitter.
+/// A server's wait of up to a minute, else exponential backoff with up to 25%
+/// jitter.
 fn retry_delay(retries_done: u32, server_wait: Option<f64>) -> Duration {
     if let Some(wait) = server_wait.filter(|wait| *wait > 0.0 && *wait <= 60.0) {
         return Duration::from_secs_f64(wait);
@@ -63,88 +88,119 @@ fn retry_delay(retries_done: u32, server_wait: Option<f64>) -> Duration {
     Duration::from_secs_f64((sleep * jitter).max(0.0))
 }
 
-/// Send one request (with the SDK's retries) and return the reply's text.
-async fn request(api_key: &str, body: &Value) -> Result<String> {
-    let client = wreq::Client::builder()
-        .timeout(REQUEST_TIMEOUT)
-        .connect_timeout(CONNECT_TIMEOUT)
-        .build()?;
-    let mut retries_done = 0;
-    loop {
-        let sent = client
-            .post(CHAT_COMPLETIONS_URL)
-            .bearer_auth(api_key)
-            .json(body)
-            .send()
-            .await;
-        let response = match sent {
-            Ok(response) => response,
-            Err(error)
-                if retries_done < MAX_RETRIES && (error.is_timeout() || error.is_connect()) =>
-            {
-                tokio::time::sleep(retry_delay(retries_done, None)).await;
-                retries_done += 1;
-                continue;
+/// The lines the model answers with, each once it is whole.
+pub struct Lines {
+    bytes: BoxStream<'static, wreq::Result<Bytes>>,
+    answer: Answer,
+}
+
+impl Lines {
+    /// The next line, or none once the answer is complete. An answer that was
+    /// cut off is an error.
+    pub async fn next(&mut self) -> Result<Option<String>> {
+        loop {
+            if let Some(line) = self.answer.take_line() {
+                return Ok(Some(line));
             }
-            Err(error) => return Err(error.into()),
-        };
-        let status = response.status().as_u16();
-        if !(200..300).contains(&status) {
-            let should = should_retry(
-                status,
-                response
-                    .headers()
-                    .get("x-should-retry")
-                    .and_then(|value| value.to_str().ok()),
-            );
-            if should && retries_done < MAX_RETRIES {
-                let wait = retry_after(response.headers());
-                tokio::time::sleep(retry_delay(retries_done, wait)).await;
-                retries_done += 1;
-                continue;
+            if self.answer.complete {
+                return Ok(None);
             }
-            bail!("OpenAI answered {status}");
+            match self.bytes.try_next().await.context("OpenAI reply")? {
+                Some(bytes) => self.answer.push(&bytes)?,
+                None => bail!("OpenAI's reply was cut off"),
+            }
         }
-        let reply: Value = response.json().await.context("OpenAI reply")?;
-        return Ok(model_text(&reply)?.unwrap_or_default());
     }
 }
 
-/// `response.choices[0].message.content`; `None` when the model sent no text.
-fn model_text(reply: &Value) -> Result<Option<String>> {
-    let Some(choice) = reply["choices"]
-        .as_array()
-        .and_then(|choices| choices.first())
-    else {
-        bail!("OpenAI reply has no choices");
-    };
-    Ok(choice["message"]["content"].as_str().map(str::to_owned))
+/// An answer on its way: the server-sent events received, and the text they
+/// carried that is not handed over yet.
+#[derive(Default)]
+struct Answer {
+    received: Vec<u8>,
+    text: String,
+    complete: bool,
 }
 
-/// `openai_completion`: the model's reply to `prompt` and the images, `""`
-/// when it sent no text, or `None` when there is no key or the call failed
-/// (logged without the provider's message, which may quote the input).
-pub async fn vision_completion(
+impl Answer {
+    fn push(&mut self, bytes: &[u8]) -> Result<()> {
+        self.received.extend_from_slice(bytes);
+        while let Some(end) = self.received.iter().position(|byte| *byte == b'\n') {
+            let line: Vec<u8> = self.received.drain(..=end).collect();
+            let Some(data) = line.strip_prefix(b"data: ") else {
+                continue;
+            };
+            if data.trim_ascii() == b"[DONE]" {
+                self.complete = true;
+                return Ok(());
+            }
+            let event: Value = serde_json::from_slice(data).context("OpenAI reply")?;
+            if !event["error"].is_null() {
+                bail!("OpenAI stopped its reply");
+            }
+            self.text.push_str(
+                event["choices"][0]["delta"]["content"]
+                    .as_str()
+                    .unwrap_or(""),
+            );
+        }
+        Ok(())
+    }
+
+    fn take_line(&mut self) -> Option<String> {
+        let line = match self.text.find('\n') {
+            Some(end) => self.text.drain(..=end).collect(),
+            None if self.complete && !self.text.is_empty() => std::mem::take(&mut self.text),
+            None => return None,
+        };
+        Some(line)
+    }
+}
+
+/// Asks `model` about `picture`. Nothing of the input is in an error.
+pub async fn read_picture(
     api_key: &str,
     model: &str,
-    system: &str,
     prompt: &str,
-    image_urls: &[String],
-) -> Option<String> {
+    picture: &Picture<'_>,
+) -> Result<Lines> {
     if api_key.is_empty() {
-        tracing::warn!("OpenAI extraction client unavailable");
-        return None;
+        bail!("there is no OpenAI key");
     }
-    let body = json!({
-        "messages": messages(system, prompt, image_urls),
-        "model": model,
-    });
-    match request(api_key, &body).await {
-        Ok(text) => Some(text),
-        Err(_) => {
-            tracing::warn!("OpenAI extraction call failed");
-            None
+    let body = question(model, prompt, picture);
+    let mut retries_done = 0;
+    loop {
+        let sent = CLIENT
+            .post(CHAT_COMPLETIONS_URL)
+            .bearer_auth(api_key)
+            .json(&body)
+            .send()
+            .await;
+        let (failure, wait) = match sent {
+            Ok(response) if response.status().is_success() => {
+                return Ok(Lines {
+                    bytes: response.bytes_stream().boxed(),
+                    answer: Answer::default(),
+                });
+            }
+            Ok(response) => {
+                let status = response.status().as_u16();
+                let header = response.headers().get("x-should-retry");
+                let failure = anyhow::anyhow!("OpenAI answered {status}");
+                if !should_retry(status, header.and_then(|value| value.to_str().ok())) {
+                    return Err(failure);
+                }
+                (failure, retry_after(response.headers()))
+            }
+            // A request that ran out of time is not sent again: somebody is waiting.
+            Err(error) if error.is_connect() => (error.into(), None),
+            Err(error) => return Err(error.into()),
+        };
+        if retries_done == MAX_RETRIES {
+            return Err(failure);
         }
+        tokio::time::sleep(retry_delay(retries_done, wait)).await;
+        retries_done += 1;
     }
 }
 
@@ -152,35 +208,88 @@ pub async fn vision_completion(
 mod tests {
     use super::*;
 
+    /// What `chunks` of a reply hand over as lines, and whether it is complete.
+    fn lines(chunks: &[&[u8]]) -> (Vec<String>, bool) {
+        let mut answer = Answer::default();
+        let mut lines = Vec::new();
+        for chunk in chunks {
+            answer.push(chunk).unwrap();
+            lines.extend(std::iter::from_fn(|| answer.take_line()));
+        }
+        (lines, answer.complete)
+    }
+
+    fn event(text: &str) -> String {
+        format!(
+            "data: {}\n\n",
+            json!({"choices": [{"delta": {"content": text}}]})
+        )
+    }
+
     #[test]
-    fn each_image_follows_its_marker() {
-        // test_openai_completion_marks_each_image_before_its_block
-        let urls = vec![
-            "data:image/png;base64,AA".to_owned(),
-            "https://x/b.png".to_owned(),
-        ];
-        let messages = messages("system", "prompt", &urls);
-        assert_eq!(messages[0], json!({"role": "system", "content": "system"}));
+    fn the_picture_is_asked_about_with_our_settings() {
+        let picture = Picture {
+            data: b"img",
+            content_type: "image/png",
+        };
+        let asked = question("a-model", "Read it.", &picture);
+        assert_eq!(asked["model"], "a-model");
+        assert_eq!(asked["stream"], true);
+        assert_eq!(asked["reasoning_effort"], POSTER_READING.reasoning_effort);
+        assert_eq!(asked["service_tier"], POSTER_READING.service_tier);
         assert_eq!(
-            messages[1]["content"],
+            asked["messages"],
             json!([
-                {"type": "text", "text": "prompt"},
-                {"type": "text", "text": "Image 0:"},
-                {"type": "image_url", "image_url": {"url": "data:image/png;base64,AA"}},
-                {"type": "text", "text": "Image 1:"},
-                {"type": "image_url", "image_url": {"url": "https://x/b.png"}},
+                {"role": "system", "content": "Read it."},
+                {"role": "user", "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64,aW1n"}},
+                ]},
             ])
         );
     }
 
-    #[tokio::test]
-    async fn no_key_means_no_call() {
-        // test_openai_completion_returns_none_without_key_or_on_provider_failure
-        assert_eq!(vision_completion("", "m", "s", "p", &[]).await, None);
+    #[test]
+    fn each_line_is_handed_over_once_it_is_whole() {
+        let whole = [event("{\"a\""), event(": 1}\n{\"b\": \"é"), event("\"}")].concat();
+        let done = "data: [DONE]\n\n";
+        let first = "{\"a\": 1}\n".to_owned();
+        assert_eq!(lines(&[whole.as_bytes()]), (vec![first.clone()], false));
+        let both = vec![first, "{\"b\": \"é\"}".to_owned()];
+        assert_eq!(
+            lines(&[whole.as_bytes(), done.as_bytes()]),
+            (both.clone(), true)
+        );
+        // However the connection cuts it, in the middle of a letter too.
+        let bytes: Vec<&[u8]> = [whole.as_bytes(), done.as_bytes()]
+            .into_iter()
+            .flat_map(|part| part.chunks(1))
+            .collect();
+        assert_eq!(lines(&bytes), (both, true));
     }
 
     #[test]
-    fn retries_follow_the_sdk() {
+    fn what_is_no_text_is_passed_over_and_an_error_ends_the_reply() {
+        let other = concat!(
+            ": keep-alive\n\n",
+            "data: {\"choices\": [{\"delta\": {\"role\": \"assistant\"}}]}\n\n",
+            "data: {\"choices\": [], \"usage\": {}}\n\n",
+        );
+        assert_eq!(lines(&[other.as_bytes()]), (Vec::new(), false));
+        let error = b"data: {\"error\": {\"message\": \"overloaded\"}}\n\n";
+        assert!(Answer::default().push(error).is_err());
+    }
+
+    #[tokio::test]
+    async fn no_key_means_no_call() {
+        let picture = Picture {
+            data: b"",
+            content_type: "image/png",
+        };
+        assert!(read_picture("", "m", "p", &picture).await.is_err());
+    }
+
+    #[test]
+    fn retries_follow_the_library() {
         assert!(should_retry(429, None));
         assert!(should_retry(500, None));
         assert!(should_retry(408, None));
@@ -194,18 +303,5 @@ mod tests {
         let second = retry_delay(1, None);
         assert!(second >= Duration::from_millis(750) && second <= Duration::from_secs(1));
         assert!(retry_delay(10, None) <= Duration::from_secs(8));
-    }
-
-    #[test]
-    fn the_reply_text_is_the_first_choice() {
-        assert_eq!(
-            model_text(&json!({"choices": [{"message": {"content": "{}"}}]})).unwrap(),
-            Some("{}".to_owned())
-        );
-        assert_eq!(
-            model_text(&json!({"choices": [{"message": {"content": null}}]})).unwrap(),
-            None
-        );
-        assert!(model_text(&json!({"choices": []})).is_err());
     }
 }

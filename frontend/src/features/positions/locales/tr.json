@@ -60,10 +60,8 @@
     "published": "Pozisyon eklendi.",
     "submissions": "Gönderilen pozisyonlar",
     "uploadImage": "Pozisyon afişini yükle",
-    "processingImage": "Pozisyon görseli işleniyor",
     "imageParseFailed": "Görsel okunamadı",
     "imageParseFailedDescription": "Görseldeki pozisyon bilgilerini okuyamadık.",
-    "imageExtracted": "Pozisyon bilgilerini görselden aldık.",
     "saved": {
       "save": "Kaydet",
       "saved": "Kaydedildi",

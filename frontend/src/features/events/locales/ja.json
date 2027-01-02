@@ -18,8 +18,6 @@
     "submitEventForReview": "イベントを審査に出す",
     "submitForReview": "審査に出す",
     "uploadEventFlyer": "ポスターをアップロード",
-    "processingEventImage": "イベントの画像を処理中",
-    "flyerExtracted": "ポスターからイベントの詳細を読み込みました。",
     "flyerParseFailed": "ポスターを読み込めませんでした",
     "flyerParseFailedDescription": "ポスターからイベントの詳細を読み込めませんでした。",
     "updateEvent": "イベントを更新",

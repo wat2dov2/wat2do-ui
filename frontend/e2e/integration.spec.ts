@@ -2,7 +2,7 @@ import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Page } from "@playwright/test";
 import sharp from "sharp";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
-import { mockApi } from "./api-fixture";
+import { mockApi, posterAnswer } from "./api-fixture";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { MAX_IMAGE_UPLOAD_SIZE_BYTES } from "../src/shared/constants/uploads";
 import authentication from "../../backend/controlbox/authentication.json" with { type: "json" };
@@ -5141,19 +5141,13 @@ test.describe("Standalone submission pages", () => {
   test("anonymous visitor can parse an event flyer without session auth", async ({
     page, next,
   }) => {
-    const portraitFlyerDataUrl = `data:image/svg+xml,${encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900"><rect width="600" height="900" fill="#5b9bff"/></svg>',
-    )}`;
     let parseAuthorization: string | null = null;
     let parseRequestCount = 0;
     await mockApi(page, next, url => apiPath(url) === "/ai/parse-event-image", async (request) => {
         parseRequestCount += 1;
         parseAuthorization =
           request.headers.get("authorization") ?? null;
-        return ({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
+        return posterAnswer({
             club_id: null,
             title: "Public Flyer Event",
             description: "",
@@ -5168,9 +5162,7 @@ test.describe("Standalone submission pages", () => {
             price: 0,
             food: [],
             registration: false,
-            source_image_url: portraitFlyerDataUrl,
-          }),
-        });
+          }, null);
       });
 
     await page.goto(`${BASE}/events/submit`);
@@ -5188,7 +5180,8 @@ test.describe("Standalone submission pages", () => {
     await page.locator('input[type="file"]').setInputFiles({
       name: "public-event.png",
       mimeType: "image/png",
-      buffer: Buffer.from("event-image"),
+      // A portrait picture, like most posters.
+      buffer: await page.screenshot({ clip: { x: 0, y: 0, width: 200, height: 300 } }),
     });
 
     await expect(page.getByRole("textbox", { name: /Event Title/ })).toHaveValue(
@@ -5215,7 +5208,7 @@ test.describe("Standalone submission pages", () => {
       };
     });
     expect(previewGeometry.objectFit).toBe("contain");
-    expect(previewGeometry.maxHeight).toBe("672px");
+    expect(previewGeometry.maxHeight).toBe("256px");
     expect(previewGeometry.renderedAspectRatio).toBeCloseTo(
       previewGeometry.naturalAspectRatio,
       2,
@@ -5223,7 +5216,7 @@ test.describe("Standalone submission pages", () => {
     expect(previewGeometry.width).toBeLessThanOrEqual(
       previewGeometry.containerWidth,
     );
-    expect(previewGeometry.height).toBeLessThanOrEqual(672);
+    expect(previewGeometry.height).toBeLessThanOrEqual(256);
     expect(parseAuthorization).toBeNull();
     expect(parseRequestCount).toBe(1);
   });
@@ -5260,10 +5253,7 @@ test.describe("Standalone submission pages", () => {
     });
     await mockApi(page, next, url => apiPath(url) === "/ai/parse-event-image", async (request) => {
         requestedExtractionSchool = new URL(request.url).searchParams.get("school");
-        return ({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({
+        return posterAnswer({
             club_id: null,
             title: "UTM Test Event",
             description: "",
@@ -5278,9 +5268,7 @@ test.describe("Standalone submission pages", () => {
             price: 0,
             food: [],
             registration: false,
-            source_image_url: "/wat2do-logo.png",
-          }),
-        });
+          }, "/wat2do-logo.png");
       });
 
     const utmBase = "http://utm.wat2do.localhost:3000";
@@ -6058,7 +6046,7 @@ test.describe("Position submissions", () => {
     let reviewed = false;
     await mockApi(page, next, url => apiPath(url) === "/ai/parse-position-image", async request => {
       expect(new URL(request.url).searchParams.get("school")).toBe("uwaterloo");
-      return ({ json: positionData });
+      return posterAnswer(positionData, "https://example.com/poster.png");
     });
     await mockApi(page, next, url => apiPath(url) === "/position-submissions", async request => {
       if (request.method === "POST") {

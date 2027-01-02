@@ -18,8 +18,6 @@
     "submitEventForReview": "রিভিউয়ের জন্য ইভেন্ট জমা দাও",
     "submitForReview": "রিভিউয়ের জন্য জমা দাও",
     "uploadEventFlyer": "ইভেন্টের ফ্লায়ার আপলোড করো",
-    "processingEventImage": "ইভেন্টের ছবি প্রসেস হচ্ছে",
-    "flyerExtracted": "ফ্লায়ার থেকে তথ্য নেওয়া হয়েছে।",
     "flyerParseFailed": "ফ্লায়ার পড়া যায়নি",
     "flyerParseFailedDescription": "ফ্লায়ার থেকে ইভেন্টের তথ্য পড়তে পারিনি।",
     "updateEvent": "ইভেন্ট আপডেট করো",

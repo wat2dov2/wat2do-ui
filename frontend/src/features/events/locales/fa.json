@@ -18,8 +18,6 @@
     "submitEventForReview": "ارسال رویداد برای بررسی",
     "submitForReview": "ارسال برای بررسی",
     "uploadEventFlyer": "بارگذاری پوستر رویداد",
-    "processingEventImage": "در حال خواندن تصویر رویداد",
-    "flyerExtracted": "جزئیات از روی پوستر خوانده شد.",
     "flyerParseFailed": "خواندن پوستر ناموفق بود",
     "flyerParseFailedDescription": "نتوانستیم جزئیات رویداد را از پوستر بخوانیم.",
     "updateEvent": "به‌روزرسانی رویداد",

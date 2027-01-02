@@ -377,10 +377,8 @@
       "uploading": "Ina-upload ang poster",
       "reading": "Binabasa ang poster",
       "filled": "Pinunan namin ang mga ito. Tingnan muna, saka i-submit.",
-      "title": "Title",
       "date": "Petsa",
       "place": "Lugar",
-      "deadline": "Deadline",
       "missing": "Wala sa poster",
       "unsure": "{{value}}. Suriin ito, baka wala ito sa poster."
     },

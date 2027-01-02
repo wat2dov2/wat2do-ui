@@ -385,10 +385,8 @@
       "uploading": "Se încarcă afișul",
       "reading": "Citim afișul",
       "filled": "Am completat noi câmpurile astea. Verifică-le, apoi trimite.",
-      "title": "Titlu",
       "date": "Dată",
       "place": "Loc",
-      "deadline": "Deadline",
       "missing": "Nu apare pe afiș",
       "unsure": "{{value}}. Verifică, poate că afișul nu spune asta."
     },

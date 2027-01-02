@@ -377,10 +377,8 @@
       "uploading": "Plakát feltöltése",
       "reading": "Plakát beolvasása",
       "filled": "Ezeket kitöltöttük. Nézd át, aztán küldd be.",
-      "title": "Cím",
       "date": "Dátum",
       "place": "Helyszín",
-      "deadline": "Jelentkezési határidő",
       "missing": "Nincs a plakáton",
       "unsure": "{{value}}. Nézd át, lehet, hogy nincs rajta a plakáton."
     },

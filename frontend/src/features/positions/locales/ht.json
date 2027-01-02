@@ -60,10 +60,8 @@
     "published": "Pòs la ajoute.",
     "submissions": "Pòs moun soumèt",
     "uploadImage": "Chaje afich pòs la",
-    "processingImage": "N ap trete imaj pòs la",
     "imageParseFailed": "Nou pa rive li imaj la",
     "imageParseFailedDescription": "Nou pa t ka li detay pòs la nan imaj la.",
-    "imageExtracted": "Nou pran detay pòs la nan imaj la.",
     "saved": {
       "save": "Sere",
       "saved": "Deja sere",

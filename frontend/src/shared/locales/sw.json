@@ -377,10 +377,8 @@
       "uploading": "Inapakia bango",
       "reading": "Inasoma bango",
       "filled": "Tumekujazia sehemu hizi. Zikague, kisha utume.",
-      "title": "Jina",
       "date": "Tarehe",
       "place": "Mahali",
-      "deadline": "Mwisho wa kutuma maombi",
       "missing": "Haipo kwenye bango",
       "unsure": "{{value}}. Hakikisha, huenda bango halisemi."
     },

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { isEventFormValid, markAllFieldsTouched, validateEventForm } from "../src/shared/services/validationService";
 import { buildEventPayload } from "../src/shared/api/eventPayload";
-import { mapEventInputToFormData, mapLocationFor, withLocation } from "../src/features/events/hooks/useEventForm.utils";
+import { mapLocationFor, withLocation } from "../src/features/events/hooks/useEventForm.utils";
 import type { EventFormData } from "../src/shared/types";
 
 const form = (location: string, map_location: string): EventFormData => ({
@@ -26,12 +26,6 @@ test("a saved event keeps its saved map location only at its saved venue", () =>
   expect(withLocation(event, "MC 4040", saved).map_location).toBe("MC 4040");
   expect(withLocation(event, "Online", saved).map_location).toBe("");
   expect(withLocation(withLocation(event, "MC 4040", saved), " AL 113 ", saved).map_location).toBe(saved.map_location);
-});
-
-test("a read flyer's venue is searched as written", () => {
-  const fallbacks = { timeZone: "America/Toronto", occurrences: [], source_image_url: null, tickets: { enabled: false, releases: [] } };
-  expect(mapEventInputToFormData({ location: "Sir Isaac Brock Statue" }, fallbacks).map_location).toBe("Sir Isaac Brock Statue");
-  expect(mapEventInputToFormData({ location: "Online" }, fallbacks).map_location).toBe("");
 });
 
 test("one location is all a valid event needs", () => {

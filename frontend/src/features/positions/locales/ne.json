@@ -60,10 +60,8 @@
     "published": "पद थपियो।",
     "submissions": "सबमिट गरिएका पद",
     "uploadImage": "पदको पोस्टर अपलोड गर्नुहोस्",
-    "processingImage": "पदको फोटो प्रोसेस हुँदैछ",
     "imageParseFailed": "फोटो पढ्न सकिएन",
     "imageParseFailedDescription": "हामीले फोटोबाट पदको विवरण पढ्न सकेनौं।",
-    "imageExtracted": "फोटोबाट पदको विवरण निकालियो।",
     "saved": {
       "save": "सेभ",
       "saved": "सेभ भयो",

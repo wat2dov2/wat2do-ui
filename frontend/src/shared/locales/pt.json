@@ -385,10 +385,8 @@
       "uploading": "Enviando o cartaz",
       "reading": "Lendo o cartaz",
       "filled": "Preenchemos estes dados. Confira e depois envie.",
-      "title": "Título",
       "date": "Data",
       "place": "Local",
-      "deadline": "Inscreva-se até",
       "missing": "Não está no cartaz",
       "unsure": "{{value}}. Confira, talvez o cartaz não diga."
     },

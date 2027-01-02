@@ -62,10 +62,8 @@
     "published": "Pozicija je dodata.",
     "submissions": "Poslate pozicije",
     "uploadImage": "Postavi plakat pozicije",
-    "processingImage": "Obrađujemo sliku pozicije",
     "imageParseFailed": "Čitanje slike nije uspelo",
     "imageParseFailedDescription": "Nismo uspeli da pročitamo detalje pozicije sa slike.",
-    "imageExtracted": "Detalji pozicije su pročitani sa slike.",
     "saved": {
       "save": "Sačuvaj",
       "saved": "Sačuvano",

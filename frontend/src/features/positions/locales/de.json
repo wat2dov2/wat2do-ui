@@ -60,10 +60,8 @@
       "requirements": "Eine Anforderung pro Zeile, zum Beispiel:\nGerne im Team arbeiten\nFür wöchentliche Treffen verfügbar sein"
     },
     "uploadImage": "Poster hochladen",
-    "processingImage": "Bild wird verarbeitet",
     "imageParseFailed": "Bild konnte nicht gelesen werden",
     "imageParseFailedDescription": "Wir konnten im Bild keine Angaben zur Position lesen.",
-    "imageExtracted": "Angaben aus dem Bild übernommen.",
     "saved": {
       "save": "Speichern",
       "saved": "Gespeichert",

@@ -62,10 +62,8 @@
     "published": "Post adăugat.",
     "submissions": "Posturi trimise",
     "uploadImage": "Încarcă afișul postului",
-    "processingImage": "Se procesează imaginea postului",
     "imageParseFailed": "Nu am putut citi imaginea",
     "imageParseFailedDescription": "Nu am reușit să citim detaliile postului din imagine.",
-    "imageExtracted": "Am preluat detaliile postului din imagine.",
     "saved": {
       "save": "Salvează",
       "saved": "Salvat",

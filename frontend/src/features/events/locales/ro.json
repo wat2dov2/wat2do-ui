@@ -18,8 +18,6 @@
     "submitEventForReview": "Trimite evenimentul spre verificare",
     "submitForReview": "Trimite spre verificare",
     "uploadEventFlyer": "Încarcă afișul evenimentului",
-    "processingEventImage": "Pregătim imaginea evenimentului",
-    "flyerExtracted": "Am preluat detaliile de pe afiș.",
     "flyerParseFailed": "Nu am putut citi afișul",
     "flyerParseFailedDescription": "Nu am putut citi detaliile evenimentului de pe afiș.",
     "updateEvent": "Actualizează evenimentul",

@@ -58,10 +58,8 @@
     "published": "職缺已新增。",
     "submissions": "職缺投稿",
     "uploadImage": "上傳職缺海報",
-    "processingImage": "職缺圖片處理中",
     "imageParseFailed": "圖片讀取失敗",
     "imageParseFailedDescription": "我們沒辦法從圖片讀出職缺資訊。",
-    "imageExtracted": "已從圖片讀取職缺資訊。",
     "saved": {
       "save": "收藏",
       "saved": "已收藏",

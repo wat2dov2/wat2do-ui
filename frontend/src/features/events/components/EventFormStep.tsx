@@ -47,7 +47,6 @@ interface EventFormStepProps {
     | "addFood"
     | "removeFood"
     | "imagePreview"
-    | "imageFile"
     | "onImageUpload"
     | "onRemoveImage"
     | "updateLocation"
@@ -163,7 +162,6 @@ export function EventFormStep({
       addFood: eventForm.addFood,
       removeFood: eventForm.removeFood,
       imagePreview: eventForm.imagePreview,
-      imageFile: eventForm.imageFile,
       isImageRequired: !isEditMode,
       isClubFixed,
       updateLocation: eventForm.updateLocation,

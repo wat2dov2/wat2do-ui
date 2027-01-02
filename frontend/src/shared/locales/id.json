@@ -369,10 +369,8 @@
       "uploading": "Mengunggah poster",
       "reading": "Membaca poster",
       "filled": "Bagian ini sudah kami isi. Cek dulu, lalu ajukan.",
-      "title": "Judul",
       "date": "Tanggal",
       "place": "Tempat",
-      "deadline": "Batas akhir lamaran",
       "missing": "Tidak ada di poster",
       "unsure": "{{value}}. Cek lagi, mungkin ini tidak tertulis di poster."
     },

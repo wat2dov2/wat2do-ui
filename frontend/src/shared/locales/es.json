@@ -385,10 +385,8 @@
       "uploading": "Subiendo el póster",
       "reading": "Leyendo el póster",
       "filled": "Rellenamos estos datos. Revísalos y luego envía.",
-      "title": "Título",
       "date": "Fecha",
       "place": "Lugar",
-      "deadline": "Fecha límite",
       "missing": "No está en el póster",
       "unsure": "{{value}}. Revísalo, puede que el póster no lo diga."
     },

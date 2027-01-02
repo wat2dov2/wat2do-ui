@@ -69,7 +69,7 @@ export function useSubmitEvent({
   const handleSubmit = useCallback(
     async (
       formData: EventFormData,
-      imageFile: File | null,
+      storeImage: (saved: string | null) => Promise<string | null>,
       markAllFieldsTouched: () => void,
       isValid: boolean,
     ): Promise<boolean> => {
@@ -79,15 +79,9 @@ export function useSubmitEvent({
       if (!(await requireSignIn())) return false;
       setIsSubmitting(true);
       try {
-        let finalImageUrl = formData.source_image_url;
-        if (imageFile) {
-          const { uploadEventImageUnsigned } = await import("@/shared/services/uploadService");
-          finalImageUrl = await uploadEventImageUnsigned(imageFile);
-        }
-
         const dataToSubmit = {
           ...formData,
-          source_image_url: finalImageUrl,
+          source_image_url: await storeImage(formData.source_image_url),
         };
 
         if (isEditMode && editEventId && onUpdate) {

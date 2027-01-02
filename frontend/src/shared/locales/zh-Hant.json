@@ -369,10 +369,8 @@
       "uploading": "海報上傳中",
       "reading": "海報讀取中",
       "filled": "我們先幫你填好了，檢查一下再送出。",
-      "title": "標題",
       "date": "日期",
       "place": "地點",
-      "deadline": "申請截止日",
       "missing": "海報上沒寫",
       "unsure": "{{value}}。檢查一下，海報上可能沒寫。"
     },

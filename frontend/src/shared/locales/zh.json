@@ -369,10 +369,8 @@
       "uploading": "正在上传海报",
       "reading": "正在读取海报",
       "filled": "我们已填好这些内容。请检查后再提交。",
-      "title": "标题",
       "date": "日期",
       "place": "地点",
-      "deadline": "申请截止",
       "missing": "海报上没有",
       "unsure": "{{value}}。请检查，海报上可能没有写。"
     },

@@ -58,10 +58,8 @@
     "published": "Position added.",
     "submissions": "Position submissions",
     "uploadImage": "Upload Position Poster",
-    "processingImage": "Processing position image",
     "imageParseFailed": "Image parsing failed",
     "imageParseFailedDescription": "We could not read position details from the image.",
-    "imageExtracted": "Position details extracted successfully.",
     "saved": {
       "save": "Save",
       "saved": "Saved",

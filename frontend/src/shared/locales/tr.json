@@ -377,10 +377,8 @@
       "uploading": "Afiş yükleniyor",
       "reading": "Afiş okunuyor",
       "filled": "Bunları biz doldurduk. Kontrol et, sonra gönder.",
-      "title": "Başlık",
       "date": "Tarih",
       "place": "Yer",
-      "deadline": "Son başvuru",
       "missing": "Afişte yazmıyor",
       "unsure": "{{value}}. Kontrol et, afişte yazmıyor olabilir."
     },

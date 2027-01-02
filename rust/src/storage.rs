@@ -259,7 +259,7 @@ pub fn prepare_rendition(
         drop(encoder);
         return Ok(out);
     }
-    let decoded = reader.decode()?;
+    let decoded = upright(reader)?;
     let (image, format) = match max_width {
         Some(max_width) if !animated && decoded.width() > max_width => {
             // A resized Pillow image has no format of its own: it is saved
@@ -287,6 +287,16 @@ pub fn prepare_rendition(
         _ => image.write_to(&mut Cursor::new(&mut out), ImageFormat::Png)?,
     }
     Ok(out)
+}
+
+/// An image's pixels, turned the way its EXIF says to show them: a phone stores
+/// a photo as its sensor lies, and what we store carries no EXIF.
+fn upright(reader: ImageReader<Cursor<&[u8]>>) -> Result<DynamicImage> {
+    let mut decoder = reader.into_decoder()?;
+    let orientation = decoder.orientation()?;
+    let mut image = DynamicImage::from_decoder(decoder)?;
+    image.apply_orientation(orientation);
+    Ok(image)
 }
 
 /// `scale_to_width`: an image scaled down to `width` wide, keeping its aspect
@@ -352,13 +362,8 @@ impl Thumbnail {
     /// `Thumbnail.make`: the WebP thumbnail of an image's bytes; an animated
     /// image's is its first frame.
     pub fn make(self, data: &[u8]) -> Result<Vec<u8>> {
-        let mut decoder = ImageReader::new(Cursor::new(data))
-            .with_guessed_format()?
-            .into_decoder()?;
-        let orientation = decoder.orientation()?;
-        let mut image = DynamicImage::from_decoder(decoder)
+        let image = upright(ImageReader::new(Cursor::new(data)).with_guessed_format()?)
             .context("Uploaded file could not be decoded as a valid image.")?;
-        image.apply_orientation(orientation);
         let (image, quality) = match self {
             Self::EventImage => (
                 narrower(image, UPLOADS.event_image_thumbnail_width_pixels),
@@ -369,14 +374,28 @@ impl Thumbnail {
                 UPLOADS.club_logo_thumbnail_quality,
             ),
         };
-        let pixels = if image.color().has_alpha() {
-            DynamicImage::ImageRgba8(image.to_rgba8())
-        } else {
-            DynamicImage::ImageRgb8(image.to_rgb8())
-        };
-        let encoder = webp::Encoder::from_image(&pixels).map_err(|e| anyhow::anyhow!("{e}"))?;
-        Ok(encoder.encode(f32::from(quality)).to_vec())
+        small_webp(&image, quality)
     }
+}
+
+fn small_webp(image: &DynamicImage, quality: u8) -> Result<Vec<u8>> {
+    let pixels = if image.color().has_alpha() {
+        DynamicImage::ImageRgba8(image.to_rgba8())
+    } else {
+        DynamicImage::ImageRgb8(image.to_rgb8())
+    };
+    let encoder = webp::Encoder::from_image(&pixels).map_err(|e| anyhow::anyhow!("{e}"))?;
+    Ok(encoder.encode(f32::from(quality)).to_vec())
+}
+
+/// A stored poster as a model is sent it: a WebP as large as the poster, about
+/// a third of its bytes, since our line up is slow at times. An animated one's
+/// is its first frame.
+pub fn poster_to_read(data: &[u8]) -> Result<Vec<u8>> {
+    small_webp(
+        &image::load_from_memory(data)?,
+        UPLOADS.event_image_thumbnail_quality,
+    )
 }
 
 /// `_is_safe_storage_path`: a plain bucket-relative name, never absolute,
@@ -503,8 +522,9 @@ impl Storage {
     }
 
     /// `upload_file`: store prepared bytes under a random name and return
-    /// the public URL. An image's thumbnail is stored first, so a poster or
-    /// logo is never published without the thumbnail its pages ask for.
+    /// the public URL. An image's thumbnail is stored at the same time, and the
+    /// URL is given out only once both are, so a poster or logo is never
+    /// published without the thumbnail its pages ask for.
     pub async fn upload(&self, bucket: &str, data: Vec<u8>, content_type: &str) -> Result<String> {
         let path = format!(
             "{}{}",
@@ -515,14 +535,21 @@ impl Storage {
         let Some(key) = Self::object_key(bucket, &path) else {
             bail!("Invalid storage asset path");
         };
-        if let Some(thumbnail) = Thumbnail::of(bucket, &path) {
-            let image = data.clone();
-            let small = tokio::task::spawn_blocking(move || thumbnail.make(&image))
-                .await
-                .context("thumbnail task")??;
-            self.put(&thumbnail_key(&key), small, "image/webp").await?;
-        }
-        self.put(&key, data, content_type).await?;
+        let small = match Thumbnail::of(bucket, &path) {
+            Some(thumbnail) => {
+                let image = data.clone();
+                let made = tokio::task::spawn_blocking(move || thumbnail.make(&image));
+                Some(made.await.context("thumbnail task")??)
+            }
+            None => None,
+        };
+        let thumbnail = async {
+            match small {
+                Some(small) => self.put(&thumbnail_key(&key), small, "image/webp").await,
+                None => Ok(()),
+            }
+        };
+        tokio::try_join!(thumbnail, self.put(&key, data, content_type))?;
         Ok(format!("{}/{key}", self.public_base_url))
     }
 
@@ -796,6 +823,17 @@ mod tests {
         encoded(width, height, ImageFormat::Jpeg)
     }
 
+    /// A photo as a phone stores it: the sensor's pixels, and the EXIF that says
+    /// to turn them a quarter clockwise.
+    fn phone_photo(width: u32, height: u32) -> Vec<u8> {
+        const TURN_RIGHT: &[u8] = b"\xff\xe1\x00\x22Exif\0\0II*\0\x08\0\0\0\
+            \x01\0\x12\x01\x03\0\x01\0\0\0\x06\0\0\0\0\0\0\0";
+        let mut photo = jpeg(width, height);
+        // Right after the JPEG's first marker.
+        photo.splice(2..2, TURN_RIGHT.iter().copied());
+        photo
+    }
+
     fn refused(result: Result<(Vec<u8>, String), UploadRefused>) -> UploadRefused {
         result.expect_err("refused")
     }
@@ -809,6 +847,20 @@ mod tests {
         let decoded = image::load_from_memory(&prepared).unwrap();
         assert_eq!((decoded.width(), decoded.height()), (1080, 540));
         assert_eq!(content_type, "image/jpeg");
+    }
+
+    #[test]
+    fn a_phones_photo_is_stored_upright() {
+        let photo = phone_photo(2400, 1600);
+        let (prepared, _) =
+            validate_and_prepare(BUCKET_EVENT_IMAGES, photo.clone(), Some("image/jpeg")).unwrap();
+        let decoded = image::load_from_memory(&prepared).unwrap();
+        assert_eq!((decoded.width(), decoded.height()), (1080, 1620));
+        // Its EXIF, which can hold where it was taken, is gone.
+        assert!(!prepared.windows(4).any(|bytes| bytes == b"Exif"));
+        let thumbnail = Thumbnail::EventImage.make(&photo).unwrap();
+        let thumbnail = image::load_from_memory(&thumbnail).unwrap();
+        assert_eq!((thumbnail.width(), thumbnail.height()), (640, 960));
     }
 
     #[test]
@@ -1110,6 +1162,14 @@ mod tests {
         );
     }
 
+    /// Everything stored so far; an image and its thumbnail are sent at once,
+    /// and the thumbnail is listed first.
+    fn thumbnail_first(recorder: &recording::Recorder) -> Vec<recording::Recorded> {
+        let mut requests = recorder.0.lock().unwrap().clone();
+        requests.sort_by_key(|request| !key_of(request).ends_with(&UPLOADS.thumbnail_suffix));
+        requests
+    }
+
     fn key_of(request: &recording::Recorded) -> &str {
         assert!(
             request.uri.contains("/wat2do-test-media/"),
@@ -1177,14 +1237,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_event_image_is_stored_after_its_thumbnail() {
+    async fn an_event_image_is_stored_with_its_thumbnail() {
         let (storage, recorder) =
             recording::storage("wat2do-test-media", "https://media.wat2do.io");
         let url = storage
             .upload(BUCKET_EVENT_IMAGES, jpeg(1080, 1350), "image/jpeg")
             .await
             .unwrap();
-        let requests = recorder.0.lock().unwrap().clone();
+        let requests = thumbnail_first(&recorder);
         assert_eq!(requests.len(), 2);
         let poster = key_of(&requests[1]);
         assert_eq!(url, format!("https://media.wat2do.io/{poster}"));
@@ -1280,6 +1340,17 @@ mod tests {
     }
 
     #[test]
+    fn a_model_is_sent_a_poster_in_fewer_bytes_at_its_size() {
+        let stored = jpeg(1080, 1350);
+        let sent = poster_to_read(&stored).unwrap();
+        assert!(sent.len() < stored.len() / 2);
+        assert_eq!(image::guess_format(&sent).unwrap(), ImageFormat::WebP);
+        let decoded = image::load_from_memory(&sent).unwrap();
+        assert_eq!((decoded.width(), decoded.height()), (1080, 1350));
+        assert!(poster_to_read(b"no picture").is_err());
+    }
+
+    #[test]
     fn thumbnails_are_small_webps_named_like_pythons() {
         assert_eq!(
             thumbnail_key("event-images/abc.jpg"),
@@ -1354,7 +1425,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_uploaded_raster_logo_is_stored_after_its_thumbnail() {
+    async fn an_uploaded_raster_logo_is_stored_with_its_thumbnail() {
         // What `/uploads/club-logo/{club_id}` stores (`uploads::replace`).
         let (storage, recorder) =
             recording::storage("wat2do-test-media", "https://media.wat2do.io");
@@ -1366,7 +1437,7 @@ mod tests {
             )
             .await
             .unwrap();
-        let requests = recorder.0.lock().unwrap().clone();
+        let requests = thumbnail_first(&recorder);
         assert_eq!(requests.len(), 2);
         let logo = key_of(&requests[1]);
         assert!(
@@ -1393,7 +1464,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn an_instagram_profile_picture_is_stored_as_a_logo_after_its_thumbnail() {
+    async fn an_instagram_profile_picture_is_stored_as_a_logo_with_its_thumbnail() {
         // What the ingestion processor's club logo lane stores (`club_logos.rs`).
         let (storage, recorder) =
             recording::storage("wat2do-test-media", "https://media.wat2do.io");
@@ -1401,7 +1472,7 @@ mod tests {
             .store_image(jpeg(320, 320), "image/jpeg", BUCKET_CLUB_LOGOS)
             .await
             .unwrap();
-        let requests = recorder.0.lock().unwrap().clone();
+        let requests = thumbnail_first(&recorder);
         assert_eq!(requests.len(), 2);
         let logo = key_of(&requests[1]);
         assert_eq!(url, format!("https://media.wat2do.io/{logo}"));

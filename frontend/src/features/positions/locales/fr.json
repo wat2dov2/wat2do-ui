@@ -62,10 +62,8 @@
       "requirements": "Une exigence par ligne, par exemple :\nAimer travailler en équipe\nÊtre disponible pour les réunions hebdomadaires"
     },
     "uploadImage": "Téléverser l'affiche du poste",
-    "processingImage": "Traitement de l'image du poste",
     "imageParseFailed": "Impossible de lire l'image",
     "imageParseFailedDescription": "Nous n'avons pas pu lire les détails du poste dans l'image.",
-    "imageExtracted": "Nous avons rempli les détails du poste à partir de l'image.",
     "saved": {
       "save": "Enregistrer",
       "saved": "Enregistré",

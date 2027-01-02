@@ -369,10 +369,8 @@
       "uploading": "Uploading the poster",
       "reading": "Reading the poster",
       "filled": "We filled these in. Check them, then submit.",
-      "title": "Title",
       "date": "Date",
       "place": "Place",
-      "deadline": "Apply by",
       "missing": "Not on the poster",
       "unsure": "{{value}}. Check it, the poster may not say."
     },

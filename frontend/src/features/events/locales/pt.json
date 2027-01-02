@@ -18,8 +18,6 @@
     "submitEventForReview": "Enviar evento para revisão",
     "submitForReview": "Enviar para revisão",
     "uploadEventFlyer": "Enviar flyer do evento",
-    "processingEventImage": "Processando imagem do evento",
-    "flyerExtracted": "Detalhes do flyer extraídos com sucesso.",
     "flyerParseFailed": "Não foi possível ler o flyer",
     "flyerParseFailedDescription": "Não conseguimos ler os detalhes do evento no flyer.",
     "updateEvent": "Atualizar evento",

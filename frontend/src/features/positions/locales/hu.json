@@ -60,10 +60,8 @@
     "published": "Pozíció hozzáadva.",
     "submissions": "Beküldött pozíciók",
     "uploadImage": "Pozíció plakátjának feltöltése",
-    "processingImage": "A pozíció képének feldolgozása",
     "imageParseFailed": "Nem sikerült feldolgozni a képet",
     "imageParseFailedDescription": "Nem tudtuk kiolvasni a képről a pozíció részleteit.",
-    "imageExtracted": "A pozíció részleteit kitöltöttük a kép alapján.",
     "saved": {
       "save": "Mentés",
       "saved": "Mentve",

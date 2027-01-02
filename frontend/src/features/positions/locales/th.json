@@ -58,10 +58,8 @@
     "published": "เพิ่มตำแหน่งแล้ว",
     "submissions": "ตำแหน่งที่ส่งเข้ามา",
     "uploadImage": "อัปโหลดโปสเตอร์รับสมัคร",
-    "processingImage": "กำลังอ่านรูปประกาศตำแหน่ง",
     "imageParseFailed": "อ่านรูปไม่สำเร็จ",
     "imageParseFailedDescription": "เราอ่านรายละเอียดตำแหน่งจากรูปนี้ไม่ได้",
-    "imageExtracted": "ดึงรายละเอียดตำแหน่งจากรูปแล้ว",
     "saved": {
       "save": "บันทึก",
       "saved": "บันทึกแล้ว",

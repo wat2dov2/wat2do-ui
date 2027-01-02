@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useMemo, useReducer, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useRequireSignIn } from "@/features/auth";
 import { clubDirectoryQueryOptions, useOwnClub } from "@/features/clubs";
 import { useEventsStore } from "@/features/events/store/events.store";
-import { parsePositionImage, submitPosition } from "@/features/positions/api/positions.api";
+import { readPositionPoster, submitPosition } from "@/features/positions/api/positions.api";
 import { getCurrentSchool, resolveSchool } from "@/shared/constants/schools";
 import { queryKeys } from "@/shared/lib/queryKeys";
 import { getApiErrorMessage } from "@/shared/services/apiClient";
-import { uploadEventImageUnsigned, type UploadProgress } from "@/shared/services/uploadService";
+import type { PositionPoster, PosterListener } from "@/shared/services/uploadService";
 import { useImageFile } from "@/shared/hooks/useImageFile";
 import { useImageParse } from "@/shared/hooks/useImageParse";
 import { useQuickUi } from "@/shared/store/quickUi.store";
-import { positionPosterDetails } from "@/shared/utils/posterDetails";
+import type { PosterDetail } from "@/shared/utils/posterDetails";
 import { isEmailAddress } from "@/shared/utils/email";
+import { fillUnchanged } from "@/shared/utils/fillUnchanged";
 import { completeLink } from "@/shared/utils/url";
 import type { ApiPositionCreate } from "@/shared/generated";
 
@@ -24,19 +25,25 @@ interface SubmissionState {
   submitted: boolean;
   /** The club's own team published it straight away; anyone else's waits for review. */
   published: boolean;
-  /** The form opens once an image was read or the upload was skipped. */
+  /** The form opens once an image was picked or the upload was skipped. */
   formOpen: boolean;
   /** A submit was tried, so what is missing or wrong shows in its field. */
   triedToSend: boolean;
 }
 const NO_ERRORS: Partial<Record<"club" | "title" | "description" | "link" | "contact", string>> = {};
-type Action = { type: "edit"; data: Partial<ApiPositionCreate> } | { type: "state"; value: Partial<Omit<SubmissionState, "data">> };
+/** Every field the form needs is its own, and each says what it is missing. */
+const NOTHING_TO_CHECK: PosterDetail[] = [];
+type Action =
+  | { type: "edit"; data: Partial<ApiPositionCreate> }
+  | { type: "fill"; before: ApiPositionCreate; found: Partial<ApiPositionCreate> }
+  | { type: "state"; value: Partial<Omit<SubmissionState, "data">> };
 function reducer(state: SubmissionState, action: Action): SubmissionState {
+  if (action.type === "fill") return { ...state, data: fillUnchanged(state.data, action.before, action.found) };
   return action.type === "edit" ? { ...state, data: { ...state.data, ...action.data }, error: null } : { ...state, ...action.value };
 }
 
 export function usePositionSubmission() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   // The form reads the source link itself, completing one without https, instead of the browser refusing it.
   const readsLink = useQuickUi();
   const requireSignIn = useRequireSignIn();
@@ -67,19 +74,32 @@ export function usePositionSubmission() {
   }, [ownClubId, edit]);
   const openForm = useCallback(() => dispatch({ type: "state", value: { formOpen: true } }), []);
   const image = useImageFile();
-  const { resetImage } = image;
-  const parse = useCallback(async (file: File, onProgress?: UploadProgress) => {
-    const { source_image_url: sourceImageUrl, ...details } = await parsePositionImage(file, school, onProgress);
-    edit(details);
-    resetImage(sourceImageUrl ?? "");
-    if (onProgress) return positionPosterDetails(details, i18n.language);
-  }, [edit, i18n.language, resetImage, school]);
+  const { holdImage } = image;
+  const openWithPoster = useCallback((file: File, stored: Promise<string | null>) => {
+    holdImage(file, stored);
+    openForm();
+  }, [holdImage, openForm]);
+  const parse = useCallback(
+    (file: File, listener: PosterListener<PositionPoster>) => readPositionPoster(file, school, listener),
+    [school],
+  );
+  // What the form opened with or a poster filled in: a field that still holds it is the poster's to fill.
+  const untouchedRef = useRef(state.data);
+  const fillFromPoster = useCallback((poster: PositionPoster) => {
+    const { club_id: readClubId, ...details } = poster;
+    const found = ownClubId == null && readClubId != null ? { ...details, club_id: readClubId } : details;
+    const before = untouchedRef.current;
+    untouchedRef.current = { ...before, ...found };
+    dispatch({ type: "fill", before, found });
+    return NOTHING_TO_CHECK;
+  }, [ownClubId]);
   const parseCopy = useMemo(() => ({
     failedTitle: t("positions.imageParseFailed"),
     failedDescription: t("positions.imageParseFailedDescription"),
-    extracted: t("positions.imageExtracted"),
   }), [t]);
-  const imageParse = useImageParse({ active: !state.submitted, copy: parseCopy, parse, onSettled: openForm });
+  const imageParse = useImageParse({
+    active: !state.submitted, copy: parseCopy, parse, onPicked: openWithPoster, onRead: fillFromPoster,
+  });
   const { club_id: clubId, title, description, source_url: typedLink, contact_email: contact } = state.data;
   const sourceUrl = completeLink(typedLink)?.url;
   const errors = {
@@ -100,7 +120,7 @@ export function usePositionSubmission() {
     if (!(await requireSignIn())) return;
     dispatch({ type: "state", value: { busy: true, error: null } });
     try {
-      const sourceImageUrl = image.imageFile ? await uploadEventImageUnsigned(image.imageFile) : image.imagePreview || null;
+      const sourceImageUrl = await image.storeImage(null);
       const submission = await submitPosition({ ...data, source_image_url: sourceImageUrl, requirements: data.requirements?.map(value => value.trim()).filter(Boolean) });
       const published = submission.status === "approved";
       await Promise.all([

@@ -18,8 +18,6 @@
     "submitEventForReview": "Veranstaltung zur Überprüfung einreichen",
     "submitForReview": "Zur Überprüfung einreichen",
     "uploadEventFlyer": "Flyer hochladen",
-    "processingEventImage": "Bild wird verarbeitet",
-    "flyerExtracted": "Angaben aus dem Flyer übernommen.",
     "flyerParseFailed": "Flyer konnte nicht gelesen werden",
     "flyerParseFailedDescription": "Wir konnten die Veranstaltungsdetails vom Flyer nicht lesen.",
     "updateEvent": "Veranstaltung aktualisieren",

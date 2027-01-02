@@ -85,6 +85,8 @@ export const controlBox = {
   uploads: {
     eventImageAllowedMimeTypes: uploads.event_image_allowed_mime_types,
     eventImageMaxSizeBytes: uploads.event_image_max_size_bytes,
+    eventImageWidthPixels: uploads.event_image_rendition_width_pixels,
+    eventImageQuality: uploads.event_image_rendition_quality,
     claimProofAllowedMimeTypes: uploads.claim_proof_allowed_mime_types,
     claimProofMaxSizeBytes: uploads.claim_proof_max_size_bytes,
   },

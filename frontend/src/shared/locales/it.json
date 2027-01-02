@@ -385,10 +385,8 @@
       "uploading": "Caricamento della locandina",
       "reading": "Lettura della locandina",
       "filled": "Abbiamo compilato questi campi. Controllali, poi invia.",
-      "title": "Titolo",
       "date": "Data",
       "place": "Luogo",
-      "deadline": "Candidati entro",
       "missing": "Non è sulla locandina",
       "unsure": "{{value}}. Controlla, forse la locandina non lo dice."
     },

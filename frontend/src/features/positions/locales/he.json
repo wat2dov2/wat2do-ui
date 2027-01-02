@@ -62,10 +62,8 @@
     "published": "התפקיד נוסף.",
     "submissions": "תפקידים שנשלחו",
     "uploadImage": "העלאת פוסטר של התפקיד",
-    "processingImage": "קוראים את תמונת התפקיד",
     "imageParseFailed": "לא הצלחנו לקרוא את התמונה",
     "imageParseFailedDescription": "לא הצלחנו לקרוא את פרטי התפקיד מהתמונה.",
-    "imageExtracted": "מילאנו את פרטי התפקיד לפי התמונה.",
     "saved": {
       "save": "שמירה",
       "saved": "נשמר",

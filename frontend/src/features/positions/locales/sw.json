@@ -60,10 +60,8 @@
     "published": "Umeongeza nafasi.",
     "submissions": "Nafasi zilizotumwa",
     "uploadImage": "Pakia bango la nafasi",
-    "processingImage": "Tunasoma picha ya nafasi",
     "imageParseFailed": "Imeshindikana kusoma picha",
     "imageParseFailedDescription": "Tumeshindwa kusoma maelezo ya nafasi kwenye picha.",
-    "imageExtracted": "Tumejaza maelezo ya nafasi kutoka kwenye picha.",
     "saved": {
       "save": "Hifadhi",
       "saved": "Umehifadhi",

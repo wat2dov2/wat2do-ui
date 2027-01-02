@@ -18,8 +18,6 @@
     "submitEventForReview": "投稿活動",
     "submitForReview": "送出審核",
     "uploadEventFlyer": "上傳活動海報",
-    "processingEventImage": "活動圖片處理中",
-    "flyerExtracted": "已從海報讀取活動資訊。",
     "flyerParseFailed": "海報讀取失敗",
     "flyerParseFailedDescription": "我們沒辦法從海報讀出活動資訊。",
     "updateEvent": "更新活動",

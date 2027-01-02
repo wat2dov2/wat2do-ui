@@ -84,17 +84,7 @@ pub async fn ensure_name_new(
     club_name: &str,
     allow_similar: bool,
 ) -> Result<(), ApiError> {
-    let listed: Vec<(Option<String>, i32, String)> = read_with_retry(|| {
-        sqlx::query_as(
-            "SELECT s.name, c.id, c.club_name FROM public.clubs c \
-             JOIN public.schools s ON s.id = c.school_id \
-             WHERE s.slug = $1 AND c.status NOT IN ('rejected', 'preview') \
-             ORDER BY c.id",
-        )
-        .bind(school_slug)
-        .fetch_all(db)
-    })
-    .await?;
+    let listed = listed_clubs(db, school_slug).await?;
     let Some((school_name, ..)) = listed.first() else {
         return Ok(());
     };
@@ -110,6 +100,43 @@ pub async fn ensure_name_new(
         }
         _ => Ok(()),
     }
+}
+
+/// A school's name with each of its clubs (id and name), oldest first.
+async fn listed_clubs(
+    db: &sqlx::PgPool,
+    school_slug: &str,
+) -> sqlx::Result<Vec<(Option<String>, i32, String)>> {
+    read_with_retry(|| {
+        sqlx::query_as(
+            "SELECT s.name, c.id, c.club_name FROM public.clubs c \
+             JOIN public.schools s ON s.id = c.school_id \
+             WHERE s.slug = $1 AND c.status NOT IN ('rejected', 'preview') \
+             ORDER BY c.id",
+        )
+        .bind(school_slug)
+        .fetch_all(db)
+    })
+    .await
+}
+
+/// The club the school lists under `club_name`, by the rule that would refuse
+/// it as a new one: a name that is only like it is another club.
+pub async fn listed_as(
+    db: &sqlx::PgPool,
+    school_slug: &str,
+    club_name: &str,
+) -> sqlx::Result<Option<i32>> {
+    let listed = listed_clubs(db, school_slug).await?;
+    let Some((school_name, ..)) = listed.first() else {
+        return Ok(None);
+    };
+    let school = SchoolNames::new(school_slug, school_name.as_deref().unwrap_or_default());
+    let clubs = listed.iter().map(|(_, id, name)| (*id, name.as_str()));
+    Ok(match closest_club(&school, club_name, clubs) {
+        Some((club_id, _, ClubMatch::Name)) => Some(club_id),
+        _ => None,
+    })
 }
 
 /// The listed club whose name is the same as `name` (the first such), else the

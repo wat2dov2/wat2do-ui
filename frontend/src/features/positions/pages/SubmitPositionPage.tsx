@@ -37,7 +37,6 @@ export function SubmitPositionPage() {
         ) : !form.formOpen ? (
           <ImageParseStep
             title={t("positions.uploadImage")}
-            processingLabel={t("positions.processingImage")}
             imageParse={form.imageParse}
             onSkip={form.openForm}
           />

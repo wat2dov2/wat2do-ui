@@ -18,8 +18,6 @@
     "submitEventForReview": "समीक्षा के लिए इवेंट सबमिट करें",
     "submitForReview": "समीक्षा के लिए सबमिट करें",
     "uploadEventFlyer": "इवेंट फ़्लायर अपलोड करें",
-    "processingEventImage": "इवेंट की इमेज प्रोसेस हो रही है",
-    "flyerExtracted": "फ़्लायर से जानकारी ले ली गई।",
     "flyerParseFailed": "फ़्लायर पढ़ा नहीं जा सका",
     "flyerParseFailedDescription": "हम फ़्लायर से इवेंट की जानकारी नहीं पढ़ सके।",
     "updateEvent": "इवेंट अपडेट करें",

@@ -393,10 +393,8 @@
       "uploading": "Przesyłanie plakatu",
       "reading": "Odczytywanie plakatu",
       "filled": "Wypełniliśmy te pola. Sprawdź je, a potem wyślij.",
-      "title": "Tytuł",
       "date": "Data",
       "place": "Miejsce",
-      "deadline": "Aplikuj do",
       "missing": "Nie ma na plakacie",
       "unsure": "{{value}}. Sprawdź, plakat może tego nie podawać."
     },

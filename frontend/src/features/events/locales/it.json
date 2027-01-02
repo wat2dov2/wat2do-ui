@@ -18,8 +18,6 @@
     "submitEventForReview": "Invia evento per revisione",
     "submitForReview": "Invia per revisione",
     "uploadEventFlyer": "Carica la locandina dell'evento",
-    "processingEventImage": "Elaborazione dell'immagine dell'evento",
-    "flyerExtracted": "Dettagli della locandina estratti con successo.",
     "flyerParseFailed": "Lettura della locandina non riuscita",
     "flyerParseFailedDescription": "Non siamo riusciti a leggere i dettagli dell'evento dalla locandina.",
     "updateEvent": "Aggiorna evento",

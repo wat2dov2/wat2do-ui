@@ -385,10 +385,8 @@
       "uploading": "Postavljamo plakat",
       "reading": "Čitamo plakat",
       "filled": "Popunili smo ova polja. Proveri ih, pa pošalji.",
-      "title": "Naslov",
       "date": "Datum",
       "place": "Mesto",
-      "deadline": "Rok za prijavu",
       "missing": "Nema na plakatu",
       "unsure": "{{value}}. Proveri, možda ne piše na plakatu."
     },

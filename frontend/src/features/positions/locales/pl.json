@@ -64,10 +64,8 @@
       "requirements": "Jedno wymaganie w wierszu, na przykład:\nUmiejętność pracy w zespole\nDostępność na cotygodniowe spotkania"
     },
     "uploadImage": "Prześlij plakat stanowiska",
-    "processingImage": "Przetwarzanie obrazu stanowiska",
     "imageParseFailed": "Nie udało się odczytać obrazu",
     "imageParseFailedDescription": "Nie udało się odczytać szczegółów stanowiska z obrazu.",
-    "imageExtracted": "Szczegóły stanowiska zostały odczytane.",
     "saved": {
       "save": "Zapisz",
       "saved": "Zapisane",

@@ -385,10 +385,8 @@
       "uploading": "Envoi de l'affiche",
       "reading": "Lecture de l'affiche",
       "filled": "Nous avons rempli ces champs. Vérifiez-les, puis envoyez.",
-      "title": "Titre",
       "date": "Date",
       "place": "Lieu",
-      "deadline": "Postuler avant le",
       "missing": "Pas sur l'affiche",
       "unsure": "{{value}}. Vérifiez, l'affiche ne le dit peut-être pas."
     },

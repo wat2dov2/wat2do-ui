@@ -377,10 +377,8 @@
       "uploading": "Poster wordt geüpload",
       "reading": "Poster wordt gelezen",
       "filled": "We hebben dit voor je ingevuld. Controleer het en stuur het dan in.",
-      "title": "Titel",
       "date": "Datum",
       "place": "Locatie",
-      "deadline": "Solliciteren t/m",
       "missing": "Niet op de poster",
       "unsure": "{{value}}. Controleer dit, misschien staat het niet op de poster."
     },

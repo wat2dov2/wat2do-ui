@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "next/experimental/testmode/playwright.js";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
-import { mockApi } from "./api-fixture";
+import { mockApi, posterAnswer } from "./api-fixture";
 import { installMocks, openGates } from "./campus-fixture";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 
@@ -42,14 +42,23 @@ async function clubDirectory(page: Page) {
   } }));
 }
 
+/** How often a form sent its picture on its own. */
+async function countUploads(page: Page, next: NextFixture) {
+  let count = 0;
+  await mockApi(page, next, url => url.pathname === "/api/uploads/event-image", async () => {
+    count += 1;
+    return { json: { url: "https://example.com/sent-again.png" } };
+  });
+  return () => count;
+}
+
 for (const path of ["/events/submit", "/positions/submit"]) {
   test(`signed-out visitors can open ${path} and fill it in before signing in`, async ({ page, next }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await signedOutVisitor(page, next);
-    await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async () => ({ json: {
-      title: "Visitor Event", location: "Campus", club_id: 7, category: "Arts & Culture",
-      source_image_url: "https://example.com/flyer.png", occurrences: [],
-    } }));
+    await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async () => posterAnswer({
+      title: "Visitor Event", location: "Campus", club_id: 7, category: "Arts & Culture", occurrences: [],
+    }, "https://example.com/flyer.png"));
     await page.goto(path);
     if (path === "/positions/submit") {
       await page.getByRole("button", { name: "Skip and fill in manually" }).click();
@@ -113,10 +122,10 @@ test("a signed-out visitor sends a position after signing in over the form, and 
 test("a position poster prefills the form and is submitted with the position", async ({ page, next }) => {
   await signedOutVisitor(page, next);
   await clubDirectory(page);
-  await mockApi(page, next, url => url.pathname === "/api/ai/parse-position-image", async () => ({ json: {
+  await mockApi(page, next, url => url.pathname === "/api/ai/parse-position-image", async () => posterAnswer({
     title: "Outreach Lead", description: "Coordinate club outreach.", position_type: "committee", requirements: [],
-    source_image_url: "https://example.com/poster.png",
-  } }));
+  }, "https://example.com/poster.png"));
+  const uploads = await countUploads(page, next);
   const submissions: Record<string, unknown>[] = [];
   await mockApi(page, next, url => url.pathname === "/api/position-submissions/", async request => {
     const payload = await request.json();
@@ -133,6 +142,36 @@ test("a position poster prefills the form and is submitted with the position", a
   await signInOverTheForm(page);
   await expect(page.getByRole("status").filter({ hasText: "Position submitted for review." })).toBeVisible();
   expect(submissions[0]).toMatchObject({ position_data: { club_id: 7, title: "Outreach Lead", source_image_url: "https://example.com/poster.png" } });
+  // It was stored while it was read, so nobody waits for it to be sent again.
+  expect(uploads()).toBe(0);
+});
+
+test("the form is open while its poster is read, and keeps what was typed meanwhile", async ({ page, next }) => {
+  await signedOutVisitor(page, next);
+  await clubDirectory(page);
+  let answer!: () => void;
+  const reading = new Promise<void>(resolve => { answer = resolve; });
+  await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async request => {
+    expect(request.headers.get("accept")).toBe("text/event-stream");
+    await reading;
+    return posterAnswer({
+      title: "Poster Title", description: "What the poster says.", location: "", club_id: 7, occurrences: [],
+    }, null, [{ title: "Poster Title" }]);
+  });
+  await page.goto("/events/submit");
+  await page.locator('input[type="file"]').setInputFiles({ name: "flyer.png", mimeType: "image/png", buffer: ONE_PIXEL_PNG });
+  // A mocked request never says that it was sent, so the line may still be on the upload.
+  const status = page.getByRole("status").filter({ hasText: /(Uploading|Reading) the poster/ });
+  await expect(status).toBeVisible();
+  await expect(page.getByRole("img", { name: "Poster preview" })).toBeVisible();
+  const title = page.getByRole("textbox", { name: /Event Title/ });
+  await title.fill("My own title");
+  answer();
+  await expect(page.getByRole("textbox", { name: /^Description/ })).toHaveValue("What the poster says.");
+  await expect(title).toHaveValue("My own title");
+  await expect(status).toHaveCount(0);
+  // It names no date and no place, and the form says so instead of making one up.
+  await expect(page.getByText("Not on the poster", { exact: true })).toHaveCount(2);
 });
 
 test("a signed-out visitor fills in a club, then signs in over the form to send it", async ({ page, next }) => {
@@ -194,10 +233,9 @@ test("an event's poster is its first required field, and a submit without it goe
   await page.setViewportSize({ width: 390, height: 844 });
   await signedOutVisitor(page, next);
   await clubDirectory(page);
-  await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async () => ({ json: {
-    title: "Visitor Event", location: "Campus", source_image_url: "https://example.com/flyer.png",
-    occurrences: [{ dtstart_local: "2027-01-14T18:00", dtend_local: "" }],
-  } }));
+  await mockApi(page, next, url => url.pathname === "/api/ai/parse-event-image", async () => posterAnswer({
+    title: "Visitor Event", location: "Campus", occurrences: [{ dtstart_local: "2027-01-14T18:00", dtend_local: "" }],
+  }, "https://example.com/flyer.png"));
   await page.goto("/events/submit");
   await page.locator('input[type="file"]').setInputFiles({ name: "flyer.png", mimeType: "image/png", buffer: ONE_PIXEL_PNG });
   const required = part(page, "Required Information");

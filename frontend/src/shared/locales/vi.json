@@ -369,10 +369,8 @@
       "uploading": "Đang tải poster lên",
       "reading": "Đang đọc poster",
       "filled": "Chúng tôi đã điền các mục này. Hãy kiểm tra rồi gửi.",
-      "title": "Tiêu đề",
       "date": "Ngày",
       "place": "Địa điểm",
-      "deadline": "Hạn nộp đơn",
       "missing": "Không có trên poster",
       "unsure": "{{value}}. Hãy kiểm tra, có thể poster không ghi."
     },

@@ -14,7 +14,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { fetchDiscoverySnapshot, preserveDiscoveryGeneration, type DiscoverySnapshotMetadata } from "@/shared/api/discovery.api";
 import { resolveSchool } from "@/shared/constants/schools";
 import { queryKeys } from "@/shared/lib/queryKeys";
-export { parsePositionImage } from "@/shared/services/uploadService";
+export { readPositionPoster } from "@/shared/services/uploadService";
 export const POSITION_TYPES: PositionType[] = ["executive", "committee", "volunteer", "staff", "internship", "general"];
 
 /** Sends a position as the signed-in account: published at once for the club's own team, else reviewed. */

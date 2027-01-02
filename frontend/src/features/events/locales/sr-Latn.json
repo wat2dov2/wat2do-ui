@@ -18,8 +18,6 @@
     "submitEventForReview": "Pošalji događaj na proveru",
     "submitForReview": "Pošalji na proveru",
     "uploadEventFlyer": "Postavi plakat događaja",
-    "processingEventImage": "Obrađujemo sliku događaja",
-    "flyerExtracted": "Podaci sa plakata su učitani.",
     "flyerParseFailed": "Čitanje plakata nije uspelo",
     "flyerParseFailedDescription": "Nismo uspeli da pročitamo podatke o događaju sa plakata.",
     "updateEvent": "Izmeni događaj",

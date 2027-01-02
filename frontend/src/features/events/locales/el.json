@@ -18,8 +18,6 @@
     "submitEventForReview": "Στείλε την εκδήλωση για έλεγχο",
     "submitForReview": "Στείλε για έλεγχο",
     "uploadEventFlyer": "Ανέβασε την αφίσα της εκδήλωσης",
-    "processingEventImage": "Επεξεργαζόμαστε την εικόνα",
-    "flyerExtracted": "Συμπληρώσαμε τα στοιχεία από την αφίσα.",
     "flyerParseFailed": "Η αφίσα δεν διαβάστηκε",
     "flyerParseFailedDescription": "Δεν μπορέσαμε να διαβάσουμε τα στοιχεία της εκδήλωσης από την αφίσα.",
     "updateEvent": "Ενημέρωσε την εκδήλωση",

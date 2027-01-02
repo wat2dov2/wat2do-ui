@@ -58,10 +58,8 @@
       "requirements": "Mỗi dòng một yêu cầu, ví dụ:\nLàm việc nhóm tốt\nCó thể họp hằng tuần"
     },
     "uploadImage": "Tải lên poster vị trí",
-    "processingImage": "Đang xử lý ảnh vị trí",
     "imageParseFailed": "Không đọc được ảnh",
     "imageParseFailedDescription": "Chúng tôi không đọc được thông tin vị trí từ ảnh.",
-    "imageExtracted": "Đã trích xuất thông tin vị trí thành công.",
     "saved": {
       "save": "Lưu",
       "saved": "Đã lưu",

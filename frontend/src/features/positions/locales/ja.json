@@ -58,10 +58,8 @@
     "published": "ポジションを追加しました。",
     "submissions": "投稿されたポジション",
     "uploadImage": "募集ポスターをアップロード",
-    "processingImage": "募集の画像を処理中",
     "imageParseFailed": "画像を読み込めませんでした",
     "imageParseFailedDescription": "画像からポジションの情報を読み込めませんでした。",
-    "imageExtracted": "画像からポジションの情報を入力しました。",
     "saved": {
       "save": "保存",
       "saved": "保存済み",
