@@ -117,7 +117,6 @@
       "cta": "Ver eventos para relaxar"
     },
     "localUniversity": "sua universidade",
-    "newYear": "Feliz Ano Novo! 🎉",
     "partnerEvent": {
       "message": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} de desconto com o código {{code}}.",
       "messageWithoutVenue": "Pop-up <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} de desconto com o código {{code}}.",

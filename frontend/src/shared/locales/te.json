@@ -114,7 +114,6 @@
       "cta": "స్ట్రెస్ తగ్గించే ఈవెంట్లు చూడండి"
     },
     "localUniversity": "మీ యూనివర్సిటీ",
-    "newYear": "నూతన సంవత్సర శుభాకాంక్షలు! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> పాప్-అప్: {{when}}, {{venue}}. {{code}} కోడ్‌తో {{discount}} తగ్గింపు.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> పాప్-అప్: {{when}}. {{code}} కోడ్‌తో {{discount}} తగ్గింపు.",

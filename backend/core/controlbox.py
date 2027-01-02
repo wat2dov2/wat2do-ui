@@ -1504,11 +1504,6 @@ class SignupPromptControl(_ControlModel):
     only_instagram_reader_schools: list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,80}$")]]
 
 
-class SiteBannerControl(_ControlModel):
-    # The site's banner wishes a happy new year on this many first days of January.
-    new_year_days: int = Field(gt=0, le=31)
-
-
 class TermStartControl(_ControlModel):
     # What the school's students call the term: "winter" at most Canadian schools, "spring" at most American ones.
     term: Literal["winter", "spring"]
@@ -2953,7 +2948,6 @@ class ControlBox(_ControlModel):
     workflow_failure_alerts: WorkflowFailureAlertsControl
     maintenance: MaintenanceControl
     promoter_program: PromoterProgramControl
-    site_banner: SiteBannerControl
     term_starts: TermStartsControl
     ticketing: TicketingControl
     premium: PremiumControl

@@ -114,7 +114,6 @@
       "cta": "மனஅழுத்தம் குறைக்கும் நிகழ்வுகளைப் பார்"
     },
     "localUniversity": "உங்கள் பல்கலைக்கழகம்",
-    "newYear": "புத்தாண்டு வாழ்த்துகள்! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> பாப்-அப்: {{when}}, {{venue}}. {{code}} குறியீட்டைப் பயன்படுத்தினால் {{discount}} தள்ளுபடி.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> பாப்-அப்: {{when}}. {{code}} குறியீட்டைப் பயன்படுத்தினால் {{discount}} தள்ளுபடி.",

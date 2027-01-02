@@ -114,7 +114,6 @@
       "cta": "Events om te ontstressen"
     },
     "localUniversity": "je universiteit",
-    "newYear": "Gelukkig nieuwjaar! 🎉",
     "partnerEvent": {
       "message": "Pop-up van <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. {{discount}} korting met de code {{code}}.",
       "messageWithoutVenue": "Pop-up van <partnerLink>{{partner}}</partnerLink>: {{when}}. {{discount}} korting met de code {{code}}.",

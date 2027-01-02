@@ -111,7 +111,6 @@
       "cta": "Xem sự kiện giảm căng thẳng"
     },
     "localUniversity": "trường đại học của bạn",
-    "newYear": "Chúc mừng năm mới! 🎉",
     "partnerEvent": {
       "message": "Pop-up của <partnerLink>{{partner}}</partnerLink>: {{when}}, tại {{venue}}. Giảm {{discount}} với mã {{code}}.",
       "messageWithoutVenue": "Pop-up của <partnerLink>{{partner}}</partnerLink>: {{when}}. Giảm {{discount}} với mã {{code}}.",

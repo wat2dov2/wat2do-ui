@@ -114,7 +114,6 @@
       "cta": "Tazama matukio ya kupunguza stresi"
     },
     "localUniversity": "chuo chako",
-    "newYear": "Heri ya Mwaka Mpya! 🎉",
     "partnerEvent": {
       "message": "Pop-up ya <partnerLink>{{partner}}</partnerLink>: {{when}}, {{venue}}. Pata punguzo la {{discount}} kwa msimbo {{code}}.",
       "messageWithoutVenue": "Pop-up ya <partnerLink>{{partner}}</partnerLink>: {{when}}. Pata punguzo la {{discount}} kwa msimbo {{code}}.",

@@ -114,7 +114,6 @@
       "cta": "ताण घालवणारे इव्हेंट बघा"
     },
     "localUniversity": "तुमच्या युनिव्हर्सिटी",
-    "newYear": "नवीन वर्षाच्या शुभेच्छा! 🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}, {{venue}}. कोड {{code}} वापरा आणि {{discount}} सूट मिळवा.",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink> पॉप-अप: {{when}}. कोड {{code}} वापरा आणि {{discount}} सूट मिळवा.",

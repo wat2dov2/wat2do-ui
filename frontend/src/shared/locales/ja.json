@@ -111,7 +111,6 @@
       "cta": "息抜きできるイベントを見る"
     },
     "localUniversity": "大学",
-    "newYear": "明けましておめでとうございます！🎉",
     "partnerEvent": {
       "message": "<partnerLink>{{partner}}</partnerLink>のポップアップ：{{when}}、場所は{{venue}}。割引コード{{code}}で{{discount}}オフ。",
       "messageWithoutVenue": "<partnerLink>{{partner}}</partnerLink>のポップアップ：{{when}}。割引コード{{code}}で{{discount}}オフ。",
