@@ -370,7 +370,9 @@ export function buildCoverSlideModel({
     body: text(body, batchKind === "employers_on_campus"
       ? (language === "fr" ? `${eventCount} occasions de réseauter` : `${eventCount} chances to meet people who can help your career`)
       : defaultCoverBody(eventCount, language)),
-    swipeLine: language === "fr" ? "Voir les événements" : "Swipe to see the events",
+    swipeLine: newEventCount === 1
+      ? (language === "fr" ? "Voir l’événement" : "Swipe to see the event")
+      : (language === "fr" ? "Voir les événements" : "Swipe to see the events"),
     siteLine: `${language === "fr" ? "Plus d’infos sur" : "More info on"} ${getSchoolPublicUrl(school)}`,
     tiles: tiles.slice(0, instagramPublishing.maximum_event_slides),
   };
