@@ -51,6 +51,12 @@ from services.instagram_emulator.device import CONTROL as EMULATOR
 _SELECT = f"*,{school_service.SCHOOL_SLUG_EMBED}"
 _HANDLE = re.compile(r"^[a-z0-9._]{1,30}$")
 _INSERT_CHUNK = 500
+# What ``fetch_profile`` says of a profile it could not read: private, renamed, deleted, or
+# with embeds turned off.
+READ_FAILED = "failed"
+NEVER_READ = "Never read: two tries to open the profile signed out failed"
+# Enough rows to find one that is not a partner's.
+_READ_IN_VAIN_PAGE = 20
 
 
 def normalize_handle(value: str | None) -> str | None:
@@ -300,10 +306,19 @@ def _club_for(row: dict) -> int:
     return club.id
 
 
+def reject_unread(candidate_id: str) -> None:
+    """Its profile could not be read twice: turned down without ever being scored."""
+    get_sb().table(INSTAGRAM_FOLLOW_CANDIDATES).update({"reason": NEVER_READ}).eq(
+        "id", candidate_id
+    ).execute()
+    auto_decide(candidate_id, FOLLOW_CANDIDATE_REJECTED)
+
+
 def unscored(limit: int) -> list[dict[str, Any]]:
-    """Accounts not scored yet, pending or followed with no approval behind them (a
+    """Accounts not read yet, pending or followed with no approval behind them (a
     school's partner excepted, followed on purpose), an equal share of each school's
-    oldest, so one school's long backlog never keeps another's new finds waiting."""
+    oldest, so one school's long backlog never keeps another's new finds waiting. One
+    whose read failed waits for its second read (``read_in_vain``)."""
     schools = list(EMULATOR.android_user_by_school)
     share = max(1, -(-limit // len(schools))) if schools else limit
     rows: list[dict[str, Any]] = []
@@ -318,26 +333,61 @@ def unscored(limit: int) -> list[dict[str, Any]]:
             .or_(_DECIDABLE)
             .eq("school_id", school_id)
             .is_("scored_at", "null")
+            .or_(f"read_status.is.null,read_status.neq.{READ_FAILED}")
             .order("created_at")
             .limit(share)
             .execute()
         )
-        partners = _partners(school)
-        rows.extend(
-            school_service.with_school_slug(row)
-            for row in response.data or []
-            if row.get("status") != FOLLOW_CANDIDATE_FOLLOWED or row["handle"] not in partners
-        )
+        rows.extend(_to_score(response.data))
     return rows[:limit]
 
 
-def scored_since(moment: datetime) -> int:
-    """How many accounts were scored after ``moment``."""
+def read_in_vain(before: datetime) -> dict[str, Any] | None:
+    """The account whose one read failed last before ``before``, due its second read: the
+    newest first, so a backlog put back never keeps today's waiting."""
+    school_ids = [
+        school_id
+        for school_id in map(school_service.get_school_id, EMULATOR.android_user_by_school)
+        if school_id is not None
+    ]
+    response = (
+        get_sb()
+        .table(INSTAGRAM_FOLLOW_CANDIDATES)
+        .select(_SELECT)
+        .or_(_DECIDABLE)
+        .in_("school_id", school_ids)
+        .is_("scored_at", "null")
+        .eq("read_status", READ_FAILED)
+        .lt("updated_at", before.isoformat())
+        .order("updated_at", desc=True)
+        .limit(_READ_IN_VAIN_PAGE)
+        .execute()
+    )
+    return next(iter(_to_score(response.data)), None)
+
+
+def _to_score(rows: list[dict[str, Any]] | None) -> list[dict[str, Any]]:
+    """The rows with their school, without the partners a school follows on purpose."""
+    named = [school_service.with_school_slug(row) for row in rows or []]
+    return [
+        row
+        for row in named
+        if row.get("status") != FOLLOW_CANDIDATE_FOLLOWED
+        or row["handle"] not in _partners(row["school"])
+    ]
+
+
+def read_since(moment: datetime) -> int:
+    """How many accounts were scored after ``moment``, or read in vain."""
+    after = f'"{moment.isoformat()}"'
     response = (
         get_sb()
         .table(INSTAGRAM_FOLLOW_CANDIDATES)
         .select("id", count="exact")
-        .gt("scored_at", moment.isoformat())
+        .or_(
+            f"scored_at.gt.{after},"
+            f"and(scored_at.is.null,read_status.eq.{READ_FAILED},updated_at.gt.{after})"
+        )
         .limit(1)
         .execute()
     )

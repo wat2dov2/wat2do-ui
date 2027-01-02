@@ -1921,7 +1921,7 @@ class InstagramFollowControl(_ControlModel):
     # Sonnet scores each found account from its newest posts, this many per agent run,
     # after the screen model (Haiku) has rejected the plainly unsuitable ones; a score
     # this high starts approved in the admin review. At most `scores_per_hour` accounts
-    # are scored in any hour, so a backlog drains steadily.
+    # are scored, or read in vain, in any hour, so a backlog drains steadily.
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
     score_effort: Literal["low", "medium", "high", "xhigh", "max"]
     screen_model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
@@ -1933,6 +1933,11 @@ class InstagramFollowControl(_ControlModel):
     # good: 2 asks once more, 1 never asks again. Each further question is one more Sonnet
     # run for a batch with such accounts and reads nothing from Instagram.
     unsure_answers_to_reject: int = Field(ge=1, le=3)
+    # An account whose profile could not be read is read once more this long after the
+    # failed read, and only a second failed read turns it down; at most this many second
+    # reads a day, spread evenly over it.
+    failed_read_wait_hours: int = Field(ge=1, le=168)
+    second_reads_per_day: int = Field(ge=1, le=500)
     # A club the school's directory or our own clubs list is followed when the scorer is
     # unsure of it, as long as it posted within this many days.
     listed_club_post_days: int = Field(ge=1, le=365)
