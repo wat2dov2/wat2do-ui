@@ -2,6 +2,7 @@ import { defineConfig } from "@playwright/test";
 import nextConfig from "./next.config";
 
 // Share the small public settings projection; load artwork inside test workers.
+process.env.NEXT_PUBLIC_EVENT_CHATS = nextConfig.env?.NEXT_PUBLIC_EVENT_CHATS;
 process.env.NEXT_PUBLIC_EVENT_DISCOVERY = nextConfig.env?.NEXT_PUBLIC_EVENT_DISCOVERY;
 
 export default defineConfig({

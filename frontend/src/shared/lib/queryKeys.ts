@@ -138,6 +138,11 @@ export const queryKeys = {
     all: ["saved-events"] as const,
     byUser: (userId: string) => [...queryKeys.savedEvents.all, userId] as const,
   },
+  eventChats: {
+    all: ["event-chats"] as const,
+    /** By account too: each reads it in their own way (their messages, whom they blocked). */
+    chat: (eventId: number, userId: string) => [...queryKeys.eventChats.all, eventId, userId] as const,
+  },
   premium: {
     all: ["premium"] as const,
     offer: (userId: string) => [...queryKeys.premium.all, "offer", userId] as const,

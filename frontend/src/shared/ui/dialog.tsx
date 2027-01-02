@@ -51,6 +51,9 @@ const dialogVariantClasses = {
   // The content is a card of its own (the sign-in card), which draws the surface;
   // a card taller than a short screen scrolls inside the dialog, without a bar beside it.
   card: "no-visible-scrollbar max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl",
+  // A tall panel along the window's end, such as an event's chat, with what it is about still there beside it. A phone
+  // gives it all but a strip of the screen. Its content runs edge to edge and scrolls inside it.
+  side: "inset-x-0 top-auto bottom-0 left-0 flex h-[calc(100dvh-env(safe-area-inset-top)-0.75rem)] w-full translate-x-0 translate-y-0 flex-col overflow-hidden rounded-t-[20px] bg-surface-elevated shadow-lg outline-none [--motion-enter-scale:1] motion-safe:data-[state=closed]:slide-out-to-bottom motion-safe:data-[state=open]:slide-in-from-bottom sm:inset-y-0 sm:start-auto sm:end-0 sm:h-dvh sm:w-[26rem] sm:rounded-none sm:rounded-s-[20px] motion-safe:sm:data-[state=closed]:slide-out-to-bottom-0 motion-safe:sm:data-[state=open]:slide-in-from-bottom-4",
   // Two halves edge to edge, each with an inset of its own: a picture on a stage, and what to do with it.
   split: "h-[min(40rem,calc(100dvh-2rem))] max-w-[55rem] grid-cols-2 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[26px] bg-surface",
 } as const

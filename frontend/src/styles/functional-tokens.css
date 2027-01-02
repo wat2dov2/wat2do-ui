@@ -67,6 +67,9 @@
   --secondary-hover: oklch(from var(--secondary) calc(l - 0.045) c h);
   --secondary-active: oklch(from var(--secondary) calc(l - 0.07) c h);
   --secondary-foreground: oklch(0.275 0 0);
+  /* The reader's own messages in an event's chat; everybody else's are --secondary. */
+  --chat-own: oklch(0.305 0 0);
+  --chat-own-foreground: oklch(0.985 0 0);
 
   /* Words on menus, filters and outlined buttons: softer than --foreground, so events and titles come first. */
   --control-foreground: oklch(0.356 0 0);
@@ -154,6 +157,8 @@
   --secondary-hover: oklch(from var(--secondary) calc(l + 0.04) c h);
   --secondary-active: oklch(from var(--secondary) calc(l + 0.06) c h);
   --secondary-foreground: oklch(0.908 0 0);
+  --chat-own: oklch(0.385 0 0);
+  --chat-own-foreground: oklch(0.985 0 0);
 
   --control-foreground: oklch(0.814 0 0);
 

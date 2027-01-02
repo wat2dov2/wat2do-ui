@@ -1,4 +1,5 @@
 import discoveryCache from "../backend/controlbox/discovery_cache.json" with { type: "json" };
+import eventChats from "../backend/controlbox/event_chats.json" with { type: "json" };
 import eventDiscovery from "../backend/controlbox/event_discovery.json" with { type: "json" };
 import openApi from "./src/shared/generated/openapi.json" with { type: "json" };
 import { getServerApiBaseUrl } from "./src/shared/services/serverApi";
@@ -131,6 +132,18 @@ const nextConfig: NextConfig = {
   // upload (frontend/src/shared/utils/media.ts), so nothing is resized per view.
   images: { unoptimized: true },
   env: {
+    NEXT_PUBLIC_EVENT_CHATS: JSON.stringify({
+      open: eventChats.open,
+      maximum_body_length: eventChats.maximum_body_length,
+      minimum_name_length: eventChats.minimum_name_length,
+      maximum_name_length: eventChats.maximum_name_length,
+      read_only_after_days: eventChats.read_only_after_days,
+      delete_after_days: eventChats.delete_after_days,
+      slow_mode_seconds: eventChats.slow_mode_seconds,
+      reactions: eventChats.reactions,
+      typing_seconds: eventChats.typing_seconds,
+      ping_seconds: eventChats.stream.ping_seconds,
+    }),
     NEXT_PUBLIC_EVENT_DISCOVERY: JSON.stringify({
       new_event_window_hours: eventDiscovery.new_event_window_hours,
       starts_in_window_hours: eventDiscovery.starts_in_window_hours,

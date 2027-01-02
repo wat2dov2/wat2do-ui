@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "Event chat",
+    "ask": "Ask about this event",
+    "read": "Read the chat",
+    "signIn": "Sign in",
+    "signInToRead": "Sign in to read and write",
+    "loadFailed": "The chat didn't load.",
+    "earlierFailed": "Earlier messages didn't load. Try again.",
+    "failed": "That didn't work. Try again.",
+    "unread": "New",
+    "newest": "Go to the newest message",
+    "newMessages": "{{count}} new",
+    "questions": {
+      "place": "Where exactly is it?",
+      "food": "Is there food?",
+      "price": "How much is it?",
+      "alone": "Anyone going alone?",
+      "howWasIt": "How was it?",
+      "nextOne": "Is there a next one?"
+    },
+    "empty": {
+      "title": "Nobody has written yet",
+      "stays": "Your question stays here for everyone who opens this event.",
+      "host": "The club can answer here."
+    },
+    "message": {
+      "you": "You",
+      "host": "Host",
+      "team": "Wat2Do",
+      "sending": "Sending",
+      "edited": "Edited",
+      "more": "More for this message",
+      "react": "React",
+      "reactWith": "React with {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Reply",
+      "replyGone": "This message is gone",
+      "showAll": "Show all",
+      "change": "Change it",
+      "block": "Block {{name}}",
+      "mute": "Stop {{name}} from writing here",
+      "unmute": "Let {{name}} write again",
+      "remove": "Remove",
+      "keep": "Show it again",
+      "reports": "Reported {{count}} time",
+      "reports_other": "Reported {{count}} times",
+      "deleted": "Message deleted",
+      "deletedByYou": "You deleted this message",
+      "removed": "Removed by a host",
+      "held": "Hidden while we check it",
+      "blocked": "From someone you blocked",
+      "reported": "You reported this message"
+    },
+    "compose": {
+      "ask": "Ask something",
+      "write": "Write something",
+      "send": "Send",
+      "save": "Save",
+      "editing": "Change your message",
+      "replying": "Reply to {{name}}",
+      "left": "{{count}} left"
+    },
+    "problems": {
+      "unreachable": "Didn't send.",
+      "over": "Not sent: this chat is closed.",
+      "muted": "Not sent: a host stopped you from writing here.",
+      "hosts_only": "Not sent: only hosts can write here now.",
+      "name_needed": "Not sent: you need a name first.",
+      "links_too_early": "Not sent: new accounts can't send links yet.",
+      "refused_word": "Not sent: it has a word we don't allow.",
+      "same_text_again": "Not sent: you just wrote the same thing."
+    },
+    "status": {
+      "offline": "You're offline. What you write goes out once you're back.",
+      "lost": "Connecting again...",
+      "slow": "Slow mode: you can write again in {{count}} s",
+      "typingOne": "{{name}} is typing",
+      "typingTwo": "{{first}} and {{second}} are typing",
+      "typingMany": "Several people are typing"
+    },
+    "closed": {
+      "over": "This chat is closed. You can still read it.",
+      "muted": "A host stopped you from writing here.",
+      "hosts_only": "Only hosts can write here now.",
+      "signed_out": "You're signed out.",
+      "missing": "This chat isn't there any more."
+    },
+    "notice": {
+      "cancelled": "This event is cancelled.",
+      "movedTime": "New time. It was {{time}}.",
+      "movedPlace": "New place. It was {{place}}.",
+      "ended": "This event is over. You can write here until {{date}}."
+    },
+    "help": {
+      "title": "Need help right now?",
+      "text": "If someone is in danger, call <emergency>911</emergency>. To talk to someone, <call>call</call> or <text>text</text> 9-8-8, day or night."
+    },
+    "name": {
+      "title": "What should people call you here?",
+      "label": "Your name",
+      "note": "Others see this in every event chat. They never see your email.",
+      "photo": "Show my photo",
+      "preview": "How others see you",
+      "notAllowed": "This name isn't allowed. Try another one.",
+      "save": "Save",
+      "saveAndSend": "Save and send",
+      "saved": "Saved"
+    },
+    "report": {
+      "title": "Report this message",
+      "harassment": "It attacks or bullies someone",
+      "sexual": "It's sexual, or a private picture",
+      "spam": "It's spam or a scam",
+      "danger": "Someone could get hurt",
+      "other": "Something else",
+      "alsoBlock": "Also block {{name}}",
+      "thanks": "Thanks. We'll look at it."
+    },
+    "confirm": {
+      "deleteTitle": "Delete this message?",
+      "deleteText": "It disappears for everyone.",
+      "removeTitle": "Remove this message?",
+      "removeText": "Nobody will see it any more.",
+      "remove": "Remove",
+      "blockTitle": "Block {{name}}?",
+      "blockText": "You won't see what they write, in any event's chat. They aren't told.",
+      "block": "Block"
+    },
+    "settings": {
+      "title": "Chat settings",
+      "you": "You in every event chat",
+      "host": "For hosts",
+      "slow": "Slow mode",
+      "slowNote": "How long everyone waits between two messages.",
+      "slowOff": "Off",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Only hosts can write",
+      "stopped": "Can't write here",
+      "letWrite": "Let them write",
+      "blocked": "Blocked by you",
+      "unblock": "Unblock",
+      "somebody": "Someone",
+      "rules": "Good to know",
+      "readers": "Anyone signed in can read this chat.",
+      "removal": "Hosts can remove messages. We look at what gets reported.",
+      "keeps": "Messages are deleted {{count}} day after the event ends.",
+      "keeps_other": "Messages are deleted {{count}} days after the event ends."
+    }
+  }
+}

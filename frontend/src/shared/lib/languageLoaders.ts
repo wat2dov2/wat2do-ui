@@ -21,6 +21,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/zh.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/zh.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/zh.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/zh.json", { with: { type: "json" } }),
   ],
   "fr": [
     () => import("@/shared/locales/fr.json", { with: { type: "json" } }),
@@ -38,6 +39,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/fr.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/fr.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/fr.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/fr.json", { with: { type: "json" } }),
   ],
   "es": [
     () => import("@/shared/locales/es.json", { with: { type: "json" } }),
@@ -55,6 +57,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/es.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/es.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/es.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/es.json", { with: { type: "json" } }),
   ],
   "pa-Guru": [
     () => import("@/shared/locales/pa-Guru.json", { with: { type: "json" } }),
@@ -72,6 +75,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/pa-Guru.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/pa-Guru.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/pa-Guru.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/pa-Guru.json", { with: { type: "json" } }),
   ],
   "ar": [
     () => import("@/shared/locales/ar.json", { with: { type: "json" } }),
@@ -89,6 +93,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ar.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ar.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ar.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ar.json", { with: { type: "json" } }),
   ],
   "hi": [
     () => import("@/shared/locales/hi.json", { with: { type: "json" } }),
@@ -106,6 +111,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/hi.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/hi.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/hi.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/hi.json", { with: { type: "json" } }),
   ],
   "fil": [
     () => import("@/shared/locales/fil.json", { with: { type: "json" } }),
@@ -123,6 +129,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/fil.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/fil.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/fil.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/fil.json", { with: { type: "json" } }),
   ],
   "yue-Hant": [
     () => import("@/shared/locales/yue-Hant.json", { with: { type: "json" } }),
@@ -140,6 +147,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/yue-Hant.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/yue-Hant.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/yue-Hant.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/yue-Hant.json", { with: { type: "json" } }),
   ],
   "it": [
     () => import("@/shared/locales/it.json", { with: { type: "json" } }),
@@ -157,6 +165,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/it.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/it.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/it.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/it.json", { with: { type: "json" } }),
   ],
   "de": [
     () => import("@/shared/locales/de.json", { with: { type: "json" } }),
@@ -174,6 +183,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/de.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/de.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/de.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/de.json", { with: { type: "json" } }),
   ],
   "ur": [
     () => import("@/shared/locales/ur.json", { with: { type: "json" } }),
@@ -191,6 +201,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ur.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ur.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ur.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ur.json", { with: { type: "json" } }),
   ],
   "pt": [
     () => import("@/shared/locales/pt.json", { with: { type: "json" } }),
@@ -208,6 +219,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/pt.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/pt.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/pt.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/pt.json", { with: { type: "json" } }),
   ],
   "ru": [
     () => import("@/shared/locales/ru.json", { with: { type: "json" } }),
@@ -225,6 +237,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ru.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ru.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ru.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ru.json", { with: { type: "json" } }),
   ],
   "ta": [
     () => import("@/shared/locales/ta.json", { with: { type: "json" } }),
@@ -242,6 +255,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ta.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ta.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ta.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ta.json", { with: { type: "json" } }),
   ],
   "vi": [
     () => import("@/shared/locales/vi.json", { with: { type: "json" } }),
@@ -259,6 +273,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/vi.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/vi.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/vi.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/vi.json", { with: { type: "json" } }),
   ],
   "fa": [
     () => import("@/shared/locales/fa.json", { with: { type: "json" } }),
@@ -276,6 +291,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/fa.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/fa.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/fa.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/fa.json", { with: { type: "json" } }),
   ],
   "gu": [
     () => import("@/shared/locales/gu.json", { with: { type: "json" } }),
@@ -293,6 +309,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/gu.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/gu.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/gu.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/gu.json", { with: { type: "json" } }),
   ],
   "pl": [
     () => import("@/shared/locales/pl.json", { with: { type: "json" } }),
@@ -310,6 +327,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/pl.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/pl.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/pl.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/pl.json", { with: { type: "json" } }),
   ],
   "ko": [
     () => import("@/shared/locales/ko.json", { with: { type: "json" } }),
@@ -327,6 +345,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ko.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ko.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ko.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ko.json", { with: { type: "json" } }),
   ],
   "ht": [
     () => import("@/shared/locales/ht.json", { with: { type: "json" } }),
@@ -344,6 +363,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ht.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ht.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ht.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ht.json", { with: { type: "json" } }),
   ],
   "th": [
     () => import("@/shared/locales/th.json", { with: { type: "json" } }),
@@ -361,6 +381,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/th.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/th.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/th.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/th.json", { with: { type: "json" } }),
   ],
   "kn": [
     () => import("@/shared/locales/kn.json", { with: { type: "json" } }),
@@ -378,6 +399,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/kn.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/kn.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/kn.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/kn.json", { with: { type: "json" } }),
   ],
   "ne": [
     () => import("@/shared/locales/ne.json", { with: { type: "json" } }),
@@ -395,6 +417,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ne.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ne.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ne.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ne.json", { with: { type: "json" } }),
   ],
   "mr": [
     () => import("@/shared/locales/mr.json", { with: { type: "json" } }),
@@ -412,6 +435,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/mr.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/mr.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/mr.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/mr.json", { with: { type: "json" } }),
   ],
   "id": [
     () => import("@/shared/locales/id.json", { with: { type: "json" } }),
@@ -429,6 +453,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/id.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/id.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/id.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/id.json", { with: { type: "json" } }),
   ],
   "te": [
     () => import("@/shared/locales/te.json", { with: { type: "json" } }),
@@ -446,6 +471,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/te.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/te.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/te.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/te.json", { with: { type: "json" } }),
   ],
   "sw": [
     () => import("@/shared/locales/sw.json", { with: { type: "json" } }),
@@ -463,6 +489,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/sw.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/sw.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/sw.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/sw.json", { with: { type: "json" } }),
   ],
   "hu": [
     () => import("@/shared/locales/hu.json", { with: { type: "json" } }),
@@ -480,6 +507,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/hu.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/hu.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/hu.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/hu.json", { with: { type: "json" } }),
   ],
   "ml": [
     () => import("@/shared/locales/ml.json", { with: { type: "json" } }),
@@ -497,6 +525,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ml.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ml.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ml.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ml.json", { with: { type: "json" } }),
   ],
   "tr": [
     () => import("@/shared/locales/tr.json", { with: { type: "json" } }),
@@ -514,6 +543,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/tr.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/tr.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/tr.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/tr.json", { with: { type: "json" } }),
   ],
   "he": [
     () => import("@/shared/locales/he.json", { with: { type: "json" } }),
@@ -531,6 +561,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/he.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/he.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/he.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/he.json", { with: { type: "json" } }),
   ],
   "nl": [
     () => import("@/shared/locales/nl.json", { with: { type: "json" } }),
@@ -548,6 +579,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/nl.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/nl.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/nl.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/nl.json", { with: { type: "json" } }),
   ],
   "ro": [
     () => import("@/shared/locales/ro.json", { with: { type: "json" } }),
@@ -565,6 +597,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ro.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ro.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ro.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ro.json", { with: { type: "json" } }),
   ],
   "zh-Hant": [
     () => import("@/shared/locales/zh-Hant.json", { with: { type: "json" } }),
@@ -582,6 +615,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/zh-Hant.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/zh-Hant.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/zh-Hant.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/zh-Hant.json", { with: { type: "json" } }),
   ],
   "sr-Latn": [
     () => import("@/shared/locales/sr-Latn.json", { with: { type: "json" } }),
@@ -599,6 +633,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/sr-Latn.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/sr-Latn.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/sr-Latn.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/sr-Latn.json", { with: { type: "json" } }),
   ],
   "el": [
     () => import("@/shared/locales/el.json", { with: { type: "json" } }),
@@ -616,6 +651,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/el.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/el.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/el.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/el.json", { with: { type: "json" } }),
   ],
   "bn": [
     () => import("@/shared/locales/bn.json", { with: { type: "json" } }),
@@ -633,6 +669,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/bn.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/bn.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/bn.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/bn.json", { with: { type: "json" } }),
   ],
   "ja": [
     () => import("@/shared/locales/ja.json", { with: { type: "json" } }),
@@ -650,6 +687,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/ja.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/ja.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/ja.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/ja.json", { with: { type: "json" } }),
   ],
   "uk": [
     () => import("@/shared/locales/uk.json", { with: { type: "json" } }),
@@ -667,6 +705,7 @@ const LANGUAGE_LOADERS: Record<LazyLanguage, readonly TranslationLoader[]> = {
     () => import("@/features/profile/locales/uk.json", { with: { type: "json" } }),
     () => import("@/features/notifications/locales/uk.json", { with: { type: "json" } }),
     () => import("@/features/premium/locales/uk.json", { with: { type: "json" } }),
+    () => import("@/features/event-chat/locales/uk.json", { with: { type: "json" } }),
   ],
 };
 

@@ -1,6 +1,7 @@
 import admin from "../../../../backend/controlbox/admin.json" with { type: "json" };
 import clientCache from "../../../../backend/controlbox/client_cache.json" with { type: "json" };
 import contact from "../../../../backend/controlbox/contact.json" with { type: "json" };
+import type eventChatsControl from "../../../../backend/controlbox/event_chats.json";
 import type eventDiscoveryControl from "../../../../backend/controlbox/event_discovery.json";
 import interactionTracking from "../../../../backend/controlbox/interaction_tracking.json" with { type: "json" };
 import clubManagement from "../../../../backend/controlbox/club_management.json" with { type: "json" };
@@ -19,6 +20,24 @@ const eventDiscovery = JSON.parse(serializedEventDiscovery) as Omit<
   "campus_seasons"
 >;
 
+const serializedEventChats = process.env.NEXT_PUBLIC_EVENT_CHATS;
+if (!serializedEventChats) {
+  throw new Error("NEXT_PUBLIC_EVENT_CHATS is required");
+}
+/** Without who previews them and the words they look out for, which stay on the server. */
+const eventChats = JSON.parse(serializedEventChats) as Pick<
+  typeof eventChatsControl,
+  | "open"
+  | "maximum_body_length"
+  | "minimum_name_length"
+  | "maximum_name_length"
+  | "read_only_after_days"
+  | "delete_after_days"
+  | "slow_mode_seconds"
+  | "reactions"
+  | "typing_seconds"
+> & { ping_seconds: number };
+
 const secondsToMilliseconds = (seconds: number): number => seconds * 1000;
 const minutesToMilliseconds = (minutes: number): number => minutes * 60 * 1000;
 const hoursToMilliseconds = (hours: number): number => hours * 60 * 60 * 1000;
@@ -31,6 +50,19 @@ export const controlBox = {
     maximumBodyLength: siteMessages.maximum_body_length,
     maximumPagePathLength: siteMessages.maximum_page_path_length,
     maximumRowEvents: siteMessages.maximum_row_events,
+  },
+  eventChats: {
+    /** Everybody has them; until then the preview account alone. */
+    open: eventChats.open,
+    maximumBodyLength: eventChats.maximum_body_length,
+    minimumNameLength: eventChats.minimum_name_length,
+    maximumNameLength: eventChats.maximum_name_length,
+    /** From the event's end: first nobody can write any more, then it is deleted. */
+    deletedDaysAfterEnd: eventChats.read_only_after_days + eventChats.delete_after_days,
+    slowModeSeconds: eventChats.slow_mode_seconds,
+    reactions: eventChats.reactions,
+    typingMs: secondsToMilliseconds(eventChats.typing_seconds),
+    pingMs: secondsToMilliseconds(eventChats.ping_seconds),
   },
   eventDiscovery: {
     newEventWindowHours: eventDiscovery.new_event_window_hours,

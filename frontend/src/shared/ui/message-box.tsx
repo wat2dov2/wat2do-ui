@@ -48,6 +48,8 @@ function MessageBox({ value, onChange, onSend, canSend, label, sendLabel, maxLen
           ref={textRef}
           rows={1}
           value={value}
+          // Words run the way their own script does; the empty box runs with the page.
+          dir={value ? "auto" : undefined}
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={sendOnEnter}
           maxLength={maxLength}

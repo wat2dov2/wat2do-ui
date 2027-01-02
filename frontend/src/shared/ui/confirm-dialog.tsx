@@ -19,6 +19,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   isLoading?: boolean;
+  /** Where the focus goes once it has closed. */
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 /** Asks once more before something that cannot be taken back; its button deletes unless `confirmLabel` says otherwise. */
@@ -31,12 +33,13 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   isLoading = false,
+  onCloseAutoFocus,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

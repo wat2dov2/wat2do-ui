@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Chat ng event",
+    "ask": "Magtanong tungkol sa event na ito",
+    "read": "Basahin ang chat",
+    "signIn": "Mag-sign in",
+    "signInToRead": "Mag-sign in para makabasa at makasulat",
+    "loadFailed": "Hindi na-load ang chat.",
+    "earlierFailed": "Hindi na-load ang mga naunang mensahe. Subukang muli.",
+    "failed": "Hindi gumana. Subukang muli.",
+    "unread": "Bago",
+    "newest": "Pumunta sa pinakabagong mensahe",
+    "newMessages": "{{count}} bago",
+    "questions": {
+      "place": "Saan ito banda?",
+      "food": "May pagkain ba?",
+      "price": "Magkano?",
+      "alone": "May pupunta bang mag-isa?",
+      "howWasIt": "Kumusta ang event?",
+      "nextOne": "May kasunod ba?"
+    },
+    "empty": {
+      "title": "Wala pang nagsusulat",
+      "stays": "Mananatili rito ang tanong mo para sa lahat ng magbubukas ng event na ito.",
+      "host": "Puwedeng sumagot dito ang club."
+    },
+    "message": {
+      "you": "Ikaw",
+      "host": "Host",
+      "team": "Wat2Do",
+      "sending": "Ipinapadala",
+      "edited": "In-edit",
+      "more": "Iba pa para sa mensaheng ito",
+      "react": "Mag-react",
+      "reactWith": "Mag-react ng {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Mag-reply",
+      "replyGone": "Wala na ang mensaheng ito",
+      "showAll": "Ipakita lahat",
+      "change": "I-edit",
+      "block": "I-block si {{name}}",
+      "mute": "Pagbawalang magsulat dito si {{name}}",
+      "unmute": "Payagang magsulat ulit si {{name}}",
+      "remove": "Alisin",
+      "keep": "Ipakita ulit",
+      "reports": "Ini-report nang {{count}} beses",
+      "reports_one": "Ini-report nang {{count}} beses",
+      "reports_other": "Ini-report nang {{count}} beses",
+      "deleted": "Binura ang mensahe",
+      "deletedByYou": "Binura mo ang mensaheng ito",
+      "removed": "Inalis ng host",
+      "held": "Nakatago habang sinusuri namin",
+      "blocked": "Mula sa na-block mo",
+      "reported": "Ini-report mo ang mensaheng ito"
+    },
+    "compose": {
+      "ask": "Magtanong",
+      "write": "Magsulat",
+      "send": "Ipadala",
+      "save": "I-save",
+      "editing": "I-edit ang mensahe mo",
+      "replying": "Mag-reply kay {{name}}",
+      "left": "{{count}} na lang"
+    },
+    "problems": {
+      "unreachable": "Hindi naipadala.",
+      "over": "Hindi naipadala: sarado na ang chat na ito.",
+      "muted": "Hindi naipadala: pinagbawalan ka ng host na magsulat dito.",
+      "hosts_only": "Hindi naipadala: mga host lang ang puwedeng magsulat dito ngayon.",
+      "name_needed": "Hindi naipadala: kailangan mo muna ng pangalan.",
+      "links_too_early": "Hindi naipadala: hindi pa puwedeng mag-send ng link ang mga bagong account.",
+      "refused_word": "Hindi naipadala: may salitang hindi puwede.",
+      "same_text_again": "Hindi naipadala: kasusulat mo lang ng ganito."
+    },
+    "status": {
+      "offline": "Offline ka. Ipapadala ang isinulat mo pagbalik ng koneksyon.",
+      "lost": "Kumokonekta ulit...",
+      "slow": "Slow mode: makakapagsulat ka ulit pagkalipas ng {{count}} s",
+      "typingOne": "Nagta-type si {{name}}",
+      "typingTwo": "Nagta-type sina {{first}} at {{second}}",
+      "typingMany": "May ilang nagta-type"
+    },
+    "closed": {
+      "over": "Sarado na ang chat na ito. Mababasa mo pa rin.",
+      "muted": "Pinagbawalan ka ng host na magsulat dito.",
+      "hosts_only": "Mga host lang ang puwedeng magsulat dito ngayon.",
+      "signed_out": "Naka-sign out ka.",
+      "missing": "Wala na ang chat na ito."
+    },
+    "notice": {
+      "cancelled": "Kanselado ang event na ito.",
+      "movedTime": "Bagong oras. Dati: {{time}}.",
+      "movedPlace": "Bagong lugar. Dati: {{place}}.",
+      "ended": "Tapos na ang event na ito. Puwede kang magsulat dito hanggang {{date}}."
+    },
+    "help": {
+      "title": "Kailangan mo ba ng tulong ngayon?",
+      "text": "Kung may nasa panganib, tumawag sa <emergency>911</emergency>. Para may makausap, <call>tumawag</call> o <text>mag-text</text> sa 9-8-8, araw man o gabi."
+    },
+    "name": {
+      "title": "Ano ang gusto mong itawag sa iyo rito?",
+      "label": "Pangalan mo",
+      "note": "Makikita ito ng iba sa bawat chat ng event. Hindi nila kailanman makikita ang email mo.",
+      "photo": "Ipakita ang photo ko",
+      "preview": "Ganito ka makikita ng iba",
+      "notAllowed": "Hindi puwede ang pangalang ito. Sumubok ng iba.",
+      "save": "I-save",
+      "saveAndSend": "I-save at ipadala",
+      "saved": "Na-save"
+    },
+    "report": {
+      "title": "I-report ang mensaheng ito",
+      "harassment": "Umaatake o nambu-bully ng iba",
+      "sexual": "Malaswa, o pribadong larawan",
+      "spam": "Spam o scam",
+      "danger": "Baka may masaktan",
+      "other": "Iba pa",
+      "alsoBlock": "I-block din si {{name}}",
+      "thanks": "Salamat. Titingnan namin ito."
+    },
+    "confirm": {
+      "deleteTitle": "Burahin ang mensaheng ito?",
+      "deleteText": "Mawawala ito para sa lahat.",
+      "removeTitle": "Alisin ang mensaheng ito?",
+      "removeText": "Wala nang makakakita nito.",
+      "remove": "Alisin",
+      "blockTitle": "I-block si {{name}}?",
+      "blockText": "Hindi mo na makikita ang mga sinusulat ng taong ito sa chat ng anumang event. Hindi siya aabisuhan.",
+      "block": "I-block"
+    },
+    "settings": {
+      "title": "Settings ng chat",
+      "you": "Ikaw sa bawat chat ng event",
+      "host": "Para sa mga host",
+      "slow": "Slow mode",
+      "slowNote": "Gaano katagal maghihintay ang lahat sa pagitan ng dalawang mensahe.",
+      "slowOff": "Naka-off",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Mga host lang ang makakasulat",
+      "stopped": "Hindi makakasulat dito",
+      "letWrite": "Payagang magsulat",
+      "blocked": "Na-block mo",
+      "unblock": "I-unblock",
+      "somebody": "Isang tao",
+      "rules": "Mabuting malaman",
+      "readers": "Mababasa ng sinumang naka-sign in ang chat na ito.",
+      "removal": "Puwedeng mag-alis ng mensahe ang mga host. Sinusuri namin ang mga na-report.",
+      "keeps": "Binubura ang mga mensahe {{count}} araw pagkatapos ng event.",
+      "keeps_one": "Binubura ang mga mensahe {{count}} araw pagkatapos ng event.",
+      "keeps_other": "Binubura ang mga mensahe {{count}} na araw pagkatapos ng event."
+    }
+  }
+}

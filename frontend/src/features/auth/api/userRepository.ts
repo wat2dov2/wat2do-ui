@@ -7,7 +7,7 @@
 import { readCookie } from "@/shared/services/siteCookie";
 import { StorageService } from "@/shared/services/storageService";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
-import { setAccessToken, clearAccessToken } from "@/shared/services/apiClient";
+import { setAccessToken, clearAccessToken, isAuthSessionInvalid } from "@/shared/services/apiClient";
 import authentication from "../../../../../backend/controlbox/authentication.json" with { type: "json" };
 
 /** Same-tab notification event for cached auth/profile updates. */
@@ -84,6 +84,10 @@ if (typeof window !== "undefined") {
     if (e.key === STORAGE_KEYS.USER_EMAIL || e.key === STORAGE_KEYS.USER_PROFILE || e.key === null) {
       invalidateCaches();
     }
+  });
+  // A request that finds the session over clears the storage, then says so; what is held here goes with it.
+  window.addEventListener(AUTH_STATE_REFRESH_EVENT, () => {
+    if (isAuthSessionInvalid()) invalidateCaches();
   });
 }
 

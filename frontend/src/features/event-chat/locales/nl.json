@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Eventchat",
+    "ask": "Vraag iets over dit event",
+    "read": "Chat lezen",
+    "signIn": "Inloggen",
+    "signInToRead": "Log in om te lezen en te schrijven",
+    "loadFailed": "De chat laden is niet gelukt.",
+    "earlierFailed": "Eerdere berichten laden is niet gelukt. Probeer het opnieuw.",
+    "failed": "Dat is niet gelukt. Probeer het opnieuw.",
+    "unread": "Nieuw",
+    "newest": "Naar het nieuwste bericht",
+    "newMessages": "{{count}} nieuw",
+    "questions": {
+      "place": "Waar is het precies?",
+      "food": "Is er eten?",
+      "price": "Wat kost het?",
+      "alone": "Gaat er iemand alleen?",
+      "howWasIt": "Hoe was het?",
+      "nextOne": "Komt er nog een?"
+    },
+    "empty": {
+      "title": "Nog niemand heeft iets geschreven",
+      "stays": "Je vraag blijft hier staan voor iedereen die dit event opent.",
+      "host": "De club kan hier antwoorden."
+    },
+    "message": {
+      "you": "Jij",
+      "host": "Organisator",
+      "team": "Wat2Do",
+      "sending": "Wordt verstuurd",
+      "edited": "Bewerkt",
+      "more": "Meer over dit bericht",
+      "react": "Reageren",
+      "reactWith": "Reageren met {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Beantwoorden",
+      "replyGone": "Dit bericht is er niet meer",
+      "showAll": "Alles tonen",
+      "change": "Wijzigen",
+      "block": "{{name}} blokkeren",
+      "mute": "{{name}} hier niet meer laten schrijven",
+      "unmute": "{{name}} weer laten schrijven",
+      "remove": "Weghalen",
+      "keep": "Weer tonen",
+      "reports": "{{count}} keer gemeld",
+      "reports_one": "{{count}} keer gemeld",
+      "reports_other": "{{count}} keer gemeld",
+      "deleted": "Bericht verwijderd",
+      "deletedByYou": "Je hebt dit bericht verwijderd",
+      "removed": "Weggehaald door een organisator",
+      "held": "Verborgen terwijl we het controleren",
+      "blocked": "Van iemand die je hebt geblokkeerd",
+      "reported": "Je hebt dit bericht gemeld"
+    },
+    "compose": {
+      "ask": "Vraag iets",
+      "write": "Schrijf iets",
+      "send": "Versturen",
+      "save": "Opslaan",
+      "editing": "Wijzig je bericht",
+      "replying": "Antwoord aan {{name}}",
+      "left": "Nog {{count}}"
+    },
+    "problems": {
+      "unreachable": "Niet verstuurd.",
+      "over": "Niet verstuurd: deze chat is gesloten.",
+      "muted": "Niet verstuurd: een organisator laat je hier niet meer schrijven.",
+      "hosts_only": "Niet verstuurd: nu kunnen alleen organisatoren hier schrijven.",
+      "name_needed": "Niet verstuurd: je hebt eerst een naam nodig.",
+      "links_too_early": "Niet verstuurd: nieuwe accounts kunnen nog geen links sturen.",
+      "refused_word": "Niet verstuurd: er staat een woord in dat niet mag.",
+      "same_text_again": "Niet verstuurd: je hebt net hetzelfde geschreven."
+    },
+    "status": {
+      "offline": "Je bent offline. Wat je schrijft wordt verstuurd zodra je weer online bent.",
+      "lost": "Opnieuw verbinden…",
+      "slow": "Langzame modus: over {{count}} s kun je weer schrijven",
+      "typingOne": "{{name}} is aan het typen",
+      "typingTwo": "{{first}} en {{second}} zijn aan het typen",
+      "typingMany": "Meerdere mensen zijn aan het typen"
+    },
+    "closed": {
+      "over": "Deze chat is gesloten. Je kunt hem nog wel lezen.",
+      "muted": "Een organisator laat je hier niet meer schrijven.",
+      "hosts_only": "Nu kunnen alleen organisatoren hier schrijven.",
+      "signed_out": "Je bent uitgelogd.",
+      "missing": "Deze chat is er niet meer."
+    },
+    "notice": {
+      "cancelled": "Dit event is geannuleerd.",
+      "movedTime": "Nieuwe tijd. Eerst was het: {{time}}.",
+      "movedPlace": "Nieuwe plek. Eerst was het: {{place}}.",
+      "ended": "Dit event is voorbij. Je kunt hier nog schrijven tot {{date}}."
+    },
+    "help": {
+      "title": "Nu hulp nodig?",
+      "text": "Is iemand in gevaar? Bel <emergency>911</emergency>. Wil je met iemand praten, <call>bel</call> of <text>sms</text> dan 9-8-8, dag en nacht."
+    },
+    "name": {
+      "title": "Hoe mogen mensen je hier noemen?",
+      "label": "Je naam",
+      "note": "Anderen zien deze naam in elke eventchat. Je e-mailadres zien ze nooit.",
+      "photo": "Mijn foto tonen",
+      "preview": "Zo zien anderen je",
+      "notAllowed": "Deze naam mag niet. Probeer een andere.",
+      "save": "Opslaan",
+      "saveAndSend": "Opslaan en versturen",
+      "saved": "Opgeslagen"
+    },
+    "report": {
+      "title": "Dit bericht melden",
+      "harassment": "Het valt iemand aan of pest iemand",
+      "sexual": "Het is seksueel, of een privéfoto",
+      "spam": "Het is spam of oplichting",
+      "danger": "Iemand kan gewond raken",
+      "other": "Iets anders",
+      "alsoBlock": "{{name}} ook blokkeren",
+      "thanks": "Bedankt. We gaan ernaar kijken."
+    },
+    "confirm": {
+      "deleteTitle": "Dit bericht verwijderen?",
+      "deleteText": "Het verdwijnt voor iedereen.",
+      "removeTitle": "Dit bericht weghalen?",
+      "removeText": "Niemand ziet het dan nog.",
+      "remove": "Weghalen",
+      "blockTitle": "{{name}} blokkeren?",
+      "blockText": "Je ziet in geen enkele eventchat meer wat deze persoon schrijft. Die krijgt daar geen melding van.",
+      "block": "Blokkeren"
+    },
+    "settings": {
+      "title": "Chatinstellingen",
+      "you": "Jij in elke eventchat",
+      "host": "Voor organisatoren",
+      "slow": "Langzame modus",
+      "slowNote": "Hoelang iedereen wacht tussen twee berichten.",
+      "slowOff": "Uit",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Alleen organisatoren kunnen schrijven",
+      "stopped": "Mogen hier niet schrijven",
+      "letWrite": "Weer laten schrijven",
+      "blocked": "Door jou geblokkeerd",
+      "unblock": "Deblokkeren",
+      "somebody": "Iemand",
+      "rules": "Goed om te weten",
+      "readers": "Iedereen die is ingelogd kan deze chat lezen.",
+      "removal": "Organisatoren kunnen berichten weghalen. Wat gemeld wordt, bekijken we.",
+      "keeps": "Berichten worden {{count}} dag na afloop van het event verwijderd.",
+      "keeps_one": "Berichten worden {{count}} dag na afloop van het event verwijderd.",
+      "keeps_other": "Berichten worden {{count}} dagen na afloop van het event verwijderd."
+    }
+  }
+}

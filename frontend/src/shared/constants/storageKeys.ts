@@ -13,6 +13,8 @@
  *   page's view, per school (Tony, 2026-12-09: filters persist by default,
  *   until reset or sign-out; 2026-12-12: the view is kept too, until sign-out),
  *   the offer the visitor told the career tier they are after (Tony, 2026-12-31)
+ * sessionStorage also holds, per event, the chat messages that have not
+ * arrived yet and the one being written, until they are sent or the tab closes.
  * Site-wide cookies (siteCookie.ts) use these names too: the theme, and
  * whether the sign-up popup was dismissed (Tony, 2026-12-01: once dismissed it
  * never opens again by itself, on any school's subdomain), whether this browser
@@ -52,4 +54,6 @@ export const STORAGE_KEYS = {
   // Session (sessionStorage, not localStorage); the ID is stored only once optional cookies are accepted.
   SESSION_ID: "wat2do_session_id",
   POSTER_SCAN_CONFIRMATION: "wat2do:poster-scan-confirmation",
+  // What was written in the events' chats and has not arrived yet (chatSessions.store).
+  EVENT_CHATS_UNSENT: "wat2do:event-chats-unsent",
 } as const;

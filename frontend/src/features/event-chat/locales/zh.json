@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "活动聊天",
+    "ask": "问问这个活动",
+    "read": "查看聊天",
+    "signIn": "登录",
+    "signInToRead": "登录后即可查看和发言",
+    "loadFailed": "聊天加载失败。",
+    "earlierFailed": "更早的消息加载失败，请重试。",
+    "failed": "操作失败，请重试。",
+    "unread": "新消息",
+    "newest": "跳到最新消息",
+    "newMessages": "{{count}} 条新消息",
+    "questions": {
+      "place": "具体在哪里？",
+      "food": "有吃的吗？",
+      "price": "要多少钱？",
+      "alone": "有人也是一个人去吗？",
+      "howWasIt": "活动怎么样？",
+      "nextOne": "还会有下一场吗？"
+    },
+    "empty": {
+      "title": "还没有人发言",
+      "stays": "你的问题会留在这里，打开这个活动的人都能看到。",
+      "host": "社团可以在这里回复。"
+    },
+    "message": {
+      "you": "你",
+      "host": "主办方",
+      "team": "Wat2Do",
+      "sending": "发送中",
+      "edited": "已编辑",
+      "more": "更多消息操作",
+      "react": "回应",
+      "reactWith": "用 {{emoji}} 回应",
+      "reactionCount": "{{emoji}}，{{count}}",
+      "reply": "回复",
+      "replyGone": "这条消息已经不在了",
+      "showAll": "显示全部",
+      "change": "修改",
+      "block": "屏蔽 {{name}}",
+      "mute": "禁止 {{name}} 在这里发言",
+      "unmute": "允许 {{name}} 重新发言",
+      "remove": "移除",
+      "keep": "重新显示",
+      "reports": "被举报 {{count}} 次",
+      "reports_other": "被举报 {{count}} 次",
+      "deleted": "消息已删除",
+      "deletedByYou": "你删除了这条消息",
+      "removed": "已被主办方移除",
+      "held": "审核中，暂时隐藏",
+      "blocked": "来自你屏蔽的人",
+      "reported": "你举报了这条消息"
+    },
+    "compose": {
+      "ask": "问点什么",
+      "write": "说点什么",
+      "send": "发送",
+      "save": "保存",
+      "editing": "修改你的消息",
+      "replying": "回复 {{name}}",
+      "left": "还剩 {{count}} 字"
+    },
+    "problems": {
+      "unreachable": "发送失败。",
+      "over": "未发送：聊天已关闭。",
+      "muted": "未发送：主办方已禁止你在这里发言。",
+      "hosts_only": "未发送：现在只有主办方可以发言。",
+      "name_needed": "未发送：请先设置名字。",
+      "links_too_early": "未发送：新账号暂时不能发链接。",
+      "refused_word": "未发送：含有不允许的词。",
+      "same_text_again": "未发送：你刚发过一样的内容。"
+    },
+    "status": {
+      "offline": "你已离线。恢复连接后会自动发送。",
+      "lost": "正在重新连接...",
+      "slow": "慢速模式：{{count}} 秒后可再次发言",
+      "typingOne": "{{name}} 正在输入",
+      "typingTwo": "{{first}} 和 {{second}} 正在输入",
+      "typingMany": "多人正在输入"
+    },
+    "closed": {
+      "over": "聊天已关闭，但仍可查看。",
+      "muted": "主办方已禁止你在这里发言。",
+      "hosts_only": "现在只有主办方可以发言。",
+      "signed_out": "你已退出登录。",
+      "missing": "这个聊天已经不存在了。"
+    },
+    "notice": {
+      "cancelled": "该活动已取消。",
+      "movedTime": "时间改了。原时间：{{time}}。",
+      "movedPlace": "地点改了。原地点：{{place}}。",
+      "ended": "活动已结束。{{date}}前仍可在这里发言。"
+    },
+    "help": {
+      "title": "现在需要帮助吗？",
+      "text": "如果有人有危险，请拨打 <emergency>911</emergency>。想找人聊聊，可以<call>打电话</call>或<text>发短信</text>到 9-8-8，全天都可以。"
+    },
+    "name": {
+      "title": "大家在这里怎么称呼你？",
+      "label": "你的名字",
+      "note": "所有活动聊天里的人都能看到这个名字，但看不到你的邮箱。",
+      "photo": "显示我的头像",
+      "preview": "别人看到的你",
+      "notAllowed": "这个名字不能用，换一个试试。",
+      "save": "保存",
+      "saveAndSend": "保存并发送",
+      "saved": "已保存"
+    },
+    "report": {
+      "title": "举报这条消息",
+      "harassment": "攻击或欺负他人",
+      "sexual": "色情内容或私密照片",
+      "spam": "垃圾信息或诈骗",
+      "danger": "可能有人会受到伤害",
+      "other": "其他",
+      "alsoBlock": "同时屏蔽 {{name}}",
+      "thanks": "谢谢，我们会查看。"
+    },
+    "confirm": {
+      "deleteTitle": "删除这条消息？",
+      "deleteText": "所有人都将看不到它。",
+      "removeTitle": "移除这条消息？",
+      "removeText": "之后没有人能看到它。",
+      "remove": "移除",
+      "blockTitle": "屏蔽 {{name}}？",
+      "blockText": "在任何活动的聊天里，你都不会再看到对方的消息。对方不会收到通知。",
+      "block": "屏蔽"
+    },
+    "settings": {
+      "title": "聊天设置",
+      "you": "你在所有活动聊天中的资料",
+      "host": "主办方设置",
+      "slow": "慢速模式",
+      "slowNote": "每个人发两条消息之间要等多久。",
+      "slowOff": "关闭",
+      "seconds": "{{count}} 秒",
+      "hostsOnly": "仅主办方可发言",
+      "stopped": "被禁言的人",
+      "letWrite": "允许发言",
+      "blocked": "你屏蔽的人",
+      "unblock": "取消屏蔽",
+      "somebody": "某人",
+      "rules": "须知",
+      "readers": "登录后任何人都能查看这个聊天。",
+      "removal": "主办方可以移除消息。被举报的内容我们会查看。",
+      "keeps": "活动结束 {{count}} 天后，消息会被删除。",
+      "keeps_other": "活动结束 {{count}} 天后，消息会被删除。"
+    }
+  }
+}

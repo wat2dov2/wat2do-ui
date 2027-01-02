@@ -38,6 +38,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { FormGrid, Section, Stack } from "@/shared/layout";
 import { CARD_GRID_CLASS } from "@/shared/constants/ui";
 import { EventCalendarDownloadMenu } from "@/features/events/components/EventCalendarDownloadMenu";
+import { EventChat } from "@/features/event-chat";
 import { EventCard } from "@/features/events/components/EventCard";
 import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { EventCardImage } from "@/features/events/components/EventCardImage";
@@ -959,7 +960,12 @@ export function EventDetailsBody({
           </FormGrid>
 
           {/* No reminder can be kept for a campus event not open to everyone yet. */}
-          {event.preview ? null : <EventAdmissionCard event={event} school={school} />}
+          {event.preview ? null : (
+            <>
+              <EventAdmissionCard event={event} school={school} />
+              <EventChat event={event} />
+            </>
+          )}
         </Stack>
 
         <Stack gap={6} className="order-4" data-skeleton-key="event-about">
