@@ -149,11 +149,25 @@ impl School {
         self.timezone.parse().unwrap_or(Tz::UTC)
     }
 
-    /// `current_semester_end`: the semester's end as `YYYYMMDDT235959Z` while `now` is in it.
+    /// The semester's end as `YYYYMMDDT235959Z`, for a prompt to end weekly events with.
+    /// Before its first day, when clubs announce what they run in it, the end comes with
+    /// that day, so a weekly post of the last semester gets no dates in the coming one.
     pub fn current_semester_end(&self, now: DateTime<Utc>) -> Option<String> {
         let (start, end) = (self.semester_start?, self.semester_end?);
         let today = now.with_timezone(&self.tz()).date_naive();
-        (start <= today && today <= end).then(|| format!("{}T235959Z", end.format("%Y%m%d")))
+        if today > end {
+            return None;
+        }
+        let end = format!("{}T235959Z", end.format("%Y%m%d"));
+        Some(if start <= today {
+            end
+        } else {
+            format!(
+                "{end} (this semester starts on {start} and today is before it: a weekly \
+                 series of this semester has no dates before {start} unless its post names \
+                 one, and a series announced for last semester does not belong to this one)"
+            )
+        })
     }
 }
 
@@ -242,7 +256,38 @@ pub fn building_code_prompt(slug: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{frontend_url, name_pattern, normalize_slug, partner_accounts};
+    use super::{School, frontend_url, name_pattern, normalize_slug, partner_accounts};
+    use chrono::{DateTime, NaiveDate};
+
+    /// Waterloo's winter 2027: what the prompts hear before, in and after it.
+    #[test]
+    fn the_semester_end_is_known_from_before_its_first_day_to_its_last() {
+        let school = School {
+            id: 1,
+            slug: "uwaterloo".into(),
+            name: "University of Waterloo".into(),
+            timezone: "America/Toronto".into(),
+            semester_start: NaiveDate::from_ymd_opt(2027, 1, 11),
+            semester_end: NaiveDate::from_ymd_opt(2027, 4, 30),
+            recipient_id: None,
+        };
+        let at = |time: &str| {
+            school.current_semester_end(DateTime::parse_from_rfc3339(time).unwrap().to_utc())
+        };
+        assert_eq!(
+            at("2027-01-10T23:59:00-05:00").as_deref(),
+            Some(
+                "20270430T235959Z (this semester starts on 2027-01-11 and today is before it: \
+                 a weekly series of this semester has no dates before 2027-01-11 unless its \
+                 post names one, and a series announced for last semester does not belong to \
+                 this one)"
+            )
+        );
+        for day in ["2027-01-11T00:00:00-05:00", "2027-04-30T23:59:00-04:00"] {
+            assert_eq!(at(day).as_deref(), Some("20270430T235959Z"));
+        }
+        assert_eq!(at("2027-05-01T00:00:00-04:00"), None);
+    }
 
     #[test]
     fn partners_are_named_only_at_their_schools() {
