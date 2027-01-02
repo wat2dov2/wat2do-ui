@@ -171,8 +171,8 @@ async fn the_admin_search_reads_all_a_row_says() {
     let description = format!("Meet the engineers of Stripe-{company} over pizza.");
     let event: i32 = sqlx::query_scalar(
         "INSERT INTO public.events \
-             (title, description, club, school_id, club_id, cohost_club_ids, source_url) \
-         VALUES ('Info Session', $1, 'Data Science Club', $2, $3, $4, $5) RETURNING id",
+             (title, description, location, club, school_id, club_id, cohost_club_ids, source_url) \
+         VALUES ('Info Session', $1, 'DC 1302', 'Data Science Club', $2, $3, $4, $5) RETURNING id",
     )
     .bind(&description)
     .bind(school)
