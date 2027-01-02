@@ -1,0 +1,230 @@
+[
+ {
+  "id": "one",
+  "label": "One chat for each event",
+  "seconds": 8.571,
+  "lines": [
+   {
+    "id": "hook",
+    "text": "Every event on Wat2Do now has its own group chat.",
+    "at": 0.25,
+    "ends": 3.356
+   },
+   {
+    "id": "real",
+    "text": "These are the real screens. The event and the people are made up for this film.",
+    "at": 3.656,
+    "ends": 8.071
+   }
+  ]
+ },
+ {
+  "id": "first",
+  "label": "The first question",
+  "seconds": 11.789,
+  "lines": [
+   {
+    "id": "ask",
+    "text": "Most events have nobody talking yet, so there are questions to tap.",
+    "at": 0.25,
+    "ends": 4.049
+   },
+   {
+    "id": "name",
+    "text": "The first time, you pick a name. Your email never shows, and your photo stays off until you turn it on.",
+    "at": 5.049,
+    "ends": 10.789
+   }
+  ]
+ },
+ {
+  "id": "live",
+  "label": "It's live",
+  "seconds": 14.045,
+  "lines": [
+   {
+    "id": "typing",
+    "text": "Ben has the same event open, sees Ana typing, and gets the message right away.",
+    "at": 0.25,
+    "ends": 5.019
+   },
+   {
+    "id": "speed",
+    "text": "With 200 people listening, our server usually passed a message on in a fiftieth of a second. Your connection comes on top of that.",
+    "at": 5.619,
+    "ends": 13.545
+   }
+  ]
+ },
+ {
+  "id": "hold",
+  "label": "Hold a message",
+  "seconds": 12.465,
+  "lines": [
+   {
+    "id": "react",
+    "text": "Hold a message to react to it, or to answer it.",
+    "at": 0.25,
+    "ends": 2.753
+   },
+   {
+    "id": "mine",
+    "text": "You can change your own messages, or delete them for everyone.",
+    "at": 5.753,
+    "ends": 9.265
+   }
+  ]
+ },
+ {
+  "id": "host",
+  "label": "The club answers too",
+  "seconds": 5.205,
+  "lines": [
+   {
+    "id": "badge",
+    "text": "If the club has a team on Wat2Do, they can answer here, with a Host badge.",
+    "at": 0.25,
+    "ends": 4.305
+   }
+  ]
+ },
+ {
+  "id": "back",
+  "label": "Come back later",
+  "seconds": 10.247,
+  "lines": [
+   {
+    "id": "away",
+    "text": "When you come back, it opens at the first message you haven't read.",
+    "at": 0.25,
+    "ends": 3.732
+   },
+   {
+    "id": "up",
+    "text": "If you're reading further up, new messages don't move you. One button takes you down.",
+    "at": 4.532,
+    "ends": 9.047
+   }
+  ]
+ },
+ {
+  "id": "signal",
+  "label": "Bad signal",
+  "seconds": 13.892,
+  "lines": [
+   {
+    "id": "off",
+    "text": "No signal? Keep writing. It waits on your phone, and goes out when you're back.",
+    "at": 0.25,
+    "ends": 4.609
+   },
+   {
+    "id": "cut",
+    "text": "We also cut the connection again and again while two people wrote 80 messages. None got lost, and none came twice.",
+    "at": 6.209,
+    "ends": 13.392
+   }
+  ]
+ },
+ {
+  "id": "safe",
+  "label": "Staying safe",
+  "seconds": 20.326,
+  "lines": [
+   {
+    "id": "report",
+    "text": "Report a message, and it's hidden for you. After three reports, it's hidden for everyone until we look at it.",
+    "at": 0.25,
+    "ends": 6.312
+   },
+   {
+    "id": "block",
+    "text": "Block someone, and you won't see them in any event's chat. They aren't told.",
+    "at": 6.912,
+    "ends": 10.62
+   },
+   {
+    "id": "link",
+    "text": "New accounts can't send links in their first week.",
+    "at": 11.42,
+    "ends": 13.769
+   },
+   {
+    "id": "help",
+    "text": "And if someone writes that they want to hurt themselves, they see right away who can help.",
+    "at": 14.769,
+    "ends": 19.426
+   }
+  ]
+ },
+ {
+  "id": "run",
+  "label": "The club runs it",
+  "seconds": 8.489,
+  "lines": [
+   {
+    "id": "slow",
+    "text": "The club can slow a chat down, or let only hosts write. It can also remove a message, or stop someone from writing.",
+    "at": 0.25,
+    "ends": 7.489
+   }
+  ]
+ },
+ {
+  "id": "change",
+  "label": "When plans change",
+  "seconds": 10.669,
+  "lines": [
+   {
+    "id": "moved",
+    "text": "If the event moves or gets cancelled, the chat says so at the top.",
+    "at": 0.25,
+    "ends": 3.853
+   },
+   {
+    "id": "over",
+    "text": "It closes three days after the event. After ninety days, the messages are deleted.",
+    "at": 4.853,
+    "ends": 10.169
+   }
+  ]
+ },
+ {
+  "id": "wide",
+  "label": "Laptop, light mode, 40 languages",
+  "seconds": 7.04,
+  "lines": [
+   {
+    "id": "laptop",
+    "text": "It works on a laptop too, in light mode, and in 40 languages, some of them from right to left.",
+    "at": 0.25,
+    "ends": 5.84
+   }
+  ]
+ },
+ {
+  "id": "only",
+  "label": "Only you, for now",
+  "seconds": 19.316,
+  "lines": [
+   {
+    "id": "you",
+    "text": "For now, only your account sees it. For everyone else, the page looks like before.",
+    "at": 0.25,
+    "ends": 4.931
+   },
+   {
+    "id": "missing",
+    "text": "Photos aren't in it, and neither is an email when someone answers you. That email has to come before other people get the chat.",
+    "at": 5.631,
+    "ends": 13.096
+   },
+   {
+    "id": "end",
+    "text": "Open any event that's coming up on wat2do.io, and look under Going.",
+    "at": 13.496,
+    "ends": 17.916
+   }
+  ]
+ }
+]

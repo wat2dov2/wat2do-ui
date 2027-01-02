@@ -1,0 +1,81 @@
+name: Film of the event chat
+on:
+  push:
+    branches: [event-chats-film]
+concurrency:
+  group: event-chat-film
+  cancel-in-progress: true
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["one$|first$|live$", "hold$|host$|back$", "signal$|safe$", "run$|change$|wide|only"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium
+      - id: built
+        uses: actions/cache@v4
+        with:
+          path: frontend/.next
+          key: film-next-${{ hashFiles('frontend/src/**', 'frontend/package-lock.json', 'frontend/next.config.ts', 'backend/controlbox/**') }}
+      - if: steps.built.outputs.cache-hit != 'true'
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+          NEXT_PUBLIC_API_URL: /api
+        run: npm run build
+      - working-directory: frontend
+        env:
+          PLAYWRIGHT_TEST: '1'
+          PART: ${{ matrix.part }}
+        run: |
+          npx next start -p 3000 > next.log 2>&1 &
+          for attempt in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break; sleep 1; done
+          npx playwright test e2e/event-chat-film.spec.ts --project=chromium --workers=1 --grep "$PART" || { tail -50 next.log; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: take-${{ strategy.job-index }}
+          path: |
+            frontend/film/out
+            frontend/test-results
+          if-no-files-found: ignore
+  cut:
+    needs: play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - working-directory: frontend
+        run: npm ci && npx playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: take-*
+          merge-multiple: true
+          path: frontend
+      - working-directory: frontend
+        run: node film/cut.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: film
+          path: |
+            frontend/film/event-chat.mp4
+            frontend/film/work/sheet-*.jpg
+            frontend/film/work/*-*.png
