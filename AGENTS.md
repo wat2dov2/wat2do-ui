@@ -549,7 +549,12 @@ An email address the visitor types is kept in `email` for the team, and `site_me
 The endpoint answers with server-sent events (`site_messages/steps.rs`): what is being done, told only as it really happens, and the answer as the last one, checked as a whole before any of it is sent.
 A refused message is an ordinary HTTP error instead, and an event must never hold words of the AI that `answer.rs` has not checked.
 The answer is worked out as the response is read, so a visitor who leaves stops it.
-Without a key, past a limit (`site_message_ai_days` counts each UTC day's answers) and on any failure, `reply` is null and the page says that a person will take a look.
+Without a key, past a limit and on any failure, `reply` is null and the page says that a person will take a look.
+The brake on its cost is `site_messages/credit.rs`: the Claude API does not say how much of our credit is left, so before every request the most it can cost is set aside in `site_message_ai_days`, and the price of the tokens it used takes that place afterwards.
+No request is sent that could pass `ai.credit` of `controlbox/site_messages.json` (what must be left of the month's credit, and the most a UTC day may cost), or that cannot be counted.
+One that fails keeps what was set aside, so the count can be too high but never too low: keep it so, and send no request to the Claude API around it.
+The credit renews during its day, so that day counts for both months.
+Another model needs its own prices in `ai.dollars_per_million_tokens`.
 Each message carries a proof of work the browser solves by itself (`site_messages/proof.rs`, ALTCHA), signed with `POSTER_HASH_SECRET` and accepted once.
 
 On the page the bubble is a chat with one text box and no email field: a visitor who wants a reply types an address as a message, which the fixed line asks for while the answer's `can_write_back` is false.

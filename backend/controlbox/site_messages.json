@@ -17,7 +17,20 @@
   },
   "ai": {
     "model": "claude-sonnet-5-6",
-    "maximum_answers_per_day": 100,
+    "dollars_per_million_tokens": {
+      "claude-sonnet-5-6": {
+        "input": 2,
+        "output": 10,
+        "cache_read": 0.10,
+        "cache_write": 2.50
+      }
+    },
+    "credit": {
+      "dollars": 500,
+      "renews_on_day": 10,
+      "stop_with_dollars_left": 5,
+      "maximum_dollars_per_day": 50
+    },
     "maximum_turns": 12,
     "maximum_search_rounds": 2,
     "maximum_searches": 5,
