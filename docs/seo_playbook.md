@@ -240,6 +240,9 @@ CloudFront keeps one copy of each page for every user agent, so this held for Go
 - The browser's own fetches (`Sec-Fetch-Dest: empty`: in-app navigations and prefetches) skip that check so it never holds their loading state, and the page answers them itself; a record the check cannot read renders as before.
 - `robots.txt` allows `/api/discovery`, which the browser reads each list's full catalog from, so a rendering crawler sees every listed event, club and position; the JSON itself carries `X-Robots-Tag: noindex`.
 - `robots.txt` no longer disallows `/login`, `/onboarding` or `/profile`, whose own `noindex` crawlers must be able to read.
+- Crawlers that train AI (`backend/controlbox/ai_crawlers.json`) are told to stay out by `robots.txt` and refused with a 403 by CloudFront on every page and API path (`infra/terraform/web/viewer_request.js`); `robots.txt` itself stays readable for them.
+  Search engines and assistants that open a page for a person are not in that list.
+  A change to the list reaches CloudFront only with a `terraform apply`.
 - A host whose school the directory does not list (an unknown subdomain, or a hidden school such as `testu`) disallows everything and names no sitemap.
 
 ### Implementation update: December 9, 2026 (campus hub and list headings)

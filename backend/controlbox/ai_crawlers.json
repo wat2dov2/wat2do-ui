@@ -1,0 +1,20 @@
+{
+  "training": [
+    "Amazonbot",
+    "anthropic-ai",
+    "Applebot-Extended",
+    "Bytespider",
+    "CCBot",
+    "ClaudeBot",
+    "Claude-Web",
+    "cohere-ai",
+    "cohere-training-data-crawler",
+    "Diffbot",
+    "Google-Extended",
+    "GPTBot",
+    "meta-externalagent",
+    "MistralAI-Training",
+    "omgili",
+    "PetalBot"
+  ]
+}

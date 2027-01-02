@@ -771,6 +771,13 @@ SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
         # A type whose bytes the upload check cannot verify would be stored as sent.
         ("uploads", {"claim_proof_allowed_mime_types": ["image/png", "application/pdf"]}),
         ("uploads", {"claim_proof_allowed_mime_types": ["video/mp4", "video/mp4"]}),
+        ("ai_crawlers", {"training": []}),
+        ("ai_crawlers", {"training": ["GPTBot", "gptbot"]}),
+        # Looked for anywhere in a visitor's User-Agent: these would refuse people or search engines.
+        ("ai_crawlers", {"training": [""]}),
+        ("ai_crawlers", {"training": ["bot"]}),
+        ("ai_crawlers", {"training": ["Mozilla"]}),
+        ("ai_crawlers", {"training": ["Googlebot"]}),
         ("image_delivery", {"first_row_image_count": 0}),
         ("image_delivery", {"first_row_image_count": 25}),
         ("image_delivery", {"media_origin": "http://media.wat2do.io"}),
