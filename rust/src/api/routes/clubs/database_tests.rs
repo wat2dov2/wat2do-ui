@@ -245,6 +245,19 @@ async fn the_admin_search_reads_all_a_row_says() {
         assert_eq!(&page["items"][0]["id"], found, "{path} {page}");
     }
 
+    // From the middle of a word, a search does not run on into the next one.
+    for (list, search) in [
+        ("/events/admin", format!("ripe{company}")),
+        ("/reports/", format!("ripe{company}")),
+        ("/submissions/", format!("ripe{company}")),
+        ("/clubs/review", format!("lub{post}")),
+    ] {
+        let path = format!("{list}?search={search}");
+        let (status, page) = get(&state, &path, Some(&admin_token)).await;
+        assert_eq!(status, StatusCode::OK, "{path} {page}");
+        assert_eq!(page["total"], 0, "{path} {page}");
+    }
+
     // Its id finds it, among whatever else holds those digits.
     let path = format!("/events/admin?page_size=100&search={event}");
     let (status, page) = get(&state, &path, Some(&admin_token)).await;

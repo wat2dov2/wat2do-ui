@@ -185,22 +185,43 @@ fn compact(text: &str) -> String {
         .collect()
 }
 
+/// Whether `text` holds `letters` inside one word, or across several from where one starts:
+/// "Workshop if you can" holds "shop" and "workshopif", but not "shopif".
+/// The website's twin is `holdsLetters` (`frontend/src/shared/utils/textSearch.ts`).
+fn holds_letters(text: &str, letters: &str) -> bool {
+    let joined = compact(text);
+    let mut rest = joined.as_str();
+    joined.contains(letters)
+        && text
+            .split(|character| character == '_' || !python_word(character))
+            .any(|word| {
+                let starts_here = rest.starts_with(letters);
+                rest = &rest[word.len()..];
+                starts_here || word.contains(letters)
+            })
+}
+
 fn matches_search(event: &CandidateEvent, search: &str) -> bool {
     if search.is_empty() {
         return true;
     }
-    let compact_search = compact(search);
+    let letters = compact(search);
     search_fields(event).into_iter().any(|value| {
         let folded = casefold(&value);
-        folded.contains(search)
-            || (!compact_search.is_empty() && compact(&folded).contains(&compact_search))
+        if letters.is_empty() {
+            folded.contains(search)
+        } else {
+            holds_letters(&folded, &letters)
+        }
     })
 }
 
-/// [`matches_search`] for the admin lists, as the regular expression `search_text` must match
-/// (`~*`): the letters and digits of `search` in order, whatever punctuation or spaces stand
-/// between them. A search of punctuation alone is looked for as it was typed.
-pub fn search_pattern(search: &str) -> Option<String> {
+/// [`matches_search`] for the admin lists, as the regular expressions `search_text` must all
+/// match (`~*`): first the letters and digits of `search` in order, whatever punctuation or
+/// spaces stand between them, then the same inside one word or from the start of one. The
+/// second one is slower, so Postgres asks it only about what the first one finds.
+/// A search of punctuation alone is looked for as it was typed.
+pub fn search_patterns(search: &str) -> Option<Vec<String>> {
     let search = python_strip(search);
     let letters = compact(search);
     if letters.is_empty() {
@@ -208,10 +229,12 @@ pub fn search_pattern(search: &str) -> Option<String> {
             .chars()
             .map(|character| format!("\\{character}"))
             .collect();
-        return (!typed.is_empty()).then_some(typed);
+        return (!typed.is_empty()).then(|| vec![typed]);
     }
-    let letters: Vec<String> = letters.chars().map(String::from).collect();
-    Some(letters.join(r"[\W_]*"))
+    let apart: Vec<String> = letters.chars().map(String::from).collect();
+    let apart = apart.join(r"[\W_]*");
+    let from_a_start = format!(r"{letters}|(?:^|[\W_]){apart}");
+    Some(vec![apart, from_a_start])
 }
 
 /// The non-ASCII characters whose case folding leaves ASCII letters or digits
@@ -468,12 +491,16 @@ mod tests {
 
     #[test]
     fn the_admin_lists_search_letters_and_digits_whatever_stands_between_them() {
+        let patterns = |search| search_patterns(search).unwrap_or_default();
         assert_eq!(
-            search_pattern(" K-12_é ").as_deref(),
-            Some(r"K[\W_]*1[\W_]*2[\W_]*é")
+            patterns(" K-12_é "),
+            [
+                r"K[\W_]*1[\W_]*2[\W_]*é",
+                r"K12é|(?:^|[\W_])K[\W_]*1[\W_]*2[\W_]*é"
+            ]
         );
-        assert_eq!(search_pattern("+ .").as_deref(), Some(r"\+\ \."));
-        assert_eq!(search_pattern("  "), None);
+        assert_eq!(patterns("+ ."), [r"\+\ \."]);
+        assert_eq!(search_patterns("  "), None);
     }
 
     /// What `store::ascii_search_document` computes in Postgres.
@@ -522,13 +549,13 @@ mod tests {
             "hack-a-thon",
             "café film",
             "film",
-            "nightowls",
-            "night owls",
+            "night",
+            "film night",
             "中文 club",
             "uwblueprint",
             "@uw_blue.print",
             "bubble tea",
-            "blueprint.club",
+            "uwblueprintclub",
             "istanbul",
             "k12",
             "k-12 room",
@@ -565,6 +592,45 @@ mod tests {
         }
         // Every search above matches one of the two events.
         assert_eq!(matches, searches.len());
+    }
+
+    #[test]
+    fn a_search_across_words_starts_where_a_word_starts() {
+        let finds = |title: &str, search: &str| {
+            let event = CandidateEvent {
+                title: Some(title.into()),
+                ..event(1)
+            };
+            let filters = Filters {
+                search,
+                ..Filters::default()
+            };
+            !filter(vec![candidate(event, &[])], &filters).is_empty()
+        };
+        for (title, search) in [
+            ("Mending Workshop: if you can sew", "shopify"),
+            ("Mending Workshop: if you can sew", "shop if y"),
+            ("Bus Trip Evening", "stripe"),
+            ("Women's Basketball", "mens basketball"),
+            ("Banana Ana", "anaana"),
+        ] {
+            assert!(!finds(title, search), "{title:?} {search:?}");
+        }
+        for (title, search) in [
+            ("Shopify Info Session", "shopify"),
+            ("Mending Workshop: if you can sew", "shop"),
+            ("Mending Workshop: if you can sew", "workshop if y"),
+            ("Hack the North", "hackthenorth"),
+            ("Hack the North", "hack the n"),
+            ("UW DataScience Night", "science"),
+            ("@uw_datascience.club", "datascienceclub"),
+            ("L'École de musique", "école de mus"),
+            ("K-12 Tutoring", "k12"),
+            // Not at the end of "Banana", but at the word after it.
+            ("Banana Ana Ana", "anaana"),
+        ] {
+            assert!(finds(title, search), "{title:?} {search:?}");
+        }
     }
 
     #[test]

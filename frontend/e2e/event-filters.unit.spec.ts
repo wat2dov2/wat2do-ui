@@ -10,6 +10,7 @@ import { clearNarrowingFilterState, EMPTY_FILTER_STATE, feedFilterAvailability, 
 import { eventFiltersChanged, useSearchStore } from "../src/features/search/store/search.store";
 import { useEventsStore } from "../src/features/events/store/events.store";
 import { getFilterCounts } from "../src/shared/utils/filter";
+import { textSearch } from "../src/shared/utils/textSearch";
 import { controlBox } from "../src/shared/config/controlBox";
 import { hasActiveEventOccurrence, newlyAddedSince } from "../src/shared/utils/date";
 import { EVENT_HOST_SCOPES, getEventFilterCategories, getEventQuickFilters, START_FROM_NOW } from "../src/shared/constants/eventFilters";
@@ -29,6 +30,34 @@ function visibleEvents() {
 }
 
 const originalNow = Date.now;
+test("a search across words starts where a word starts", () => {
+  for (const [text, search] of [
+    ["Mending Workshop: if you can sew", "shopify"],
+    ["Mending Workshop: if you can sew", "shop if y"],
+    ["Bus Trip Evening", "stripe"],
+    ["Women's Basketball", "mens basketball"],
+    ["Banana Ana", "anaana"],
+  ] as const) {
+    expect(textSearch(search)([text]), `${text}: ${search}`).toBe(false);
+    expect(textSearch(search)([], [text]), `${text}: ${search}`).toBe(false);
+  }
+  for (const [text, search] of [
+    ["Shopify Info Session", "shopify"],
+    ["Mending Workshop: if you can sew", "shop"],
+    ["Mending Workshop: if you can sew", "workshop if y"],
+    ["Hack the North", "hackthenorth"],
+    ["Hack the North", "hack the n"],
+    ["UW DataScience Night", "science"],
+    ["@uw_datascience.club", "datascienceclub"],
+    ["L'École de musique", "ecole de mus"],
+    ["Don't Panic", "dont pan"],
+    ["K-12 Tutoring", "k12"],
+    ["Banana Ana Ana", "anaana"],
+  ] as const) {
+    expect(textSearch(search)([], [text]), `${text}: ${search}`).toBe(true);
+  }
+});
+
 test("compact club search finds Hip Hop events with spaces and punctuation", () => {
   const hipHop = { ...events[0], club: "Hip Hop, UW", title: "2nd BOT Session" };
   for (const searchQuery of ["hiphop", "hip-hop", "hip hop", "HIPHOP"]) {
