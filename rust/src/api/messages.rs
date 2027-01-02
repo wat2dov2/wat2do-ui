@@ -87,6 +87,7 @@ pub const COMPETITOR_PAIN_POINT_NOT_FOUND: &str = "Competitor pain point not fou
 // The message bubble (`api/routes/site_messages.rs`).
 pub const SITE_MESSAGE_PROOF_REFUSED: &str = "That didn't go through. Please send it again.";
 pub const SITE_MESSAGE_SCHOOL_NOT_FOUND: &str = "Message school is not registered";
+pub const SITE_MESSAGE_NOT_FOUND: &str = "Message not found";
 
 // The career tier (`api/premium` and its routes).
 pub const PREMIUM_PAYMENTS_OFF: &str = "Payments aren't available yet";

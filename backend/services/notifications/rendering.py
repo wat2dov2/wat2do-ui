@@ -5,7 +5,7 @@ The scheduled morning email and event reminders render in Rust
 rows there in step with these.
 """
 
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from html import escape
 from zoneinfo import ZoneInfo
 
@@ -26,15 +26,44 @@ def event_url(event: dict, frontend_url: str) -> str:
     return f"{frontend_url}/events/{int(event['id'])}"
 
 
+def _local(raw: object, tz: ZoneInfo) -> datetime:
+    return datetime.fromisoformat(str(raw).replace("Z", "+00:00")).astimezone(tz)
+
+
+def _day_label(day: date) -> str:
+    return f"{day.strftime('%a, %b')} {day.day}"
+
+
+def _days_without_hour(item: dict, tz: ZoneInfo) -> tuple[date, date] | None:
+    """The first and last day of a date whose hour nobody gave, or None when one was.
+
+    The rule is `days_without_hour` in `rust/src/event_days.rs`; keep the two in step.
+    """
+    try:
+        start = _local(item.get("dtstart_utc"), tz)
+        end = _local(item["dtend_utc"], tz) if item.get("dtend_utc") else start
+    except ValueError:
+        return None
+    if (start.hour, start.minute, start.second) != (0, 0, 0):
+        return None
+    if end <= start:
+        return start.date(), start.date()
+    if (end.hour, end.minute) == (0, 0):
+        return start.date(), end.date() - timedelta(days=1)
+    if (end.hour, end.minute) == (23, 59):
+        return start.date(), end.date()
+    return None
+
+
 def _format_event_date_time(event: dict, tz: ZoneInfo) -> tuple[str, str]:
     raw = event.get("dtstart_utc")
     if not raw:
         return "Date TBA", "Time TBA"
     try:
-        dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00")).astimezone(tz)
+        dt = _local(raw, tz)
     except ValueError:
         return str(raw), "Time TBA"
-    date_label = f"{dt.strftime('%a, %b')} {dt.day}"
+    date_label = _day_label(dt)
     minute = f":{dt.minute:02d}" if dt.minute else ""
     hour = dt.hour % 12 or 12
     am_pm = "AM" if dt.hour < 12 else "PM"
@@ -63,7 +92,7 @@ def render_event_change_text(
     refund_url: str | None,
 ) -> str:
     lines = [subject, "", "You're going to this event. Here's what changed:", ""]
-    for label, old, new in _describe_changes(diff, tz):
+    for label, old, new in describe_changes(diff, tz):
         if old and new:
             lines.append(f"- {label}: {old} -> {new}")
         else:
@@ -109,7 +138,7 @@ def render_event_change_html(
             event=event,
             image_src=image_src,
             frontend_url=frontend_url,
-            rows=_describe_changes(diff, tz),
+            rows=describe_changes(diff, tz),
         )
         + refund,
         footer_links=[
@@ -171,7 +200,7 @@ def _detail_row_html(label: str, old: str | None, new: str | None) -> str:
     )
 
 
-def _describe_changes(diff: dict, tz: ZoneInfo) -> list[tuple[str, str | None, str | None]]:
+def describe_changes(diff: dict, tz: ZoneInfo) -> list[tuple[str, str | None, str | None]]:
     """(label, old, new) rows in reading order: status, location, then dates.
 
     A date whose start or end moved within the same local day reads as one
@@ -204,13 +233,16 @@ def _describe_date_changes(change: dict, tz: ZoneInfo) -> list[tuple[str, str | 
             added.remove(moved)
             rows.append((day, times, moved[1]))
         else:
-            rows.append(("Removed date", f"{day}, {times}", None))
-    rows.extend(("Added date", None, f"{day}, {times}") for day, times in added)
+            rows.append(("Removed date", ", ".join(filter(None, (day, times))), None))
+    rows.extend(("Added date", None, ", ".join(filter(None, item))) for item in added)
     return rows
 
 
-def _local_occurrence(item: dict, tz: ZoneInfo) -> tuple[str, str]:
-    """(local day label, local time range) for one occurrence."""
+def _local_occurrence(item: dict, tz: ZoneInfo) -> tuple[str, str | None]:
+    """(local day label, local time range) for one occurrence; no range when nobody gave an hour."""
+    if days := _days_without_hour(item, tz):
+        first, last = map(_day_label, days)
+        return first if first == last else f"{first} - {last}", None
     day, start = _format_event_date_time(item, tz)
     if not item.get("dtend_utc"):
         return day, start

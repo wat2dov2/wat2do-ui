@@ -33,7 +33,7 @@ const WINDOW_EDGE_PX = 8;
 export function MessageBubble({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { body, setBody, exchanges, canSend, send } = useSiteMessages();
+  const { body, setBody, exchanges, canSend, send, rate } = useSiteMessages();
   const coarsePointer = useCoarsePointer();
   const coversPage = useMediaQuery("(max-width: 639px)");
   const keyboardCover = useKeyboardCover();
@@ -86,6 +86,7 @@ export function MessageBubble({ hidden }: { hidden: boolean }) {
             // The tapped question is gone: the box takes over, unless that brings up a phone's keyboard.
             if (!coversPage) textBox.current?.focus();
           }}
+          onRate={rate}
         />
         {/* The conversation fades out into the box instead of stopping at a line. */}
         <div className="relative shrink-0 px-3 pb-3">

@@ -133,8 +133,7 @@
     "message": "אנחנו משתמשים בעוגיות אופציונליות לניתוח נתוני שימוש, כדי לשפר את Wat2Do.",
     "policy": "קריאת מדיניות הפרטיות",
     "reject": "דחייה",
-    "accept": "אישור",
-    "change": "שינוי בחירת העוגיות"
+    "accept": "אישור"
   },
   "siteMessage": {
     "open": "שאלה ל־Minnie",
@@ -146,6 +145,9 @@
     "received": "תודה, קיבלנו! מישהו מהצוות יסתכל על זה.",
     "leaveEmail": "רוצים תשובה? כתבו כאן את כתובת המייל שלכם.",
     "writing": "Minnie כותבת תשובה",
+    "goodResponse": "תשובה טובה",
+    "badResponse": "תשובה לא טובה",
+    "ratingFailed": "לא הצלחנו לשמור את הדירוג. נסו שוב.",
     "steps": {
       "reading": "קוראת את ההודעה",
       "searchingEvents": "מחפשת אירועים",
@@ -555,12 +557,6 @@
       "success": "תודה שפניתם אלינו. ההודעה נשלחה.",
       "sendAnother": "שליחת הודעה נוספת",
       "error": "לא הצלחנו לשלוח את ההודעה. נסו שוב."
-    },
-    "funding": {
-      "text": "תודה ענקית על התמיכה הכספית מקרן ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " של אגודת הסטודנטים Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "הלוגו של Student Life Endowment Fund"
     },
     "actions": {
       "browse": "צפייה באירועים",

@@ -10,6 +10,7 @@ import {
 } from "@/shared/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { downloadICS, openGoogleCalendar } from "@/shared/utils/generateICS";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event } from "@/shared/types";
 
 interface EventCalendarDownloadMenuProps {
@@ -30,6 +31,8 @@ export function EventCalendarDownloadMenu({
   const { t } = useTranslation();
   // A signed-out visitor is offered an account first, until they dismiss it once.
   const { suggestAccount } = useSignupPrompt();
+  const { getSchoolTimezone } = useSchoolDirectory();
+  const timeZone = getSchoolTimezone(event.school);
 
   const menuTrigger = <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>;
 
@@ -46,11 +49,11 @@ export function EventCalendarDownloadMenu({
         menuTrigger
       )}
       <DropdownMenuContent className={contentClassName} align="end" stopPropagation={stopPropagation}>
-        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => openGoogleCalendar(event))}>
+        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => openGoogleCalendar(event, timeZone))}>
           <GoogleIcon className="size-3.5 shrink-0" />
           {t("events.calendar.googleCalendar")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => downloadICS(event))}>
+        <DropdownMenuItem onSelect={() => suggestAccount("calendar", () => downloadICS(event, timeZone))}>
           <AppleIcon className="size-3.5 shrink-0" />
           {t("events.calendar.iCal")}
         </DropdownMenuItem>

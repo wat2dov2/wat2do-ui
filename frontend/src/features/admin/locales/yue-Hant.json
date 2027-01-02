@@ -64,6 +64,20 @@
         "error": "無法載入擷取延遲。"
       }
     },
+    "readingMap": {
+      "title": "閱讀地圖",
+      "description": "大家睇頁面睇到邊，又喺邊啲部分停低。",
+      "total": "瀏覽次數：{{visits}}。由 {{date}} 開始計。",
+      "scale": "停留 {{time}} 或以上",
+      "seen": "停留 {{time}} 或以上：{{seen}}/{{visits}}",
+      "stayed": "平均停留 {{time}}",
+      "stopped": "碌到呢度就停：{{visits}}",
+      "finished": "碌到最尾：{{visits}}",
+      "few": "瀏覽次數仲太少，呢啲數字暫時信唔過。等到大約 {{enough}} 次先啦。",
+      "empty": "仲未計到任何瀏覽。",
+      "error": "載入唔到閱讀地圖。",
+      "who": "淨係計接受可選 Cookie 嘅訪客，每次打開頁面計一次。管理員唔計。"
+    },
     "manageEvents": "管理活動",
     "manageEventsDesc": "查看、編輯及刪除活動",
     "manageClubs": "管理組織",

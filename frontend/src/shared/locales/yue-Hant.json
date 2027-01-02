@@ -127,8 +127,7 @@
     "message": "我哋用可選 Cookie 做分析，幫手改善 Wat2Do。",
     "policy": "睇我哋嘅私隱政策",
     "reject": "拒絕",
-    "accept": "接受",
-    "change": "更改 Cookie 選擇"
+    "accept": "接受"
   },
   "siteMessage": {
     "open": "問 Minnie",
@@ -140,6 +139,9 @@
     "received": "多謝，我哋收到喇！會有真人睇。",
     "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
     "writing": "Minnie 寫緊答案",
+    "goodResponse": "答得好",
+    "badResponse": "答得唔好",
+    "ratingFailed": "儲存唔到你嘅評價，請再試一次。",
     "steps": {
       "reading": "睇緊你嘅訊息",
       "searchingEvents": "搵緊活動",
@@ -537,12 +539,6 @@
       "success": "多謝你聯絡我哋。你嘅訊息已經發送咗。",
       "sendAnother": "再發送一則訊息",
       "error": "發送唔到你嘅訊息，請再試一次。"
-    },
-    "funding": {
-      "text": "我哋好感謝 Waterloo 本科生學生會 (WUSA) 嘅 ",
-      "slef": "學生生活基金 (SLEF)",
-      "wusa": " 資助我哋。",
-      "logoAlt": "學生生活基金標誌"
     },
     "actions": {
       "browse": "瀏覽活動",

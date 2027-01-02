@@ -127,8 +127,7 @@
     "message": "Kami memakai cookie opsional untuk analitik, supaya Wat2Do bisa jadi lebih baik.",
     "policy": "Baca Kebijakan Privasi kami",
     "reject": "Tolak",
-    "accept": "Terima",
-    "change": "Ubah pilihan cookie"
+    "accept": "Terima"
   },
   "siteMessage": {
     "open": "Tanya Minnie",
@@ -140,6 +139,9 @@
     "received": "Makasih, pesanmu sudah kami terima! Nanti ada orang dari tim yang mengeceknya.",
     "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
     "writing": "Minnie sedang menulis jawaban",
+    "goodResponse": "Jawaban bagus",
+    "badResponse": "Jawaban kurang bagus",
+    "ratingFailed": "Penilaianmu gagal disimpan. Coba lagi, ya.",
     "steps": {
       "reading": "Membaca pesanmu",
       "searchingEvents": "Mencari acara",
@@ -537,12 +539,6 @@
       "success": "Terima kasih sudah menghubungi kami. Pesanmu sudah terkirim.",
       "sendAnother": "Kirim pesan lain",
       "error": "Pesanmu gagal terkirim. Coba lagi, ya."
-    },
-    "funding": {
-      "text": "Kami sangat berterima kasih atas dukungan dana dari ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " milik Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Lihat acara",

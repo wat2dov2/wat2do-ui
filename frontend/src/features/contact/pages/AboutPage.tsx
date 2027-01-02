@@ -1,9 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import NextLink from "next/link";
 import { ROUTES } from "@/shared/constants/routes";
-import { EXTERNAL_LINKS } from "@/shared/constants/links";
 import { Container, FormGrid, Section, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import {
@@ -13,14 +11,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/shared/ui/card";
-import { Link } from "@/shared/ui/link";
 import { useTranslation } from "react-i18next";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { floorCount } from "@/shared/utils/count";
-import imgSlefLogo from "@/assets/slef_logo.png";
 import type { SiteTotals } from "@/features/contact/api/siteTotals.server";
 import { SchoolPhotoCarousel } from "@/features/contact/components/SchoolPhotoCarousel";
 import { ContactForm } from "@/features/contact/components/ContactForm";
+import { useReadingMap } from "@/features/reading-map/hooks/useReadingMap";
 
 const FEATURES = ["schools", "discover", "positions", "clubs", "submit", "account"] as const;
 
@@ -52,13 +49,14 @@ function CapturedTotals({ totals = null, isLoading = false }: AboutPageProps) {
 
 export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
   const { t } = useTranslation();
+  useReadingMap(ROUTES.ABOUT, !isLoading);
 
   return (
     <Container size="sm">
       <Stack gap={12}>
-        <SchoolPhotoCarousel isLoading={isLoading} />
+        <SchoolPhotoCarousel isLoading={isLoading} data-reading-section="photos" />
 
-        <Card>
+        <Card data-reading-section="story">
           <CardHeader>
             <CardTitle>{t("contact.about.title")}</CardTitle>
           </CardHeader>
@@ -76,7 +74,7 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Section title={t("contact.features.title")}>
+        <Section title={t("contact.features.title")} data-reading-section="features">
           <FormGrid columns={2}>
             {FEATURES.map((feature) => (
               <Card key={feature}>
@@ -93,9 +91,9 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </FormGrid>
         </Section>
 
-        <ContactForm />
+        <ContactForm data-reading-section="contact" />
 
-        <Card>
+        <Card data-reading-section="posters">
           <CardHeader>
             <CardTitle>{t("contact.help.title")}</CardTitle>
           </CardHeader>
@@ -113,32 +111,7 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent>
-            <Stack gap={4}>
-              <CardDescription>
-                {t("contact.funding.text")}
-                <Link
-                  href={EXTERNAL_LINKS.SLEF_INFO}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("contact.funding.slef")}
-                </Link>
-                {t("contact.funding.wusa")}
-              </CardDescription>
-              <Image
-                src={imgSlefLogo}
-                alt={t("contact.funding.logoAlt")}
-                width={228}
-                height={128}
-                className="h-28 select-none object-contain sm:h-32"
-              />
-            </Stack>
-          </CardContent>
-        </Card>
-
-        <Stack direction="horizontal" gap={4} wrap>
+        <Stack direction="horizontal" gap={4} wrap data-reading-section="browse">
           <Button asChild variant="outline">
             <NextLink href={ROUTES.EVENTS}>
               {t("contact.actions.browse")}

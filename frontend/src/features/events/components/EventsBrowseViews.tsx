@@ -9,7 +9,7 @@ import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event, EventBrowseView } from "@/shared/types";
 import { Link } from "@/shared/ui/link";
-import { formatCardDate, formatCardTime } from "@/shared/utils/date";
+import { formatCardWhen } from "@/shared/utils/date";
 
 const EventsMap = dynamic(() => import("@/features/events/components/EventsMap").then(module => module.EventsMap), { ssr: false, loading: () => <EventViewSkeleton variant="map" /> });
 // A school with a hand-built 3D campus gets it as its map, loaded (three.js and the world) only once the map opens.
@@ -86,7 +86,7 @@ const MapEventsText = memo(function MapEventsText({ events, totalCount }: { even
     <ul data-slot="map-event-list" className="sr-only" aria-label={t("events.resultsLabel", { count: totalCount ?? listed.length })}>
       {listed.map(event => {
         const timezone = getSchoolTimezone(event.school);
-        const details = [formatCardDate(event, timezone, i18n.language, drawnAt), formatCardTime(event, timezone, i18n.language, drawnAt), event.location, event.club];
+        const details = [formatCardWhen(event, timezone, i18n.language, drawnAt), event.location, event.club];
         return (
           <li key={event.id}>
             <Link variant="navigation" href={eventPagePath(event.id)} prefetch={false} tabIndex={-1}>{event.title}</Link>

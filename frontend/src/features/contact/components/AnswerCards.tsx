@@ -1,25 +1,22 @@
-import { usePathname } from "next/navigation";
 import NextLink from "next/link";
 import { BadgeCheck, CalendarPlus, Instagram, List } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { ClubTile } from "@/features/clubs/components/ClubTile";
 import { useListTotal } from "@/features/contact/hooks/useListTotal";
+import { usePlaceReader } from "@/features/contact/hooks/usePlaceReader";
 import { placeCard, type PlaceReader } from "@/features/contact/lib/places";
 import type { SiteMessageAnswer, SiteMessageCards, SiteMessageList, SiteMessagePlace } from "@/features/contact/lib/siteMessage";
 import { describeList, listLink } from "@/features/contact/lib/siteLists";
 import { CampusPicture } from "@/features/events/components/CampusPicture";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { clubPagePath, ROUTES } from "@/shared/constants/routes";
-import { getCurrentSchool } from "@/shared/constants/schools";
-import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { Button } from "@/shared/ui/button";
 import { Item, ItemContent, ItemDescription, ItemFooter, ItemMedia, ItemRow, ItemSteps, ItemTitle } from "@/shared/ui/item";
 import { LanguageSelector } from "@/shared/ui/language-selector";
 import { IconTile } from "@/shared/ui/tile";
-import { formatOccurrence, schoolCalendarDate } from "@/shared/utils/date";
+import { formatOccurrence } from "@/shared/utils/date";
 import { translateCategory } from "@/shared/utils/event";
 import { normalizeInstagramHandle } from "@/shared/utils/url";
 
@@ -152,13 +149,7 @@ function PlaceRow({ place, clubs, reader, onFollow }: { place: SiteMessagePlace;
 
 /** What an answer shows under its events and roles, each opening exactly what it names. */
 export function AnswerCards({ answer: { cards, events, positions }, onFollow }: { answer: SiteMessageAnswer; onFollow: () => void }) {
-  const school = getCurrentSchool();
-  const path = usePathname();
-  const pageClock = usePageClock();
-  const { getSchoolTimezone } = useSchoolDirectory();
-  const { isAuthenticated, hasClub } = useAuthState();
-  const today = schoolCalendarDate(pageClock(), getSchoolTimezone(school)).toISOString().slice(0, 10);
-  const reader: PlaceReader = { school, today, path, signedIn: isAuthenticated, hasClub };
+  const reader = usePlaceReader();
   const shown = { events: events.length, clubs: cards.clubs.length, roles: positions.length };
 
   return (

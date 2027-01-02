@@ -1410,6 +1410,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reading-map/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Reading Map
+         * @description How many visits reached and saw each section of a page, and for how long. Admin only.
+         */
+        get: operations["get_reading_map"];
+        put?: never;
+        /**
+         * Record Reading
+         * @description Adds one visit to a page's daily totals per section. Nothing about the visitor is kept, and our own accounts are not counted.
+         */
+        post: operations["record_reading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meta/constants": {
         parameters: {
             query?: never;
@@ -2709,6 +2733,28 @@ export interface paths {
          */
         get: operations["get_site_message_challenge_site_messages_challenge_get"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/site-messages/{message_id}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Rate Site Message
+         * @description Keeps what the visitor thinks of the AI's answer to their message, in place of what they thought before.
+         *
+         *     - 404 if the message is not theirs or the AI did not answer it.
+         */
+        put: operations["rate_site_message_site_messages__message_id__rating_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -5329,6 +5375,11 @@ export interface components {
             tickets?: number | null;
             /** @description What a review decided on: `club`, `claim`, `event` or `position`. */
             reviewed?: string | null;
+            /**
+             * Format: date
+             * @description The day an event without an hour starts, which its reminder names.
+             */
+            starts_on?: string | null;
             /** @description Whether that review approved it. */
             approved?: boolean | null;
         };
@@ -5439,6 +5490,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
             /** Event Id */
             event_id: number;
             /** Duration */
@@ -5463,6 +5519,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
         };
         /**
          * OccurrenceUpdate
@@ -6375,6 +6436,20 @@ export interface components {
             /** Format: date-time */
             landing_confirmed_at: string;
         };
+        ReadingMapResponse: {
+            /**
+             * Format: date
+             * @description The first day this page was measured, whatever the window asked for.
+             */
+            since: string | null;
+            /** @description The page's sections, top to bottom. */
+            sections: components["schemas"]["SectionTotals"][];
+        };
+        ReadingReport: {
+            /** @description The page's path. */
+            page: string;
+            sections: components["schemas"]["SectionReading"][];
+        };
         /**
          * RecordInteractionsResponse
          * @description Number of interaction rows recorded from a batch submit.
@@ -6526,6 +6601,28 @@ export interface components {
             email_domains?: string[];
             non_club_hosts?: components["schemas"]["NonClubHosts"] | null;
         };
+        /**
+         * @description What one visit adds to one section. A visitor who comes back to the tab and
+         *     reads on sends a second report, with only what is new since the first.
+         */
+        SectionReading: {
+            section: string;
+            /** @description The visit got at least this far down the page. */
+            reached: boolean;
+            /** @description It was on screen long enough to count. */
+            seen: boolean;
+            /** Format: int32 */
+            seconds: number;
+        };
+        SectionTotals: {
+            section: string;
+            /** Format: int64 */
+            reached: number;
+            /** Format: int64 */
+            seen: number;
+            /** Format: int64 */
+            seconds: number;
+        };
         SendOtpRequest: {
             /** Format: email */
             email: string;
@@ -6646,9 +6743,24 @@ export interface components {
         };
         /** @enum {string} */
         SiteMessagePlace: "events" | "clubs" | "roles" | "map" | "calendar" | "add_event" | "add_club" | "add_role" | "sign_in" | "saved" | "email_settings" | "language" | "tickets" | "schools" | "about" | "data_policy" | "nominate_business" | "posters" | "instagram" | "linkedin" | "how_to_add_event" | "how_to_claim_club" | "how_to_get_reminders" | "how_to_give_tickets";
+        /** @enum {string} */
+        SiteMessageRating: "good" | "bad";
+        SiteMessageRatingUpdate: {
+            /**
+             * Format: uuid
+             * @description The conversation the message was sent in, which only its visitor knows.
+             */
+            conversation_id: string;
+            rating: components["schemas"]["SiteMessageRating"] | null;
+        };
         SiteMessageResponse: {
             /** @description The AI's answer; none when only a person will answer. */
             reply: string | null;
+            /**
+             * Format: uuid
+             * @description Names the message, for its answer to be rated; none when only a person will answer.
+             */
+            message_id: string | null;
             /** @description The events the answer names, best first, as `GET /events/{event_id}` gives them. */
             events: components["schemas"]["EventPublicResponse"][];
             /** @description The roles the answer names, best first, as `GET /positions/{position_id}` gives them. */
@@ -9966,6 +10078,71 @@ export interface operations {
             };
         };
     };
+    get_reading_map: {
+        parameters: {
+            query: {
+                /** @description The page's path */
+                page: string;
+                /** @description Only the last days, today included; every day without it */
+                days?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingMapResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_reading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_constants_meta_constants_get: {
         parameters: {
             query?: never;
@@ -12574,6 +12751,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteMessageChallenge"];
+                };
+            };
+        };
+    };
+    rate_site_message_site_messages__message_id__rating_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteMessageRatingUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

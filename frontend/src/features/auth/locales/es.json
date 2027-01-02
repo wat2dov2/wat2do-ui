@@ -60,8 +60,8 @@
         "title": "Revisar las redes sociales todos los días es caro.",
         "effort": "Gastamos miles de dólares y miles de horas en abaratarlo. Compramos un Mac mini que funciona 24/7.",
         "reads": "En las últimas 24 horas leyó {{profiles}} perfiles de Instagram y {{websites}} sitios web universitarios.",
-        "cost": "Antes costaba $100 al mes para una sola universidad. Ahora cuesta $10 al mes en electricidad para {{schools}} universidades.",
-        "money": "No ganamos dinero con Wat2Do. El fondo SLEF de WUSA, en Waterloo, y nuestros propios sueldos de pasantías cubren el resto."
+        "cost": "Antes costaba $180 al mes para una sola universidad. Ahora cuesta $10 al mes en electricidad para {{schools}} universidades.",
+        "money": "No ganamos dinero con Wat2Do. El resto lo cubrimos con nuestros propios sueldos de pasantías."
       }
     }
   },

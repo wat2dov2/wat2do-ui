@@ -10,7 +10,7 @@ use std::fmt;
 use std::sync::LazyLock;
 
 use anyhow::{Result, anyhow};
-use chrono::{DateTime, Duration, NaiveDate, NaiveTime, Timelike, Utc};
+use chrono::{DateTime, Duration, NaiveDate, Timelike, Utc};
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -36,6 +36,7 @@ use crate::api::tickets::model::EventTicketingResponse;
 use crate::api::tickets::ticketing;
 use crate::constants::MAX_LIST_LIMIT;
 use crate::controlbox::EVENT_DISCOVERY;
+use crate::event_days::{listed_until, starts_without_hour};
 use crate::pyjson;
 use crate::schools::School;
 use crate::time_zones::Tz;
@@ -393,21 +394,13 @@ struct Date {
 }
 
 impl Date {
-    /// Whether the site has stopped listing it. One without a start time is on all day.
+    /// Whether the site has stopped listing it.
     fn is_over(&self, now: DateTime<Tz>) -> bool {
-        match self.end {
-            Some(end) => end < now,
-            None if !self.has_start_time() => self.start.date_naive() < now.date_naive(),
-            None => {
-                let listed = EVENT_DISCOVERY.event_without_end_visibility_minutes;
-                self.start + Duration::minutes(listed) < now
-            }
-        }
+        listed_until(self.start, self.end) < now
     }
 
-    /// An event whose start time nobody gave is kept at midnight.
     fn has_start_time(&self) -> bool {
-        self.start.time() != NaiveTime::MIN
+        !starts_without_hour(self.start)
     }
 }
 

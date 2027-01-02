@@ -27,6 +27,7 @@ pub mod payouts;
 pub mod positions;
 pub mod premium;
 pub mod qr;
+pub mod reading_map;
 pub mod reports;
 pub mod saved_clubs;
 pub mod saved_event_filters;

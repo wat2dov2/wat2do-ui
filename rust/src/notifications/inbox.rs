@@ -12,7 +12,7 @@
 //! `controlbox/notification_inbox.json` `retention_days`, and reads never
 //! show older ones either.
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
@@ -89,6 +89,10 @@ pub struct NotificationDetails {
     /// What a review decided on: `club`, `claim`, `event` or `position`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reviewed: Option<String>,
+    /// The day an event without an hour starts, which its reminder names.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Option<String>, format = Date)]
+    pub starts_on: Option<NaiveDate>,
     /// Whether that review approved it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub approved: Option<bool>,

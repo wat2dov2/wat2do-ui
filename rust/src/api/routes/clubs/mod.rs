@@ -41,6 +41,7 @@ use crate::api::body::{Body, Extra, Input, Str, check_json_syntax, merge_issues}
 use crate::api::cache_control;
 use crate::api::client_ip::ClientIp;
 use crate::api::errors::ApiError;
+use crate::api::events::feed::search_pattern;
 use crate::api::json;
 use crate::api::messages::{CLUB_NOT_FOUND, CLUB_SELLS_TICKETS, NOT_AUTHORIZED, USER_NOT_FOUND};
 use crate::api::pagination::{Paginated, Pagination};
@@ -592,7 +593,7 @@ pub fn admin_page_sql(resource: &'static str, rows: &str) -> String {
         "WITH matched AS ( \
              SELECT e.id, e.sort_at FROM public.admin_list_entries e \
              WHERE e.resource = '{resource}' \
-               AND ($3::text IS NULL OR e.search_text ILIKE $3) \
+               AND ($3::text IS NULL OR e.search_text ~* $3) \
                AND ($4::text IS NULL OR e.school = $4) \
                AND ($5::text IS NULL OR e.status = $5)), \
          entries AS ( \
@@ -608,7 +609,7 @@ pub fn admin_page_sql(resource: &'static str, rows: &str) -> String {
 /// The admin list and its filters, bound as `$3` to `$5` of `admin_page_sql`.
 pub struct AdminFilters {
     pub resource: &'static str,
-    /// `%search%` with PostgREST's `*` wildcard, unsanitized as in Python.
+    /// The pattern `search_pattern` makes of the search.
     pub search: Option<String>,
     pub school: Option<String>,
     pub status: Option<String>,
@@ -623,10 +624,7 @@ impl AdminFilters {
     ) -> Self {
         Self {
             resource,
-            search: search
-                .map(|search| python_strip(&search).to_owned())
-                .filter(|search| !search.is_empty())
-                .map(|search| format!("%{search}%").replace('*', "%")),
+            search: search.as_deref().and_then(search_pattern),
             school: school.filter(|school| !school.is_empty()),
             status: status.filter(|status| !status.is_empty()),
         }

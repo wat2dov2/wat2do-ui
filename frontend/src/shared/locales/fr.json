@@ -133,8 +133,7 @@
     "message": "Nous utilisons des cookies facultatifs à des fins d'analyse, pour améliorer Wat2Do.",
     "policy": "Lire notre politique de confidentialité",
     "reject": "Refuser",
-    "accept": "Accepter",
-    "change": "Modifier mon choix de cookies"
+    "accept": "Accepter"
   },
   "siteMessage": {
     "open": "Demandez à Minnie",
@@ -146,6 +145,9 @@
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
     "leaveEmail": "Écrivez votre courriel ici si vous voulez une réponse.",
     "writing": "Minnie est en train d'écrire une réponse",
+    "goodResponse": "Bonne réponse",
+    "badResponse": "Mauvaise réponse",
+    "ratingFailed": "Impossible d'enregistrer votre avis. Veuillez réessayer.",
     "steps": {
       "reading": "Lecture de votre message",
       "searchingEvents": "Recherche d'événements",
@@ -555,12 +557,6 @@
       "success": "Merci de nous avoir contactés. Votre message a été envoyé.",
       "sendAnother": "Envoyer un autre message",
       "error": "Nous n'avons pas pu envoyer votre message. Veuillez réessayer."
-    },
-    "funding": {
-      "text": "Un grand merci pour le soutien financier du ",
-      "slef": "Fonds de dotation pour la vie étudiante (SLEF)",
-      "wusa": " de l'Association des étudiants de premier cycle de Waterloo (WUSA).",
-      "logoAlt": "Logo du Fonds de dotation pour la vie étudiante"
     },
     "actions": {
       "browse": "Parcourir les événements",

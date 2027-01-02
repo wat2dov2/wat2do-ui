@@ -127,8 +127,7 @@
     "message": "เราใช้คุกกี้แบบไม่บังคับเพื่อวิเคราะห์การใช้งาน จะได้ปรับปรุง Wat2Do ให้ดีขึ้น",
     "policy": "อ่านนโยบายความเป็นส่วนตัว",
     "reject": "ไม่ยอมรับ",
-    "accept": "ยอมรับ",
-    "change": "เปลี่ยนตัวเลือกคุกกี้"
+    "accept": "ยอมรับ"
   },
   "siteMessage": {
     "open": "ถาม Minnie",
@@ -140,6 +139,9 @@
     "received": "ขอบคุณ เราได้รับข้อความแล้ว! เดี๋ยวจะมีคนในทีมมาดูให้",
     "leaveEmail": "ถ้าอยากให้ตอบกลับ พิมพ์อีเมลไว้ตรงนี้ได้เลย",
     "writing": "Minnie กำลังเขียนคำตอบ",
+    "goodResponse": "คำตอบดี",
+    "badResponse": "คำตอบไม่ดี",
+    "ratingFailed": "บันทึกคะแนนของคุณไม่สำเร็จ ลองอีกครั้ง",
     "steps": {
       "reading": "กำลังอ่านข้อความของคุณ",
       "searchingEvents": "กำลังค้นหาอีเวนต์",
@@ -537,12 +539,6 @@
       "success": "ขอบคุณที่ติดต่อมา ส่งข้อความแล้ว",
       "sendAnother": "ส่งอีกข้อความ",
       "error": "ส่งข้อความไม่สำเร็จ ลองอีกครั้ง"
-    },
-    "funding": {
-      "text": "เราขอขอบคุณจากใจสำหรับทุนสนับสนุนจาก ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " ของ Waterloo Undergraduate Student Association (WUSA)",
-      "logoAlt": "โลโก้ Student Life Endowment Fund"
     },
     "actions": {
       "browse": "ดูอีเวนต์",

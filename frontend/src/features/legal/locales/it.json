@@ -216,6 +216,10 @@
               "term": "Come usi il sito.",
               "text": "Clic, visualizzazioni e condivisioni di eventi, collegati al tuo account quando hai effettuato l'accesso e, altrimenti, a un ID casuale che dura quanto una scheda del browser. Conserviamo anche le parole che cerchi e i filtri che usi, senza collegarli a te. Se non hai accettato i cookie facoltativi, l'ID casuale dura solo finché non ricarichi o lasci la pagina."
             },
+            "reading": {
+              "term": "Fin dove leggi.",
+              "text": "Se accetti i cookie facoltativi, contiamo quali parti di alcune pagine, come «Chi siamo», sono apparse sullo schermo e per quanto tempo. Conserviamo solo totali giornalieri, senza nulla che dica chi le ha lette."
+            },
             "network": {
               "term": "Dispositivo e rete.",
               "text": "Una forma offuscata (hash) del tuo indirizzo IP, che usiamo per limitare gli abusi e individuare clic falsi e scansioni false dei poster. Non salviamo il tuo indirizzo IP vero e proprio nel nostro database, ma le aziende che distribuiscono il sito lo vedono, e i log del nostro server lo registrano quando una richiesta supera i nostri limiti di frequenza. Per le scansioni dei poster conserviamo anche il tipo di browser e di sistema, come Chrome su iOS."

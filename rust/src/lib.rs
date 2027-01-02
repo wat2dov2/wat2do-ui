@@ -12,6 +12,7 @@ pub mod constants;
 pub mod controlbox;
 pub mod db;
 pub mod email;
+pub mod event_days;
 pub mod host;
 pub mod images;
 pub mod ingestion;

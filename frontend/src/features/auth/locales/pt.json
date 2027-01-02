@@ -60,8 +60,8 @@
         "title": "Vasculhar as redes sociais todos os dias é caro.",
         "effort": "Gastamos milhares de dólares e milhares de horas para baratear isso. Compramos um Mac mini, que funciona 24 horas por dia, 7 dias por semana.",
         "reads": "Nas últimas 24 horas, ele leu {{profiles}} perfis do Instagram e {{websites}} sites universitários.",
-        "cost": "Antes custava US$ 100 por mês para uma única universidade. Agora custa US$ 10 por mês em eletricidade para {{schools}} universidades.",
-        "money": "Não ganhamos dinheiro com o Wat2Do. O fundo SLEF da WUSA, em Waterloo, e nossos próprios salários de estágio cobrem o resto."
+        "cost": "Antes custava US$ 180 por mês para uma única universidade. Agora custa US$ 10 por mês em eletricidade para {{schools}} universidades.",
+        "money": "Não ganhamos dinheiro com o Wat2Do. Cobrimos o resto com nossos próprios salários de estágio."
       }
     }
   },

@@ -4758,6 +4758,97 @@
         }
       }
     },
+    "/reading-map/": {
+      "get": {
+        "tags": [
+          "reading-map"
+        ],
+        "summary": "Get Reading Map",
+        "description": "How many visits reached and saw each section of a page, and for how long. Admin only.",
+        "operationId": "get_reading_map",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page's path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Only the last days, today included; every day without it",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "maximum": 365,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingMapResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reading-map"
+        ],
+        "summary": "Record Reading",
+        "description": "Adds one visit to a page's daily totals per section. Nothing about the visitor is kept, and our own accounts are not counted.",
+        "operationId": "record_reading",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meta/constants": {
       "get": {
         "tags": [
@@ -9284,6 +9375,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SiteMessageChallenge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/site-messages/{message_id}/rating": {
+      "put": {
+        "tags": [
+          "site-messages"
+        ],
+        "summary": "Rate Site Message",
+        "description": "Keeps what the visitor thinks of the AI's answer to their message, in place of what they thought before.\n\n- 404 if the message is not theirs or the AI did not answer it.",
+        "operationId": "rate_site_message_site_messages__message_id__rating_put",
+        "parameters": [
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteMessageRatingUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -17126,6 +17263,14 @@
             ],
             "description": "What a review decided on: `club`, `claim`, `event` or `position`."
           },
+          "starts_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day an event without an hour starts, which its reminder names."
+          },
           "approved": {
             "type": [
               "boolean",
@@ -17400,6 +17545,19 @@
             ],
             "title": "Dtend Utc"
           },
+          "day_ends_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Ends Utc",
+            "description": "Only when nobody gave the hour: the last second of its last day at its school, until when it is listed."
+          },
           "event_id": {
             "type": "integer",
             "title": "Event Id"
@@ -17458,6 +17616,19 @@
               }
             ],
             "title": "Dtend Utc"
+          },
+          "day_ends_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Ends Utc",
+            "description": "Only when nobody gave the hour: the last second of its last day at its school, until when it is listed."
           }
         },
         "type": "object",
@@ -20592,6 +20763,50 @@
           }
         }
       },
+      "ReadingMapResponse": {
+        "type": "object",
+        "required": [
+          "since",
+          "sections"
+        ],
+        "properties": {
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The first day this page was measured, whatever the window asked for."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionTotals"
+            },
+            "description": "The page's sections, top to bottom."
+          }
+        }
+      },
+      "ReadingReport": {
+        "type": "object",
+        "required": [
+          "page",
+          "sections"
+        ],
+        "properties": {
+          "page": {
+            "type": "string",
+            "description": "The page's path."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionReading"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "RecordInteractionsResponse": {
         "properties": {
           "recorded": {
@@ -21117,6 +21332,61 @@
           }
         }
       },
+      "SectionReading": {
+        "type": "object",
+        "description": "What one visit adds to one section. A visitor who comes back to the tab and\nreads on sends a second report, with only what is new since the first.",
+        "required": [
+          "section",
+          "reached",
+          "seen",
+          "seconds"
+        ],
+        "properties": {
+          "section": {
+            "type": "string"
+          },
+          "reached": {
+            "type": "boolean",
+            "description": "The visit got at least this far down the page."
+          },
+          "seen": {
+            "type": "boolean",
+            "description": "It was on screen long enough to count."
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectionTotals": {
+        "type": "object",
+        "required": [
+          "section",
+          "reached",
+          "seen",
+          "seconds"
+        ],
+        "properties": {
+          "section": {
+            "type": "string"
+          },
+          "reached": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seen": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "SendOtpRequest": {
         "type": "object",
         "required": [
@@ -21593,10 +21863,43 @@
           "how_to_give_tickets"
         ]
       },
+      "SiteMessageRating": {
+        "type": "string",
+        "enum": [
+          "good",
+          "bad"
+        ]
+      },
+      "SiteMessageRatingUpdate": {
+        "type": "object",
+        "required": [
+          "conversation_id",
+          "rating"
+        ],
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The conversation the message was sent in, which only its visitor knows."
+          },
+          "rating": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageRating",
+                "description": "None takes the last one back."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "SiteMessageResponse": {
         "type": "object",
         "required": [
           "reply",
+          "message_id",
           "events",
           "positions",
           "cards",
@@ -21609,6 +21912,14 @@
               "null"
             ],
             "description": "The AI's answer; none when only a person will answer."
+          },
+          "message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Names the message, for its answer to be rated; none when only a person will answer."
           },
           "events": {
             "type": "array",

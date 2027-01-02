@@ -14,6 +14,8 @@ use uuid::Uuid;
 
 use crate::api::errors::ApiError;
 use crate::api::json;
+use crate::event_days::day_ends;
+use crate::time_zones::Tz;
 
 /// One `event_dates` row (`OccurrenceResponse`).
 #[derive(Debug, Clone, PartialEq)]
@@ -24,6 +26,9 @@ pub struct Occurrence {
     pub dtend_utc: Option<DateTime<Utc>>,
     pub duration: Option<String>,
     pub tz: Option<String>,
+    /// Set when nobody gave the hour: the last second of its last day at its school
+    /// ([`day_ends`]), until when the site lists it. [`hydrate`] fills it in.
+    pub day_ends_utc: Option<DateTime<Utc>>,
 }
 
 /// `OccurrenceSummaryResponse`: browse dates keep only their identity and times.
@@ -34,6 +39,11 @@ pub struct OccurrenceSummary {
     pub dtstart_utc: DateTime<Utc>,
     #[serde(serialize_with = "json::option_datetime")]
     pub dtend_utc: Option<DateTime<Utc>>,
+    #[serde(
+        serialize_with = "json::option_datetime",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub day_ends_utc: Option<DateTime<Utc>>,
 }
 
 /// `OccurrenceResponse`.
@@ -44,6 +54,11 @@ pub struct OccurrenceResponse {
     pub dtstart_utc: DateTime<Utc>,
     #[serde(serialize_with = "json::option_datetime")]
     pub dtend_utc: Option<DateTime<Utc>>,
+    #[serde(
+        serialize_with = "json::option_datetime",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub day_ends_utc: Option<DateTime<Utc>>,
     pub event_id: i64,
     pub duration: Option<String>,
     pub tz: Option<String>,
@@ -55,6 +70,7 @@ impl From<&Occurrence> for OccurrenceSummary {
             id: occurrence.id,
             dtstart_utc: occurrence.dtstart_utc,
             dtend_utc: occurrence.dtend_utc,
+            day_ends_utc: occurrence.day_ends_utc,
         }
     }
 }
@@ -65,6 +81,7 @@ impl From<&Occurrence> for OccurrenceResponse {
             id: occurrence.id,
             dtstart_utc: occurrence.dtstart_utc,
             dtend_utc: occurrence.dtend_utc,
+            day_ends_utc: occurrence.day_ends_utc,
             event_id: occurrence.event_id,
             duration: occurrence.duration.clone(),
             tz: occurrence.tz.clone(),
@@ -236,12 +253,13 @@ fn food(value: Option<serde_json::Value>, event_id: i64) -> Result<Option<Vec<St
 }
 
 /// `hydrate_event`: flatten the club embed onto the event, mark directory and
-/// featured events, and attach the occurrences. `directory_logo` is the
+/// featured events, and attach the occurrences, each with the end of its day when nobody
+/// gave its hour. `directory_logo` is the
 /// publishing club's logo for a directory event whose host club has none
 /// (`directory.default_club_logo`), looked up by the caller.
 pub fn hydrate(
     row: EventRow,
-    occurrences: Vec<Occurrence>,
+    mut occurrences: Vec<Occurrence>,
     directory_logo: Option<String>,
 ) -> Result<Event, ApiError> {
     let id = row.id;
@@ -249,6 +267,16 @@ pub fn hydrate(
     let mut club_logo_url = row.club_logo_url;
     if needs_directory_logo(is_directory_event, row.club_id, club_logo_url.as_deref()) {
         club_logo_url = directory_logo;
+    }
+    let zone: Option<Tz> = row
+        .school_timezone
+        .as_deref()
+        .and_then(|zone| zone.parse().ok());
+    if let Some(zone) = zone {
+        for date in &mut occurrences {
+            let end = date.dtend_utc.map(|end| end.with_timezone(&zone));
+            date.day_ends_utc = day_ends(date.dtstart_utc.with_timezone(&zone), end);
+        }
     }
     Ok(Event {
         competition: row.competition,
@@ -538,11 +566,16 @@ impl Event {
     }
 
     /// `has_ended`: every occurrence is over (the latest end, or start, is in
-    /// the past); an event without occurrences counts as ended.
+    /// the past, and a day without an hour with its last second); an event without
+    /// occurrences counts as ended.
     pub fn has_ended(&self, now: DateTime<Utc>) -> bool {
         self.occurrences
             .iter()
-            .map(|occurrence| occurrence.dtend_utc.unwrap_or(occurrence.dtstart_utc))
+            .map(|date| {
+                date.day_ends_utc
+                    .or(date.dtend_utc)
+                    .unwrap_or(date.dtstart_utc)
+            })
             .max()
             .is_none_or(|latest| latest < now)
     }
@@ -576,7 +609,40 @@ mod tests {
             dtend_utc: None,
             duration: Some("PT2H".into()),
             tz: Some("America/Toronto".into()),
+            day_ends_utc: None,
         }
+    }
+
+    #[test]
+    fn a_day_without_an_hour_carries_its_end_and_is_not_over_before() {
+        let midnight = Utc.with_ymd_and_hms(2027, 1, 2, 5, 0, 0).unwrap();
+        let hydrated = |start| {
+            let date = Occurrence {
+                dtstart_utc: start,
+                ..occurrence(1)
+            };
+            let school_timezone = Some("America/Toronto".into());
+            let row = EventRow {
+                school_timezone,
+                ..row()
+            };
+            hydrate(row, vec![date], None).unwrap()
+        };
+        let event = hydrated(midnight);
+        let ends = Utc.with_ymd_and_hms(2027, 1, 3, 4, 59, 59).unwrap();
+        assert_eq!(event.occurrences[0].day_ends_utc, Some(ends));
+        assert!(!event.has_ended(midnight + chrono::Duration::hours(20)));
+        assert!(event.has_ended(midnight + chrono::Duration::hours(24)));
+        for date in [
+            serde_json::to_value(OccurrenceSummary::from(&event.occurrences[0])).unwrap(),
+            serde_json::to_value(OccurrenceResponse::from(&event.occurrences[0])).unwrap(),
+        ] {
+            assert_eq!(date["day_ends_utc"], "2027-01-03T04:59:59Z");
+        }
+
+        let timed = hydrated(midnight + chrono::Duration::hours(9));
+        let date = serde_json::to_value(OccurrenceSummary::from(&timed.occurrences[0])).unwrap();
+        assert!(date.get("day_ends_utc").is_none(), "{date}");
     }
 
     #[test]

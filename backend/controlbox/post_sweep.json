@@ -6,14 +6,14 @@
     {"lanes": 6, "read_delay_seconds": 12}
   ],
   "start_step": 2,
-  "max_reads_per_minute": 25,
+  "max_reads_per_minute": 6,
   "spike_refusals": 3,
   "spike_hours": 6,
   "calm_hours": 3,
   "calm_refusals": 0,
   "relist_minutes": 30,
   "schedule": [
-    {"newest_post_within_days": 7, "read_every_hours": 6}
+    {"newest_post_within_days": 7, "read_every_hours": 12}
   ],
   "dormant_read_every_hours": 24,
   "failed_retry_hours": 3,
@@ -22,7 +22,7 @@
   "older_post_days": 75,
   "night": {
     "enabled": true,
-    "start": "14:00",
+    "start": "09:00",
     "end": "08:45",
     "steps": [
       {"lanes": 3, "read_delay_seconds": 15},
@@ -31,13 +31,13 @@
       {"lanes": 6, "read_delay_seconds": 12}
     ],
     "start_step": 3,
-    "max_reads_per_minute": 25,
+    "max_reads_per_minute": 6,
     "calm_hours": 3,
     "unknown_after_tiers": 2,
     "quiet_after_days": 30,
     "quiet_every_nights": 2,
     "by_school": false,
-    "active_last": true,
-    "active_again_at": "17:00"
+    "active_last": false,
+    "active_again_at": "21:00"
   }
 }

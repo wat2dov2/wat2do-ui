@@ -64,6 +64,20 @@
         "error": "Imeshindikana kupakia muda wa ucheleweshaji."
       }
     },
+    "readingMap": {
+      "title": "Ramani ya usomaji",
+      "description": "Watu husoma ukurasa hadi wapi na huishia sehemu zipi.",
+      "total": "Ziara: {{visits}}. Tunahesabu tangu {{date}}.",
+      "scale": "Ilikuwa kwenye skrini {{time}} au zaidi",
+      "seen": "Ilikuwa kwenye skrini {{time}} au zaidi: {{seen}} kati ya {{visits}}",
+      "stayed": "Ilikuwa kwenye skrini {{time}} kwa wastani",
+      "stopped": "Ziliacha kusogeza hapa: {{visits}}",
+      "finished": "Zilisogeza hadi mwisho: {{visits}}",
+      "few": "Ziara bado ni chache mno kuziamini nambari hizi. Subiri zifike karibu {{enough}}.",
+      "empty": "Bado hakuna ziara iliyohesabiwa.",
+      "error": "Imeshindwa kupakia ramani ya usomaji.",
+      "who": "Wanahesabiwa tu wageni wanaokubali vidakuzi vya hiari, kila wanapofungua ukurasa. Wasimamizi hawahesabiwi."
+    },
     "manageEvents": "Simamia matukio",
     "manageEventsDesc": "Tazama, hariri na ufute matukio",
     "manageClubs": "Simamia klabu",

@@ -149,6 +149,7 @@ OUTREACH_LEAD_NOT_FOUND = "Outreach lead not found"
 # ---------------------------------------------------------------------------
 SITE_MESSAGE_PROOF_REFUSED = "That didn't go through. Please send it again."
 SITE_MESSAGE_SCHOOL_NOT_FOUND = "Message school is not registered"
+SITE_MESSAGE_NOT_FOUND = "Message not found"
 
 # ---------------------------------------------------------------------------
 # The career tier (served by the Rust API, rust/src/api/premium)

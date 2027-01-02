@@ -136,8 +136,7 @@
     "message": "Ми використовуємо необов’язкові файли cookie для аналітики, щоб покращувати Wat2Do.",
     "policy": "Прочитати політику приватності",
     "reject": "Відхилити",
-    "accept": "Прийняти",
-    "change": "Змінити вибір файлів cookie"
+    "accept": "Прийняти"
   },
   "siteMessage": {
     "open": "Запитати Minnie",
@@ -149,6 +148,9 @@
     "received": "Дякуємо, отримали! Хтось із команди подивиться.",
     "leaveEmail": "Напиши тут свою пошту, якщо хочеш отримати відповідь.",
     "writing": "Minnie пише відповідь",
+    "goodResponse": "Хороша відповідь",
+    "badResponse": "Погана відповідь",
+    "ratingFailed": "Не вдалося зберегти оцінку. Спробуй ще раз.",
     "steps": {
       "reading": "Читаю твоє повідомлення",
       "searchingEvents": "Шукаю події",
@@ -564,12 +566,6 @@
       "success": "Дякуємо, що пишеш нам. Повідомлення надіслано.",
       "sendAnother": "Надіслати ще одне",
       "error": "Не вдалося надіслати повідомлення. Спробуй ще раз."
-    },
-    "funding": {
-      "text": "Ми надзвичайно вдячні за фінансову підтримку від фонду ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " студентської спілки Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Логотип фонду Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Переглянути події",

@@ -82,8 +82,9 @@ function EventCardBadge({ badge, interactive, className }: EventCardBadgeProps) 
  */
 const CONTENT_CLASS = "relative flex flex-1 flex-col pb-2.5 pt-2 sm:pb-3 sm:pt-2.5";
 const CONTENT_STACK_CLASS = "flex h-full flex-1 flex-col gap-2";
-// The box cuts off what hangs below its last line: 2px more room for a g or a p, taken back so nothing moves.
-const TITLE_CLASS = "-mb-0.5 line-clamp-2 pb-0.5 text-[15px] font-semibold leading-[1.1]";
+// The third line is drawn and cut off at the box's edge, so the box has no room below its two lines, and a
+// line is as tall as its letters, from É to g: any shorter, one line's letters reach into the next.
+const TITLE_CLASS = "line-clamp-2 text-[15px] font-semibold leading-[1.2]";
 const STATS_CLASS = "mt-0.5 block text-[11px] font-medium leading-none";
 const DESCRIPTION_CLASS = "mt-2 line-clamp-2 text-xs leading-relaxed";
 // The date, time and location follow the title at the stack's gap; a card stretched
@@ -147,6 +148,7 @@ interface EventCardContentProps {
   titleHref?: string;
   description?: string;
   date?: string;
+  /** Empty for a day without an hour: its line is held at the end, so the card is as tall as any other. */
   time?: string;
   location?: string;
   instagram?: string;
@@ -211,7 +213,7 @@ export function EventCardContent({
     >
       <div className={CONTENT_STACK_CLASS}>
         <div className="min-w-0" data-skeleton-key="card-title">
-          <h3 dir="auto" className={cn(TITLE_CLASS, reserveTitleLines && "min-h-[calc(2lh+0.125rem)]", textClassName)}>
+          <h3 dir="auto" className={cn(TITLE_CLASS, reserveTitleLines && "min-h-[2lh]", textClassName)}>
             {titleHref ? (
               <Link variant="navigation" href={titleHref} prefetch={false}>
                 {title}
@@ -284,6 +286,9 @@ export function EventCardContent({
                   textClassName={textClassName}
                 />
               ) : companies === "" ? (
+                <span aria-hidden="true" className={METADATA_LINE_CLASS}>{"\u00a0"}</span>
+              ) : null}
+              {date && time === "" ? (
                 <span aria-hidden="true" className={METADATA_LINE_CLASS}>{"\u00a0"}</span>
               ) : null}
             </div>

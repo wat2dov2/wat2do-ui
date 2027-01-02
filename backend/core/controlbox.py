@@ -424,6 +424,7 @@ class EventChangeAlertsControl(_ControlModel):
 
 class EventReminderControl(_ControlModel):
     lead_minutes: int = Field(gt=0)
+    day_without_hour_lead_minutes: int = Field(gt=0, lt=24 * 60)
     early_tolerance_minutes: int = Field(ge=0)
     late_tolerance_minutes: int = Field(ge=0)
     provider_attempts: int = Field(gt=0, le=10)
@@ -1535,6 +1536,27 @@ class DiscoveryQueriesControl(_ControlModel):
         return self
 
 
+class ReadingMapControl(_ControlModel):
+    # The sections of each measured page, top to bottom, named by what they say.
+    pages: dict[
+        Annotated[str, Field(pattern=r"^/[a-z0-9/-]*$")],
+        Annotated[tuple[Annotated[str, Field(pattern=r"^[a-z_]+$")], ...], Field(min_length=1)],
+    ]
+    # A section counts as seen once it was on screen this long.
+    seen_after_seconds: int = Field(gt=0)
+    # One visit adds at most this to a section, so a page left open does not outweigh the readers.
+    maximum_section_seconds: int = Field(gt=0, le=3600)
+    rate_limit: RateLimitControl
+
+    @model_validator(mode="after")
+    def validate_sections(self) -> "ReadingMapControl":
+        if any(len(set(sections)) != len(sections) for sections in self.pages.values()):
+            raise ValueError("a page names each section once")
+        if self.seen_after_seconds > self.maximum_section_seconds:
+            raise ValueError("seen_after_seconds cannot exceed maximum_section_seconds")
+        return self
+
+
 class PositionsControl(_ControlModel):
     undated_visibility_months: int = Field(gt=0, le=12)
 
@@ -1918,10 +1940,13 @@ class InstagramFollowControl(_ControlModel):
     score_batch_size: int = Field(ge=1, le=50)
     scores_per_hour: int = Field(ge=1, le=5000)
     auto_approve_score: int = Field(ge=0, le=100)
+    # How many times the scorer must be unsure of an account before it is rejected for
+    # good: 2 asks once more, 1 never asks again. Each further question is one more Sonnet
+    # run for a batch with such accounts and reads nothing from Instagram.
+    unsure_answers_to_reject: int = Field(ge=1, le=3)
     # A club the school's directory or our own clubs list is followed when the scorer is
     # unsure of it, as long as it posted within this many days.
     listed_club_post_days: int = Field(ge=1, le=365)
-    # Automated rejections that posted within a year are scored again this often.
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.
     profile_read_delay_min_seconds: float = Field(ge=0, le=60)
     profile_read_delay_max_seconds: float = Field(ge=0, le=120)
@@ -2957,6 +2982,7 @@ class ControlBox(_ControlModel):
     discovery_cache: DiscoveryCacheControl
     discovery_queries: DiscoveryQueriesControl
     google_analytics: GoogleAnalyticsControl
+    reading_map: ReadingMapControl
     signup_prompt: SignupPromptControl
     event_discovery: EventDiscoveryControl
     client_cache: ClientCacheControl

@@ -147,8 +147,15 @@ def database(context: Context) -> dict[str, Any]:
 
     The counts leave out posts older than the post sweep's everyday window: a catch-up read
     of older posts queued over 5,000 of them on 2026-12-26, which lifted the usual day so
-    far that an ordinary one looked like an outage (2027-01-01: 703 against 1,842)."""
+    far that an ordinary one looked like an outage (2027-01-01: 703 against 1,842).
+
+    The follows count only the schools whose account is on the emulator, the ones the club
+    sync queues for. A crawl can file a club under a school that has no account yet, and
+    then none of that school's clubs is queued, rightly (2027-01-01: 695 at 4 schools)."""
     control = context.control
+    follow_schools = ", ".join(
+        f"'{slug}'" for slug in sorted(controlbox.instagram_emulator.android_user_by_school)
+    )
     hours = (control.baseline_days + 1) * 24
     fresh_days = controlbox.post_sweep.max_post_days
     sitting_minutes = controlbox.instagram_sessions.sitting_timeout_minutes
@@ -231,7 +238,7 @@ def database(context: Context) -> dict[str, Any]:
                       exists (select 1 from club_members m where m.club_id = c.id) claimed
                from clubs c
                where c.status = 'approved' and coalesce(trim(c.ig), '') <> ''
-                 and c.school_id in (select distinct school_id from instagram_follow_candidates)
+                 and c.school_id in (select id from schools where slug in ({follow_schools}))
              ), joined as (
                select c.*, s.slug, f.status, f.reason, f.updated_at
                from clubs c join schools s on s.id = c.school_id
@@ -259,6 +266,7 @@ def database(context: Context) -> dict[str, Any]:
                'unfollow_count', (select count(*) from joined where status = 'unfollow'),
                'backlog_count', (select count(*) from instagram_follow_candidates
                   where status = 'approved'
+                    and school_id in (select id from schools where slug in ({follow_schools}))
                     and coalesce(decided_at, updated_at) < now() - interval '{control.follow_backlog_days} days'),
                'followed_without_club', (select count(*) from instagram_follow_candidates
                   where status = 'followed' and club_id is null and verdict = 'approve'),

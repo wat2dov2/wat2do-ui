@@ -130,8 +130,7 @@
     "message": "Nem kötelező sütiket is használunk elemzéshez, hogy jobb legyen a Wat2Do.",
     "policy": "Olvasd el az adatvédelmi tájékoztatót",
     "reject": "Elutasítás",
-    "accept": "Elfogadás",
-    "change": "Sütibeállítás módosítása"
+    "accept": "Elfogadás"
   },
   "siteMessage": {
     "open": "Kérdezd Minnie-t",
@@ -143,6 +142,9 @@
     "received": "Köszi, megkaptuk! Valaki a csapatból megnézi.",
     "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
     "writing": "Minnie éppen válaszol",
+    "goodResponse": "Jó válasz",
+    "badResponse": "Rossz válasz",
+    "ratingFailed": "Nem sikerült elmenteni az értékelésedet. Próbáld újra.",
     "steps": {
       "reading": "Olvasom az üzeneted",
       "searchingEvents": "Eseményeket keresek",
@@ -546,12 +548,6 @@
       "success": "Köszi, hogy írtál. Az üzenetedet elküldtük.",
       "sendAnother": "Új üzenet küldése",
       "error": "Nem sikerült elküldeni az üzenetedet. Próbáld újra."
-    },
-    "funding": {
-      "text": "Nagyon hálásak vagyunk az anyagi támogatásért, amelyet innen kaptunk: ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": ", a Waterloo Undergraduate Student Association (WUSA) alapja.",
-      "logoAlt": "A Student Life Endowment Fund logója"
     },
     "actions": {
       "browse": "Események böngészése",

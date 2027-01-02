@@ -14,7 +14,7 @@ use crate::email::layout::{self, BORDER, FONT, FOREGROUND, MUTED_FOREGROUND, esc
 use crate::email::{EmailMessage, InlineImage, send_in_background_then};
 use crate::notifications::email_images::event_hero_image;
 use crate::notifications::inbox::{self, Notice, NotificationKind};
-use crate::notifications::rendering::{detail_row, occurrence_times};
+use crate::notifications::rendering::{detail_row, occurrence_line};
 use crate::settings::Settings;
 use crate::time_zones::Tz;
 
@@ -61,8 +61,12 @@ async fn zone(db: &PgPool, event: &Event) -> Tz {
 
 /// "Fri, Oct 24 · 7 PM - 10 PM" in the school's own time zone.
 fn when(occurrence: &Occurrence, tz: Tz) -> String {
-    let (day, times) = occurrence_times(Some(occurrence.dtstart_utc), occurrence.dtend_utc, tz);
-    format!("{day} \u{b7} {times}")
+    occurrence_line(
+        Some(occurrence.dtstart_utc),
+        occurrence.dtend_utc,
+        tz,
+        " \u{b7} ",
+    )
 }
 
 /// The holder's tickets, one scannable QR code each: once when a free ticket

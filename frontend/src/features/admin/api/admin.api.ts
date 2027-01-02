@@ -173,6 +173,13 @@ export function getIngestionLatency(days: number) {
   return api.get<components["schemas"]["IngestionLatencyResponse"]>(`/ingestion-latency/?days=${days}`);
 }
 
+/** How far visits read `page`, over the last `days` or, without them, every day it was counted. */
+export function getReadingMap(page: string, days: number | null) {
+  const query = new URLSearchParams({ page });
+  if (days !== null) query.set("days", String(days));
+  return api.get<components["schemas"]["ReadingMapResponse"]>(`/reading-map/?${query}`);
+}
+
 export function getAdminEventsPage(filters: AdminListFilters) {
   return getAdminPage<Event>("/events/admin", filters);
 }

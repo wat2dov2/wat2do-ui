@@ -55,7 +55,9 @@ for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       await claim(page).click();
       const told = page.locator("[data-slot=tooltip-content]");
       await expect(told).toContainText("15,300 Instagram profiles and 184 campus websites");
+      await expect(told).toContainText("$180 a month for just 1 school");
       await expect(told).toContainText(`$10 a month in electricity for ${SCHOOL_DIRECTORY.length} schools`);
+      await expect(told).toContainText("Our own co-op pay covers the rest.");
       const card = (await told.boundingBox())!;
       expect(card.x).toBeGreaterThanOrEqual(0);
       expect(card.y).toBeGreaterThanOrEqual(0);

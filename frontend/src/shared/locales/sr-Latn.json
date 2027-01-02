@@ -133,8 +133,7 @@
     "message": "Koristimo opcione kolačiće za analitiku, da bi Wat2Do bio bolji.",
     "policy": "Pročitaj našu politiku privatnosti",
     "reject": "Odbij",
-    "accept": "Prihvati",
-    "change": "Promeni izbor kolačića"
+    "accept": "Prihvati"
   },
   "siteMessage": {
     "open": "Pitaj Minnie",
@@ -146,6 +145,9 @@
     "received": "Hvala, stiglo je! Neko iz tima će pogledati.",
     "leaveEmail": "Ako želiš odgovor, upiši ovde svoju mejl adresu.",
     "writing": "Minnie piše odgovor",
+    "goodResponse": "Dobar odgovor",
+    "badResponse": "Loš odgovor",
+    "ratingFailed": "Ocena nije sačuvana. Probaj ponovo.",
     "steps": {
       "reading": "Čitam tvoju poruku",
       "searchingEvents": "Tražim događaje",
@@ -555,12 +557,6 @@
       "success": "Hvala što nam pišeš. Poruka je poslata.",
       "sendAnother": "Pošalji još jednu poruku",
       "error": "Nismo uspeli da pošaljemo poruku. Probaj ponovo."
-    },
-    "funding": {
-      "text": "Veoma smo zahvalni na finansijskoj podršci koju nam pruža fond ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " studentske unije Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo fonda Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Pogledaj događaje",

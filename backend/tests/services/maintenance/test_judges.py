@@ -1177,6 +1177,22 @@ def _follows(**changes):
     return judges.follows(reading, CONTROL)
 
 
+def test_only_schools_with_an_account_on_the_emulator_count_as_unsynced(monkeypatch):
+    # 2027-01-01: a crawl filed 6 clubs under 4 schools without an account, and the watchdog
+    # called their 695 other clubs missing from a follow queue the club sync never fills.
+    asked = []
+    monkeypatch.setattr(readings, "_query", lambda sql, _context: asked.append(sql) or {})
+    readings.database(readings.Context(CONTROL, {}, NOW))
+    assert "select distinct school_id from instagram_follow_candidates" not in asked[0]
+    schools = "school_id in (select id from schools where slug in ("
+    listed = [part.split("))")[0] for part in asked[0].split(schools)[1:]]
+    assert len(listed) == 2
+    for slugs in listed:
+        assert set(slugs.replace("'", "").split(", ")) == set(
+            controlbox.instagram_emulator.android_user_by_school
+        )
+
+
 def test_follows():
     assert _follows().status == "green"
     unsynced = _follows(unsynced=["carleton @afghanstudents_carleton"], unsynced_count=1)

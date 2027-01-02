@@ -22,7 +22,8 @@ export function FollowPostTile({ post }: { post: ApiFollowPostResponse }) {
           src={post.image}
           alt={caption.slice(0, 120)}
           className="aspect-square w-full rounded-lg border border-border"
-          fallback={<span className="line-clamp-6 p-2 text-start text-xs text-foreground">{caption}</span>}
+          // The padding is outside the cut: inside it, the seventh line showed.
+          fallback={<span className="p-2 text-start text-xs text-foreground"><span className="line-clamp-6">{caption}</span></span>}
         />
         {post.posted_at ? (
           <time dateTime={post.posted_at} className="text-xs text-muted-foreground">

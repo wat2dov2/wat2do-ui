@@ -245,6 +245,10 @@ fn rust_routes() -> OpenApiRouter<AppState> {
             routes::discovery_queries::list_queries
         ))
         .routes(routes!(routes::ingestion_latency::get_ingestion_latency))
+        .routes(routes!(
+            routes::reading_map::record_reading,
+            routes::reading_map::get_reading_map
+        ))
         .routes(routes!(routes::meta::get_constants))
         .routes(routes!(routes::meta::get_daily_reads))
         // routers/instagram_publishing.py
@@ -380,6 +384,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         .routes(routes!(routes::schools::get_school))
         .routes(routes!(routes::site_messages::submit_site_message))
         .routes(routes!(routes::site_messages::get_site_message_challenge))
+        .routes(routes!(routes::site_messages::rating::rate_site_message))
         // routers/sponsor_submissions.py
         .routes(routes!(
             routes::sponsor_submissions::create_submission,

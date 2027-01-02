@@ -7,6 +7,7 @@ use chrono::{DateTime, NaiveDate, Utc};
 use crate::email::layout::{
     self, BORDER, FONT, FOREGROUND, MUTED_FOREGROUND, SURFACE_ELEVATED, escape,
 };
+use crate::event_days::{Days, days_without_hour};
 use crate::time_zones::Tz;
 
 /// One event as an email shows it.
@@ -58,7 +59,6 @@ const GRID_ROW_GAP_PX: u32 = 10;
 /// (9 in 10 club names cut here, and 96 in 100 titles and places, take no third line).
 const CLUB_NAME_CHARS: usize = 30;
 const CARD_LINE_CHARS: usize = 36;
-const REMINDER_INTRO: &str = "You're going to this event. It starts in about an hour.";
 
 fn or<'a>(value: &'a str, fallback: &'a str) -> &'a str {
     if value.is_empty() { fallback } else { value }
@@ -88,10 +88,10 @@ pub fn render_morning_email_text(
         lines.extend(["New events".to_owned(), String::new()]);
         lines.extend(events.iter().map(|card| {
             let event = &card.event;
-            let (date, time) = format_event_date_time(event.dtstart_utc, tz);
             format!(
-                "- {} | {date} {time} | {} | {}",
+                "- {} | {} | {} | {}",
                 or(&event.title, "Untitled event"),
+                start_line(event, tz, " "),
                 or(&event.location, "Location TBA"),
                 event_url(event.id, links.frontend_url)
             )
@@ -139,13 +139,12 @@ pub fn render_morning_email_html(
             .iter()
             .map(|card| {
                 let event = &card.event;
-                let (date, time) = format_event_date_time(event.dtstart_utc, tz);
                 grid_card(
                     &event_url(event.id, links.frontend_url),
                     &card.media,
                     or(&event.title, "Untitled event"),
                     &[
-                        format!("{date} \u{b7} {time}"),
+                        start_line(event, tz, " \u{b7} "),
                         or(&event.location, "Location TBA").to_owned(),
                     ],
                 )
@@ -185,18 +184,33 @@ pub fn render_morning_email_html(
     layout::shell(subject, &content, &footer_links(links))
 }
 
-pub fn event_reminder_subject(event: &Event) -> String {
-    format!("Starts in about 1 hour: {}", or(&event.title, "Your event"))
+pub fn event_reminder_subject(event: &Event, tz: Tz) -> String {
+    let when = match event_days(event, tz) {
+        Some(_) => "Tomorrow",
+        None => "Starts in about 1 hour",
+    };
+    format!("{when}: {}", or(&event.title, "Your event"))
+}
+
+/// A reminder's first sentence. A day without an hour is reminded about the evening before.
+fn reminder_intro(event: &Event, tz: Tz) -> String {
+    let when = match event_days(event, tz) {
+        Some(days) => format!("tomorrow, {}", day_label(days.first)),
+        None => "in about an hour".to_owned(),
+    };
+    format!("You're going to this event. It starts {when}.")
 }
 
 pub fn render_event_reminder_text(subject: &str, event: &Event, tz: Tz, links: &Links) -> String {
-    let (day, times) = local_occurrence(event, tz);
     [
         subject.to_owned(),
         String::new(),
-        REMINDER_INTRO.to_owned(),
+        reminder_intro(event, tz),
         String::new(),
-        format!("- When: {day}, {times}"),
+        format!(
+            "- When: {}",
+            occurrence_line(event.dtstart_utc, event.dtend_utc, tz, ", ")
+        ),
         format!("- Where: {}", or(&event.location, "Location TBA")),
         String::new(),
         format!(
@@ -222,14 +236,13 @@ pub fn render_event_reminder_html(
     tz: Tz,
     links: &Links,
 ) -> String {
-    let (day, times) = local_occurrence(event, tz);
     let content = event_spotlight(
-        REMINDER_INTRO,
+        &reminder_intro(event, tz),
         event,
         image_src,
         links.frontend_url,
         &[
-            format!("{day} \u{b7} {times}"),
+            occurrence_line(event.dtstart_utc, event.dtend_utc, tz, " \u{b7} "),
             or(&event.location, "Location TBA").to_owned(),
         ],
     );
@@ -409,8 +422,8 @@ pub(crate) fn detail_row(label: &str, value: &str) -> String {
 }
 
 /// `Mon, Nov 2`.
-fn day_label(day: impl chrono::Datelike + Copy, formatted: String) -> String {
-    format!("{formatted} {}", day.day())
+fn day_label(day: NaiveDate) -> String {
+    day.format("%a, %b %-d").to_string()
 }
 
 /// ("Fri, May 1", "11 AM") in the school's time zone.
@@ -419,10 +432,7 @@ fn format_event_date_time(start: Option<DateTime<Utc>>, tz: Tz) -> (String, Stri
         return ("Date TBA".to_owned(), "Time TBA".to_owned());
     };
     let local = start.with_timezone(&tz);
-    (
-        day_label(local, local.format("%a, %b").to_string()),
-        time_label(local),
-    )
+    (day_label(local.date_naive()), time_label(local))
 }
 
 fn time_label(local: DateTime<Tz>) -> String {
@@ -442,31 +452,54 @@ fn time_label(local: DateTime<Tz>) -> String {
 
 fn format_position_deadline(position: &PositionCard, tz: Tz) -> Option<String> {
     if let Some(deadline) = position.deadline_at {
-        let local = deadline.with_timezone(&tz);
-        return Some(day_label(local, local.format("%a, %b").to_string()));
+        return Some(day_label(deadline.with_timezone(&tz).date_naive()));
     }
-    let date = position.deadline_date?;
-    Some(day_label(date, date.format("%a, %b").to_string()))
+    position.deadline_date.map(day_label)
 }
 
-/// (local day, local time range) for one occurrence.
-fn local_occurrence(event: &Event, tz: Tz) -> (String, String) {
-    occurrence_times(event.dtstart_utc, event.dtend_utc, tz)
+/// An event's days when nobody gave its hour ([`days_without_hour`]).
+pub(super) fn event_days(event: &Event, tz: Tz) -> Option<Days> {
+    days_without_hour(
+        event.dtstart_utc?.with_timezone(&tz),
+        event.dtend_utc.map(|end| end.with_timezone(&tz)),
+    )
 }
 
-/// ("Fri, May 1", "11 AM - 2 PM") in the school's time zone.
-pub(crate) fn occurrence_times(
+/// "Fri, May 1", or "Fri, May 1 - Sun, May 3".
+fn days_label(days: Days) -> String {
+    if days.first == days.last {
+        return day_label(days.first);
+    }
+    format!("{} - {}", day_label(days.first), day_label(days.last))
+}
+
+/// When an event starts, in the school's time zone: its day and hour with `separator` between
+/// them, or its day alone when nobody gave an hour.
+fn start_line(event: &Event, tz: Tz, separator: &str) -> String {
+    if let Some(days) = event_days(event, tz) {
+        return days_label(days);
+    }
+    let (day, time) = format_event_date_time(event.dtstart_utc, tz);
+    format!("{day}{separator}{time}")
+}
+
+/// When one date is, from its start to its end: "Fri, May 1, 11 AM - 2 PM" with ", " as the
+/// `separator`, or its day alone when nobody gave an hour.
+pub(crate) fn occurrence_line(
     start: Option<DateTime<Utc>>,
     end: Option<DateTime<Utc>>,
     tz: Tz,
-) -> (String, String) {
-    let (day, start) = format_event_date_time(start, tz);
-    match end {
-        Some(end) => (
-            day,
-            format!("{start} - {}", time_label(end.with_timezone(&tz))),
-        ),
-        None => (day, start),
+    separator: &str,
+) -> String {
+    let event = Event {
+        dtstart_utc: start,
+        dtend_utc: end,
+        ..Event::default()
+    };
+    let line = start_line(&event, tz, separator);
+    match end.filter(|_| event_days(&event, tz).is_none()) {
+        Some(end) => format!("{line} - {}", time_label(end.with_timezone(&tz))),
+        None => line,
     }
 }
 
@@ -698,13 +731,14 @@ mod tests {
     fn the_reminder_reads_the_occurrence_in_local_time() {
         let mut tea = event(42, "<Tea>");
         tea.dtend_utc = Some(utc("2026-05-01T16:30:00+00:00"));
-        let subject = event_reminder_subject(&tea);
+        let subject = event_reminder_subject(&tea, TORONTO);
         assert_eq!(subject, "Starts in about 1 hour: <Tea>");
         assert_eq!(
-            event_reminder_subject(&event(1, "")),
+            event_reminder_subject(&event(1, ""), TORONTO),
             "Starts in about 1 hour: Your event"
         );
         let text = render_event_reminder_text(&subject, &tea, TORONTO, &LINKS);
+        assert!(text.contains("You're going to this event. It starts in about an hour.\n"));
         assert!(text.contains("- When: Fri, May 1, 11 AM - 12:30 PM\n- Where: SLC\n"));
         assert!(
             text.contains(
@@ -762,12 +796,45 @@ mod tests {
         // UBC Symphony Orchestra, Nov 6 2026, 7:30-9:30 PM: BC stays on UTC-07.
         let vancouver: Tz = "America/Vancouver".parse().unwrap();
         assert_eq!(
-            occurrence_times(
+            occurrence_line(
                 Some(Utc.with_ymd_and_hms(2026, 11, 7, 2, 30, 0).unwrap()),
                 Some(Utc.with_ymd_and_hms(2026, 11, 7, 4, 30, 0).unwrap()),
                 vancouver,
+                ", ",
             ),
-            ("Fri, Nov 6".into(), "7:30 PM - 9:30 PM".into())
+            "Fri, Nov 6, 7:30 PM - 9:30 PM"
+        );
+    }
+
+    #[test]
+    fn a_day_without_an_hour_is_named_alone_in_every_email() {
+        let mut trip = event(42, "Ski Trip");
+        trip.dtstart_utc = Some(utc("2027-01-15T05:00:00+00:00"));
+        let subject = event_reminder_subject(&trip, TORONTO);
+        assert_eq!(subject, "Tomorrow: Ski Trip");
+        let reminder = render_event_reminder_text(&subject, &trip, TORONTO, &LINKS);
+        assert!(reminder.contains("It starts tomorrow, Fri, Jan 15.\n"));
+        assert!(reminder.contains("- When: Fri, Jan 15\n- Where: SLC\n"));
+        let reminder_html = render_event_reminder_html(&subject, &trip, None, TORONTO, &LINKS);
+        let cards = [card(trip.clone(), None)];
+        let morning = render_morning_email_text("x", &cards, &[], TORONTO, &LINKS);
+        assert!(morning.contains("- Ski Trip | Fri, Jan 15 | SLC | "));
+        let morning_html = render_morning_email_html("x", &cards, &[], TORONTO, &LINKS);
+        for email in [&reminder, &reminder_html, &morning, &morning_html] {
+            assert!(email.contains("Fri, Jan 15"));
+            assert!(!email.contains(" AM") && !email.contains("hour"), "{email}");
+        }
+        // Over several days it names the first and the last.
+        trip.dtend_utc = Some(utc("2027-01-18T05:00:00+00:00"));
+        assert_eq!(
+            occurrence_line(trip.dtstart_utc, trip.dtend_utc, TORONTO, ", "),
+            "Fri, Jan 15 - Sun, Jan 17"
+        );
+        // A party from midnight to 3 AM keeps its hours.
+        trip.dtend_utc = Some(utc("2027-01-15T08:00:00+00:00"));
+        assert_eq!(
+            occurrence_line(trip.dtstart_utc, trip.dtend_utc, TORONTO, ", "),
+            "Fri, Jan 15, 12 AM - 3 AM"
         );
     }
 }

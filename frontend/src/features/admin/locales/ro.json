@@ -64,6 +64,20 @@
         "error": "Nu am putut încărca latența de preluare."
       }
     },
+    "readingMap": {
+      "title": "Harta lecturii",
+      "description": "Până unde citesc oamenii o pagină și la ce părți se opresc.",
+      "total": "Vizite: {{visits}}. Numărăm din {{date}}.",
+      "scale": "Pe ecran {{time}} sau mai mult",
+      "seen": "Pe ecran {{time}} sau mai mult: {{seen}} din {{visits}}",
+      "stayed": "Pe ecran {{time}} în medie",
+      "stopped": "S-au oprit din derulat aici: {{visits}}",
+      "finished": "Au derulat până la final: {{visits}}",
+      "few": "Sunt încă prea puține vizite ca să te bazezi pe aceste cifre. Așteaptă să fie cam {{enough}}.",
+      "empty": "Nu a fost numărată încă nicio vizită.",
+      "error": "Harta lecturii nu a putut fi încărcată.",
+      "who": "Sunt numărați doar vizitatorii care acceptă cookie-urile opționale, de fiecare dată când deschid pagina. Administratorii nu sunt incluși."
+    },
     "manageEvents": "Gestionează evenimente",
     "manageEventsDesc": "Vezi, editează și șterge evenimente",
     "manageClubs": "Gestionează cluburi",

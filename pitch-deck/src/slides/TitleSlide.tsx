@@ -93,7 +93,7 @@ export const TitleSlide: React.FC<Props> = ({ events }) => {
               maxWidth: 720,
             }}
           >
-            Student-led pilot at UWaterloo. Built by students. Supported by SLEF.
+            Student-led pilot at UWaterloo. Built by students.
           </p>
 
           <BentoGrid columns={3} gap={10}>

@@ -83,11 +83,10 @@ export function EventSuccessScreen({
               <>
                 <p className="text-sm text-muted-foreground">{event.club}</p>
                 <p className="text-sm text-muted-foreground">
-                  {formatCardDate(event, formData.timeZone, i18n.language)}
-                  {" "}
-                  {t("common.at")}
-                  {" "}
-                  {formatCardTime(event, formData.timeZone, i18n.language)}
+                  {[
+                    formatCardDate(event, formData.timeZone, i18n.language),
+                    formatCardTime(event, formData.timeZone, i18n.language),
+                  ].filter(Boolean).join(` ${t("common.at")} `)}
                 </p>
               </>
             ) : null}

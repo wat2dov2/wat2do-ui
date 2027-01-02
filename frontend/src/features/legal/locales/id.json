@@ -216,6 +216,10 @@
               "term": "Cara kamu memakai situs ini.",
               "text": "Klik, acara yang dilihat, dan acara yang dibagikan. Semua ini dihubungkan ke akunmu jika kamu sudah masuk, atau ke ID acak yang berlaku untuk satu tab browser jika kamu belum masuk. Kami juga menyimpan kata yang kamu cari dan filter yang kamu pakai, tanpa menghubungkannya denganmu. Jika kamu belum menerima cookie opsional, ID acak itu hanya berlaku sampai kamu memuat ulang atau meninggalkan halaman."
             },
+            "reading": {
+              "term": "Sejauh mana kamu membaca.",
+              "text": "Jika kamu menerima cookie opsional, kami menghitung bagian mana dari beberapa halaman, seperti “Tentang”, yang tampil di layar dan berapa lama. Kami hanya menyimpan jumlah harian, tanpa apa pun yang menunjukkan siapa yang membacanya."
+            },
             "network": {
               "term": "Perangkat dan jaringan.",
               "text": "Bentuk teracak (hash) dari alamat IP kamu, yang kami pakai untuk membatasi penyalahgunaan serta mengenali klik dan scan poster palsu. Kami tidak menyimpan alamat IP kamu yang asli di database kami, tetapi perusahaan yang menyalurkan situs ini melihatnya, dan log server kami mencatatnya saat sebuah permintaan melewati batas frekuensi kami. Untuk scan poster, kami juga menyimpan jenis browser dan sistem kamu, misalnya Chrome di iOS."

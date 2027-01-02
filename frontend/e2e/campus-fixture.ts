@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { NextFixture } from "next/experimental/testmode/playwright.js";
 import sharp from "sharp";
@@ -251,6 +252,8 @@ export interface MessageAnswer {
   gate?: Gate;
   /** The message is refused with these words instead. */
   refusal?: string;
+  /** What the visitor thinks of it cannot be kept. */
+  ratingRefused?: boolean;
 }
 
 export async function installMocks(
@@ -298,13 +301,17 @@ export async function installMocks(
       await gate?.opened;
       if (refusal) return json({ detail: refusal }, 429);
       const answer = {
-        type: "answer", reply, events, positions,
+        type: "answer", reply, message_id: reply === null ? null : randomUUID(), events, positions,
         cards: { clubs: [], lists: [], places: [], noted: null, questions: [], ...cards },
         can_write_back: canWriteBack,
       };
       return { status: 201, contentType: "text/event-stream", body: `data: ${JSON.stringify(answer)}\n\n` };
     }
-    if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
+    if (/^\/site-messages\/[^/]+\/rating$/.test(path)) {
+      await messageAnswer.gate?.opened;
+      return messageAnswer.ratingRefused ? json({ detail: "Message not found" }, 404) : { status: 204 };
+    }
+    if (path === "/discovery-queries" || path === "/interactions/batch" || path === "/reading-map" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {
       return visitor
         ? json({ access_token: "token", token_type: "bearer", expires_in: 900, user_id: "auth-1" })

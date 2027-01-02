@@ -130,8 +130,7 @@
     "message": "Wir verwenden optionale Cookies für Analysen, um Wat2Do zu verbessern.",
     "policy": "Datenschutzrichtlinie lesen",
     "reject": "Ablehnen",
-    "accept": "Akzeptieren",
-    "change": "Cookie-Auswahl ändern"
+    "accept": "Akzeptieren"
   },
   "siteMessage": {
     "open": "Frag Minnie",
@@ -143,6 +142,9 @@
     "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
     "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",
     "writing": "Minnie schreibt eine Antwort",
+    "goodResponse": "Gute Antwort",
+    "badResponse": "Schlechte Antwort",
+    "ratingFailed": "Deine Bewertung konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
     "steps": {
       "reading": "Liest deine Nachricht",
       "searchingEvents": "Sucht Veranstaltungen",
@@ -546,12 +548,6 @@
       "success": "Danke für deine Nachricht. Sie wurde gesendet.",
       "sendAnother": "Eine weitere Nachricht senden",
       "error": "Deine Nachricht konnte nicht gesendet werden. Bitte versuch es noch einmal."
-    },
-    "funding": {
-      "text": "Wir sind äußerst dankbar für die finanzielle Unterstützung durch den ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " der Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo des Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Veranstaltungen",

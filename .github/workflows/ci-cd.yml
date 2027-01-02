@@ -102,7 +102,13 @@ jobs:
     name: Loading states keep their layout
     # Pinned: ubuntu-latest moved to 26.04 on 2026-11-10 and Playwright cannot install Chromium there yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 20
+    # One after another these tests took 26 of the 30 minutes the job had (2027-01-02), so
+    # three runners share them. Each test stands alone, whichever part it falls into.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
 
     steps:
       - uses: actions/checkout@v4
@@ -141,11 +147,11 @@ jobs:
           NEXT_PUBLIC_API_URL: /api
         run: npm run build
 
-      - name: Compare loading states with the content that replaces them
+      - name: Compare loading states, pages and server HTML with what they should be
         working-directory: frontend
         env:
           PLAYWRIGHT_TEST: '1'
-          # A phone-speed CPU, where a page hydrates before slow code arrives.
+          # A phone-speed CPU for the loading states, where a page hydrates before slow code arrives.
           SKELETON_LAYOUT_CPU_THROTTLE: '4'
         # No -H: the proxy sees 127.0.0.1 as localhost, so on -H 127.0.0.1 next start
         # would send its rewrite to the not-found page out as an external request.
@@ -155,43 +161,31 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
             sleep 1
           done
-          npx playwright test e2e/skeleton-layout.spec.ts e2e/open-school.spec.ts e2e/cookie-choice.spec.ts e2e/theme.spec.ts e2e/code-wait.spec.ts e2e/message-bubble.spec.ts e2e/school-menu.spec.ts e2e/filter-row.spec.ts e2e/right-to-left.spec.ts e2e/signup-prompt.spec.ts e2e/onboarding-steps.spec.ts e2e/search-suggestions.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
-
-      - name: Pages with nothing on them show the goose and a way out
-        if: ${{ !cancelled() }}
-        working-directory: frontend
-        env:
-          PLAYWRIGHT_TEST: '1'
-        # Its own output folder: a picture of each page is kept with the measurements.
-        run: npx playwright test e2e/empty-pages.spec.ts --project=chromium --workers=1 --output=test-results/empty-pages || { tail -50 next.log; exit 1; }
-
-      - name: The career tier shows its page, list and billing to the preview account alone
-        if: ${{ !cancelled() }}
-        working-directory: frontend
-        env:
-          PLAYWRIGHT_TEST: '1'
-        # Its own output folder too: a picture of each state is kept with the measurements.
-        run: npx playwright test e2e/career-tier.spec.ts --project=chromium --workers=1 --output=test-results/career-tier || { tail -50 next.log; exit 1; }
-
-      - name: Server HTML puts metadata in the head and answers with real status codes
-        if: ${{ !cancelled() }}
-        working-directory: frontend
-        env:
-          PLAYWRIGHT_TEST: '1'
-        # Its own output folder, so the skeleton measurements above are kept.
-        run: npx playwright test e2e/seo-server-html.spec.ts --project=chromium --workers=1 --output=test-results/seo-server-html || { tail -50 next.log; exit 1; }
-
-      - name: The events maps show every pin, on campus and beyond
-        if: ${{ !cancelled() }}
-        working-directory: frontend
-        env:
-          PLAYWRIGHT_TEST: '1'
-        # Its own output folder too: a picture of each state is kept with the measurements.
-        run: npx playwright test e2e/events-map.spec.ts --project=chromium --workers=1 --output=test-results/events-map || { tail -50 next.log; exit 1; }
+          npx playwright test \
+            e2e/skeleton-layout.spec.ts \
+            e2e/open-school.spec.ts \
+            e2e/cookie-choice.spec.ts \
+            e2e/about-page.spec.ts \
+            e2e/theme.spec.ts \
+            e2e/code-wait.spec.ts \
+            e2e/message-bubble.spec.ts \
+            e2e/school-menu.spec.ts \
+            e2e/filter-row.spec.ts \
+            e2e/right-to-left.spec.ts \
+            e2e/signup-prompt.spec.ts \
+            e2e/onboarding-steps.spec.ts \
+            e2e/search-suggestions.spec.ts \
+            e2e/day-without-hour.spec.ts \
+            e2e/empty-pages.spec.ts \
+            e2e/reading-map.spec.ts \
+            e2e/career-tier.spec.ts \
+            e2e/seo-server-html.spec.ts \
+            e2e/events-map.spec.ts \
+            --project=chromium --workers=1 --fully-parallel --shard=${{ matrix.part }}/3 || { tail -50 next.log; exit 1; }
 
       # Last, as it takes the site above down: the same site with the career tier's switch open.
       - name: The career tier, once its switch is open, is there for somebody signed out
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && matrix.part == 1 }}
         working-directory: frontend
         env:
           PLAYWRIGHT_TEST: '1'
@@ -212,7 +206,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: skeleton-layout
+          name: skeleton-layout-${{ matrix.part }}
           path: frontend/test-results
           if-no-files-found: ignore
 

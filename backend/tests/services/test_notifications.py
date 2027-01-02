@@ -129,6 +129,45 @@ def test_event_change_email_reads_each_change_in_local_time():
     assert "Location: " not in html
 
 
+def test_change_emails_name_a_day_without_an_hour_alone():
+    day = _date("2027-01-15T05:00:00+00:00")
+    _, text = _change_email(
+        {
+            "occurrences": {
+                "old": [day, _date("2027-01-27T05:00:00+00:00", "2027-02-03T05:00:00+00:00")],
+                "new": [
+                    _date("2027-01-15T23:00:00+00:00"),
+                    _date("2027-01-22T05:00:00+00:00", "2027-01-23T04:59:00+00:00"),
+                    _date("2027-01-29T05:00:00+00:00", "2027-01-29T08:00:00+00:00"),
+                ],
+            },
+        },
+    )
+
+    assert text.splitlines()[4:8] == [
+        "- Fri, Jan 15: 6 PM",
+        "- Removed date: Wed, Jan 27 - Tue, Feb 2 (removed)",
+        "- Added date: Fri, Jan 22",
+        "- Added date: Fri, Jan 29, 12 AM - 3 AM",
+    ]
+
+
+def test_a_change_no_reader_would_see_sends_nothing(monkeypatch):
+    looked_up = MagicMock()
+    monkeypatch.setattr(event_change, "get_sb", looked_up)
+    monkeypatch.setattr(event_change, "resolve_school_timezone", lambda _: "America/Toronto")
+    diff = {
+        "occurrences": {
+            "old": [_date("2027-01-15T05:00:00+00:00")],
+            "new": [_date("2027-01-15T05:00:00+00:00", "2027-01-16T04:59:00+00:00")],
+        }
+    }
+
+    event = EventResponse.model_validate(_event(school="uwaterloo"))
+    assert event_change.enqueue_event_change(event, diff, [UUID(USER_ID)]) == 0
+    looked_up.assert_not_called()
+
+
 def test_change_emails_read_bc_times_at_its_permanent_offset():
     # UBC Symphony Orchestra moved from the hour-late 8:30 PM to its real 7:30 PM.
     _, text = _change_email(
@@ -368,6 +407,7 @@ def test_event_change_reads_recipients_in_batches(monkeypatch, fake_sb, patch_sb
     patch_sb("services.notifications.event_change")
     recipients = [UUID(int=value) for value in range(1, count + 1)]
     fake_sb.set_response(data=[])
+    monkeypatch.setattr(event_change, "resolve_school_timezone", lambda _: "America/Toronto")
     enabled = MagicMock(return_value=set())
     monkeypatch.setattr(event_change, "get_enabled_user_ids", enabled)
     send = MagicMock()
@@ -376,7 +416,7 @@ def test_event_change_reads_recipients_in_batches(monkeypatch, fake_sb, patch_sb
     assert (
         event_change.enqueue_event_change(
             EventResponse.model_validate(_event()),
-            {"title": {"old": "Old", "new": "New"}},
+            {"cancelled": {"old": False, "new": True}},
             recipients + recipients,
         )
         == 0

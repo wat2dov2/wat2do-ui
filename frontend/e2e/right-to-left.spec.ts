@@ -1,6 +1,7 @@
 import { test } from "next/experimental/testmode/playwright.js";
 import { expect, type Locator, type Page } from "@playwright/test";
 import arabicClubs from "../src/features/clubs/locales/ar.json" with { type: "json" };
+import arabicShared from "../src/shared/locales/ar.json" with { type: "json" };
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import { CLUBS, EVENTS, VIEWPORTS, installMocks, openGates, settle } from "./campus-fixture";
 
@@ -142,6 +143,23 @@ test("the clubs page reads from the right", async ({ page }) => {
   await picture(page, "clubs");
   await expectFooterFillsThePhone(page);
   await picture(page, "clubs-footer");
+});
+
+test("the data policy's cookie choice stands at the right, Reject first", async ({ page }) => {
+  await openInArabic(page, "/data-policy");
+  const { label, reject, accept } = arabicShared.cookieChoice;
+  const choice = page.getByRole("group", { name: label });
+  await choice.evaluate(element => element.scrollIntoView({ block: "center" }));
+  await choice.getByRole("button", { name: accept }).click();
+  await expect(choice.getByRole("button", { name: accept })).toHaveAttribute("aria-pressed", "true");
+  const [whole, first, second] = await Promise.all([
+    choice.boundingBox(),
+    choice.getByRole("button", { name: reject }).boundingBox(),
+    choice.getByRole("button", { name: accept }).boundingBox(),
+  ]);
+  expect(first!.x).toBeGreaterThan(second!.x);
+  expect(Math.abs(first!.x + first!.width - whole!.x - whole!.width)).toBeLessThanOrEqual(1);
+  await picture(page, "cookie-choice");
 });
 
 test("the about page's photos go on to the left", async ({ page }) => {

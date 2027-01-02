@@ -52,6 +52,7 @@ pub(crate) mod tests {
                     dtend_utc: Some(start + Duration::hours(3)),
                     duration: None,
                     tz: None,
+                    day_ends_utc: None,
                 }
             })
             .collect();
