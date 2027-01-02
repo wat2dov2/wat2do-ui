@@ -9,6 +9,7 @@ import { buildingAliases, buildingResolver, placeMatcher, registerBuildingTable,
 import { buildingTable } from "../src/shared/campus/buildingTables.server";
 import { clampView, clearCentre, drawnTilt, earthMap, flightBetween, placeNames, projectToWorld, webMapZoom, worldToLatLon, type WorldViewLimits } from "../src/features/events/lib/campusWorldGeometry";
 import { hasCampusWorld } from "../src/features/events/lib/campusWorlds";
+import { CAMPUS_PICTURE, type CampusPictureAsset } from "../src/features/events/lib/campusPicture";
 
 const ORIGIN: [number, number] = [43.47275, -80.5495];
 /** A 20 m square in half metres, centred on (x, z) metres. */
@@ -284,6 +285,21 @@ for (const school of WORLDS) registerBuildingTable(school, buildingTable(school)
 function readWorld(school: string): CampusWorldAsset {
   return JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-worlds/${school}.json`, import.meta.url), "utf8")) as CampusWorldAsset;
 }
+
+test("every campus world has its small picture, with its pins in sight", () => {
+  for (const school of WORLDS) {
+    const { shapes, pins } = JSON.parse(readFileSync(new URL(`../src/features/events/assets/campus-pictures/${school}.json`, import.meta.url), "utf8")) as CampusPictureAsset;
+    expect(shapes.length, school).toBeGreaterThan(20);
+    expect(pins.length, school).toBeGreaterThan(0);
+    for (const [x, y] of pins) {
+      // A pin is 17 tall and 12 wide, from its tip.
+      expect(x, school).toBeGreaterThanOrEqual(6);
+      expect(x, school).toBeLessThanOrEqual(CAMPUS_PICTURE.width - 6);
+      expect(y, school).toBeGreaterThanOrEqual(17);
+      expect(y, school).toBeLessThanOrEqual(CAMPUS_PICTURE.height);
+    }
+  }
+});
 
 test("every campus world is listed, and its building table names exactly its building places", () => {
   expect(WORLDS).toEqual(expect.arrayContaining(["utsg", "uwaterloo"]));
