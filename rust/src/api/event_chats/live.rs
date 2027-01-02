@@ -137,14 +137,16 @@ async fn tell(state: &AppState, event_id: i64, due: Due) {
         };
         if let Some(from) = due.from {
             let (rows, more) = store::messages(&state.db, event_id, Which::Since(from - 1)).await?;
-            changes.push(if more {
-                Change::Lost
-            } else {
-                Change::Messages {
+            if more {
+                return Ok(vec![Change::Lost]);
+            }
+            // A report takes a number and changes nothing that others see.
+            if !rows.is_empty() {
+                changes.push(Change::Messages {
                     rows: Arc::new(rows),
                     message_count: row.message_count,
-                }
-            });
+                });
+            }
         }
         if due.room {
             changes.push(Change::Room {
