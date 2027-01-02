@@ -364,6 +364,23 @@ mod tests {
     }
 
     #[test]
+    fn roles_by_their_deadline_are_on_no_list() {
+        let mut closing = found(57, &[], &[]);
+        closing.positions = vec![1, 2];
+        let soon = search(json!({"in": "roles", "from": "2027-01-01", "to": "2027-01-03"}));
+        let searched = [(soon, closing)];
+        assert!(lists(&answer(json!({"position_ids": [1]})), &searched, today()).is_empty());
+        assert_eq!(
+            lists(
+                &answer(json!({"position_ids": [1], "places": ["roles"]})),
+                &searched,
+                today()
+            ),
+            [Search::everything(Listing::Roles)]
+        );
+    }
+
+    #[test]
     fn a_told_event_is_noted_once_it_has_a_name_and_a_day() {
         let told = |fields: Value| {
             let mut event =

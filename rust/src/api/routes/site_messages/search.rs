@@ -102,12 +102,16 @@ impl Search {
     }
 
     /// Whether a page of the site lists what it looks for: none lists events
-    /// that were over before `today`, or claimed clubs alone.
+    /// that were over before `today`, roles by their deadline, or claimed clubs
+    /// alone.
     pub fn has_page(&self, today: NaiveDate) -> bool {
-        let (_, to) = self.days();
-        let is_over =
-            self.listing == Listing::Events && (self.past || to.is_some_and(|to| to < today));
-        !is_over && self.show != Show::Claimed
+        let (from, to) = self.days();
+        let is_unlisted = match self.listing {
+            Listing::Events => self.past || to.is_some_and(|to| to < today),
+            Listing::Clubs => false,
+            Listing::Roles => from.is_some() || to.is_some(),
+        };
+        !is_unlisted && self.show != Show::Claimed
     }
 
     /// Whether what the campus runs (`by_university`), or what a club does, is asked for.
