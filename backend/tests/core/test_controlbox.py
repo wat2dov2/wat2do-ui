@@ -485,25 +485,19 @@ def test_the_post_sweep_reads_active_clubs_twice_a_day_and_ramps_under_a_ceiling
     assert sweep.start_step < len(sweep.steps)
 
 
-def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> None:
-    # Tony 2026-11-29: one pass a day over every followed club, all schools mixed,
-    # dormant clubs first and the most recent posters last, so they are read nearest
-    # the 9:03 carousel cutoff.
+def test_the_post_sweep_reads_active_clubs_in_the_morning_and_again_in_the_evening() -> None:
+    # One pass a day over every followed club, all schools mixed, the most recent posters
+    # first, and once more from the evening on.
     sweep = controlbox.post_sweep
     night = sweep.night
     assert night is not None and night.enabled
-    assert (night.by_school, night.active_last) == (False, True)
-    assert (night.start, night.end) == ("14:00", "08:45")
-    # Read only at the end of the night, half of their posts waited over 15 hours
-    # (2026-12-31), so they are read once more in the evening.
-    assert night.active_again_at == "17:00"
-    assert night.max_reads_per_minute <= 25
+    assert (night.by_school, night.active_last) == (False, False)
+    assert (night.start, night.end) == ("09:00", "08:45")
+    assert night.active_again_at == "21:00"
+    # Instagram refused the reads for hours on end at 15 a minute (2026-12-31).
+    assert night.max_reads_per_minute == sweep.max_reads_per_minute == 6
     assert sweep.dormant_read_every_hours <= 24
-    # 23,425 followed clubs (2026-12-26) no longer fit: 18 reads a minute for 18.75 h is
-    # 20,250. With the 9,479 silent for 30 days read every second night, about 18,700 a
-    # night do, so the active clubs read last are read before the cutoff.
     assert (night.quiet_after_days, night.quiet_every_nights) == (30, 2)
-    assert 23_425 - 9_479 / 2 <= 18 * 60 * 18.75
 
 
 @pytest.mark.parametrize(
@@ -538,7 +532,7 @@ def test_the_post_sweep_reads_active_clubs_last_before_the_morning_cutoff() -> N
         ({"night": {"start_step": 9}}, "start on one of its steps"),
         ({"night": {"quiet_every_nights": 0}}, "quiet_every_nights"),
         ({"night": {"active_again_at": "5 pm"}}, "active_again_at"),
-        ({"night": {"active_again_at": "12:00"}}, "inside the night window"),
+        ({"night": {"active_again_at": "08:50"}}, "inside the night window"),
         (
             {"night": {"start": "01:00", "end": "06:00", "active_again_at": "17:00"}},
             "inside the night window",

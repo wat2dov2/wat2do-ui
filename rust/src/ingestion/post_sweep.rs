@@ -41,8 +41,9 @@
 //! the last change, recent refusals) is kept in `post_sweep.json` in the ingestion state
 //! directory, where the watchdog reads it too.
 //!
-//! The night pass (`night`, 23:00 to 08:30 Toronto time today, Tony 2026-11-29: every
-//! followed club read every night before the 9 AM carousels): inside the window every
+//! The night pass (`night`, all day but a quarter of an hour since 2027-01-01, 09:00 to
+//! 08:45 Toronto time, because Instagram had refused reads for hours on end at a quicker
+//! pace; about 8,550 reads, so quiet clubs wait about four days): inside the window every
 //! followed handle not read since the window began is due whatever its schedule (a page
 //! that did not render still waits `failed_retry_hours`; a club whose newest post is
 //! older than `quiet_after_days` is due every `quiet_every_nights` nights, 2026-12-26,
@@ -1241,15 +1242,17 @@ mod tests {
     }
 
     #[test]
-    fn the_night_starts_fast_enough_to_read_every_followed_club_in_its_window() {
+    fn the_night_starts_fast_enough_to_read_every_recent_poster_in_its_window() {
         let ramp = night();
         let night = night_control();
         let start = clock(&night.start).unwrap();
         let end = clock(&night.end).unwrap();
         let hours = (end - start + TimeDelta::days(1)).num_minutes() as f64 / 60.0 % 24.0;
-        // About 20,800 followed handles on 2026-11-29.
+        // At most 8,083 clubs had posted in the 7 days before a December day (2026-12-04).
+        // All 25,000 followed clubs no longer fit at the pace Instagram allows, so the
+        // quiet ones wait about four days.
         assert!(
-            ramp.reads_per_minute(ramp.start_step) * 60.0 * hours >= 20_800.0,
+            ramp.reads_per_minute(ramp.start_step) * 60.0 * hours >= 8_083.0,
             "{} reads a minute for {hours} h",
             ramp.reads_per_minute(ramp.start_step)
         );
