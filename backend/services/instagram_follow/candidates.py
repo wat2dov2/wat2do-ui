@@ -40,7 +40,7 @@ from core.constants import (
 from core.controlbox import controlbox
 from core.database import get_sb
 from core.pagination import fetch_all_pages
-from core.tables import CLUBS, INSTAGRAM_FOLLOW_CANDIDATES
+from core.tables import CLUBS, INSTAGRAM_FOLLOW_CANDIDATES, INSTAGRAM_QUIET_CLUBS
 
 CONTROL = controlbox.instagram_follow
 from schemas.club import CLUB_STATUS_APPROVED, ClubCreate, ClubUpdate
@@ -342,6 +342,47 @@ def scored_since(moment: datetime) -> int:
         .execute()
     )
     return response.count or 0
+
+
+def quiet_club(gone: bool, looked_before: datetime) -> dict[str, Any] | None:
+    """The listed club turned down while it was quiet (``instagram_quiet_clubs``), or as
+    gone, whose last look is the longest ago, if that was before ``looked_before``."""
+    query = (
+        get_sb()
+        .table(INSTAGRAM_QUIET_CLUBS)
+        .select("id,slug,handle")
+        .in_("slug", list(EMULATOR.android_user_by_school))
+        .eq("gone", gone)
+        .lt("looked_at", looked_before.isoformat())
+    )
+    if not gone:
+        query = query.or_(f"quiet_days.is.null,quiet_days.gt.{CONTROL.listed_club_post_days}")
+    response = query.order("looked_at").order("id").limit(1).execute()
+    return next(iter(response.data or []), None)
+
+
+def note_look(candidate_id: str) -> None:
+    """The club was looked at and is still quiet: its turn comes again after the others'."""
+    _update_rejected(candidate_id, {})
+
+
+def score_again(candidate_id: str) -> None:
+    """The club posts again: back to the scorer, like an account never scored."""
+    _update_rejected(
+        candidate_id,
+        {
+            "status": FOLLOW_CANDIDATE_PENDING,
+            "scored_at": None,
+            "decided_at": None,
+            "follow_error": None,
+        },
+    )
+
+
+def _update_rejected(candidate_id: str, update: dict[str, Any]) -> None:
+    get_sb().table(INSTAGRAM_FOLLOW_CANDIDATES).update(
+        {**update, "updated_at": datetime.now(timezone.utc).isoformat()}
+    ).eq("id", candidate_id).eq("status", FOLLOW_CANDIDATE_REJECTED).execute()
 
 
 def followed_elsewhere(school_id: int, handles: list[str]) -> set[str]:

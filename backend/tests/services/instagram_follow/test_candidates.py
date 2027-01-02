@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
@@ -401,3 +402,41 @@ def test_an_account_another_school_follows_or_will_follow_is_found(sb):
         ("handle", ["tba_live", "utmaclub"]),
         ("status", ["approved", "followed"]),
     ]
+
+
+def test_the_quiet_or_gone_club_looked_at_longest_ago_is_next(sb):
+    club = {"id": "1", "slug": "uwaterloo", "handle": "uwblcc"}
+    sb.set_response(data=[club])
+    before = datetime(2026, 11, 3, tzinfo=timezone.utc)
+
+    assert module.quiet_club(False, before) == club
+    sb.eq.assert_called_once_with("gone", False)
+    sb.lt.assert_called_once_with("looked_at", before.isoformat())
+    sb.or_.assert_called_once_with(
+        f"quiet_days.is.null,quiet_days.gt.{module.CONTROL.listed_club_post_days}"
+    )
+    assert [call.args[0] for call in sb.order.call_args_list] == ["looked_at", "id"]
+    # A gone one counts however recently it posted.
+    sb.or_.reset_mock()
+    sb.set_response(data=[])
+    assert module.quiet_club(True, before) is None
+    sb.or_.assert_not_called()
+
+
+def test_a_club_still_quiet_only_waits_its_turn_and_one_that_posts_goes_to_the_scorer(sb):
+    module.note_look("1")
+    assert set(sb.update.call_args.args[0]) == {"updated_at"}
+
+    module.score_again("1")
+    update = sb.update.call_args.args[0]
+    assert {key: update[key] for key in update if key != "updated_at"} == {
+        "status": "pending",
+        "scored_at": None,
+        "decided_at": None,
+        "follow_error": None,
+    }
+    # A row somebody decided meanwhile is left alone.
+    assert [call.args for call in sb.eq.call_args_list] == [
+        ("id", "1"),
+        ("status", "rejected"),
+    ] * 2

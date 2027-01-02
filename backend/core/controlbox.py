@@ -1925,6 +1925,12 @@ class InstagramFollowControl(_ControlModel):
     # A club the school's directory or our own clubs list is followed when the scorer is
     # unsure of it, as long as it posted within this many days.
     listed_club_post_days: int = Field(ge=1, le=365)
+    # A listed club turned down while it was quiet is looked at again this long after the
+    # last look, one whose profile was gone or hidden sooner and before the others, at most
+    # this many clubs a day in all (0 stops it), one signed-out read each.
+    gone_look_days: int = Field(ge=7, le=365)
+    quiet_look_days: int = Field(ge=7, le=365)
+    quiet_looks_per_day: int = Field(ge=0, le=500)
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.
     profile_read_delay_min_seconds: float = Field(ge=0, le=60)
     profile_read_delay_max_seconds: float = Field(ge=0, le=120)

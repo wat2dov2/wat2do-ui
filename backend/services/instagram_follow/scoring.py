@@ -17,7 +17,7 @@ accounts, if it posted within ``listed_club_post_days`` or could not be read (th
 itself then shows whether it exists): the list says whose it is where the captions do not
 (2026-12-31: 138 active clubs of UCF, FIU and Kennesaw were left out because no caption
 named the school). Everything else is rejected, and an account is scored once: a
-rejection is never scored again.
+rejection is never scored again, except a listed club's that was quiet (``look_again``).
 
 An account the scorer is unsure of is asked about again first, as a fresh question
 from the same posts, and only ``unsure_answers_to_reject`` unsure answers turn it down
@@ -147,6 +147,38 @@ def score_pending(limit: int = 500) -> dict[str, int]:
         log.warning("Follow scoring stopped: %s", exc)
         return {"scored": scored, "stopped": 1}
     return {"scored": scored}
+
+
+# When the next quiet club may be looked at (``time.monotonic``).
+_next_look = 0.0
+
+
+def look_again() -> dict[str, int]:
+    """Look at one listed club that was turned down as gone, or else one turned down while
+    it was quiet, if one is due; one that posted within ``listed_club_post_days`` goes back
+    to the scorer, which reads it itself, so no club is ever turned down on an old look."""
+    global _next_look
+    now = time.monotonic()
+    if not CONTROL.quiet_looks_per_day or now < _next_look:
+        return {"looked": 0}
+    _next_look = now + 86400 / CONTROL.quiet_looks_per_day
+    today = datetime.now(timezone.utc)
+    club = candidates.quiet_club(
+        True, today - timedelta(days=CONTROL.gone_look_days)
+    ) or candidates.quiet_club(False, today - timedelta(days=CONTROL.quiet_look_days))
+    if club is None:
+        return {"looked": 0}
+    try:
+        profile = _read(club["handle"])
+    except FetchBlocked as exc:
+        log.warning("The look at a quiet club stopped: %s", exc)
+        return {"looked": 0, "stopped": 1}
+    if _days_since_post(profile) > CONTROL.listed_club_post_days:
+        candidates.note_look(club["id"])
+        return {"looked": 1}
+    log.info("%s @%s posts again and is scored again", club["slug"], club["handle"])
+    candidates.score_again(club["id"])
+    return {"looked": 1, "awake": 1}
 
 
 def _read(handle: str) -> dict[str, Any]:
