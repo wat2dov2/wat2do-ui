@@ -169,6 +169,59 @@
       "foundPositions_other": "Pronađene pozicije: {{count}}",
       "foundNothing": "Ništa nije pronađeno",
       "writing": "Pišem odgovor"
+    },
+    "nextEvent": "Sledeće: {{event}}",
+    "noted": "Kod našeg tima",
+    "addPoster": "Dodaj plakat",
+    "places": {
+      "map": "Događaji na kampusu i van njega",
+      "calendar": "Pogledaj događaje po danima",
+      "addEvent": "Dovoljan je samo plakat",
+      "addClub": "Za klub kog još nema ovde",
+      "addRole": "Za klub koji traži ljude",
+      "signIn": "Preko Google naloga ili kodom sa mejla",
+      "saved": "Događaji koje čuvaš ili na koje ideš",
+      "schools": "Izaberi drugi univerzitet",
+      "about": "Ko pravi Wat2Do i zašto",
+      "dataPolicy": "Koje podatke čuvamo o tebi",
+      "nominateBusiness": "Predloži mesto koje studenti vole",
+      "posters": "Lepi Wat2Do plakate po kampusu",
+      "onPlatform": "Wat2Do na mreži {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Pronađi svoj klub",
+      "addEvent": {
+        "title": "Dodaj događaj",
+        "picture": "Dodaj sliku plakata.",
+        "details": "Proveri podatke koje smo pročitali s plakata.",
+        "check": "Uloguj se i pošalji. Neko iz tima proverava događaj pre objave."
+      },
+      "claimClub": {
+        "title": "Preuzmi svoj klub",
+        "open": "Otvori stranicu svog kluba.",
+        "claim": "Klikni „{{button}}” i dodaj dokaz da pomažeš u vođenju kluba.",
+        "check": "Kad to proverimo, možeš da uređuješ klub i objavljuješ događaje."
+      },
+      "getReminders": {
+        "title": "Uključi podsetnik",
+        "signIn": "Uloguj se preko Google naloga ili kodom sa mejla.",
+        "going": "Klikni „{{button}}” na događaju.",
+        "email": "Mejl ti stiže oko sat vremena pre početka."
+      },
+      "giveTickets": {
+        "title": "Podeli besplatne karte",
+        "claim": "Prvo preuzmi svoj klub.",
+        "event": "Dodaj ili izmeni događaj i uključi „{{option}}”.",
+        "scan": "Skeniraj QR kodove na ulazu."
+      }
+    },
+    "ask": {
+      "thisWeek": "Šta ima ove nedelje?",
+      "comingUp": "Šta ima uskoro?",
+      "freeFood": "Ima li besplatne hrane ove nedelje?",
+      "map": "Gde je mapa?",
+      "roles": "Koji klubovi traže ljude?",
+      "addEvent": "Kako da dodam događaj?"
     }
   },
   "modals": {

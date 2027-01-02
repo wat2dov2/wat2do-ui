@@ -157,6 +157,59 @@
       "foundPositions_other": "포지션 {{count}}개 찾음",
       "foundNothing": "찾은 결과가 없어요",
       "writing": "답변을 쓰는 중"
+    },
+    "nextEvent": "다음: {{event}}",
+    "noted": "팀에 전달됨",
+    "addPoster": "포스터 올리기",
+    "places": {
+      "map": "캠퍼스 안팎의 이벤트",
+      "calendar": "날짜별로 이벤트 보기",
+      "addEvent": "포스터만 있으면 돼요",
+      "addClub": "아직 여기에 없는 동아리라면",
+      "addRole": "함께할 사람을 찾는 동아리라면",
+      "signIn": "Google 또는 이메일 코드로",
+      "saved": "저장했거나 참석할 이벤트",
+      "schools": "다른 대학교 선택하기",
+      "about": "Wat2Do를 만드는 사람들과 이유",
+      "dataPolicy": "저장하는 내 정보",
+      "nominateBusiness": "학생들이 좋아하는 곳을 알려 주세요",
+      "posters": "캠퍼스에 Wat2Do 포스터 붙이기",
+      "onPlatform": "{{platform}}의 Wat2Do"
+    },
+    "howTo": {
+      "findClub": "내 동아리 찾기",
+      "addEvent": {
+        "title": "이벤트 추가하기",
+        "picture": "포스터 사진을 올리세요.",
+        "details": "포스터에서 읽어 온 내용을 확인하세요.",
+        "check": "로그인하고 제출하세요. 담당자가 확인한 뒤 게시돼요."
+      },
+      "claimClub": {
+        "title": "동아리 소유권 신청하기",
+        "open": "내 동아리 페이지를 여세요.",
+        "claim": "'{{button}}' 버튼을 누르고 운영진임을 보여 주는 자료를 올리세요.",
+        "check": "확인이 끝나면 동아리 정보를 수정하고 이벤트를 올릴 수 있어요."
+      },
+      "getReminders": {
+        "title": "이벤트 알림 받기",
+        "signIn": "Google 또는 이메일 코드로 로그인하세요.",
+        "going": "이벤트에서 '{{button}}' 버튼을 누르세요.",
+        "email": "시작하기 약 1시간 전에 이메일을 보내 드려요."
+      },
+      "giveTickets": {
+        "title": "무료 티켓 나눠 주기",
+        "claim": "먼저 동아리 소유권을 신청하세요.",
+        "event": "이벤트를 추가하거나 수정할 때 '{{option}}' 옵션을 켜세요.",
+        "scan": "입구에서 QR 코드를 스캔하세요."
+      }
+    },
+    "ask": {
+      "thisWeek": "이번 주에 무슨 이벤트 있어요?",
+      "comingUp": "곧 열리는 이벤트 있어요?",
+      "freeFood": "이번 주에 공짜 음식 주는 데 있어요?",
+      "map": "지도는 어디 있어요?",
+      "roles": "사람 구하는 동아리 있어요?",
+      "addEvent": "이벤트는 어떻게 추가해요?"
     }
   },
   "modals": {

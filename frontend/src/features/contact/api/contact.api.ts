@@ -65,7 +65,13 @@ export async function submitContactMessage(
 }
 
 /** What is left of an answer whose way here broke off: a person has the message. */
-const LOST_ANSWER: SiteMessageAnswer = { reply: null, events: [], positions: [], can_write_back: false };
+const LOST_ANSWER: SiteMessageAnswer = {
+  reply: null,
+  events: [],
+  positions: [],
+  cards: { clubs: [], lists: [], places: [], noted: null, questions: [] },
+  can_write_back: false,
+};
 
 /** Sends a message and returns what answers it. That can take the AI some seconds, and `onStep` hears what it does. */
 export async function submitSiteMessage(
@@ -79,7 +85,8 @@ export async function submitSiteMessage(
   };
   let answer = LOST_ANSWER;
   await api.postForEvents<components["schemas"]["SiteMessageEvent"]>("/site-messages/", payload, (event) => {
-    if (event.type === "answer") answer = event;
+    // The page and the API go live minutes apart: what an older API does not send yet stays empty.
+    if (event.type === "answer") answer = { ...LOST_ANSWER, ...event };
     else onStep(event);
   });
   return answer;

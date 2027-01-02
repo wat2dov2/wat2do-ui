@@ -26,9 +26,11 @@ const WINDOW_EDGE_PX = 8;
 /**
  * The round button in the bottom-right corner, and the chat it opens. Minnie,
  * an AI, answers each message and a person reads it too; what the AI cannot
- * answer waits for that person, which one fixed line says.
+ * answer waits for that person, which one fixed line says. Where the page has no
+ * room for it (`hidden`), it closes and keeps the conversation, which a card can
+ * leave for the map.
  */
-export function MessageBubble() {
+export function MessageBubble({ hidden }: { hidden: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { body, setBody, exchanges, canSend, send } = useSiteMessages();
@@ -36,6 +38,7 @@ export function MessageBubble() {
   const coversPage = useMediaQuery("(max-width: 639px)");
   const keyboardCover = useKeyboardCover();
   const textBox = useRef<HTMLTextAreaElement>(null);
+  if (hidden && open) setOpen(false);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -44,7 +47,7 @@ export function MessageBubble() {
         <Button
           size="icon-floating"
           aria-label={t("siteMessage.open")}
-          className={cn("pointer-events-auto", HIDDEN_BEHIND_OVERLAY_CLASS)}
+          className={cn("pointer-events-auto", HIDDEN_BEHIND_OVERLAY_CLASS, hidden && "hidden")}
         >
           <MessageCircle />
         </Button>
@@ -78,6 +81,11 @@ export function MessageBubble() {
           exchanges={exchanges}
           // The page it opens lies behind the panel on a phone.
           onFollow={() => { if (coversPage) setOpen(false); }}
+          onAsk={(question) => {
+            void send(question);
+            // The tapped question is gone: the box takes over, unless that brings up a phone's keyboard.
+            if (!coversPage) textBox.current?.focus();
+          }}
         />
         {/* The conversation fades out into the box instead of stopping at a line. */}
         <div className="relative shrink-0 px-3 pb-3">

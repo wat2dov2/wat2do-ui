@@ -163,6 +163,59 @@
       "foundPositions_other": "{{count}} pozisyon bulundu",
       "foundNothing": "Bir şey bulunamadı",
       "writing": "Cevap yazıyorum"
+    },
+    "nextEvent": "Sıradaki: {{event}}",
+    "noted": "Ekibe iletildi",
+    "addPoster": "Afişi ekle",
+    "places": {
+      "map": "Kampüsteki ve çevresindeki etkinlikler",
+      "calendar": "Etkinliklere gün gün bak",
+      "addEvent": "Afişin fotoğrafı yeter",
+      "addClub": "Henüz burada olmayan kulüpler için",
+      "addRole": "Ekibine yeni birilerini arayan kulüpler için",
+      "signIn": "Google ile ya da mailine gelen kodla",
+      "saved": "Kaydettiğin ve katılacağın etkinlikler",
+      "schools": "Başka bir üniversite seç",
+      "about": "Wat2Do'yu kim, neden yapıyor",
+      "dataPolicy": "Hakkında hangi verileri tutuyoruz",
+      "nominateBusiness": "Öğrencilerin sevdiği bir yeri bize yaz",
+      "posters": "Kampüse Wat2Do afişleri as",
+      "onPlatform": "{{platform}} üzerinde Wat2Do"
+    },
+    "howTo": {
+      "findClub": "Kulübünü bul",
+      "addEvent": {
+        "title": "Etkinlik ekle",
+        "picture": "Afişin fotoğrafını ekle.",
+        "details": "Afişten okuduğumuz bilgileri kontrol et.",
+        "check": "Giriş yapıp gönder. Yayına girmeden önce ekipten biri bakar."
+      },
+      "claimClub": {
+        "title": "Kulübünü sahiplen",
+        "open": "Kulübünün sayfasını aç.",
+        "claim": "“{{button}}” butonuna bas ve kulübün yönetiminde olduğunu gösteren bir kanıt ekle.",
+        "check": "Biz onaylayınca kulübü düzenleyip etkinlik paylaşabilirsin."
+      },
+      "getReminders": {
+        "title": "Hatırlatma al",
+        "signIn": "Google ile ya da mailine gelen kodla giriş yap.",
+        "going": "Bir etkinlikte “{{button}}” butonuna bas.",
+        "email": "Başlamadan yaklaşık bir saat önce sana mail atarız."
+      },
+      "giveTickets": {
+        "title": "Ücretsiz bilet dağıt",
+        "claim": "Önce kulübünü sahiplen.",
+        "event": "Etkinliğini ekle ya da düzenle, “{{option}}” seçeneğini aç.",
+        "scan": "Kapıda QR kodlarını okut."
+      }
+    },
+    "ask": {
+      "thisWeek": "Bu hafta neler var?",
+      "comingUp": "Yakında neler var?",
+      "freeFood": "Bu hafta bedava yemek var mı?",
+      "map": "Harita nerede?",
+      "roles": "Hangi kulüpler yeni birilerini arıyor?",
+      "addEvent": "Nasıl etkinlik eklerim?"
     }
   },
   "modals": {

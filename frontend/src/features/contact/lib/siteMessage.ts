@@ -6,6 +6,11 @@ import { getSchoolFromRequestHost } from "@/shared/constants/schools";
 export type SiteMessage = Omit<components["schemas"]["SiteMessageCreate"], "proof">;
 
 export type SiteMessageAnswer = components["schemas"]["SiteMessageResponse"];
+/** What an answer shows besides its words, its events and its roles. */
+export type SiteMessageCards = components["schemas"]["SiteMessageCards"];
+/** A list of the site, as the search that narrows it. */
+export type SiteMessageList = components["schemas"]["SiteMessageSearch"];
+export type SiteMessagePlace = components["schemas"]["SiteMessagePlace"];
 
 interface SiteMessageDraft {
   conversationId: string;

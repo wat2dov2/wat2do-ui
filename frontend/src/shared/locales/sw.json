@@ -163,6 +163,59 @@
       "foundPositions_other": "Nafasi zilizopatikana: {{count}}",
       "foundNothing": "Hakuna kilichopatikana",
       "writing": "Ninaandika jibu"
+    },
+    "nextEvent": "Lijalo: {{event}}",
+    "noted": "Timu yetu imelipokea",
+    "addPoster": "Ongeza bango",
+    "places": {
+      "map": "Matukio chuoni na nje ya chuo",
+      "calendar": "Tazama matukio kwa siku",
+      "addEvent": "Unachohitaji ni bango tu",
+      "addClub": "Kwa klabu ambayo bado haipo hapa",
+      "addRole": "Kwa klabu inayotafuta watu",
+      "signIn": "Kwa Google au msimbo wa barua pepe",
+      "saved": "Matukio uliyohifadhi au utakayoenda",
+      "schools": "Chagua chuo kingine",
+      "about": "Nani anatengeneza Wat2Do, na kwa nini",
+      "dataPolicy": "Data tunayohifadhi kukuhusu",
+      "nominateBusiness": "Tuambie mahali wanafunzi wanapopapenda",
+      "posters": "Bandika mabango ya Wat2Do chuoni",
+      "onPlatform": "Wat2Do kwenye {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Tafuta klabu yako",
+      "addEvent": {
+        "title": "Ongeza tukio",
+        "picture": "Ongeza picha ya bango.",
+        "details": "Kagua maelezo tuliyosoma kwenye bango.",
+        "check": "Ingia, kisha ulitume. Mtu wa timu yetu atalikagua kabla halijaonekana."
+      },
+      "claimClub": {
+        "title": "Dai umiliki wa klabu yako",
+        "open": "Fungua ukurasa wa klabu yako.",
+        "claim": "Bonyeza “{{button}}” na uongeze uthibitisho kuwa unasaidia kuiendesha.",
+        "check": "Tukishakagua, utaweza kuhariri klabu na kuchapisha matukio."
+      },
+      "getReminders": {
+        "title": "Pata kikumbusho",
+        "signIn": "Ingia kwa Google au msimbo wa barua pepe.",
+        "going": "Bonyeza “{{button}}” kwenye tukio.",
+        "email": "Tutakutumia barua pepe takriban saa moja kabla halijaanza."
+      },
+      "giveTickets": {
+        "title": "Toa tiketi za bure",
+        "claim": "Kwanza, dai umiliki wa klabu yako.",
+        "event": "Ongeza au hariri tukio lako, kisha washa “{{option}}”.",
+        "scan": "Skani misimbo ya QR mlangoni."
+      }
+    },
+    "ask": {
+      "thisWeek": "Kuna matukio gani wiki hii?",
+      "comingUp": "Ni matukio gani yanakuja?",
+      "freeFood": "Kuna chakula cha bure wiki hii?",
+      "map": "Ramani iko wapi?",
+      "roles": "Klabu gani zinatafuta watu?",
+      "addEvent": "Ninaongezaje tukio?"
     }
   },
   "modals": {

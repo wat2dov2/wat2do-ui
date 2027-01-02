@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
-import { isClubInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
+import { clubsInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions, newestAnnouncedPosition } from "../src/features/positions/api/positionService";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
@@ -128,7 +128,7 @@ function loadClubsPage(nonClubs: NonClubHosts | null = null) {
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
       "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
       "@/features/clubs/hooks/useNonClubHosts": { useNonClubHosts: () => nonClubs },
-      "@/features/clubs/lib/nonClubHosts": { isClubInHostScope },
+      "@/features/clubs/lib/nonClubHosts": { clubsInHostScope },
       "@/features/search/api/filterService": { EMPTY_FILTER_STATE, storeStatesToFilterState },
       "@/features/search/store/search.store": {
         useSearchStore: Object.assign((select: (s: unknown) => unknown) => select(useSearchStore.getState()), { getState: useSearchStore.getState }),

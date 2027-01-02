@@ -14,7 +14,7 @@ import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
-import { isClubInHostScope } from "@/features/clubs/lib/nonClubHosts";
+import { clubsInHostScope } from "@/features/clubs/lib/nonClubHosts";
 import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { DEFAULT_HOST_SCOPE } from "@/shared/constants/eventFilters";
@@ -68,8 +68,7 @@ export function useClubsPage({
   const { hostScope, hostScopeRevision } = useSearchStore(useShallow((s) => ({ hostScope: s.hostScope, hostScopeRevision: s.queryRevision })));
   const choosesHosts = nonClubs !== null && activeTab === "all";
   const listedClubs = useMemo(
-    () => [...(query.data?.items ?? []), ...(nonClubs?.preview ?? [])]
-      .filter((club) => activeTab !== "all" || isClubInHostScope(club.id, hostScope, nonClubs)),
+    () => clubsInHostScope(query.data?.items ?? [], activeTab === "all" ? hostScope : "all", nonClubs),
     [query.data, activeTab, hostScope, nonClubs],
   );
   const clubs = useMemo(() => sortClubsByEvents(filterClubs(listedClubs, {

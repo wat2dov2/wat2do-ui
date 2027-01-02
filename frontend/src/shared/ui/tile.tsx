@@ -1,5 +1,4 @@
-import type { ReactNode } from "react"
-import type { LucideIcon } from "lucide-react"
+import type { ComponentType, ReactNode } from "react"
 
 import { cn } from "@/shared/lib/utils"
 import { LazyImage } from "@/shared/ui/lazy-image"
@@ -9,7 +8,7 @@ import { dateTimeFormat } from "@/shared/utils/dateTimeFormat"
 const TILE_CLASS = "flex size-10 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-surface text-foreground"
 
 /** A small bordered squircle leading a fact or a list row, holding an icon. */
-function IconTile({ icon: Icon }: { icon: LucideIcon }) {
+function IconTile({ icon: Icon }: { icon: ComponentType<{ className?: string }> }) {
   return (
     <div data-slot="icon-tile" aria-hidden="true" className={TILE_CLASS}>
       <Icon className="size-4" />

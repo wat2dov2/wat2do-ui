@@ -163,6 +163,59 @@
       "foundPositions_other": "Mwen jwenn {{count}} pòs",
       "foundNothing": "Mwen pa jwenn anyen",
       "writing": "M ap ekri"
+    },
+    "nextEvent": "Pwochen: {{event}}",
+    "noted": "Ekip la resevwa l",
+    "addPoster": "Ajoute afich la",
+    "places": {
+      "map": "Evènman sou kanpis la ak lòt kote",
+      "calendar": "Gade evènman yo jou pa jou",
+      "addEvent": "Ou jis bezwen afich la",
+      "addClub": "Pou yon klib ki poko isit la",
+      "addRole": "Pou yon klib k ap chèche moun",
+      "signIn": "Ak Google oswa yon kòd pa imèl",
+      "saved": "Evènman ou sere oswa kote ou prale",
+      "schools": "Chwazi yon lòt inivèsite",
+      "about": "Kiyès ki fè Wat2Do ak poukisa",
+      "dataPolicy": "Sa nou konsève sou ou",
+      "nominateBusiness": "Pale nou de yon kote etidyan yo renmen",
+      "posters": "Kole afich Wat2Do sou kanpis la",
+      "onPlatform": "Wat2Do sou {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Jwenn klib ou a",
+      "addEvent": {
+        "title": "Ajoute yon evènman",
+        "picture": "Ajoute yon foto afich la.",
+        "details": "Verifye detay nou li sou li yo.",
+        "check": "Konekte epi voye l. Yon moun ap verifye l anvan li parèt."
+      },
+      "claimClub": {
+        "title": "Reklame klib ou a",
+        "open": "Louvri paj klib ou a.",
+        "claim": "Peze « {{button}} » epi ajoute yon prèv ki montre ou ede jere klib la.",
+        "check": "Apre nou fin verifye, ou ka modifye klib la epi pibliye evènman."
+      },
+      "getReminders": {
+        "title": "Resevwa yon rapèl",
+        "signIn": "Konekte ak Google oswa yon kòd pa imèl.",
+        "going": "Peze « {{button}} » sou yon evènman.",
+        "email": "N ap voye yon imèl ba ou anviwon inèdtan anvan li kòmanse."
+      },
+      "giveTickets": {
+        "title": "Bay tikè gratis",
+        "claim": "Reklame klib ou a anvan.",
+        "event": "Ajoute oswa modifye evènman ou a epi aktive « {{option}} ».",
+        "scan": "Eskane kòd QR yo nan pòt la."
+      }
+    },
+    "ask": {
+      "thisWeek": "Sa k ap fèt semèn sa a?",
+      "comingUp": "Ki evènman k ap vini?",
+      "freeFood": "Èske gen manje gratis semèn sa a?",
+      "map": "Kote kat la ye?",
+      "roles": "Ki klib k ap chèche moun?",
+      "addEvent": "Kijan pou m ajoute yon evènman?"
     }
   },
   "modals": {

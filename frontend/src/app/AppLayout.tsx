@@ -48,7 +48,7 @@ export function AppLayout({ children, nav = <TopNav />, footer = <SiteFooter /> 
           data-hides-back-to-top. */}
       <div className="pointer-events-none fixed end-2 bottom-4 z-50 flex flex-col items-center gap-2 sm:end-4 in-[body:has([data-hides-back-to-top])]:hidden">
         <BackToTopButton hidden={!corner.backToTop} />
-        {corner.messageBubble && quickUi ? <MessageBubble /> : null}
+        {quickUi ? <MessageBubble hidden={!corner.messageBubble} /> : null}
       </div>
     </div>
   );

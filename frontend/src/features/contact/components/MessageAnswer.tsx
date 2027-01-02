@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AnswerCards } from "@/features/contact/components/AnswerCards";
+import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
 import type { SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
 import { describeStep, type SiteMessageStep } from "@/features/contact/lib/steps";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
@@ -99,14 +101,16 @@ interface MessageAnswerProps {
   labelled: boolean;
   /** Runs as the visitor follows a link in it. */
   onFollow: () => void;
+  /** Sends a question to ask next; only the newest answer offers any. */
+  onAsk?: (question: string) => void;
 }
 
 /**
  * What follows a visitor's message: what is being done about it while the
- * answer is on its way, then Minnie's words with the events and roles they
- * name, or the one line that says a person will answer.
+ * answer is on its way, then Minnie's words with a card for everything they
+ * name that opens, or the one line that says a person will answer.
  */
-export function MessageAnswer({ answer, step, labelled, onFollow }: MessageAnswerProps) {
+export function MessageAnswer({ answer, step, labelled, onFollow, onAsk }: MessageAnswerProps) {
   const { t, i18n } = useTranslation();
   // An answer that was there before the panel opened comes with the panel.
   const [wasAwaited] = useState(answer === null);
@@ -130,12 +134,12 @@ export function MessageAnswer({ answer, step, labelled, onFollow }: MessageAnswe
             ) : (
               <p dir="auto" className="text-start whitespace-pre-wrap wrap-anywhere">{answer.reply}</p>
             )}
-            {answer.events.length + answer.positions.length > 0 ? (
-              <Stack gap={2}>
-                {answer.events.map((event) => <AnswerEventRow key={`event-${event.id}`} event={event} onFollow={onFollow} />)}
-                {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
-              </Stack>
-            ) : null}
+            <Stack gap={2} className="empty:hidden">
+              {answer.events.map((event) => <AnswerEventRow key={`event-${event.id}`} event={event} onFollow={onFollow} />)}
+              {answer.positions.map((position) => <AnswerPositionRow key={`position-${position.id}`} position={position} onFollow={onFollow} />)}
+              <AnswerCards answer={answer} onFollow={onFollow} />
+            </Stack>
+            {onAsk && answer.cards.questions.length > 0 ? <QuestionButtons questions={answer.cards.questions} onAsk={onAsk} /> : null}
           </Stack>
         )}
       </div>

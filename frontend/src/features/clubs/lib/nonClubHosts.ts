@@ -99,6 +99,11 @@ export function isClubInHostScope(clubId: number, scope: EventHostScope, nonClub
   return nonClubs === null || isListedIn(scope, isCampusHost(clubId, nonClubs));
 }
 
+/** The clubs a school's directory lists for the reader's host choice, the ones only they can see yet included. */
+export function clubsInHostScope(clubs: readonly Club[], scope: EventHostScope, nonClubs: NonClubHosts | null): Club[] {
+  return [...clubs, ...(nonClubs?.preview ?? [])].filter(club => isClubInHostScope(club.id, scope, nonClubs));
+}
+
 /** The parts of an event its host badge shows. */
 export type EventHostBadge = EventHosts & Pick<Event, "club" | "club_logo_url" | "verified">;
 

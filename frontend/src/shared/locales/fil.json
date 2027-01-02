@@ -163,6 +163,59 @@
       "foundPositions_other": "{{count}} posisyon ang nahanap",
       "foundNothing": "Walang nahanap",
       "writing": "Nagsusulat"
+    },
+    "nextEvent": "Susunod: {{event}}",
+    "noted": "Nasa team na",
+    "addPoster": "Idagdag ang poster",
+    "places": {
+      "map": "Mga event sa loob at labas ng campus",
+      "calendar": "Tingnan ang mga event bawat araw",
+      "addEvent": "Poster lang ang kailangan mo",
+      "addClub": "Para sa club na wala pa rito",
+      "addRole": "Para sa club na naghahanap ng mga tao",
+      "signIn": "Gamit ang Google o code sa email",
+      "saved": "Mga event na na-save o pupuntahan mo",
+      "schools": "Pumili ng ibang university",
+      "about": "Sino ang gumagawa ng Wat2Do at bakit",
+      "dataPolicy": "Anong data mo ang itinatago namin",
+      "nominateBusiness": "Magkuwento tungkol sa lugar na gusto ng mga estudyante",
+      "posters": "Maglagay ng mga poster ng Wat2Do sa campus",
+      "onPlatform": "Wat2Do sa {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Hanapin ang club mo",
+      "addEvent": {
+        "title": "Magdagdag ng event",
+        "picture": "Magdagdag ng picture ng poster.",
+        "details": "I-check ang mga detalyeng nabasa namin dito.",
+        "check": "Mag-sign in at ipadala ito. May taong titingin muna bago ito lumabas."
+      },
+      "claimClub": {
+        "title": "I-claim ang club mo",
+        "open": "Buksan ang page ng club mo.",
+        "claim": "Pindutin ang \"{{button}}\" at magdagdag ng patunay na tumutulong kang magpatakbo nito.",
+        "check": "Pagka-check namin, puwede mo nang i-edit ang club at mag-post ng mga event."
+      },
+      "getReminders": {
+        "title": "Makatanggap ng paalala",
+        "signIn": "Mag-sign in gamit ang Google o code sa email.",
+        "going": "Pindutin ang \"{{button}}\" sa isang event.",
+        "email": "Mag-e-email kami sa iyo mga isang oras bago ito magsimula."
+      },
+      "giveTickets": {
+        "title": "Mamigay ng libreng tiket",
+        "claim": "I-claim muna ang club mo.",
+        "event": "Idagdag o i-edit ang event mo at i-on ang \"{{option}}\".",
+        "scan": "I-scan ang mga QR code sa pasukan."
+      }
+    },
+    "ask": {
+      "thisWeek": "Anong meron ngayong linggo?",
+      "comingUp": "Ano ang mga susunod na event?",
+      "freeFood": "May libreng pagkain ba ngayong linggo?",
+      "map": "Nasaan ang mapa?",
+      "roles": "Aling mga club ang naghahanap ng mga tao?",
+      "addEvent": "Paano magdagdag ng event?"
     }
   },
   "modals": {

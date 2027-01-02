@@ -157,6 +157,59 @@
       "foundPositions_other": "{{count}} posisi ditemukan",
       "foundNothing": "Tidak ada yang ditemukan",
       "writing": "Menulis jawaban"
+    },
+    "nextEvent": "Berikutnya: {{event}}",
+    "noted": "Sudah diterima tim",
+    "addPoster": "Tambah poster",
+    "places": {
+      "map": "Acara di dalam dan luar kampus",
+      "calendar": "Lihat acara per hari",
+      "addEvent": "Cukup pakai posternya",
+      "addClub": "Untuk klub yang belum ada di sini",
+      "addRole": "Untuk klub yang lagi cari orang",
+      "signIn": "Pakai Google atau kode lewat email",
+      "saved": "Acara yang kamu simpan atau hadiri",
+      "schools": "Pilih universitas lain",
+      "about": "Siapa yang membuat Wat2Do dan alasannya",
+      "dataPolicy": "Data tentang kamu yang kami simpan",
+      "nominateBusiness": "Beri tahu kami tempat yang disukai mahasiswa",
+      "posters": "Tempel poster Wat2Do di kampus",
+      "onPlatform": "Wat2Do di {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Cari klubmu",
+      "addEvent": {
+        "title": "Tambah acara",
+        "picture": "Tambahkan gambar posternya.",
+        "details": "Cek detail yang kami baca dari poster.",
+        "check": "Masuk, lalu kirim. Tim kami mengeceknya dulu sebelum tayang."
+      },
+      "claimClub": {
+        "title": "Klaim klubmu",
+        "open": "Buka halaman klubmu.",
+        "claim": "Tekan “{{button}}” dan tambahkan bukti kalau kamu ikut mengurus klubnya.",
+        "check": "Setelah kami cek, kamu bisa mengedit klub dan memasang acara."
+      },
+      "getReminders": {
+        "title": "Dapatkan pengingat",
+        "signIn": "Masuk pakai Google atau kode lewat email.",
+        "going": "Tekan “{{button}}” di sebuah acara.",
+        "email": "Kami kirim email sekitar satu jam sebelum acara mulai."
+      },
+      "giveTickets": {
+        "title": "Bagikan tiket gratis",
+        "claim": "Klaim klubmu dulu.",
+        "event": "Tambah atau edit acaramu, lalu aktifkan “{{option}}”.",
+        "scan": "Scan kode QR di pintu masuk."
+      }
+    },
+    "ask": {
+      "thisWeek": "Ada acara apa minggu ini?",
+      "comingUp": "Ada acara apa dalam waktu dekat?",
+      "freeFood": "Ada makanan gratis minggu ini?",
+      "map": "Petanya di mana?",
+      "roles": "Klub mana yang lagi cari orang?",
+      "addEvent": "Gimana cara tambah acara?"
     }
   },
   "modals": {

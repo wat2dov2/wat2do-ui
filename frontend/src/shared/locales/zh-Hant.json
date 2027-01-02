@@ -157,6 +157,59 @@
       "foundPositions_other": "找到 {{count}} 個職缺",
       "foundNothing": "沒有找到",
       "writing": "正在寫回覆"
+    },
+    "nextEvent": "下一場：{{event}}",
+    "noted": "已交給團隊",
+    "addPoster": "上傳海報",
+    "places": {
+      "map": "校園內外的活動",
+      "calendar": "按日期看活動",
+      "addEvent": "只要有海報就行",
+      "addClub": "社團還不在這裡？從這裡新增",
+      "addRole": "社團要找人，就放這裡",
+      "signIn": "用 Google 或 Email 驗證碼",
+      "saved": "你收藏或會參加的活動",
+      "schools": "選擇其他大學",
+      "about": "誰做了 Wat2Do，為什麼做",
+      "dataPolicy": "我們會保存你的哪些資料",
+      "nominateBusiness": "告訴我們同學喜歡哪家店",
+      "posters": "在校園裡貼 Wat2Do 海報",
+      "onPlatform": "Wat2Do 的 {{platform}}"
+    },
+    "howTo": {
+      "findClub": "找到你的社團",
+      "addEvent": {
+        "title": "新增活動",
+        "picture": "上傳海報圖片。",
+        "details": "確認我們從海報讀到的資訊。",
+        "check": "登入後送出。會有真人審核，通過後才會上線。"
+      },
+      "claimClub": {
+        "title": "認領你的社團",
+        "open": "打開你的社團頁面。",
+        "claim": "點「{{button}}」，並附上你參與社團經營的證明。",
+        "check": "我們確認後，你就能編輯社團和發布活動。"
+      },
+      "getReminders": {
+        "title": "收到活動提醒",
+        "signIn": "用 Google 或 Email 驗證碼登入。",
+        "going": "在活動上點「{{button}}」。",
+        "email": "活動開始前約一小時，我們會寄 Email 給你。"
+      },
+      "giveTickets": {
+        "title": "發放免費票券",
+        "claim": "先認領你的社團。",
+        "event": "新增或編輯活動，並開啟「{{option}}」。",
+        "scan": "入場時掃描 QR Code。"
+      }
+    },
+    "ask": {
+      "thisWeek": "這週有什麼活動？",
+      "comingUp": "接下來有什麼活動？",
+      "freeFood": "這週哪裡有免費食物？",
+      "map": "地圖在哪裡？",
+      "roles": "哪些社團在找人？",
+      "addEvent": "要怎麼新增活動？"
     }
   },
   "modals": {

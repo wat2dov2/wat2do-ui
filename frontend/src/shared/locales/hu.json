@@ -163,6 +163,59 @@
       "foundPositions_other": "{{count}} pozíció található",
       "foundNothing": "Nincs találat",
       "writing": "Írom a választ"
+    },
+    "nextEvent": "Következő: {{event}}",
+    "noted": "Már a csapatnál van",
+    "addPoster": "Plakát feltöltése",
+    "places": {
+      "map": "Események a kampuszon és azon túl",
+      "calendar": "Nézd meg az eseményeket napok szerint",
+      "addEvent": "Elég hozzá a plakát",
+      "addClub": "Ha egy klub még nincs fent az oldalon",
+      "addRole": "Ha egy klub új embereket keres",
+      "signIn": "Google-fiókkal vagy e-mailben kapott kóddal",
+      "saved": "Mentett események, és ahol ott leszel",
+      "schools": "Válassz másik egyetemet",
+      "about": "Kik csinálják a Wat2Do-t, és miért",
+      "dataPolicy": "Milyen adatokat tárolunk rólad",
+      "nominateBusiness": "Írj egy helyről, amit szeretnek a diákok",
+      "posters": "Rakj ki Wat2Do-plakátokat a kampuszon",
+      "onPlatform": "Wat2Do – {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Keresd meg a klubodat",
+      "addEvent": {
+        "title": "Esemény hozzáadása",
+        "picture": "Tölts fel egy képet a plakátról.",
+        "details": "Nézd át az adatokat, amiket leolvastunk róla.",
+        "check": "Jelentkezz be, és küldd be. Valaki a csapatból átnézi, mielőtt megjelenik."
+      },
+      "claimClub": {
+        "title": "Vedd át a klubodat",
+        "open": "Nyisd meg a klubod oldalát.",
+        "claim": "Nyomd meg a(z) „{{button}}” gombot, és igazold, hogy részt veszel a klub vezetésében.",
+        "check": "Miután átnéztük, szerkesztheted a klubot, és eseményeket tehetsz közzé."
+      },
+      "getReminders": {
+        "title": "Kérj emlékeztetőt",
+        "signIn": "Jelentkezz be Google-fiókkal vagy e-mailben kapott kóddal.",
+        "going": "Nyomd meg az eseménynél ezt a gombot: „{{button}}”.",
+        "email": "Körülbelül egy órával a kezdés előtt küldünk egy e-mailt."
+      },
+      "giveTickets": {
+        "title": "Ossz ki ingyenes jegyeket",
+        "claim": "Először vedd át a klubodat.",
+        "event": "Adj hozzá vagy szerkessz egy eseményt, és kapcsold be ezt: „{{option}}”.",
+        "scan": "Olvasd be a QR-kódokat a bejáratnál."
+      }
+    },
+    "ask": {
+      "thisWeek": "Mi lesz ezen a héten?",
+      "comingUp": "Milyen események jönnek?",
+      "freeFood": "Lesz valahol ingyen kaja a héten?",
+      "map": "Hol van a térkép?",
+      "roles": "Melyik klubok keresnek embereket?",
+      "addEvent": "Hogyan adhatok hozzá eseményt?"
     }
   },
   "modals": {

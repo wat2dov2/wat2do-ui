@@ -157,6 +157,59 @@
       "foundPositions_other": "找到 {{count}} 个职位",
       "foundNothing": "没有找到",
       "writing": "正在写回复"
+    },
+    "nextEvent": "下一场：{{event}}",
+    "noted": "已转给团队",
+    "addPoster": "上传海报",
+    "places": {
+      "map": "看看校园内外的活动",
+      "calendar": "按日期查看活动",
+      "addEvent": "有张海报就够了",
+      "addClub": "社团还没上 Wat2Do？在这里添加",
+      "addRole": "社团招人，就发在这里",
+      "signIn": "用 Google 或邮箱验证码",
+      "saved": "你收藏和要参加的活动",
+      "schools": "选择其他大学",
+      "about": "谁在做 Wat2Do，为什么做",
+      "dataPolicy": "我们会保存你的哪些数据",
+      "nominateBusiness": "告诉我们一家同学们喜欢的店",
+      "posters": "在校园里张贴 Wat2Do 海报",
+      "onPlatform": "Wat2Do 的 {{platform}}"
+    },
+    "howTo": {
+      "findClub": "查找你的社团",
+      "addEvent": {
+        "title": "添加活动",
+        "picture": "上传海报图片。",
+        "details": "核对我们从海报中识别的信息。",
+        "check": "登录并提交，真人审核后就会上线。"
+      },
+      "claimClub": {
+        "title": "认领你的社团",
+        "open": "打开你的社团页面。",
+        "claim": "点击“{{button}}”，上传能证明你参与管理社团的材料。",
+        "check": "审核通过后，你就可以编辑社团信息、发布活动。"
+      },
+      "getReminders": {
+        "title": "接收活动提醒",
+        "signIn": "用 Google 或邮箱验证码登录。",
+        "going": "在活动上点击“{{button}}”。",
+        "email": "活动开始前约一小时，我们会发邮件提醒你。"
+      },
+      "giveTickets": {
+        "title": "发放免费门票",
+        "claim": "先认领你的社团。",
+        "event": "添加或编辑活动，并开启“{{option}}”。",
+        "scan": "在入口扫描门票上的二维码。"
+      }
+    },
+    "ask": {
+      "thisWeek": "本周有什么活动？",
+      "comingUp": "最近有什么活动？",
+      "freeFood": "本周哪里有免费吃的？",
+      "map": "地图在哪里？",
+      "roles": "哪些社团在招人？",
+      "addEvent": "怎么添加活动？"
     }
   },
   "modals": {

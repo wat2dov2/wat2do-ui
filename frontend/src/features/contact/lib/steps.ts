@@ -62,7 +62,7 @@ const LISTING_KEYS = {
 } as const;
 
 /** "Jan 8", or "Jan 8 – 10" for more days than one: the days a search asks for, null when it does not name both ends. */
-function searchedDays(from: string | null, to: string | null, language: string): string | null {
+export function searchedDays(from: string | null, to: string | null, language: string): string | null {
   if (!from || !to || to < from) return null;
   const format = dateTimeFormat(language, { month: "short", day: "numeric", timeZone: "UTC" });
   return format.formatRange(new Date(from), new Date(to));

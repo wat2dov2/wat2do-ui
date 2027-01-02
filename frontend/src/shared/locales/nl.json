@@ -163,6 +163,59 @@
       "foundPositions_other": "{{count}} vacatures gevonden",
       "foundNothing": "Niets gevonden",
       "writing": "Schrijft een antwoord"
+    },
+    "nextEvent": "Volgende: {{event}}",
+    "noted": "Ligt bij het team",
+    "addPoster": "Poster toevoegen",
+    "places": {
+      "map": "Events op de campus en daarbuiten",
+      "calendar": "Bekijk events per dag",
+      "addEvent": "Je hebt alleen de poster nodig",
+      "addClub": "Voor een club die hier nog niet staat",
+      "addRole": "Voor een club die mensen zoekt",
+      "signIn": "Met Google of een code per mail",
+      "saved": "Events die je hebt opgeslagen of waar je heen gaat",
+      "schools": "Kies een andere universiteit",
+      "about": "Wie Wat2Do maakt en waarom",
+      "dataPolicy": "Wat we over je bewaren",
+      "nominateBusiness": "Tip ons over een plek die studenten leuk vinden",
+      "posters": "Hang posters van Wat2Do op de campus op",
+      "onPlatform": "Wat2Do op {{platform}}"
+    },
+    "howTo": {
+      "findClub": "Zoek je club",
+      "addEvent": {
+        "title": "Een event toevoegen",
+        "picture": "Voeg een foto van de poster toe.",
+        "details": "Controleer de gegevens die we eruit halen.",
+        "check": "Log in en verstuur het. Iemand van ons controleert het voordat het online komt."
+      },
+      "claimClub": {
+        "title": "Je club claimen",
+        "open": "Open de pagina van je club.",
+        "claim": "Druk op ‘{{button}}’ en voeg bewijs toe dat je de club mee runt.",
+        "check": "Na onze controle kun je de club bewerken en events plaatsen."
+      },
+      "getReminders": {
+        "title": "Een herinnering krijgen",
+        "signIn": "Log in met Google of een code per mail.",
+        "going": "Druk op ‘{{button}}’ bij een event.",
+        "email": "We mailen je ongeveer een uur voordat het begint."
+      },
+      "giveTickets": {
+        "title": "Gratis tickets weggeven",
+        "claim": "Claim eerst je club.",
+        "event": "Voeg je event toe of bewerk het en zet ‘{{option}}’ aan.",
+        "scan": "Scan de QR-codes bij de ingang."
+      }
+    },
+    "ask": {
+      "thisWeek": "Wat is er deze week te doen?",
+      "comingUp": "Wat komt er binnenkort aan?",
+      "freeFood": "Is er deze week ergens gratis eten?",
+      "map": "Waar vind ik de kaart?",
+      "roles": "Welke clubs zoeken mensen?",
+      "addEvent": "Hoe voeg ik een event toe?"
     }
   },
   "modals": {
