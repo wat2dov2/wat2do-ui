@@ -215,7 +215,8 @@ for (const theme of ["light", "dark"] as const) {
         await open(page, next, theme);
         expect((await page.goto(`${campusUrl("sdfdsf")}/events`))!.status()).toBe(404);
         await expectGoose(page, gooseWidth);
-        await expect(page.getByText('There is no school at "sdfdsf".')).toBeVisible();
+        // The page streams in, so for a moment the hidden copy and the shown one are both there.
+        await expect(page.getByText('There is no school at "sdfdsf".').filter({ visible: true })).toBeVisible();
         await expect(cards(page)).toHaveCount(SCHOOL_DIRECTORY.length);
         await picture(page, "campus");
         // Cards of one height, whatever their names' lengths.
