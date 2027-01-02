@@ -34,7 +34,10 @@ type Occurrence = Event["occurrences"][number];
 
 type SortOptions = Pick<SearchStoreFilterValues, "sortBy" | "sortOrder">;
 
-/** What an event is found by: its own words, its clubs' names and Instagram handles, its place and its food. */
+/**
+ * What an event is found by: its own words, its clubs' names and Instagram handles, its place, its food
+ * and the companies its post or poster names.
+ */
 function eventSearchNames(event: Event): (string | null | undefined)[] {
   return [
     event.title,
@@ -44,6 +47,7 @@ function eventSearchNames(event: Event): (string | null | undefined)[] {
     ...(event.cohosts ?? []).flatMap(club => [club.club_name, club.ig]),
     event.location,
     ...(event.food ?? []),
+    ...(event.companies ?? []),
   ];
 }
 

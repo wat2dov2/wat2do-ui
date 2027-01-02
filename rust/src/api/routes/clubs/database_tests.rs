@@ -266,6 +266,65 @@ async fn the_admin_search_reads_all_a_row_says() {
     assert!(found.iter().any(|item| item["id"] == event), "{page}");
 }
 
+/// A club often names its guests on the poster alone: the event reader keeps them, every
+/// search finds the event by them, and only the list, which the site searches, gives them.
+#[tokio::test]
+async fn a_company_named_on_the_poster_alone_finds_its_event() {
+    let Some(db) = database() else { return };
+    let state = state(db.clone());
+    let (_, _, admin_token) = user(&db, "admin").await;
+    let (host, school) = club(&db, "Finance Association").await;
+    let tag = Uuid::new_v4().simple().to_string();
+    let companies = [format!("Goldman {tag}"), format!("Barclays-{tag}")];
+    let event: i32 = sqlx::query_scalar(
+        "INSERT INTO public.events (title, location, club, school_id, club_id, companies) \
+         VALUES ('Networking Night', 'DC 1302', 'Finance Association', $1, $2, $3) RETURNING id",
+    )
+    .bind(school)
+    .bind(host)
+    .bind(&companies)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO public.event_dates (event_id, dtstart_utc) \
+         VALUES ($1, now() + interval '2 days')",
+    )
+    .bind(event)
+    .execute(&db)
+    .await
+    .unwrap();
+    sqlx::query("INSERT INTO public.reported_events (event_id, reason) VALUES ($1, 'Wrong room')")
+        .bind(event)
+        .execute(&db)
+        .await
+        .unwrap();
+
+    for (search, total) in [
+        (format!("barclays%20{tag}"), 1),
+        (format!("GOLDMAN{tag}"), 1),
+        (format!("arclays{tag}"), 0),
+    ] {
+        for list in [
+            "/events/?school=uwaterloo&include_past=true&",
+            "/events/admin?",
+            "/reports/?",
+        ] {
+            let path = format!("{list}search={search}");
+            let (status, page) = get(&state, &path, Some(&admin_token)).await;
+            assert_eq!(status, StatusCode::OK, "{path} {page}");
+            assert_eq!(page["total"], total, "{path} {page}");
+        }
+    }
+    let path = format!("/events/?school=uwaterloo&search=barclays%20{tag}");
+    let (_, feed) = get(&state, &path, None).await;
+    assert_eq!(feed["items"][0]["id"], event, "{feed}");
+    assert_eq!(feed["items"][0]["companies"], json!(companies), "{feed}");
+    let (status, page) = get(&state, &format!("/events/{event}"), None).await;
+    assert_eq!(status, StatusCode::OK, "{page}");
+    assert!(page.get("companies").is_none(), "{page}");
+}
+
 /// An approved club at Waterloo, and the school's id.
 async fn club(db: &PgPool, name: &str) -> (i32, i32) {
     sqlx::query_as(

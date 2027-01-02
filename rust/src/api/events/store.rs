@@ -465,7 +465,8 @@ const EVENT_OBJECT: &str = concat!(
     "json_build_object(",
     "'id', e.id, 'club_id', e.club_id, 'title', e.title, 'description', e.description, ",
     "'location', e.location, 'map_location', e.map_location, 'map_coordinates', e.map_coordinates, ",
-    "'price', e.price, 'food', e.food, 'registration', e.registration, ",
+    "'price', e.price, 'food', e.food, 'companies', e.companies, ",
+    "'registration', e.registration, ",
     "'source_image_url', e.source_image_url, 'source_video_url', e.source_video_url, ",
     "'title_svg', CASE WHEN e.title_svg IS NOT NULL AND ",
     featurable_event!("e"),
@@ -573,6 +574,7 @@ struct EventJson {
     map_coordinates: Option<Vec<Option<f64>>>,
     price: Option<f64>,
     food: Option<serde_json::Value>,
+    companies: Vec<String>,
     registration: bool,
     source_image_url: Option<String>,
     source_video_url: Option<String>,
@@ -623,6 +625,7 @@ impl EventJson {
             map_coordinates: self.map_coordinates,
             price: self.price,
             food: self.food,
+            companies: self.companies,
             registration: self.registration,
             source_image_url: self.source_image_url,
             source_video_url: self.source_video_url,
@@ -1206,7 +1209,8 @@ fn ascii_search_document() -> String {
     let cohosts = "(SELECT string_agg(concat_ws(' ', h.club_name, h.ig), ' ') FROM public.clubs h \
          WHERE h.id = ANY(e.cohost_club_ids))";
     let mut text = format!(
-        "concat_ws(' ', e.title, e.club, e.ig_handle, {club_ig}, e.description, e.location, {cohosts}, {food})"
+        "concat_ws(' ', e.title, e.club, e.ig_handle, {club_ig}, e.description, e.location, {cohosts}, {food}, \
+         array_to_string(e.companies, ' '))"
     );
     for (character, letters) in super::feed::CASEFOLDS_TO_ASCII {
         text = format!("replace({text}, '{character}', '{letters}')");
@@ -1308,7 +1312,7 @@ fn scan_sql(filters: &ScanFilters, binds: &mut Binds) -> String {
          'club_ig', (SELECT c.ig FROM public.clubs c WHERE c.id = e.club_id), \
          'cohosts', COALESCE((SELECT json_agg(json_build_object('club_name', h.club_name, 'ig', h.ig)) \
          FROM public.clubs h WHERE h.id = ANY(e.cohost_club_ids)), '[]'), \
-         'food', e.food, 'price', e.price, \
+         'food', e.food, 'companies', e.companies, 'price', e.price, \
          'added_at', {}, 'timezone', s.timezone)), '[]') \
          FROM public.events e JOIN public.schools s ON s.id = e.school_id \
          WHERE e.id IN (SELECT scanned.event_id FROM scanned)))",
@@ -1571,6 +1575,7 @@ mod tests {
             "h.club_name",
             "h.ig",
             "jsonb_typeof(item) = 'string'",
+            "e.companies",
         ] {
             assert!(document.contains(field), "{field}");
         }

@@ -72,6 +72,7 @@ pub(crate) mod tests {
             occurrences,
             price: Some(0.0),
             food: None,
+            companies: Vec::new(),
             registration: true,
             source_image_url: None,
             title_svg: None,
