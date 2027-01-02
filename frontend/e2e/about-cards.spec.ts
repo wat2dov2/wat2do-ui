@@ -18,7 +18,7 @@ const LOOKS = [
   ...(["mobile", "desktop"] as const).flatMap(size => [{ size, theme: "light", language: "en" }, { size, theme: "dark", language: "ar" }]),
 ];
 
-const features = (page: Page) => page.locator("[data-slot=section]").filter({ has: page.locator("[data-slot=section-title]") }).first();
+const features = (page: Page) => page.locator('[data-slot=section]:has([data-slot=form-grid][data-columns="3"])');
 const cardBoxes = (page: Page) => features(page).locator("[data-slot=card]").evaluateAll(cards =>
   cards.map(card => { const { width, height } = card.getBoundingClientRect(); return { width: Math.round(width), height: Math.round(height) }; }));
 
