@@ -779,6 +779,21 @@ def discord(reading: dict[str, Any], control: MaintenanceControl) -> Check:
     return verdict("discord", red, ok=f"{reading['servers']} clubs' announcements read")
 
 
+def site_files(reading: dict[str, dict[str, Any]], control: MaintenanceControl) -> Check:
+    """Files of `frontend/public` on the live site: each answers 200 as what it is. Without
+    its CloudFront rule (`infra/terraform/web/cloudfront.tf`) a file is the website's 404 page."""
+    red: list[str] = []
+    for url, content_type in control.site_files.items():
+        answer = reading[url]
+        if answer["status"] is None:
+            red.append(f"{url} gave no answer")
+        elif answer["status"] != 200:
+            red.append(f"{url} answered {answer['status']}")
+        elif answer["content_type"] != content_type:
+            red.append(f"{url} answered {answer['content_type'] or 'no type'}, not {content_type}")
+    return verdict("site_files", red, ok=f"{len(control.site_files)} files of the site answer")
+
+
 def graph_tokens(reading: dict[str, Any], _control: MaintenanceControl) -> Check:
     """Graph posting tokens: only Tony can make a new one, so this never starts the agent."""
     red = [f"{row['account']}: {row['problem']}" for row in reading["token_problems"]]
@@ -862,6 +877,7 @@ JUDGES = {
     "claude_logins": claude_logins,
     "title_svgs": title_svgs,
     "source_checks": source_checks,
+    "site_files": site_files,
 }
 
 

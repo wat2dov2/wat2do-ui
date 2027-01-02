@@ -1381,6 +1381,12 @@ class MaintenanceControl(_ControlModel):
     source_checks_status_max_minutes: int = Field(ge=30, le=1440)
     source_checks_overdue_yellow: int = Field(ge=1)
     source_checks_overdue_red: int = Field(ge=1)
+    # Files of frontend/public on the live site, each under a CloudFront rule of its own, and
+    # the content type each answers with; any other answer turns site_files red.
+    site_files: dict[
+        Annotated[str, Field(pattern=r"^https://([a-z0-9-]+\.)?wat2do\.io/\S+$")],
+        Annotated[str, Field(pattern=r"^[a-z]+/[a-z0-9.+-]+$")],
+    ] = Field(min_length=1)
 
     @model_validator(mode="after")
     def validate_thresholds(self) -> "MaintenanceControl":

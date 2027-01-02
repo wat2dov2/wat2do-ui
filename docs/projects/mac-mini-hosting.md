@@ -51,6 +51,7 @@ OpenNext leaves sharp out of the server function, so `frontend/open-next.config.
 The deploy then points Turbopack's link to it (`.next/node_modules/sharp-<hash>`, made for `frontend/node_modules`) at that copy, keeps links as links in the zip, and stops when any link in the bundle has no package behind it.
 The functions' settings and secrets are Terraform's (`~/wat2do-data/config/web.tfvars`, mode 0600), so a deploy only replaces code.
 A new top-level entry in `frontend/public` needs its own CloudFront behavior, so the deploy stops until `terraform apply` has added it.
+Run Terraform from a full checkout: the rules are read from that folder, and the plan stops when the files every page needs (`required_public_patterns` in `cloudfront.tf`) are not in it.
 
 ## Changing AWS
 

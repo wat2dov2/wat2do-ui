@@ -2,8 +2,11 @@
 
 import subprocess
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlparse
 
+import httpx
 import pytest
 
 from core.controlbox import controlbox
@@ -1106,6 +1109,55 @@ def test_discord():
     assert _discord(minutes=CONTROL.discord_silence_minutes + 1).status == "red"
     # Before any server has a club there is nothing to read for one.
     assert _discord(servers=0, minutes=None).status == "green"
+
+
+def _site_files(answer, monkeypatch):
+    """The check against a site whose files answer `answer(request, content_type)`."""
+
+    def respond(request):
+        return answer(request, CONTROL.site_files[str(request.url)])
+
+    monkeypatch.setattr(httpx, "HTTPTransport", lambda **_: httpx.MockTransport(respond))
+    return judges.site_files(readings.site_files(readings.Context(CONTROL, {}, NOW)), CONTROL)
+
+
+def test_site_files(monkeypatch):
+    def served(_request, content_type):
+        return httpx.Response(200, headers={"content-type": f"{content_type}; charset=utf-8"})
+
+    def without_pictures(request, content_type):
+        """The site on 2027-01-01, with no CloudFront rule for its pictures."""
+        if request.url.path.startswith(("/images/", "/icons/")):
+            return httpx.Response(404, headers={"content-type": "text/html; charset=utf-8"})
+        return served(request, content_type)
+
+    def page(_request, _content_type):
+        return httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"})
+
+    def silent(request, _content_type):
+        raise httpx.ConnectTimeout("no answer", request=request)
+
+    assert _site_files(served, monkeypatch).status == "green"
+    gone = _site_files(without_pictures, monkeypatch)
+    assert gone.status == "red"
+    assert len(gone.problems) == 2
+    assert all("answered 404" in problem for problem in gone.problems)
+    wrong_type = _site_files(page, monkeypatch)
+    assert wrong_type.status == "red"
+    assert "answered text/html, not image/png" in wrong_type.summary
+    unanswered = _site_files(silent, monkeypatch)
+    assert unanswered.status == "red"
+    assert "gave no answer" in unanswered.summary
+
+
+def test_site_files_are_a_picture_an_icon_and_the_manifest_of_this_repository():
+    paths = [urlparse(url).path for url in CONTROL.site_files]
+    assert any(path.startswith("/images/") for path in paths)
+    assert any(path.startswith("/icons/") for path in paths)
+    assert "/manifest.json" in paths
+    public = Path(__file__).resolve().parents[4] / "frontend/public"
+    for path in paths:
+        assert (public / path.lstrip("/")).is_file(), path
 
 
 def _follows(**changes):

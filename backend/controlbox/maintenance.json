@@ -97,5 +97,10 @@
   "discord_silence_minutes": 60,
   "source_checks_status_max_minutes": 150,
   "source_checks_overdue_yellow": 300,
-  "source_checks_overdue_red": 1500
+  "source_checks_overdue_red": 1500,
+  "site_files": {
+    "https://wat2do.io/images/mr-goose.png": "image/png",
+    "https://wat2do.io/icons/club-categories/default.svg": "image/svg+xml",
+    "https://wat2do.io/manifest.json": "application/json"
+  }
 }
