@@ -1276,10 +1276,13 @@ mod database_tests {
         (shown, steps)
     }
 
-    /// What is set aside for the request that `claude` was sent first.
-    fn set_aside(claude: &MockClaude) -> i64 {
+    /// What is set aside for one of the requests that `claude` was sent, the first being 0.
+    fn set_aside(claude: &MockClaude, request: usize) -> i64 {
         let requests = claude.requests.lock().unwrap();
-        let sent = requests[0].1.to_string().replace(",\"stream\":true", "");
+        let sent = requests[request]
+            .1
+            .to_string()
+            .replace(",\"stream\":true", "");
         // At the prices of Claude Sonnet 5.6: 2.50 to write to the cache, 10 for output.
         (sent.len() as f64 * 2.5).ceil() as i64 + 2000 * 10
     }
@@ -1287,15 +1290,15 @@ mod database_tests {
     #[tokio::test]
     async fn a_request_that_fails_keeps_what_was_set_aside_for_it() {
         let Some(db) = database() else { return };
-        // No other test changes what the prompt says of it, so each request is as long.
         let school = TestSchool::new(&db, "Chess").await.school;
         let day = own_day(&db).await;
         let whole = says(&answer_json("Thanks!").to_string(), "end_turn");
         let begun = whole[..whole.find("event: content_block_stop").unwrap()].to_owned();
         let broken = MockClaude::slow(vec![String::new(), begun], Duration::ZERO).await;
-        for failed in 1..=2 {
+        let mut all = 0;
+        for (request, failed) in [(0, 1), (1, 2)] {
             assert!(answer_on(day, &school, &broken, &db).await.0.is_err());
-            let all = i64::from(failed) * set_aside(&broken);
+            all += set_aside(&broken, request);
             assert_eq!(counted(&db, day).await, Some((failed, all)));
         }
 
@@ -1310,7 +1313,7 @@ mod database_tests {
             _ = answer_on(day, &school, &slow, &db) => panic!("it was answered"),
             () = asked => {}
         }
-        let all = 2 * set_aside(&broken) + set_aside(&slow);
+        all += set_aside(&slow, 0);
         assert_eq!(counted(&db, day).await, Some((3, all)));
 
         // One that does not fail costs what it used: 700 in, 4000 from cache, 60 out.
@@ -1332,7 +1335,7 @@ mod database_tests {
             .await
             .0
             .unwrap();
-        let first = set_aside(&claude);
+        let first = set_aside(&claude, 0);
 
         // Enough for the first request, and once it has cost its 2400, not for the second.
         let day = own_day(&db).await;
