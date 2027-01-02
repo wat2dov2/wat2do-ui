@@ -11,6 +11,13 @@ University of Washington for the University of Waterloo, both "UW") or another c
 the same university is never taken for it, and a shared abbreviation alone never
 approves an account.
 
+An account whose profile could not be read is not scored: it waits
+``failed_read_wait_hours`` and is read once more, and only a second failed read turns it
+down, with a reason that says it was never read (from 2026-12-17 to 2027-01-02 one failed
+read turned down 296 accounts, FIU's travel club among them). One the school's directory
+or our own clubs list is scored by its name all the same, so the phone finds out whether it
+exists.
+
 Each score decides the account right away: only approve verdicts are approved, and a
 review when the school's club directory lists the account or it is one of our own clubs'
 accounts, if it posted within ``listed_club_post_days`` or could not be read (the follow
@@ -34,8 +41,8 @@ JSON) under a system prompt that never changes, so Claude reads the instructions
 cache: Haiku first rejects the accounts that are plainly not a club of this school (no
 posts, silent for a year, a person, a business, another school), and Sonnet scores the
 rest (2026-12-07: draining the 11-30 backlog with Sonnet alone took half a day's Claude
-spend). At most ``scores_per_hour`` accounts are scored in any hour, so a
-backlog drains steadily instead of all at once.
+spend). At most ``scores_per_hour`` accounts are scored, or read in vain, in any hour, so
+a backlog drains steadily instead of all at once.
 """
 
 from __future__ import annotations
@@ -121,16 +128,21 @@ SCORE = _Stage(
 )
 # The same question again, under its own name so the run log shows what it costs.
 SCORE_AGAIN = replace(SCORE, job="follow-scorer-again")
+# When the next second read may start (``time.monotonic``).
+_next_second_read = 0.0
 
 
 def score_pending(limit: int = 500) -> dict[str, int]:
     """Read and score up to ``limit`` unscored accounts, within the hour's allowance;
     returns how many were scored."""
     hour_ago = datetime.now(timezone.utc) - timedelta(hours=1)
-    room = CONTROL.scores_per_hour - candidates.scored_since(hour_ago)
+    room = min(limit, CONTROL.scores_per_hour - candidates.read_since(hour_ago))
     if room <= 0:
         return {"scored": 0}
-    rows = sorted(candidates.unscored(min(limit, room)), key=lambda row: row["school"] or "")
+    again = _second_read()
+    rows = sorted(
+        again + candidates.unscored(room - len(again)), key=lambda row: row["school"] or ""
+    )
     scored = 0
     try:
         for school, group in groupby(rows, key=lambda row: row["school"]):
@@ -149,6 +161,21 @@ def score_pending(limit: int = 500) -> dict[str, int]:
     return {"scored": scored}
 
 
+def _second_read() -> list[dict[str, Any]]:
+    """The account due its second read, if there is one: at most ``second_reads_per_day``
+    a day, evenly spread."""
+    global _next_second_read
+    now = time.monotonic()
+    if now < _next_second_read:
+        return []
+    failed_before = datetime.now(timezone.utc) - timedelta(hours=CONTROL.failed_read_wait_hours)
+    row = candidates.read_in_vain(failed_before)
+    if row is None:
+        return []
+    _next_second_read = now + 86400 / CONTROL.second_reads_per_day
+    return [row]
+
+
 def _read(handle: str) -> dict[str, Any]:
     time.sleep(
         random.uniform(
@@ -159,18 +186,45 @@ def _read(handle: str) -> dict[str, Any]:
 
 
 def _score(school: str, batch: list[dict[str, Any]]) -> int:
-    message = _message(school, batch)
-    screened = _ask(SCREEN, message, batch)
+    """Score the batch and decide its accounts; returns how many got a score."""
+    to_ask = [row for row in batch if not _unread(row) or _vouched_for(row)]
+    scores = _scores(school, to_ask) if to_ask else {}
+    scored = 0
+    for row in batch:
+        score = scores.get(row["handle"])
+        status = None if score is None else decision(row, row["profile"], score)
+        if _unread(row) and (
+            status == candidates.FOLLOW_CANDIDATE_REJECTED or not _vouched_for(row)
+        ):
+            _wait_or_turn_down(row)
+            continue
+        candidates.save_profile(row["id"], row["profile"], score)
+        if status is not None:
+            candidates.auto_decide(row["id"], status)
+            scored += 1
+    return scored
+
+
+def _unread(row: dict[str, Any]) -> bool:
+    return row["profile"]["read"] == candidates.READ_FAILED
+
+
+def _wait_or_turn_down(row: dict[str, Any]) -> None:
+    """A failed read says nothing about an account: the first one leaves it waiting for a
+    second read, the second one turns it down."""
+    candidates.save_profile(row["id"], row["profile"], None)
+    if row.get("read_status") == candidates.READ_FAILED:
+        candidates.reject_unread(row["id"])
+
+
+def _scores(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """What the two models say of each account, by handle."""
+    screened = _ask(SCREEN, _message(school, batch), batch)
     scores = {handle: score for handle, score in screened.items() if score["verdict"] != PASS}
     rest = [row for row in batch if row["handle"] not in scores]
     if rest:
         scores |= _ask_until_sure(school, rest)
-    for row in batch:
-        score = scores.get(row["handle"])
-        candidates.save_profile(row["id"], row["profile"], score)
-        if score is not None:
-            candidates.auto_decide(row["id"], decision(row, row["profile"], score))
-    return sum(row["handle"] in scores for row in batch)
+    return scores
 
 
 def _ask_until_sure(school: str, batch: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
@@ -230,7 +284,7 @@ def decision(row: dict[str, Any], profile: dict[str, Any], score: dict[str, Any]
         score["verdict"] == "review"
         and _vouched_for(row)
         and (
-            profile["read"] == "failed"
+            profile["read"] == candidates.READ_FAILED
             or _days_since_post(profile) <= CONTROL.listed_club_post_days
         )
     ):

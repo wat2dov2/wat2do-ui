@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
@@ -401,3 +402,59 @@ def test_an_account_another_school_follows_or_will_follow_is_found(sb):
         ("handle", ["tba_live", "utmaclub"]),
         ("status", ["approved", "followed"]),
     ]
+
+
+@pytest.fixture
+def two_schools(monkeypatch):
+    monkeypatch.setattr(
+        module,
+        "EMULATOR",
+        module.EMULATOR.model_copy(update={"android_user_by_school": {"tmu": 0, "fiu": 10}}),
+    )
+    monkeypatch.setattr(
+        module.school_service, "get_school_id", lambda slug: {"tmu": 1, "fiu": 2}[slug]
+    )
+
+
+def test_an_account_read_in_vain_is_due_its_second_read(sb, monkeypatch, two_schools):
+    monkeypatch.setattr(module, "_partners", lambda school: {"partner.bar"})
+    partner = {"handle": "partner.bar", "status": "followed", "school_record": {"slug": "tmu"}}
+    club = {"handle": "fiutravelclub", "status": "pending", "school_record": {"slug": "fiu"}}
+    sb.queue_responses([[partner, club], []])
+    before = datetime(2027, 1, 1, tzinfo=timezone.utc)
+
+    row = module.read_in_vain(before)
+    assert (row["handle"], row["school"]) == ("fiutravelclub", "fiu")
+    sb.or_.assert_called_once_with(module._DECIDABLE)
+    sb.in_.assert_called_once_with("school_id", [1, 2])
+    sb.is_.assert_called_once_with("scored_at", "null")
+    sb.eq.assert_called_once_with("read_status", "failed")
+    sb.lt.assert_called_once_with("updated_at", before.isoformat())
+    sb.order.assert_called_once_with("updated_at", desc=True)
+    assert module.read_in_vain(before) is None
+
+
+def test_an_account_read_in_vain_is_not_read_again_with_the_new_ones(sb, two_schools):
+    module.unscored(10)
+    sb.or_.assert_any_call("read_status.is.null,read_status.neq.failed")
+
+
+def test_an_account_never_read_is_turned_down_with_that_reason_and_no_score(sb):
+    sb.queue_responses([[], [_pending("c1")], []])
+
+    module.reject_unread("c1")
+    reason, decision = (call.args[0] for call in sb.update.call_args_list)
+    assert reason == {"reason": module.NEVER_READ}
+    assert decision["status"] == "rejected" and decision["decided_by"] is None
+    assert "scored_at" not in decision
+
+
+def test_reads_that_failed_count_toward_the_hour(sb):
+    sb.set_response(data=[], count=7)
+    moment = datetime(2027, 1, 2, 9, tzinfo=timezone.utc)
+
+    assert module.read_since(moment) == 7
+    sb.or_.assert_called_once_with(
+        'scored_at.gt."2027-01-02T09:00:00+00:00",and(scored_at.is.null,'
+        'read_status.eq.failed,updated_at.gt."2027-01-02T09:00:00+00:00")'
+    )

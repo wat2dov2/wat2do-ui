@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -15,6 +16,10 @@ PROFILE = {
 }
 
 
+UNREAD = {"read": "failed"}
+VOUCHED = {"school": "utsg", "school_id": 2, "source": "directory", "found_via": ["SOP"]}
+
+
 @pytest.fixture
 def world(monkeypatch):
     saved = []
@@ -24,7 +29,7 @@ def world(monkeypatch):
         "get_school",
         lambda slug: SimpleNamespace(name="University of Toronto St. George", city="Toronto"),
     )
-    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: 0)
+    monkeypatch.setattr(module.candidates, "read_since", lambda moment: 0)
     monkeypatch.setattr(
         module.candidates,
         "unscored",
@@ -32,6 +37,11 @@ def world(monkeypatch):
             {"id": "1", "handle": "utmaclub", "school": "utsg", "school_id": 2},
             {"id": "2", "handle": "rocsaut", "school": "utsg", "school_id": 2},
         ],
+    )
+    monkeypatch.setattr(module, "_next_second_read", 0.0)
+    monkeypatch.setattr(module.candidates, "read_in_vain", lambda before: None)
+    monkeypatch.setattr(
+        module.candidates, "reject_unread", lambda row: saved.append((row, "never read"))
     )
     monkeypatch.setattr(module.candidates, "save_profile", lambda *args: saved.append(args))
     monkeypatch.setattr(
@@ -207,13 +217,12 @@ def test_an_unsure_answer_about_another_schools_account_is_final(world, monkeypa
     assert ("1", "approved") in world and ("2", "rejected") in world
 
 
-@pytest.mark.parametrize("read", ["failed", "no_posts"])
-def test_an_unsure_answer_without_posts_to_judge_is_final(world, monkeypatch, read):
+def test_an_unsure_answer_without_posts_to_judge_is_final(world, monkeypatch):
     asked, run_agent = _sonnet_answers(
         [_answer("utmaclub", "review"), _answer("rocsaut", "review")]
     )
     monkeypatch.setattr(module, "run_agent", run_agent)
-    monkeypatch.setattr(module, "fetch_profile", lambda handle: {"read": read, "posts": []})
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: {"read": "no_posts", "posts": []})
 
     assert module.score_pending() == {"scored": 2}
     assert len(asked) == 1
@@ -223,9 +232,8 @@ def test_an_unsure_answer_without_posts_to_judge_is_final(world, monkeypatch, re
 def test_an_unsure_answer_about_a_listed_club_that_posts_needs_no_second_question(
     world, monkeypatch
 ):
-    listed = {"school": "utsg", "school_id": 2, "source": "directory", "found_via": ["SOP"]}
     monkeypatch.setattr(
-        module.candidates, "unscored", lambda limit: [{"id": "1", "handle": "utmaclub", **listed}]
+        module.candidates, "unscored", lambda limit: [{"id": "1", "handle": "utmaclub", **VOUCHED}]
     )
     asked, run_agent = _sonnet_answers([_answer("utmaclub", "review")])
     monkeypatch.setattr(module, "run_agent", run_agent)
@@ -253,11 +261,11 @@ def test_the_control_file_sets_how_many_unsure_answers_turn_an_account_down(
 def test_an_hour_that_used_its_allowance_scores_nothing(world, monkeypatch):
     limits = []
     allowance = module.CONTROL.scores_per_hour
-    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: allowance - 2)
+    monkeypatch.setattr(module.candidates, "read_since", lambda moment: allowance - 2)
     monkeypatch.setattr(module.candidates, "unscored", lambda limit: limits.append(limit) or [])
     assert module.score_pending() == {"scored": 0}
     assert limits == [2]
-    monkeypatch.setattr(module.candidates, "scored_since", lambda moment: allowance)
+    monkeypatch.setattr(module.candidates, "read_since", lambda moment: allowance)
     monkeypatch.setattr(module, "run_agent", pytest.fail)
     assert module.score_pending() == {"scored": 0}
     assert limits == [2]
@@ -271,6 +279,86 @@ def test_a_scorer_that_does_not_answer_scores_nothing(world, monkeypatch):
 
     assert module.score_pending() == {"scored": 0}
     assert [entry[2] for entry in world] == [None, None]
+
+
+def test_a_first_failed_read_leaves_the_account_waiting(world, monkeypatch):
+    """FIU's travel club was turned down on one failed read."""
+    monkeypatch.setattr(
+        module, "fetch_profile", lambda handle: UNREAD if handle == "utmaclub" else PROFILE
+    )
+    asked, run_agent = _sonnet_answers([_answer("rocsaut", "approve")])
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    assert module.score_pending() == {"scored": 1}
+    # The scorer is not asked about an account nobody could see.
+    assert "utmaclub" not in asked[0][1]
+    assert world[0] == ("1", UNREAD, None)
+    assert [entry for entry in world[1:] if entry[0] == "1"] == []
+    assert ("2", "approved") in world
+
+
+@pytest.mark.parametrize(
+    ("profile", "done"),
+    [
+        (UNREAD, [("3", UNREAD, None), ("3", "never read")]),
+        (PROFILE, [("3", PROFILE, _answer("travel", "approve")), ("3", "approved")]),
+    ],
+)
+def test_the_second_read_settles_the_account(world, monkeypatch, profile, done):
+    waiting = {"id": "3", "handle": "travel", "school": "fiu", "read_status": "failed"}
+    monkeypatch.setattr(module.candidates, "unscored", lambda limit: [])
+    monkeypatch.setattr(module.candidates, "read_in_vain", lambda before: waiting)
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: profile)
+    _asked, run_agent = _sonnet_answers([_answer("travel", "approve")])
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    module.score_pending()
+    assert world == done
+
+
+def test_second_reads_wait_a_day_and_are_spread_over_it(world, monkeypatch):
+    clock, before, limits = [1_000_000.0], [], []
+    waiting = {"id": "3", "handle": "travel", "school": "fiu", "read_status": "failed"}
+    monkeypatch.setattr(module.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(
+        module.candidates, "read_in_vain", lambda moment: before.append(moment) or waiting
+    )
+    monkeypatch.setattr(module.candidates, "unscored", lambda limit: limits.append(limit) or [])
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: UNREAD)
+    gap = 86400 / module.CONTROL.second_reads_per_day
+    for later, reads in ((0, 1), (gap - 1, 1), (gap, 2)):
+        clock[0] = 1_000_000.0 + later
+        module.score_pending(limit=10)
+        assert world.count(("3", "never read")) == reads
+    waited = datetime.now(timezone.utc) - before[0]
+    assert abs(waited - timedelta(hours=module.CONTROL.failed_read_wait_hours)) < timedelta(
+        minutes=1
+    )
+    # A second read takes its place in the run's reads, it is not one more.
+    assert limits == [9, 10, 9]
+
+
+@pytest.mark.parametrize(
+    ("read_status", "verdict", "done"),
+    [
+        # A club somebody vouches for is approved unread, as the phone finds out the rest.
+        (None, "review", [("1", UNREAD, _answer("utmaclub", "review")), ("1", "approved")]),
+        # Turned down for its name alone, it gets its second read too.
+        (None, "reject", [("1", UNREAD, None)]),
+        ("failed", "reject", [("1", UNREAD, None), ("1", "never read")]),
+        # No answer from the scorer never turns it down.
+        ("failed", None, [("1", UNREAD, None)]),
+    ],
+)
+def test_a_listed_club_nobody_could_read(world, monkeypatch, read_status, verdict, done):
+    row = {"id": "1", "handle": "utmaclub", "read_status": read_status, **VOUCHED}
+    monkeypatch.setattr(module.candidates, "unscored", lambda limit: [row])
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: UNREAD)
+    _asked, run_agent = _sonnet_answers([_answer("utmaclub", verdict)] if verdict else [])
+    monkeypatch.setattr(module, "run_agent", run_agent)
+
+    module.score_pending()
+    assert world == done
 
 
 def test_throttling_stops_the_run(world, monkeypatch):
@@ -295,8 +383,6 @@ def test_claudes_usage_limit_stops_the_run_and_leaves_accounts_unscored(world, m
 
 
 def _posted(days_ago):
-    from datetime import datetime, timedelta, timezone
-
     when = datetime.now(timezone.utc) - timedelta(days=days_ago)
     return {"read": "ok", "posts": [{"posted_at": when.isoformat()}]}
 

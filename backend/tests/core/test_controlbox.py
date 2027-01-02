@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from core.controlbox import (
     GoogleAnalyticsControl,
+    InstagramFollowControl,
     controlbox,
     load_controlbox,
 )
@@ -1537,6 +1538,14 @@ def test_outreach_rejects_unusable_pitch_settings(tmp_path: Path, patch: dict) -
     path = _write_control(tmp_path, "outreach", lambda payload: payload.update(patch))
     with pytest.raises(ValidationError):
         load_controlbox(path)
+
+
+@pytest.mark.parametrize("field", ["failed_read_wait_hours", "second_reads_per_day"])
+def test_an_account_read_in_vain_always_gets_its_second_read(field) -> None:
+    control = controlbox.instagram_follow
+    assert (control.failed_read_wait_hours, control.second_reads_per_day) == (24, 48)
+    with pytest.raises(ValidationError):
+        InstagramFollowControl.model_validate({**control.model_dump(), field: 0})
 
 
 def test_follow_control_names_every_uoft_campus_for_the_others() -> None:
