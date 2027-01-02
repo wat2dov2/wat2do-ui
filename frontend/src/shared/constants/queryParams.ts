@@ -56,6 +56,9 @@ export const QP = {
    */
   EMAILED_EVENTS: "emailed",
 
+  /** Opens the events page on its results, past the featured rows (`/events?results=1`) */
+  RESULTS: "results",
+
   /** Stripe sends someone who has just paid for a plan back with it (`/wat2offer?joined=1`) */
   JOINED: "joined",
 

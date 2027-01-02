@@ -6,7 +6,7 @@ import type { SiteMessageList } from "@/features/contact/lib/siteMessage";
 import { NO_POSITION_FILTERS, usePositionFiltersStore } from "@/features/positions/store/positionFilters.store";
 import { clearNarrowingFilterState, storeStatesToFilterState } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
-import { ROUTES } from "@/shared/constants/routes";
+import { EVENTS_RESULTS_PATH, ROUTES } from "@/shared/constants/routes";
 import type { EventBrowseView, FilterState } from "@/shared/types/filter.types";
 import { addCalendarDays } from "@/shared/utils/date";
 
@@ -59,7 +59,7 @@ export function prepareEventsPage(school: string, view: EventBrowseView, today: 
 export function listLink(list: SiteMessageList, school: string, today: string): { href: string; prepare: () => void } {
   switch (list.in) {
     case "events":
-      return { href: ROUTES.EVENTS, prepare: () => prepareEventsPage(school, "grid", today, list) };
+      return { href: EVENTS_RESULTS_PATH, prepare: () => prepareEventsPage(school, "grid", today, list) };
     case "clubs":
       return {
         href: ROUTES.CLUBS,

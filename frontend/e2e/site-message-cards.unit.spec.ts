@@ -60,8 +60,8 @@ const hrefs = (reader: PlaceReader, named?: SiteMessageCards["clubs"]) => Object
 
 test("every place opens its exact page", () => {
   const everyone = {
-    map: "/events",
-    calendar: "/events",
+    map: "/events?results=1",
+    calendar: "/events?results=1",
     add_event: "/events/submit",
     add_club: "/clubs/new",
     add_role: "/positions/submit",
@@ -177,7 +177,7 @@ test("an events list opens with the filters of its search", () => {
     useSearchStore.getState().setView("map");
     const { href, prepare } = listLink(wanted, "uwaterloo", TODAY);
     prepare();
-    expect(href).toBe("/events");
+    expect(href).toBe("/events?results=1");
     expect(eventFilters(), words).toEqual({ ...EMPTY_FILTER_STATE, ...filters });
     expect(useSearchStore.getState().view).toBe("grid");
     expect(describeList(wanted, TODAY, t, "en").join(" · ").replace(/[\u2068\u2069]/g, "").replace(/\s/g, " ")).toBe(words);

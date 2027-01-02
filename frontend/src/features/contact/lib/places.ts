@@ -10,7 +10,7 @@ import { prepareEventsPage } from "@/features/contact/lib/siteLists";
 import type { SiteMessageCards, SiteMessagePlace } from "@/features/contact/lib/siteMessage";
 import { hasCampusWorld } from "@/features/events/lib/campusWorlds";
 import { EXTERNAL_LINKS, schoolInstagramHandle, schoolInstagramUrl } from "@/shared/constants/links";
-import { profileTabPath, ROUTES, SETTINGS_TABS } from "@/shared/constants/routes";
+import { EVENTS_RESULTS_PATH, profileTabPath, ROUTES, SETTINGS_TABS } from "@/shared/constants/routes";
 import { getBrandCanonicalUrl } from "@/shared/lib/seo";
 import { InstagramIcon, LinkedInIcon } from "@/shared/ui/platform-icons";
 
@@ -64,7 +64,7 @@ export function placeCard(place: SiteMessagePlace, reader: PlaceReader, t: TFunc
         icon: Map,
         title: hasCampusWorld(school) ? t("events.views.campusWorld") : t("events.views.map"),
         line: t("siteMessage.places.map"),
-        href: ROUTES.EVENTS,
+        href: EVENTS_RESULTS_PATH,
         prepare: () => prepareEventsPage(school, "map", today),
       };
     case "calendar":
@@ -73,7 +73,7 @@ export function placeCard(place: SiteMessagePlace, reader: PlaceReader, t: TFunc
         icon: CalendarDays,
         title: t("events.views.calendar"),
         line: t("siteMessage.places.calendar"),
-        href: ROUTES.EVENTS,
+        href: EVENTS_RESULTS_PATH,
         prepare: () => prepareEventsPage(school, "calendar", today),
       };
     case "add_event":

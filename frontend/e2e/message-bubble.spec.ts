@@ -45,12 +45,15 @@ const ROBOTICS: SiteMessageCards["clubs"] = [
   { club: { ...CLUBS[7]!, club_name: LONG_CLUB, categories: [], logo_url: null, verified: false }, next_event: null },
 ] as SiteMessageCards["clubs"];
 
-/** One answer for every kind of card, as Minnie gives them. */
+/**
+ * One answer for every kind of card. The words are ones Minnie gave, but for the
+ * three about `ROBOTICS` and `EVENTS`, whose listings are made up.
+ */
 const ANSWERS: { name: string; question: string; answer: MessageAnswer }[] = [
   {
     name: "map", question: "Where can I view the map?",
     answer: {
-      reply: "Switch the events page to its map: it shows what's on around campus and beyond it.",
+      reply: "You can see the map view on the events page. It shows events on campus and beyond it.",
       cards: { places: ["map"], questions: ["What's on near me today?", "Any trips this weekend?"] },
     },
   },
@@ -67,10 +70,10 @@ const ANSWERS: { name: string; question: string; answer: MessageAnswer }[] = [
     },
   },
   {
-    name: "noted", question: "Our club has a chess night on Friday at 7 in the SLC",
+    name: "noted", question: "we're running a bake sale next friday at 12pm in the student centre",
     answer: {
-      reply: "Thanks! The team will check it and add it.",
-      cards: { noted: { name: "Chess night", date: "Friday", time: "7 PM", place: "SLC" } },
+      reply: "Thanks! I couldn't find your bake sale on Wat2Do yet, so I've noted it for next Friday at 12pm in the student centre, and the team will check it.",
+      cards: { noted: { name: "bake sale", date: "next friday", time: "12pm", place: "student centre" } },
     },
   },
   {
@@ -78,21 +81,42 @@ const ANSWERS: { name: string; question: string; answer: MessageAnswer }[] = [
     answer: { reply: "Claim it, and the page is yours to edit.", cards: { clubs: ROBOTICS.slice(0, 1), places: ["how_to_claim_club"] } },
   },
   {
-    name: "how-to-add", question: "How do I add an event?",
-    answer: { reply: "All you need is the poster.", cards: { places: ["how_to_add_event"], questions: ["Do I have to run the club?"] } },
+    name: "how-to-add", question: "how do i add an event",
+    answer: {
+      reply: "Press \"Add event\" and upload a picture of the poster, which it can read to fill in the details. No poster? Just tell me the name, date, start time and place here. It's free, and a person checks it before it shows.",
+      cards: { places: ["how_to_add_event"], questions: ["How do I claim my club's page?"] },
+    },
   },
   {
-    name: "how-to-remind", question: "Can you remind me before it starts?",
-    answer: { reply: "Yes, by email.", cards: { places: ["how_to_get_reminders"] } },
+    name: "how-to-remind", question: "can you email me before an event starts",
+    answer: {
+      reply: "Yes: sign in, then press Going on an event, and you'll get an email about an hour before it starts, plus another if it changes.",
+      cards: { places: ["how_to_get_reminders"], questions: ["How do I turn emails off?"] },
+    },
   },
   {
-    name: "pages", question: "Do you have Instagram? And is my friend's school on here?",
-    answer: { reply: "We do, and you can look for the school in the list.", cards: { places: ["instagram", "schools"] } },
+    name: "how-to-tickets", question: "do you do qr code check in at the door?",
+    answer: {
+      reply: "Yes! Clubs that have claimed their page on Wat2Do can give out free QR tickets and scan them at the door.",
+      cards: { places: ["how_to_give_tickets"], questions: ["How do I claim my club?"] },
+    },
   },
   {
-    name: "language", question: "Can I use this in Spanish?",
-    answer: { reply: "You can: pick it here, or at the top of the page.", cards: { places: ["language", "about"] } },
+    name: "pages", question: "do you have a tiktok?",
+    answer: {
+      reply: "I don't know of a Wat2Do TikTok, so I passed your question to the team. You can find Wat2Do on Instagram at @wat2do.uwaterloo and on LinkedIn. If you'd like a reply, what's your email?",
+      cards: { places: ["instagram", "linkedin"] },
+    },
   },
+  {
+    name: "language", question: "can i use this site in chinese",
+    answer: { reply: "Yes, you can: pick Chinese in the language menu. The menu also has Cantonese.", cards: { places: ["language"] } },
+  },
+];
+/** The places that are a plain row, more of them than one answer shows. */
+const ROWS: SiteMessageCards["places"] = [
+  "calendar", "add_event", "add_club", "add_role", "sign_in", "saved", "email_settings", "tickets",
+  "schools", "about", "data_policy", "nominate_business", "posters", "instagram", "linkedin",
 ];
 
 /** Answers from inside the page, where a test tells one event at a time by `tell`. */
@@ -305,8 +329,22 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
           }
         }
         // Only the newest answer offers questions, and the first ones are gone.
-        await expect(conversation(page).getByRole("button", { name: "Do I have to run the club?" })).toHaveCount(0);
+        await expect(conversation(page).getByRole("button", { name: "How do I claim my club's page?" })).toHaveCount(0);
         await expect(conversation(page).getByRole("button", { name: "Any free food this week?" })).toHaveCount(0);
+      });
+
+      test("every place has its row", async ({ page, next }) => {
+        await installMocks(page, next, openGates(), () => false, { messageAnswer: { reply: "Here.", cards: { places: ROWS } } });
+        await page.goto(`${BASE}/clubs`);
+        await bubble(page).click();
+        await say(page, "Where do I go?");
+        await expect(conversation(page).getByRole("link")).toHaveCount(ROWS.length);
+        await settle(page);
+        for (const [index, row] of ["Calendar", "Notification Preferences", "Nominate a local business"].entries()) {
+          await card(page, row).evaluate(link => link.closest("[data-slot=item]")!.scrollIntoView({ block: "start" }));
+          await settle(page);
+          await picture(page, `card-rows-${index}`);
+        }
       });
 
       test("each step shows in one place as it happens, and the answer takes it over", async ({ page, next }) => {
@@ -427,7 +465,11 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
       await card(page, "3D campus map").click();
       await page.waitForURL(`${BASE}/events`);
       await expect(view).toHaveText("Map");
+      // Past the featured rows, which stay a scroll up.
+      await expect(view).toBeInViewport();
       await expect(panel(page)).toHaveCount(0);
+      await settle(page);
+      await picture(page, "map-opened");
       await expect(bubble(page)).toBeHidden();
       await view.click();
       await page.getByRole("option", { name: "Grid", exact: true }).click();
@@ -455,7 +497,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         const count = /\d+/.exec(await row.innerText())![0];
         await row.click();
         await page.waitForURL(`${BASE}${path}`);
-        await expect(page.getByRole("list", { name: `${count} ${results}`, includeHidden: true }).first()).toBeAttached();
+        await expect(page.getByRole("list", { name: `${count} ${results}`, includeHidden: true }).first()).toBeInViewport();
         if ("words" in filters) await expect(page.locator("[data-search-input]:visible")).toHaveValue(filters.words);
         if (name === "desktop") continue;
         // On a phone the chat gives way to the page it opened.
@@ -560,7 +602,11 @@ test.describe("where the places lead", () => {
       await previewing(page);
       await installMocks(page, next, openGates(), () => false, { messageAnswer: { reply: "Here.", cards: { places: [place] } } });
       await follow(page, place, link, address);
-      if (place === "calendar") await expect(page.getByRole("combobox", { name: "Event view" })).toHaveText("Calendar");
+      if (place === "calendar") {
+        const view = page.getByRole("combobox", { name: "Event view" });
+        await expect(view).toHaveText("Calendar");
+        await expect(view).toBeInViewport();
+      }
     });
   }
 
