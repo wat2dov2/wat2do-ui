@@ -202,12 +202,12 @@ function ItemCover({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-/** What belongs to a row and needs its whole width, such as its button. */
+/** What belongs to a row and needs its whole width, such as its button, which is a fingertip tall on a phone. */
 function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="item-footer"
-      className={cn("basis-full *:w-full", className)}
+      className={cn("basis-full *:w-full max-sm:*:h-11", className)}
       {...props}
     />
   )

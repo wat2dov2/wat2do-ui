@@ -12,6 +12,8 @@ import { CLUBS, EVENTS, EXECUTIVE, Gate, POSITIONS, VIEWPORTS, asPreviewAccount,
 
 const BASE = "http://127.0.0.1:3000";
 const SCREENS = { mobile: VIEWPORTS.mobile, desktop: { width: 1280, height: 800 } };
+/** How sharp their pictures of the cards are: as on a real phone and laptop. */
+const SHARPNESS = { mobile: 3, desktop: 2 };
 
 // Not by role: a dialog takes the page behind it out of the accessibility tree, seen or not.
 const bubble = (page: Page) => page.locator("button[aria-label='Ask Minnie']");
@@ -162,7 +164,8 @@ async function depth(page: Page, line: Locator) {
   return Math.round(box!.y - frame!.y);
 }
 
-for (const [name, viewport] of Object.entries(SCREENS)) {
+for (const name of ["mobile", "desktop"] as const) {
+  const viewport = SCREENS[name];
   for (const theme of ["dark", "light"] as const) {
     test.describe(`message bubble (${name}, ${theme})`, () => {
       test.use({ viewport });
@@ -296,55 +299,66 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         await expect(conversation(page).getByText(PERSON_ANSWERS)).toBeInViewport();
       });
 
-      test("what an answer names comes as a card", async ({ page, next }) => {
-        test.slow();
-        const messageAnswer: MessageAnswer = {};
-        await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
-        await page.goto(`${BASE}/events`);
-        await bubble(page).click();
-        for (const { name, question, answer } of ANSWERS) {
-          Object.assign(messageAnswer, { events: [], cards: {} }, answer, { gate: new Gate() });
-          // The first one is a tapped question.
-          if (name === "map") await conversation(page).getByRole("button", { name: "Where's the map?" }).click();
-          else await say(page, question);
-          await expect(waiting(page)).toHaveCount(1);
-          // On a phone, its keyboard would cover the answer.
-          if (name === "map" && viewport === SCREENS.desktop) await expect(textBox(page)).toBeFocused();
-          await settle(page);
-          const line = conversation(page).getByText(name === "map" ? "Where's the map?" : question, { exact: true });
-          const before = { panel: await panel(page).boundingBox(), line: await line.boundingBox() };
-          messageAnswer.gate!.open();
-          await expect(conversation(page).getByText(answer.reply!)).toBeVisible();
-          if (name === "map") await expect(conversation(page).locator("[data-slot=campus-picture][data-ready]")).toBeVisible();
-          if (name === "clubs") await expect(card(page, "Show all (140)")).toBeVisible();
-          if (name === "see-all") await expect(card(page, `Show all (${FREE_FOOD.length})`)).toBeVisible();
-          await settle(page);
-          expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }, `${name}: nothing moved`).toEqual(before);
-          expect(await conversation(page).evaluate(log => log.scrollWidth - log.clientWidth), `${name}: nothing runs off its side`).toBe(0);
-          await picture(page, `card-${name}`);
-          const below = await conversation(page).evaluate(log => log.scrollHeight - log.clientHeight - log.scrollTop);
-          if (below > 8) {
-            await conversation(page).evaluate(log => log.scrollTo({ top: log.scrollHeight }));
-            await picture(page, `card-${name}-end`);
-          }
-        }
-        // Only the newest answer offers questions, and the first ones are gone.
-        await expect(conversation(page).getByRole("button", { name: "How do I claim my club's page?" })).toHaveCount(0);
-        await expect(conversation(page).getByRole("button", { name: "Any free food this week?" })).toHaveCount(0);
-      });
+      test.describe("up close", () => {
+        test.use({ deviceScaleFactor: SHARPNESS[name] });
 
-      test("every place has its row", async ({ page, next }) => {
-        await installMocks(page, next, openGates(), () => false, { messageAnswer: { reply: "Here.", cards: { places: ROWS } } });
-        await page.goto(`${BASE}/clubs`);
-        await bubble(page).click();
-        await say(page, "Where do I go?");
-        await expect(conversation(page).getByRole("link")).toHaveCount(ROWS.length);
-        await settle(page);
-        for (const [index, row] of ["Calendar", "Notification Preferences", "Nominate a local business"].entries()) {
-          await card(page, row).evaluate(link => link.closest("[data-slot=item]")!.scrollIntoView({ block: "start" }));
+        test("what an answer names comes as a card", async ({ page, next }) => {
+          test.slow();
+          const messageAnswer: MessageAnswer = {};
+          await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
+          await page.goto(`${BASE}/events`);
+          await bubble(page).click();
           await settle(page);
-          await picture(page, `card-rows-${index}`);
-        }
+          await picture(page, "card-first-questions");
+          for (const { name, question, answer } of ANSWERS) {
+            Object.assign(messageAnswer, { events: [], cards: {} }, answer, { gate: new Gate() });
+            // The first one is a tapped question.
+            if (name === "map") await conversation(page).getByRole("button", { name: "Where's the map?" }).click();
+            else await say(page, question);
+            await expect(waiting(page)).toHaveCount(1);
+            // On a phone, its keyboard would cover the answer.
+            if (name === "map" && viewport === SCREENS.desktop) await expect(textBox(page)).toBeFocused();
+            // No card is under the mouse in its picture.
+            await page.mouse.move(0, 0);
+            await settle(page);
+            const line = conversation(page).getByText(name === "map" ? "Where's the map?" : question, { exact: true });
+            const before = { panel: await panel(page).boundingBox(), line: await line.boundingBox() };
+            messageAnswer.gate!.open();
+            await expect(conversation(page).getByText(answer.reply!)).toBeVisible();
+            if (name === "map") await expect(conversation(page).locator("[data-slot=campus-picture][data-ready]")).toBeVisible();
+            if (name === "clubs") await expect(card(page, "Show all (140)")).toBeVisible();
+            if (name === "see-all") await expect(card(page, `Show all (${FREE_FOOD.length})`)).toBeVisible();
+            await settle(page);
+            expect({ panel: await panel(page).boundingBox(), line: await line.boundingBox() }, `${name}: nothing moved`).toEqual(before);
+            expect(await conversation(page).evaluate(log => log.scrollWidth - log.clientWidth), `${name}: nothing runs off its side`).toBe(0);
+            if (name === "how-to-add" && viewport === SCREENS.mobile) {
+              expect((await card(page, "Add event").boundingBox())!.height, "a fingertip tall").toBeGreaterThanOrEqual(44);
+            }
+            await picture(page, `card-${name}`);
+            const below = await conversation(page).evaluate(log => log.scrollHeight - log.clientHeight - log.scrollTop);
+            if (below > 8) {
+              await conversation(page).evaluate(log => log.scrollTo({ top: log.scrollHeight }));
+              await picture(page, `card-${name}-end`);
+            }
+          }
+          // Only the newest answer offers questions, and the first ones are gone.
+          await expect(conversation(page).getByRole("button", { name: "How do I claim my club's page?" })).toHaveCount(0);
+          await expect(conversation(page).getByRole("button", { name: "Any free food this week?" })).toHaveCount(0);
+        });
+
+        test("every place has its row", async ({ page, next }) => {
+          await installMocks(page, next, openGates(), () => false, { messageAnswer: { reply: "Here.", cards: { places: ROWS } } });
+          await page.goto(`${BASE}/clubs`);
+          await bubble(page).click();
+          await say(page, "Where do I go?");
+          await expect(conversation(page).getByRole("link")).toHaveCount(ROWS.length);
+          await settle(page);
+          for (const [index, row] of ["Calendar", "Notification Preferences", "Nominate a local business"].entries()) {
+            await card(page, row).evaluate(link => link.closest("[data-slot=item]")!.scrollIntoView({ block: "start" }));
+            await settle(page);
+            await picture(page, `card-rows-${index}`);
+          }
+        });
       });
 
       test("each step shows in one place as it happens, and the answer takes it over", async ({ page, next }) => {
@@ -505,6 +519,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         await picture(page, `list-${index}`);
         await bubble(page).click();
       }
+      await settle(page);
       await picture(page, "list-opened");
     });
 
@@ -650,7 +665,7 @@ test.describe("where the places lead", () => {
 });
 
 test.describe("the cards in Arabic", () => {
-  test.use({ viewport: SCREENS.mobile });
+  test.use({ viewport: SCREENS.mobile, deviceScaleFactor: SHARPNESS.mobile });
 
   test("they read from the right, and English names keep their own way", async ({ page, next }) => {
     test.slow();

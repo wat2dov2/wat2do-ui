@@ -48,8 +48,8 @@ const buttonVariants = cva(
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 gap-1.5 px-3 has-[>svg]:px-2.5",
         lg: "h-11 px-5 has-[>svg]:px-4",
-        // A whole question to tap, which wraps where the line ends instead of running past it.
-        question: "min-h-8 shrink rounded-2xl px-3 py-1.5 text-start leading-5 whitespace-normal",
+        // A whole question to tap, which wraps where the line ends instead of running past it, with a 44px press on touch screens.
+        question: "hit-area min-h-8 shrink rounded-2xl px-3 py-1.5 text-start leading-5 whitespace-normal",
         // What a surface is there for, such as the share window's: bold, and taller where a thumb presses it.
         cta: "h-11.5 rounded-[14px] px-5 text-[15px] font-bold [&_svg:not([class*='size-'])]:size-5",
         "cta-lg": "h-13 rounded-[14px] px-3 text-base font-bold [&_svg:not([class*='size-'])]:size-5",

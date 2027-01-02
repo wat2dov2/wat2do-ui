@@ -48,7 +48,7 @@ export function LanguageSelector({
       disabled={disabled}
       onValueChange={handleValueChange}
     >
-      <SelectTrigger size="sm">
+      <SelectTrigger size="sm" className="relative hit-area">
         <SelectValue>
           {currentLanguage.label}
         </SelectValue>

@@ -97,7 +97,7 @@ export function placeCard(place: SiteMessagePlace, reader: PlaceReader, t: TFunc
     case "language":
       return { kind: "language", icon: Languages, title: t("settings.appearance.language") };
     case "tickets":
-      return { kind: "link", icon: Tickets, title: t("tickets.title"), line: t("tickets.description"), href: ROUTES.TICKETS };
+      return { kind: "link", icon: Tickets, title: t("tickets.title"), line: t("siteMessage.places.tickets"), href: ROUTES.TICKETS };
     case "schools":
       return { kind: "link", icon: School, title: t("footer.allCampuses"), line: t("siteMessage.places.schools"), href: getBrandCanonicalUrl(ROUTES.SCHOOLS) };
     case "about":
