@@ -1426,7 +1426,7 @@ pub async fn event_stats(
     Ok(EventStats { counts, complete })
 }
 
-/// `admin_query.load_page_ids`'s filters on `admin_list_entries`, as SQL
+/// The admin lists' filters on `admin_list_entries`, as SQL
 /// conditions on the alias `entries`; values are bound from `$2` on.
 pub fn admin_conditions(
     search: Option<&str>,
@@ -1436,10 +1436,9 @@ pub fn admin_conditions(
 ) -> (String, Vec<String>) {
     let mut conditions = vec!["entries.resource = $1".to_owned()];
     let mut values = Vec::new();
-    if let Some(search) = search.map(python_strip).filter(|search| !search.is_empty()) {
-        // PostgREST's `ilike`: `*` is a wildcard too.
-        values.push(format!("%{}%", search.replace('*', "%")));
-        conditions.push(format!("entries.search_text ILIKE ${}", values.len() + 1));
+    if let Some(pattern) = search.and_then(super::feed::search_pattern) {
+        values.push(pattern);
+        conditions.push(format!("entries.search_text ~* ${}", values.len() + 1));
     }
     for (column, value) in [
         ("school", school),

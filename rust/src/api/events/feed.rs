@@ -197,6 +197,23 @@ fn matches_search(event: &CandidateEvent, search: &str) -> bool {
     })
 }
 
+/// [`matches_search`] for the admin lists, as the regular expression `search_text` must match
+/// (`~*`): the letters and digits of `search` in order, whatever punctuation or spaces stand
+/// between them. A search of punctuation alone is looked for as it was typed.
+pub fn search_pattern(search: &str) -> Option<String> {
+    let search = python_strip(search);
+    let letters = compact(search);
+    if letters.is_empty() {
+        let typed: String = search
+            .chars()
+            .map(|character| format!("\\{character}"))
+            .collect();
+        return (!typed.is_empty()).then_some(typed);
+    }
+    let letters: Vec<String> = letters.chars().map(String::from).collect();
+    Some(letters.join(r"[\W_]*"))
+}
+
 /// The non-ASCII characters whose case folding leaves ASCII letters or digits
 /// in the compact search text, and those letters. Every other non-ASCII
 /// character adds no ASCII to it, which `ascii_search_text` relies on.
@@ -447,6 +464,16 @@ mod tests {
         assert_eq!(ascii_search_text("Café Night").as_deref(), Some("cafnight"));
         assert_eq!(ascii_search_text("中文"), None);
         assert_eq!(ascii_search_text("  - '' "), None);
+    }
+
+    #[test]
+    fn the_admin_lists_search_letters_and_digits_whatever_stands_between_them() {
+        assert_eq!(
+            search_pattern(" K-12_é ").as_deref(),
+            Some(r"K[\W_]*1[\W_]*2[\W_]*é")
+        );
+        assert_eq!(search_pattern("+ .").as_deref(), Some(r"\+\ \."));
+        assert_eq!(search_pattern("  "), None);
     }
 
     /// What `store::ascii_search_document` computes in Postgres.
