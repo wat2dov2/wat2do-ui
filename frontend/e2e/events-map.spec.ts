@@ -113,9 +113,12 @@ async function expectPins(page: Page, expected: string[]) {
   }).toEqual(expected);
 }
 
-/** How many events the 3D campus map's pins hold together, on screen or off. */
-const heldByPins = (page: Page) => page.locator(CAMPUS_PINS).evaluateAll(pins =>
-  pins.reduce((sum, pin) => sum + Number(/\((\d+)\)$/.exec(pin.textContent ?? "")?.[1]), 0));
+/**
+ * How many events the 3D campus map's pins hold together, on screen or off, at one moment:
+ * `evaluateAll` finds the pins first and reads them after, so one joining another in between counts twice.
+ */
+const heldByPins = (page: Page) => page.evaluate(selector => [...document.querySelectorAll(selector)]
+  .reduce((sum, pin) => sum + Number(/\((\d+)\)$/.exec(pin.textContent ?? "")?.[1]), 0), CAMPUS_PINS);
 
 /** No two names on the 3D campus map touch. */
 async function expectNamesApart(page: Page) {
