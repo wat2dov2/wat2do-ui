@@ -311,7 +311,7 @@ export async function installMocks(
       await messageAnswer.gate?.opened;
       return messageAnswer.ratingRefused ? json({ detail: "Message not found" }, 404) : { status: 204 };
     }
-    if (path === "/discovery-queries" || path === "/interactions/batch" || path.endsWith("/view")) return { status: 204 };
+    if (path === "/discovery-queries" || path === "/interactions/batch" || path === "/reading-map" || path.endsWith("/view")) return { status: 204 };
     if (path === "/auth/refresh") {
       return visitor
         ? json({ access_token: "token", token_type: "bearer", expires_in: 900, user_id: "auth-1" })

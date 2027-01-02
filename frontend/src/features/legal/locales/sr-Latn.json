@@ -216,6 +216,10 @@
               "term": "Kako koristiš sajt.",
               "text": "Klikovi, pregledi i deljenja događaja, povezani s tvojim nalogom kad se uloguješ, a inače s nasumičnim ID-jem koji traje koliko i jedna kartica pregledača. Čuvamo i reči koje pretražuješ i filtere koje koristiš, ali ih ne povezujemo s tobom. Ako ne prihvatiš opcione kolačiće, nasumični ID traje samo dok ponovo ne učitaš ili ne napustiš stranicu."
             },
+            "reading": {
+              "term": "Dokle čitaš.",
+              "text": "Ako prihvatiš opcione kolačiće, brojimo koji su delovi nekih stranica, na primer „O nama“, bili na ekranu i koliko dugo. Čuvamo samo dnevne zbirove, bez ičega što govori ko ih je čitao."
+            },
             "network": {
               "term": "Uređaj i mreža.",
               "text": "Izmenjen (heširan) oblik tvoje IP adrese, koji koristimo da ograničimo zloupotrebe i uočimo lažne klikove i lažna skeniranja plakata. Samu IP adresu ne čuvamo u svojoj bazi podataka, ali je vide kompanije preko kojih se sajt učitava, a logovi našeg servera je beleže kad broj zahteva pređe naša ograničenja. Za skeniranja plakata čuvamo i vrstu tvog pregledača i sistema, na primer Chrome na iOS-u."

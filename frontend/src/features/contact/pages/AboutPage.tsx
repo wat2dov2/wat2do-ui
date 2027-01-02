@@ -17,6 +17,7 @@ import { floorCount } from "@/shared/utils/count";
 import type { SiteTotals } from "@/features/contact/api/siteTotals.server";
 import { SchoolPhotoCarousel } from "@/features/contact/components/SchoolPhotoCarousel";
 import { ContactForm } from "@/features/contact/components/ContactForm";
+import { useReadingMap } from "@/features/reading-map/hooks/useReadingMap";
 
 const FEATURES = ["schools", "discover", "positions", "clubs", "submit", "account"] as const;
 
@@ -48,13 +49,14 @@ function CapturedTotals({ totals = null, isLoading = false }: AboutPageProps) {
 
 export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
   const { t } = useTranslation();
+  useReadingMap(ROUTES.ABOUT, !isLoading);
 
   return (
     <Container size="sm">
       <Stack gap={12}>
-        <SchoolPhotoCarousel isLoading={isLoading} />
+        <SchoolPhotoCarousel isLoading={isLoading} data-reading-section="photos" />
 
-        <Card>
+        <Card data-reading-section="story">
           <CardHeader>
             <CardTitle>{t("contact.about.title")}</CardTitle>
           </CardHeader>
@@ -72,7 +74,7 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Section title={t("contact.features.title")}>
+        <Section title={t("contact.features.title")} data-reading-section="features">
           <FormGrid columns={2}>
             {FEATURES.map((feature) => (
               <Card key={feature}>
@@ -89,9 +91,9 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </FormGrid>
         </Section>
 
-        <ContactForm />
+        <ContactForm data-reading-section="contact" />
 
-        <Card>
+        <Card data-reading-section="posters">
           <CardHeader>
             <CardTitle>{t("contact.help.title")}</CardTitle>
           </CardHeader>
@@ -109,7 +111,7 @@ export function AboutPage({ totals, isLoading = false }: AboutPageProps) {
           </CardContent>
         </Card>
 
-        <Stack direction="horizontal" gap={4} wrap>
+        <Stack direction="horizontal" gap={4} wrap data-reading-section="browse">
           <Button asChild variant="outline">
             <NextLink href={ROUTES.EVENTS}>
               {t("contact.actions.browse")}

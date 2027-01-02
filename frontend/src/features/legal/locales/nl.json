@@ -216,6 +216,10 @@
               "term": "Hoe je de site gebruikt.",
               "text": "Klikken en het bekijken en delen van events, gekoppeld aan je account als je bent ingelogd en anders aan een willekeurige ID die voor één browsertabblad geldt. We bewaren ook de woorden waarop je zoekt en de filters die je gebruikt, zonder die aan jou te koppelen. Heb je optionele cookies niet geaccepteerd, dan geldt de willekeurige ID alleen tot je de pagina opnieuw laadt of verlaat."
             },
+            "reading": {
+              "term": "Hoe ver je leest.",
+              "text": "Als je optionele cookies accepteert, tellen we welke delen van sommige pagina's, zoals ‘Over ons’, in beeld waren en hoe lang. We bewaren alleen totalen per dag, zonder iets dat zegt wie ze las."
+            },
             "network": {
               "term": "Apparaat en netwerk.",
               "text": "Een onherkenbaar gemaakte (gehashte) vorm van je IP-adres, die we gebruiken om misbruik te beperken en nepklikken en valse posterscans te herkennen. Je IP-adres zelf slaan we niet op in onze database, maar de bedrijven die de site leveren zien het wel, en onze serverlogs leggen het vast als een verzoek over onze limieten gaat. Bij posterscans bewaren we ook je type browser en systeem, zoals Chrome op iOS."

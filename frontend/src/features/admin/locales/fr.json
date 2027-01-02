@@ -64,6 +64,20 @@
         "error": "Impossible de charger la latence d'ingestion."
       }
     },
+    "readingMap": {
+      "title": "Carte de lecture",
+      "description": "Jusqu'où les gens lisent une page et à quels endroits ils s'arrêtent.",
+      "total": "Visites : {{visits}}. Décompte depuis le {{date}}.",
+      "scale": "Affichée {{time}} ou plus",
+      "seen": "Affichée {{time}} ou plus : {{seen}} sur {{visits}}",
+      "stayed": "Affichée {{time}} en moyenne",
+      "stopped": "Défilement arrêté ici : {{visits}}",
+      "finished": "Défilement jusqu'au bout : {{visits}}",
+      "few": "Il y a encore trop peu de visites pour se fier à ces chiffres. Attendez d'en avoir environ {{enough}}.",
+      "empty": "Aucune visite n'a encore été comptée.",
+      "error": "Impossible de charger la carte de lecture.",
+      "who": "Seules les personnes qui acceptent les cookies facultatifs sont comptées, à chaque ouverture de la page. Les administrateurs ne sont pas comptés."
+    },
     "manageEvents": "Gérer les événements",
     "manageEventsDesc": "Voir, modifier et supprimer des événements",
     "manageClubs": "Gérer les organisations",

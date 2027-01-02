@@ -855,6 +855,15 @@ pub struct DiscoveryQueries {
     pub rate_limit: RateLimit,
 }
 
+/// `controlbox/reading_map.json`: the pages whose reading is counted, each with
+/// its sections from top to bottom.
+#[derive(Debug, Deserialize)]
+pub struct ReadingMap {
+    pub pages: HashMap<String, Vec<String>>,
+    pub maximum_section_seconds: u32,
+    pub rate_limit: RateLimit,
+}
+
 /// `controlbox/promoter_program.json` (Python's `PromoterProgramControl`
 /// validates it; the fields Rust reads are here).
 #[derive(Debug, Clone, Deserialize)]
@@ -1305,6 +1314,12 @@ pub static DISCOVERY_QUERIES: LazyLock<DiscoveryQueries> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/discovery_queries.json"),
     )
 });
+pub static READING_MAP: LazyLock<ReadingMap> = LazyLock::new(|| {
+    parse(
+        "reading_map",
+        include_str!("../../backend/controlbox/reading_map.json"),
+    )
+});
 pub static PROMOTER_PROGRAM: LazyLock<PromoterProgram> = LazyLock::new(|| {
     parse(
         "promoter_program",
@@ -1676,6 +1691,7 @@ mod tests {
         assert!(CLUB_MANAGEMENT.duplicate_names.similar_minimum_words > 0);
         assert!(INSTAGRAM_FOLLOW.school_names.contains_key("uwaterloo"));
         assert!(DISCOVERY_QUERIES.maximum_filters_bytes > 0);
+        assert!(READING_MAP.pages.contains_key("/about"));
         assert!(!PROMOTER_PROGRAM.tos_version.is_empty());
         assert!(TICKETING.maximum_tickets_per_order > 0);
         assert!(PREMIUM.free_items <= PREMIUM.page_size);

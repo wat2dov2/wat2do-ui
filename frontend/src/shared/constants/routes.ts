@@ -55,6 +55,7 @@ export const ROUTES = {
   ADMIN_INSTAGRAM: "/admin/instagram",
   ADMIN_SOCIAL: "/admin/social",
   ADMIN_DIAGNOSTICS: "/admin/diagnostics",
+  ADMIN_READING_MAP: "/admin/reading-map",
 
   // Club Panel
   CLUB_PANEL: "/club-panel",
@@ -153,6 +154,7 @@ const ROUTE_PAGE_TITLES: Partial<
   [ROUTES.ADMIN_INSTAGRAM]: "Instagram Publishing",
   [ROUTES.ADMIN_SOCIAL]: "Social Accounts",
   [ROUTES.ADMIN_DIAGNOSTICS]: "App Diagnostics",
+  [ROUTES.ADMIN_READING_MAP]: "Reading Map",
   [ROUTES.CLUB_PANEL]: "Club Panel",
   [ROUTES.CLUB_PANEL_EVENTS]: "Club Events",
   [ROUTES.CLUB_PANEL_POSITIONS]: "Club Positions",
@@ -238,6 +240,7 @@ export const ADMIN_ROUTE_MAP = {
   "admin-instagram": ROUTES.ADMIN_INSTAGRAM,
   "admin-social": ROUTES.ADMIN_SOCIAL,
   "admin-diagnostics": ROUTES.ADMIN_DIAGNOSTICS,
+  "admin-reading-map": ROUTES.ADMIN_READING_MAP,
 } as const;
 
 export type AdminRouteKey = keyof typeof ADMIN_ROUTE_MAP;

@@ -1410,6 +1410,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reading-map/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Reading Map
+         * @description How many visits reached and saw each section of a page, and for how long. Admin only.
+         */
+        get: operations["get_reading_map"];
+        put?: never;
+        /**
+         * Record Reading
+         * @description Adds one visit to a page's daily totals per section. Nothing about the visitor is kept, and our own accounts are not counted.
+         */
+        post: operations["record_reading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/meta/constants": {
         parameters: {
             query?: never;
@@ -5916,6 +5940,20 @@ export interface components {
             /** Format: date-time */
             landing_confirmed_at: string;
         };
+        ReadingMapResponse: {
+            /**
+             * Format: date
+             * @description The first day this page was measured, whatever the window asked for.
+             */
+            since: string | null;
+            /** @description The page's sections, top to bottom. */
+            sections: components["schemas"]["SectionTotals"][];
+        };
+        ReadingReport: {
+            /** @description The page's path. */
+            page: string;
+            sections: components["schemas"]["SectionReading"][];
+        };
         /**
          * RecordInteractionsResponse
          * @description Number of interaction rows recorded from a batch submit.
@@ -6066,6 +6104,28 @@ export interface components {
             event_seasons?: components["schemas"]["SchoolEventSeason"][];
             email_domains?: string[];
             non_club_hosts?: components["schemas"]["NonClubHosts"] | null;
+        };
+        /**
+         * @description What one visit adds to one section. A visitor who comes back to the tab and
+         *     reads on sends a second report, with only what is new since the first.
+         */
+        SectionReading: {
+            section: string;
+            /** @description The visit got at least this far down the page. */
+            reached: boolean;
+            /** @description It was on screen long enough to count. */
+            seen: boolean;
+            /** Format: int32 */
+            seconds: number;
+        };
+        SectionTotals: {
+            section: string;
+            /** Format: int64 */
+            reached: number;
+            /** Format: int64 */
+            seen: number;
+            /** Format: int64 */
+            seconds: number;
         };
         SendOtpRequest: {
             /** Format: email */
@@ -9510,6 +9570,71 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["IngestionLatencyResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_reading_map: {
+        parameters: {
+            query: {
+                /** @description The page's path */
+                page: string;
+                /** @description Only the last days, today included; every day without it */
+                days?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingMapResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_reading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { PageShellHeader } from "@/shared/layout/page-shell-header";
 import { ROUTES } from "@/shared/constants/routes";
-import { BarChart3, Building2, Users, Calendar, Instagram, Mail, Megaphone, MessageCircle, Settings } from "lucide-react";
+import { BarChart3, Building2, Users, Calendar, Flame, Instagram, Mail, Megaphone, MessageCircle, Settings } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { AdminCard } from "@/shared/ui/AdminCard";
 import { Stack } from "@/shared/layout/stack";
@@ -61,6 +61,8 @@ export function AdminPanel({ onNavigate }: AdminPanelProps) {
             ...(POST_ALERTS_RECORDED ? [{ label: t("admin.socialAccounts.summary.quietNotifications", { hours: QUIET_NOTIFICATION_HOURS }), count: counts.quietSocialAccounts }] : []),
           ]}
           onClick={() => onNavigate("admin-social")} />
+        <AdminCard icon={Flame} title={t("admin.readingMap.title")} description={t("admin.readingMap.description")}
+          onClick={() => onNavigate("admin-reading-map")} />
         <AdminCard icon={Settings} title={t("admin.diagnostics.title")} description={t("admin.diagnostics.cardDescription")}
           onClick={() => onNavigate("admin-diagnostics")} />
       </FormGrid>

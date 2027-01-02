@@ -216,6 +216,10 @@
               "term": "Jinsi unavyotumia tovuti.",
               "text": "Mibofyo, matukio yanayotazamwa na yanayosambazwa. Ukiwa umeingia, taarifa hizi zinaunganishwa na akaunti yako. Usipoingia, zinaunganishwa na kitambulisho cha nasibu kinachodumu kwa kichupo kimoja cha kivinjari. Pia tunahifadhi maneno unayotafuta na vichujio unavyotumia, bila kuviunganisha na wewe. Kama hujakubali vidakuzi (cookies) vya hiari, kitambulisho hicho cha nasibu kinadumu tu hadi upakie ukurasa upya au uondoke."
             },
+            "reading": {
+              "term": "Umesoma hadi wapi.",
+              "text": "Ukikubali vidakuzi vya hiari, tunahesabu ni sehemu zipi za baadhi ya kurasa, kama vile “Kutuhusu”, zilizoonekana kwenye skrini na kwa muda gani. Tunahifadhi jumla za kila siku tu, bila chochote kinachoonyesha nani alizisoma."
+            },
             "network": {
               "term": "Kifaa na mtandao.",
               "text": "Anwani yako ya IP ikiwa imefichwa kwa njia ya hashing, ambayo tunaitumia kupunguza matumizi mabaya na kugundua mibofyo na skani bandia za mabango. Hatuhifadhi anwani yako halisi ya IP kwenye hifadhidata yetu, lakini kampuni zinazofikisha tovuti kwako zinaiona, na kumbukumbu za seva yetu zinairekodi ombi linapozidi viwango vyetu vya idadi ya maombi. Kwa skani za mabango, tunahifadhi pia aina ya kivinjari na mfumo wako, kama vile Chrome kwenye iOS."

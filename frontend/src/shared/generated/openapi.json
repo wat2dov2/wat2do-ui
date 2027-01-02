@@ -4758,6 +4758,97 @@
         }
       }
     },
+    "/reading-map/": {
+      "get": {
+        "tags": [
+          "reading-map"
+        ],
+        "summary": "Get Reading Map",
+        "description": "How many visits reached and saw each section of a page, and for how long. Admin only.",
+        "operationId": "get_reading_map",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The page's path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "description": "Only the last days, today included; every day without it",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "maximum": 365,
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingMapResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "reading-map"
+        ],
+        "summary": "Record Reading",
+        "description": "Adds one visit to a page's daily totals per section. Nothing about the visitor is kept, and our own accounts are not counted.",
+        "operationId": "record_reading",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReadingReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/meta/constants": {
       "get": {
         "tags": [
@@ -19184,6 +19275,50 @@
           }
         }
       },
+      "ReadingMapResponse": {
+        "type": "object",
+        "required": [
+          "since",
+          "sections"
+        ],
+        "properties": {
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The first day this page was measured, whatever the window asked for."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionTotals"
+            },
+            "description": "The page's sections, top to bottom."
+          }
+        }
+      },
+      "ReadingReport": {
+        "type": "object",
+        "required": [
+          "page",
+          "sections"
+        ],
+        "properties": {
+          "page": {
+            "type": "string",
+            "description": "The page's path."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionReading"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "RecordInteractionsResponse": {
         "properties": {
           "recorded": {
@@ -19706,6 +19841,61 @@
                 "type": "null"
               }
             ]
+          }
+        }
+      },
+      "SectionReading": {
+        "type": "object",
+        "description": "What one visit adds to one section. A visitor who comes back to the tab and\nreads on sends a second report, with only what is new since the first.",
+        "required": [
+          "section",
+          "reached",
+          "seen",
+          "seconds"
+        ],
+        "properties": {
+          "section": {
+            "type": "string"
+          },
+          "reached": {
+            "type": "boolean",
+            "description": "The visit got at least this far down the page."
+          },
+          "seen": {
+            "type": "boolean",
+            "description": "It was on screen long enough to count."
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "SectionTotals": {
+        "type": "object",
+        "required": [
+          "section",
+          "reached",
+          "seen",
+          "seconds"
+        ],
+        "properties": {
+          "section": {
+            "type": "string"
+          },
+          "reached": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seen": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "seconds": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
