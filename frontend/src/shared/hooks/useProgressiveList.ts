@@ -7,7 +7,7 @@ import { useWhenIdle } from "@/shared/hooks/useWhenIdle";
  * A reader within four screens of the end of the mounted cards gets the next batch at once:
  * the time a slow phone needs to draw it while the page is flicked down to it.
  */
-const NEAR_END_MARGIN = "400%";
+const NEAR_END_SCREENS = 4;
 /** What that batch fills at least: on a wide window, where many cards stand in a row, a plain batch is half a screen. */
 const NEAR_END_STEP_SCREENS = 2;
 /** The longest the rest waits for an idle moment. */
@@ -61,16 +61,29 @@ export function useProgressiveList<T extends { id: number }>(items: T[], batchSi
     const loadingCards = loadMoreRef.current;
     const list = loadingCards?.parentElement;
     if (!hasMore || !loadingCards || !list) return;
-    // Measured against the main scroll root: the window's margin cannot see past it.
-    // Observing again after each step re-checks loading cards still in range.
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry?.isIntersecting) return;
+    const mountNext = () => {
       const mountedHeight = loadingCards.getBoundingClientRect().top - list.getBoundingClientRect().top;
       const cardsPerScreen = visibleCount * window.innerHeight / mountedHeight;
       flushSync(() => mountUpTo(visibleCount + Math.max(batchSize, Math.ceil(NEAR_END_STEP_SCREENS * cardsPerScreen))));
-    }, { root: loadingCards.closest(MAIN_CONTENT_SCROLL_ROOT_SELECTOR), rootMargin: NEAR_END_MARGIN });
+    };
+    // Measured against the main scroll root: the window's margin cannot see past it.
+    // Observing again after each step re-checks loading cards still in range.
+    const scroller = loadingCards.closest(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) mountNext();
+    }, { root: scroller, rootMargin: `${NEAR_END_SCREENS * 100}%` });
     observer.observe(loadingCards);
-    return () => observer.disconnect();
+    // In a fast scroll the observer once told of it 1.6 s late, with the loading cards long on
+    // screen (2027-01-01), so each scroll looks for itself.
+    const onScroll = () => {
+      const { bottom, height } = scroller!.getBoundingClientRect();
+      if (loadingCards.getBoundingClientRect().top < bottom + NEAR_END_SCREENS * height) mountNext();
+    };
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      scroller?.removeEventListener("scroll", onScroll);
+    };
   }, [hasMore, visibleCount, batchSize, mountUpTo]);
 
   const visibleItems = useMemo(() => items.slice(0, visibleCount), [items, visibleCount]);

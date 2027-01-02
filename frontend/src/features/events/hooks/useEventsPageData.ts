@@ -1,6 +1,8 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useShallow } from "zustand/react/shallow";
+import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTracking";
 import { storeStatesToFilterState, useSearchStore, useSearch } from "@/features/search";
 import {
@@ -76,7 +78,12 @@ export function useEventsPageData({
   // The swap from the first screen to the complete feed redraws the page; React
   // does it in the background, in pieces, so the page stays responsive meanwhile
   // (on a phone it blocked for over a second in one task).
-  const loadedFeed = useDeferredValue(query.data);
+  const drawnFeed = useDeferredValue(query.data);
+  // A scrolling page leaves the background little time: on a phone the swap then took up to
+  // 1.5 s, while a fast reader is past the first screen's cards in 1.2 s (2027-01-01). So from
+  // the first scroll on it is drawn at once.
+  const scrollStarted = useScrollStarted(serverFirstScreen !== null && drawnFeed === undefined);
+  const loadedFeed = drawnFeed ?? (scrollStarted ? query.data : undefined);
   const feed = useMemo(
     () => keepDrawnEvents(loadedFeed, serverFirstScreen),
     [loadedFeed, serverFirstScreen],
@@ -224,6 +231,20 @@ export function useEventsPageData({
     /** Every event the page holds, past events the start filter reached included. */
     allEvents: listedEvents,
   };
+}
+
+/** Whether the reader scrolled the page while it was `waiting`. */
+function useScrollStarted(waiting: boolean): boolean {
+  const [started, setStarted] = useState(false);
+  useEffect(() => {
+    if (!waiting || started) return;
+    const root = document.querySelector(MAIN_CONTENT_SCROLL_ROOT_SELECTOR);
+    if (!root) return;
+    const start = () => flushSync(() => setStarted(true));
+    root.addEventListener("scroll", start, { passive: true, once: true });
+    return () => root.removeEventListener("scroll", start);
+  }, [waiting, started]);
+  return started;
 }
 
 /**

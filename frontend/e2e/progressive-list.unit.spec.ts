@@ -49,7 +49,13 @@ function mountList() {
   let idle: (() => void) | undefined;
   let intersect: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
   let observed: { root?: unknown; rootMargin?: string } | undefined;
-  const scrollRoot = { scroller: true };
+  // The page's scroller fills the window; the list starts 300 px above its top.
+  const scrolls = new Set<() => void>();
+  const scrollRoot = {
+    getBoundingClientRect: () => ({ bottom: 1000, height: 1000 }),
+    addEventListener: (_: "scroll", scroll: () => void) => { scrolls.add(scroll); },
+    removeEventListener: (_: "scroll", scroll: () => void) => { scrolls.delete(scroll); },
+  };
   let mountedHeight = 0;
   const globals = {
     window: { innerHeight: 1000, requestIdleCallback: (done: () => void) => { idle = done; return 1; }, cancelIdleCallback: () => {} },
@@ -114,6 +120,8 @@ function mountList() {
     goIdle: () => idle?.(),
     /** The reader comes near the end of the mounted cards, which are this high together. */
     comeNear: (height: number) => { mountedHeight = height; intersect?.([{ isIntersecting: true }]); },
+    /** The reader scrolls, with the mounted cards this high together, and the observer says nothing. */
+    scroll: (height: number) => { mountedHeight = height; for (const scroll of [...scrolls]) scroll(); },
     observed: () => observed,
     transitions: () => transitions,
     interruptions: () => interruptions,
@@ -147,6 +155,20 @@ test("a reader near the end gets the next batch at once, without waiting for an 
   // Synchronously: React would let a transition already under way finish before any other update.
   expect(list.interruptions()).toBe(2);
   expect(list.transitions()).toBe(0);
+});
+
+test("a reader who scrolls near the end gets the next batch even when the observer is late", () => {
+  const list = mountList();
+  list.settle();
+  // The loading cards start 300 px less far down: the next batch is due within 5000 px of the scroller's top.
+  list.scroll(5400);
+  expect(list.settle().at(-1)).toBe(BATCH);
+  list.scroll(5200);
+  expect(list.settle().at(-1)).toBe(48);
+  // Only the newest loading cards are measured, and nothing once all cards stand.
+  list.scroll(5200);
+  expect(list.settle().at(-1)).toBe(72);
+  expect(list.interruptions()).toBe(2);
 });
 
 test("near the end of a wide list, where a batch is only a few rows, a step fills two screens", () => {
