@@ -25,9 +25,9 @@ async function put(page: Page, next: NextFixture, address: string, { as = "ana",
     await easel.setViewportSize({ width: 540, height: 540 });
     await easel.goto("about:blank");
     await easel.setContent(`<body style="margin:0;background:#f2b632"><svg width="540" height="540" viewBox="0 0 540 540" font-family="Arial Black,Liberation Sans,sans-serif" font-weight="900" fill="#1d2b53">
-      <text x="40" y="118" font-size="86" letter-spacing="-3">Board</text><text x="40" y="204" font-size="86" letter-spacing="-3">Games</text><text x="40" y="290" font-size="86" letter-spacing="-3">Night</text>
-      <g transform="rotate(-12 200 430)"><rect x="130" y="360" width="130" height="130" rx="24" fill="#fff"/><circle cx="163" cy="393" r="12"/><circle cx="195" cy="425" r="12"/><circle cx="227" cy="457" r="12"/></g>
-      <g transform="rotate(14 380 400)"><rect x="310" y="330" width="150" height="150" rx="28" fill="#d6402b"/><g fill="#fff"><circle cx="350" cy="370" r="14"/><circle cx="420" cy="370" r="14"/><circle cx="350" cy="440" r="14"/><circle cx="420" cy="440" r="14"/></g></g></svg>`);
+      <text x="34" y="176" font-size="118" letter-spacing="-5">Board</text><text x="34" y="288" font-size="118" letter-spacing="-5">Games</text><text x="34" y="400" font-size="118" letter-spacing="-5">Night</text>
+      <g transform="translate(352 322) rotate(-10)"><rect width="112" height="112" rx="22" fill="#fff"/><circle cx="28" cy="28" r="10"/><circle cx="56" cy="56" r="10"/><circle cx="84" cy="84" r="10"/></g>
+      <g transform="translate(420 408) rotate(14)"><rect width="104" height="104" rx="20" fill="#d6402b"/><g fill="#fff"><circle cx="28" cy="28" r="10"/><circle cx="76" cy="28" r="10"/><circle cx="28" cy="76" r="10"/><circle cx="76" cy="76" r="10"/></g></g></svg>`);
     poster = await easel.screenshot();
     await easel.close();
   }
@@ -381,21 +381,6 @@ test.describe("phones", () => {
     await take.at("laptop", 2.5);
     server.write("ben", "Is anyone bringing a friend?");
     await take.end();
-  });
-
-  test("size", async ({ page }) => {
-    await page.goto(`${EVENT_PAGE.split("/events")[0]}/healthz`);
-    const session = await page.context().newCDPSession(page);
-    const measure = async (name: string) => {
-      const shot = new Promise<Buffer>((resolve) => session.once("Page.screencastFrame", ({ data }) => resolve(Buffer.from(data, "base64"))));
-      await session.send("Page.startScreencast", { format: "png" });
-      const png = await shot;
-      await session.send("Page.stopScreencast");
-      console.log(`SIZE ${name}: ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
-    };
-    await measure("as started");
-    await session.send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true, scale: 2 });
-    await measure("scaled");
   });
 
   for (const [side, set] of [["left", {}], ["right", { as: "ben", isPreview: false }]] as const) {

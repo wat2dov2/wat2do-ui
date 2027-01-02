@@ -173,7 +173,7 @@
  {
   "id": "change",
   "label": "When plans change",
-  "seconds": 10.669,
+  "seconds": 10.653,
   "lines": [
    {
     "id": "moved",
@@ -183,15 +183,15 @@
    },
    {
     "id": "over",
-    "text": "It closes three days after the event. After ninety days, the messages are deleted.",
+    "text": "It closes three days after the event. Ninety days later, the messages are deleted.",
     "at": 4.853,
-    "ends": 10.169
+    "ends": 10.153
    }
   ]
  },
  {
   "id": "wide",
-  "label": "Laptop, light mode, 40 languages",
+  "label": "Laptop and 40 languages",
   "seconds": 7.04,
   "lines": [
    {

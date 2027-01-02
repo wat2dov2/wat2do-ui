@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ["one$|first$|live$", "hold$|host$|back$", "signal$|safe$", "run$|change$|wide|only|size$"]
+        part: ["one$|first$|live$", "hold$|host$|back$", "signal$|safe$", "run$|change$|wide|only"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

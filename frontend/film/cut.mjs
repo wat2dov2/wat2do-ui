@@ -7,7 +7,7 @@ import { chromium } from "@playwright/test";
 const run = promisify(execFile);
 const TAIL = 0.2;
 const PLAN = JSON.parse(readFileSync("film/plan.json", "utf8"));
-const phone = (x, who) => ({ x, y: 70, w: 412, h: 892, r: 46, who });
+const phone = (x, who) => ({ x, y: 70, w: 412, h: 892, r: 32, who });
 const phones = (left, right) => [phone(884, left), phone(1366, right)];
 const CLUB = "The club's team";
 const PLACES = {
@@ -49,8 +49,8 @@ const graph = PLAN.slice(1).map((_, index) => {
 const whole = ["-filter_complex", graph.join(";"), "-map", `[x${PLAN.length - 1}]`];
 const inputs = PLAN.flatMap(({ id }) => ["-i", `film/work/${id}.mp4`]);
 const length = PLAN.reduce((sum, { seconds }) => sum + seconds, 0) + TAIL;
-// Discord takes 10 MB: 8.9 MB for the picture and the voice together.
-const rate = `${Math.floor((8.9 * 8 * 1000) / length - 84)}k`;
+// Discord takes 10 MB: 8.3 MB for the picture and the voice together.
+const rate = `${Math.floor((8.3 * 8 * 1000) / length - 84)}k`;
 await ffmpeg(...inputs, ...whole, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "8", "film/work/whole.mkv");
 for (const pass of ["1", "2"]) await ffmpeg("-i", "film/work/whole.mkv", "-c:v", "libx264", "-preset", "slow", "-b:v", rate, "-maxrate", "2500k", "-bufsize", "5000k", "-pix_fmt", "yuv420p", "-pass", pass, "-passlogfile", "film/work/pass", ...(pass === "1" ? ["-an", "-f", "null", "/dev/null"] : ["-movflags", "+faststart", "film/event-chat.mp4"]));
 // Two pictures a second, to be looked at.

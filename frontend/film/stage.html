@@ -4,8 +4,8 @@
 *{margin:0;box-sizing:border-box}
 body{width:1920px;height:1080px;font-family:Satoshi,sans-serif;color:#18181b;background:transparent;position:relative;overflow:hidden}
 svg{position:absolute;inset:0}
-#text{position:absolute;left:112px;top:0;height:1080px;display:flex;flex-direction:column;justify-content:center;gap:30px}
-h1{font-size:68px;line-height:1.06;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+#text{position:absolute;left:112px;top:362px;display:flex;flex-direction:column;gap:30px}
+h1{font-size:66px;line-height:1.06;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 p{font-size:34px;line-height:1.42;font-weight:450;color:#52525b;min-height:290px;text-wrap:pretty}
 .who{position:absolute;top:990px;text-align:center;font-size:27px;font-weight:600}
 #note{position:absolute;left:112px;bottom:62px;font-size:23px;color:#71717a;font-weight:500}
@@ -16,7 +16,7 @@ window.show=({label,text,places})=>{
   const hole=({x,y,w,h,r})=>`M${x+r} ${y}h${w-2*r}a${r} ${r} 0 0 1 ${r} ${r}v${h-2*r}a${r} ${r} 0 0 1 ${-r} ${r}h${2*r-w}a${r} ${r} 0 0 1 ${-r} ${-r}v${2*r-h}a${r} ${r} 0 0 1 ${r} ${-r}z`;
   paper.innerHTML=`<path fill="#f1f1ef" fill-rule="evenodd" d="M0 0H1920V1080H0Z${places.map(hole).join('')}"/>`+places.map(({x,y,w,h,r})=>`<rect x="${x-5}" y="${y-5}" width="${w+10}" height="${h+10}" rx="${r+5}" fill="none" stroke="#1f1f23" stroke-width="10"/>`).join('');
   document.querySelector('h1').textContent=label;document.querySelector('p').textContent=text;
-  document.querySelector('#text').style.width=(places[0].x-112-72)+'px';
+  document.querySelector('#text').style.width=(places[0].x-112-60)+'px';document.querySelector('#text').style.top=places[0].x<800?'300px':'362px';document.querySelector('h1').style.fontSize=places[0].x<800?'58px':'66px';
   whos.innerHTML='';for(const {x,w,y,h,who} of places){const d=document.createElement('div');d.className='who';d.style.left=x+'px';d.style.width=w+'px';d.style.top=(y+h+24)+'px';d.textContent=who;whos.append(d)}
 };
 </script>
