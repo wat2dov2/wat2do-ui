@@ -113,6 +113,8 @@ pub struct EventRow {
     pub map_coordinates: Option<Vec<Option<f64>>>,
     pub price: Option<f64>,
     pub food: Option<serde_json::Value>,
+    /// The companies its post or poster names, which the searches read and no page shows.
+    pub companies: Vec<String>,
     pub registration: bool,
     pub source_image_url: Option<String>,
     pub source_video_url: Option<String>,
@@ -169,6 +171,8 @@ pub struct Event {
     pub occurrences: Vec<Occurrence>,
     pub price: Option<f64>,
     pub food: Option<Vec<String>>,
+    /// The companies its post or poster names, which the searches read and no page shows.
+    pub companies: Vec<String>,
     pub registration: bool,
     pub source_image_url: Option<String>,
     pub source_video_url: Option<String>,
@@ -294,6 +298,7 @@ pub fn hydrate(
         occurrences,
         price: row.price,
         food: food(row.food, id)?,
+        companies: row.companies,
         registration: row.registration,
         source_image_url: row.source_image_url,
         source_video_url: row.source_video_url,
@@ -350,6 +355,7 @@ pub struct EventSummaryResponse<'a> {
     #[serde(serialize_with = "json::option_float")]
     pub price: Option<f64>,
     pub food: &'a Option<Vec<String>>,
+    pub companies: &'a [String],
     pub registration: bool,
     pub source_image_url: &'a Option<String>,
     pub source_video_url: &'a Option<String>,
@@ -490,6 +496,7 @@ impl Event {
             occurrences: self.occurrences.iter().map(Into::into).collect(),
             price: self.price,
             food: &self.food,
+            companies: &self.companies,
             registration: self.registration,
             source_image_url: &self.source_image_url,
             source_video_url: &self.source_video_url,
@@ -685,6 +692,19 @@ mod tests {
             assert_eq!(full["duration"], "PT2H");
             assert_eq!(full["tz"], "America/Toronto");
         }
+    }
+
+    #[test]
+    fn only_the_list_names_an_events_companies() {
+        let named = EventRow {
+            companies: vec!["Barclays".into()],
+            ..row()
+        };
+        let event = hydrate(named, vec![], None).unwrap();
+        let summary = serde_json::to_value(event.summary()).unwrap();
+        assert_eq!(summary["companies"], serde_json::json!(["Barclays"]));
+        let detail = serde_json::to_value(event.full()).unwrap();
+        assert!(detail.get("companies").is_none(), "{detail}");
     }
 
     #[test]

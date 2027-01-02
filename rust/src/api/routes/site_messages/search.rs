@@ -371,6 +371,7 @@ struct ListedEvent {
     location: String,
     price: Option<f64>,
     food: Option<Value>,
+    companies: Vec<String>,
     registration: bool,
     sports_game: bool,
     competition: bool,
@@ -460,7 +461,7 @@ async fn listed_events(
     sqlx::query_as(&format!(
         "SELECT e.id::int8 AS id, e.title, e.club, \
              array_remove(e.club_id || e.cohost_club_ids, NULL) AS host_ids, e.cancelled, \
-             e.location, e.price, e.food, e.registration, \
+             e.location, e.price, e.food, e.companies, e.registration, \
              e.sports_game IS TRUE AS sports_game, e.competition IS TRUE AS competition, \
              e.employers_on_campus IS TRUE AS employers_on_campus, \
              e.free_food_on_campus IS TRUE AS free_food_on_campus, \
@@ -632,9 +633,10 @@ async fn events(site: &Site<'_>, search: &Search) -> Result<Found> {
         let score = if words.is_empty() {
             1.0
         } else {
+            // Who comes names an event as much as its title does.
             matching::score(
                 &words,
-                &lower(&[&event.title, &event.club]),
+                &lower(&[&event.title, &event.club, &event.companies.join(" ")]),
                 &lower(&[
                     event.description.as_deref().unwrap_or_default(),
                     &event.location,
@@ -748,6 +750,7 @@ impl Found {
         self.lines += &event_line(event, date, site, facts, in_full);
         self.events.push(event.id);
         self.names.extend([event.title.clone(), event.club.clone()]);
+        self.names.extend(event.companies.clone());
         self.names
             .extend(facts.iter().flat_map(|facts| facts.cohosts.clone()));
     }
@@ -784,6 +787,12 @@ fn event_line(
     let food = event.food();
     if !food.is_empty() {
         line += &format!(" | food: {}", tidy(&food.join(", "), 60));
+    }
+    if !event.companies.is_empty() {
+        line += &format!(
+            " | companies named in its post: {}",
+            tidy(&event.companies.join(", "), 200)
+        );
     }
     line += if event.registration {
         " | sign-up needed"
@@ -1774,6 +1783,28 @@ pub mod database_tests {
             let found = own.find(&db, json!({"words": words})).await;
             assert_eq!(found.events, [sold], "{words}: {}", found.lines);
         }
+    }
+
+    #[tokio::test]
+    async fn a_company_named_on_the_poster_alone_finds_its_event_too() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let titled = own.event(&db, "Barclays info session", "-3 days").await;
+        run(
+            &db,
+            "UPDATE public.events SET companies = ARRAY['Goldman Sachs', 'Barclays', 'Chess.com'] \
+             WHERE id = $1",
+            own.event,
+        )
+        .await;
+        let found = own.find(&db, json!({"words": "goldman sachs"})).await;
+        assert_eq!(found.events, [own.event], "{}", found.lines);
+        let line = " | companies named in its post: Goldman Sachs, Barclays, Chess.com | ";
+        assert!(found.lines.contains(line), "{}", found.lines);
+        assert!(found.names.contains(&"Chess.com".to_owned()));
+        // The one to come is first, though a past one has the name in its title.
+        let both = own.find(&db, json!({"words": "barclays"})).await;
+        assert_eq!(both.events, [own.event, titled], "{}", both.lines);
     }
 
     #[tokio::test]

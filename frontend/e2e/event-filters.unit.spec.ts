@@ -609,6 +609,13 @@ test("cohost names and Instagram handles match cached event search and club filt
   expect(filterEvents([shared], { ...options, selectedClubs: ["Campus Makers"] }, () => "America/Toronto", {})).toHaveLength(1);
 });
 
+test("a company named on the poster alone finds its event, by its own name and not by two names run together", () => {
+  const event = { ...events[0], title: "Networking Night", description: null, companies: ["Goldman Sachs", "J.P. Morgan", "Barclays"] };
+  const found = (searchQuery: string) => filterEvents([event], { ...useSearchStore.getState(), searchQuery, goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto", {}).length === 1;
+  for (const query of ["barclays", "Barclays networking", "goldman", "goldmansachs", "jp morgan"]) expect(found(query), query).toBe(true);
+  for (const query of ["oldman sachs", "sachsjp", "rgan barclays"]) expect(found(query), query).toBe(false);
+});
+
 test("typing a club's name finds its events, whatever their titles say", () => {
   const event = { ...events[0], title: "Medical School Info Night", description: null, club: "UW Pre-Medical Society", cohosts: [] };
   const found = (searchQuery: string) => filterEvents([event], { ...useSearchStore.getState(), searchQuery, goingEventIds: [], campusSeasonOptions: [], nonClubs: null }, () => "America/Toronto", {}).length === 1;

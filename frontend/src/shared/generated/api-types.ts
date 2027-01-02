@@ -4517,6 +4517,11 @@ export interface components {
             /** Food */
             food?: string[] | null;
             /**
+             * Companies
+             * @description The companies its post or poster names as hosting, sponsoring or coming; for the search, no page shows them
+             */
+            companies?: string[];
+            /**
              * Registration
              * @default false
              */

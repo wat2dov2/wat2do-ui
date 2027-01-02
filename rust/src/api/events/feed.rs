@@ -26,6 +26,9 @@ pub struct CandidateEvent {
     #[serde(default)]
     pub cohosts: Vec<SearchCohost>,
     pub food: Option<serde_json::Value>,
+    /// The companies its post or poster names.
+    #[serde(default)]
+    pub companies: Vec<String>,
     pub price: Option<f64>,
     /// Microseconds since the epoch.
     pub added_at: Option<i64>,
@@ -122,8 +125,9 @@ pub struct Filters<'a> {
 }
 
 /// The text the search reads, the fields the site's search reads
-/// (`searchService.eventSearchHaystack`): title, host club and its handles,
-/// cohosts and theirs, description, location and the food named in text.
+/// (`searchService.eventSearchNames`): title, host club and its handles,
+/// cohosts and theirs, description, location, the food named in text and the
+/// companies its post or poster names.
 /// `store::ascii_search_document` reads the same fields in Postgres.
 fn search_fields(event: &CandidateEvent) -> Vec<String> {
     let food: Vec<String> = match &event.food {
@@ -154,6 +158,7 @@ fn search_fields(event: &CandidateEvent) -> Vec<String> {
             .cloned(),
     )
     .chain(food)
+    .chain(event.companies.iter().cloned())
     .collect()
 }
 
@@ -525,6 +530,7 @@ mod tests {
                 ig_handle: Some("@uw_blue.print".into()),
                 club_ig: Some("uwblueprint.club".into()),
                 food: Some(json!(["Bubble Tea", 3, null, {"kind": "snack"}])),
+                companies: vec!["J.P. Morgan".into(), "Ernst & Young".into()],
                 ..event(1)
             },
             CandidateEvent {
@@ -564,6 +570,8 @@ mod tests {
             "kitchencollective",
             "@ksoc.uw",
             "chess_uw",
+            "jp morgan",
+            "ernst young",
         ];
         let mut matches = 0;
         for event in &events {
@@ -643,6 +651,7 @@ mod tests {
                 ig: Some("@uwbgs".into()),
             }],
             food: Some(json!(["Pizza", 3, null, true, {"kind": "snack"}])),
+            companies: vec!["Goldman Sachs".into(), "Barclays".into()],
             ..event(1)
         };
         let finds = |search: &str| {
@@ -659,7 +668,9 @@ mod tests {
         assert!(finds("uwbgs"));
         assert!(finds("uwgames"));
         assert!(finds("pizza"));
-        for search in ["3", "none", "true", "snack"] {
+        assert!(finds("goldman sachs"));
+        assert!(finds("barclays"));
+        for search in ["3", "none", "true", "snack", "sachs barclays"] {
             assert!(!finds(search), "{search:?}");
         }
     }
