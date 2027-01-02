@@ -807,11 +807,12 @@ test("a card title cut to two lines shows nothing of its third", async ({ page, 
     (heading.querySelector("a") ?? heading).textContent = "Les Chroniques: une soirée gypsy jazz À L'ÉCOLE ".repeat(4);
     const style = getComputedStyle(heading);
     const canvas = document.createElement("canvas").getContext("2d")!;
-    canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    // Measured large: at a title's own size Chrome rounds a letter's edges out to whole pixels.
+    canvas.font = `${style.fontWeight} 1000px ${style.fontFamily}`;
     const { actualBoundingBoxAscent, actualBoundingBoxDescent } = canvas.measureText("ÀÉgp");
     return {
       box: heading.clientHeight, text: heading.scrollHeight, line: parseFloat(style.lineHeight),
-      letters: actualBoundingBoxAscent + actualBoundingBoxDescent,
+      letters: (actualBoundingBoxAscent + actualBoundingBoxDescent) / 1000 * parseFloat(style.fontSize),
     };
   });
   expect(text, "the title is longer than two lines").toBeGreaterThan(box);
