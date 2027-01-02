@@ -606,8 +606,8 @@ fn asked_row(page: &Page, show: Show) -> Option<Result<&[i64], &'static str>> {
         ),
         Show::New => (
             &page.new,
-            "The New row is empty right now: in the last 24 hours no club announced an event \
-             that the Featured row does not show already.",
+            "The New row is empty right now: nothing new in the last 24 hours, unless an event \
+             in the Featured row was added since then (its line says when).",
         ),
         _ => return None,
     };
