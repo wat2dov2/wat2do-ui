@@ -414,12 +414,17 @@ def _restart_helps(device: EmulatorDevice) -> bool:
 
 def _score_in_background() -> None:
     """Score found accounts without holding up the crawl; one run at a time, and it keeps
-    going until none is left unscored or scoring stops (blocked reads, Claude's limit)."""
+    going until none is left unscored or scoring stops (blocked reads, Claude's limit).
+    Each run starts with a look at one quiet club, so one that posts again is scored now."""
     if not _scoring.acquire(blocking=False):
         return
 
     def run() -> None:
         try:
+            # A refused look stops the run: the scorer's reads would be refused too.
+            look = _step("look at a quiet club", scoring.look_again)
+            if isinstance(look, dict) and look.get("stopped"):
+                return
             while True:
                 result = _step("scoring", scoring.score_pending)
                 if (

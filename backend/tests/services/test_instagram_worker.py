@@ -692,6 +692,7 @@ def test_background_scoring_keeps_going_until_nothing_is_left_or_it_stops(monkey
             calls.append(True)
             return next(runs)
 
+        monkeypatch.setattr(worker.scoring, "look_again", lambda: {"looked": 0})
         monkeypatch.setattr(worker.scoring, "score_pending", score_pending)
         threads = []
         monkeypatch.setattr(
@@ -701,6 +702,33 @@ def test_background_scoring_keeps_going_until_nothing_is_left_or_it_stops(monkey
         )
         worker._score_in_background()
         assert len(calls) == len(results)
+        assert worker._scoring.acquire(blocking=False)
+        worker._scoring.release()
+
+
+def test_each_scoring_run_starts_with_a_look_at_a_quiet_club_and_ends_if_it_is_refused(
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        worker.threading, "Thread", lambda target, **_: SimpleNamespace(start=target)
+    )
+    for look, steps in (
+        ({"looked": 1, "awake": 1}, ["look", "score"]),
+        ({"looked": 0, "stopped": 1}, ["look"]),
+    ):
+        taken = []
+        monkeypatch.setattr(
+            worker.scoring,
+            "look_again",
+            lambda look=look, taken=taken: taken.append("look") or look,
+        )
+        monkeypatch.setattr(
+            worker.scoring,
+            "score_pending",
+            lambda taken=taken: taken.append("score") or {"scored": 0},
+        )
+        worker._score_in_background()
+        assert taken == steps
         assert worker._scoring.acquire(blocking=False)
         worker._scoring.release()
 

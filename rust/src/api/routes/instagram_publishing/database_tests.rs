@@ -734,6 +734,125 @@ async fn rejecting_an_account_the_school_may_still_follow_queues_its_unfollow() 
 }
 
 #[tokio::test]
+async fn a_listed_club_turned_down_while_quiet_is_kept_for_another_look() {
+    let Some(db) = database() else { return };
+    let school = uwaterloo(&db).await;
+    let suffix = &Uuid::new_v4().simple().to_string()[..12];
+    // (the page's status and kind, the row's status, the newest post's age in days when the
+    // row was decided, and whether the club is kept for another look).
+    let cases = [
+        ("approved", "student_club", "rejected", Some(400), true),
+        // Nobody could see a post.
+        ("approved", "student_club", "rejected", None, true),
+        // It posted around then: the days shown let the scorer leave it out
+        // (`listed_club_post_days`), since it was turned down for something else.
+        ("approved", "student_club", "rejected", Some(3), true),
+        ("approved", "student_club", "followed", Some(400), false),
+        ("approved", "campus", "rejected", Some(400), false),
+        ("pending", "student_club", "rejected", Some(400), false),
+    ];
+    for (index, (page, kind, status, age, kept)) in cases.iter().enumerate() {
+        let handle = format!("quiet{index}{suffix}");
+        sqlx::query(
+            "INSERT INTO public.clubs (club_name, ig, club_type, school_id, status, organizer_kind) \
+             VALUES ($1, $1, 'independent', $2, $3, $4)",
+        )
+        .bind(&handle)
+        .bind(school)
+        .bind(page)
+        .bind(kind)
+        .execute(&db)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO public.instagram_follow_candidates \
+             (school_id, handle, source, status, decided_at, last_posted_at) \
+             VALUES ($1, $2, 'import', $3, now(), now() - make_interval(days => $4))",
+        )
+        .bind(school)
+        .bind(&handle)
+        .bind(status)
+        .bind(age)
+        .execute(&db)
+        .await
+        .unwrap();
+        let listed: Option<Option<i32>> = sqlx::query_scalar(
+            "SELECT quiet_days FROM public.instagram_quiet_clubs WHERE handle = $1",
+        )
+        .bind(&handle)
+        .fetch_optional(&db)
+        .await
+        .unwrap();
+        assert_eq!(listed, kept.then_some(*age), "case {index}");
+    }
+    // A post only the club reader saw counts too, and a profile found gone or hidden is
+    // marked, so it is looked at again however recently it posted.
+    let reader = format!("quiet1{suffix}");
+    sqlx::query(
+        "INSERT INTO public.instagram_post_sweep (handle, newest_post_at, due_at, outcome) \
+         VALUES ($1, now() - interval '5 days', now(), 'read')",
+    )
+    .bind(&reader)
+    .execute(&db)
+    .await
+    .unwrap();
+    for (error, gone) in [(None, false), (Some("Profile is gone or hidden"), true)] {
+        sqlx::query(
+            "UPDATE public.instagram_follow_candidates SET follow_error = $2 WHERE handle = $1",
+        )
+        .bind(&reader)
+        .bind(error)
+        .execute(&db)
+        .await
+        .unwrap();
+        let seen: (Option<i32>, bool) = sqlx::query_as(
+            "SELECT quiet_days, gone FROM public.instagram_quiet_clubs WHERE handle = $1",
+        )
+        .bind(&reader)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        assert_eq!(seen, (Some(4), gone));
+    }
+    // A club that asked to be left out is never looked at.
+    let out = format!("quiet0{suffix}");
+    sqlx::query(
+        "INSERT INTO public.instagram_excluded_clubs (ig_handle, asked_by_club) VALUES ($1, true)",
+    )
+    .bind(&out)
+    .execute(&db)
+    .await
+    .unwrap();
+    let kept: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM public.instagram_quiet_clubs WHERE handle = $1")
+            .bind(&out)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    assert_eq!(kept, 0);
+    for table in ["clubs", "instagram_follow_candidates"] {
+        let column = if table == "clubs" { "ig" } else { "handle" };
+        sqlx::query(&format!(
+            "DELETE FROM public.{table} WHERE {column} LIKE 'quiet%' || $1"
+        ))
+        .bind(suffix)
+        .execute(&db)
+        .await
+        .unwrap();
+    }
+    sqlx::query("DELETE FROM public.instagram_post_sweep WHERE handle = $1")
+        .bind(&reader)
+        .execute(&db)
+        .await
+        .unwrap();
+    sqlx::query("DELETE FROM public.instagram_excluded_clubs WHERE ig_handle = $1")
+        .bind(&out)
+        .execute(&db)
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
 async fn deleting_a_club_rejects_its_account_so_a_followed_one_is_unfollowed() {
     let Some(db) = database() else { return };
     let school = uwaterloo(&db).await;

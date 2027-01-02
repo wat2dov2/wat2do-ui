@@ -1,3 +1,4 @@
+from datetime import timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -295,7 +296,7 @@ def test_claudes_usage_limit_stops_the_run_and_leaves_accounts_unscored(world, m
 
 
 def _posted(days_ago):
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timezone
 
     when = datetime.now(timezone.utc) - timedelta(days=days_ago)
     return {"read": "ok", "posts": [{"posted_at": when.isoformat()}]}
@@ -360,3 +361,78 @@ def test_the_scorer_sees_which_directory_lists_an_account():
     assert module._packet(row)["directory"] == "SSMU Clubs"
     crawled = {**row, "source": "crawl", "found_via": ["ssmuaeum"]}
     assert module._packet(crawled)["directory"] is None
+
+
+@pytest.fixture
+def quiet(monkeypatch):
+    """One quiet club is due; what the look led to is recorded."""
+    done = []
+    club = {"id": "1", "slug": "uwaterloo", "handle": "uwblcc"}
+    monkeypatch.setattr(module, "_next_look", 0.0)
+    monkeypatch.setattr(module.time, "sleep", lambda _seconds: None)
+    monkeypatch.setattr(module.time, "monotonic", lambda: 1_000_000.0)
+    monkeypatch.setattr(module.candidates, "quiet_club", lambda gone, looked_before: club)
+    monkeypatch.setattr(module.candidates, "note_look", lambda row: done.append(("quiet", row)))
+    monkeypatch.setattr(module.candidates, "score_again", lambda row: done.append(("awake", row)))
+    return done
+
+
+@pytest.mark.parametrize(
+    ("profile", "looked", "done"),
+    [
+        (_posted(3), {"looked": 1, "awake": 1}, [("awake", "1")]),
+        (_posted(400), {"looked": 1}, [("quiet", "1")]),
+        ({"read": "no_posts", "posts": []}, {"looked": 1}, [("quiet", "1")]),
+        ({"read": "failed"}, {"looked": 1}, [("quiet", "1")]),
+    ],
+)
+def test_a_quiet_club_goes_back_to_the_scorer_once_it_posts(
+    quiet, monkeypatch, profile, looked, done
+):
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: profile)
+    assert module.look_again() == looked
+    assert quiet == done
+
+
+def test_looks_at_quiet_clubs_are_spread_over_the_day(quiet, monkeypatch):
+    monkeypatch.setattr(module, "fetch_profile", lambda handle: _posted(400))
+    gap = 86400 / module.CONTROL.quiet_looks_per_day
+    for later, looked in ((0, 1), (gap - 1, 0), (gap, 1)):
+        monkeypatch.setattr(module.time, "monotonic", lambda later=later: 1_000_000.0 + later)
+        assert module.look_again() == {"looked": looked}
+
+
+def test_gone_clubs_are_looked_at_before_quiet_ones_and_sooner(quiet, monkeypatch):
+    asked = []
+    monkeypatch.setattr(
+        module.candidates,
+        "quiet_club",
+        lambda gone, looked_before: asked.append((gone, looked_before)),
+    )
+    assert module.look_again() == {"looked": 0}
+    (gone_first, gone_before), (gone_second, quiet_before) = asked
+    assert (gone_first, gone_second) == (True, False)
+    assert gone_before - quiet_before == timedelta(
+        days=module.CONTROL.quiet_look_days - module.CONTROL.gone_look_days
+    )
+
+
+def test_a_refused_look_changes_nothing_and_says_so(quiet, monkeypatch):
+    def fetch_profile(handle):
+        raise FetchBlocked("Instagram answered HTTP 429")
+
+    monkeypatch.setattr(module, "fetch_profile", fetch_profile)
+    assert module.look_again() == {"looked": 0, "stopped": 1}
+    assert quiet == []
+
+
+def test_no_look_when_none_is_due_or_the_control_file_stops_them(quiet, monkeypatch):
+    monkeypatch.setattr(module, "fetch_profile", pytest.fail)
+    monkeypatch.setattr(module.candidates, "quiet_club", lambda gone, looked_before: None)
+    assert module.look_again() == {"looked": 0}
+    monkeypatch.setattr(module, "_next_look", 0.0)
+    monkeypatch.setattr(module.candidates, "quiet_club", pytest.fail)
+    monkeypatch.setattr(
+        module, "CONTROL", module.CONTROL.model_copy(update={"quiet_looks_per_day": 0})
+    )
+    assert module.look_again() == {"looked": 0}
