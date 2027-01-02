@@ -335,7 +335,8 @@ async fn launch(prompt: &str, workdir: &Path, agent: &Agent<'_>) -> Result<(Exit
         .arg("--allowedTools")
         .args(agent.allowed_tools)
         .args(["--permission-mode", "dontAsk"])
-        .arg("--strict-mcp-config")
+        // Without what the login's owner keeps for their own sessions: CLAUDE.md, skills, hooks.
+        .arg("--safe-mode")
         .arg("--no-session-persistence")
         .args(["--output-format", "json"])
         .args(["--json-schema", &agent.schema.to_string()])

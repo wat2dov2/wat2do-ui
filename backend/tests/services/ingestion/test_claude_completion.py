@@ -56,7 +56,7 @@ def test_runs_an_unsaved_read_only_claude_session_with_the_controlbox_model(clau
     assert args[args.index("--permission-mode") + 1] == "dontAsk"
     assert args[args.index("--output-format") + 1] == "text"
     assert "--no-session-persistence" in args
-    assert "--strict-mcp-config" in args
+    assert "--safe-mode" in args
     assert kwargs["input"] == "Extract events.\n\nRespond with the JSON only."
     assert kwargs["timeout"] == module.CONTROL.model_timeout_seconds
     assert "ANTHROPIC_API_KEY" not in kwargs["env"]

@@ -1035,7 +1035,7 @@ def _probe(login: str, context: Context) -> str:
                 context.control.probe_model,
                 "--tools",
                 "",
-                "--strict-mcp-config",
+                "--safe-mode",
                 "--no-session-persistence",
                 "--output-format",
                 "json",
