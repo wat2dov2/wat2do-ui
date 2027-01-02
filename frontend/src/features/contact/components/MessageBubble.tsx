@@ -16,6 +16,7 @@ import { Button } from "@/shared/ui/button";
 import { MessageBox } from "@/shared/ui/message-box";
 import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/shared/ui/popover";
 import { HIDDEN_BEHIND_OVERLAY_CLASS } from "@/shared/utils/openOverlay";
+import { edgeFadeMask } from "@/shared/utils/edgeFade";
 
 /** The bubble's own height: the panel opens over it, down to the same corner. */
 const BUBBLE_SIZE_PX = 48;
@@ -79,7 +80,12 @@ export function MessageBubble() {
           onFollow={() => { if (coversPage) setOpen(false); }}
         />
         {/* The conversation fades out into the box instead of stopping at a line. */}
-        <div className="relative shrink-0 px-3 pb-3 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-t before:from-surface before:to-transparent">
+        <div className="relative shrink-0 px-3 pb-3">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-surface"
+            style={{ maskImage: edgeFadeMask("top"), WebkitMaskImage: edgeFadeMask("top") }}
+          />
           <MessageBox
             textRef={textBox}
             value={body}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
 import { cn } from "@/shared/lib/utils";
+import { edgeFadeMask } from "@/shared/utils/edgeFade";
 
 /**
  * The lower edge of a sticky header, its parent: what scrolls under the header
@@ -33,9 +34,10 @@ export function ScrolledUnderFade() {
       data-slot="scrolled-under-fade"
       data-shown={shown}
       className={cn(
-        "pointer-events-none absolute top-full left-1/2 h-6 w-screen -translate-x-1/2 bg-linear-to-b from-background to-transparent transition-opacity duration-150",
+        "pointer-events-none absolute top-full left-1/2 h-14 w-screen -translate-x-1/2 bg-background transition-opacity duration-150",
         !shown && "opacity-0",
       )}
+      style={{ maskImage: edgeFadeMask("bottom"), WebkitMaskImage: edgeFadeMask("bottom") }}
     />
   );
 }
