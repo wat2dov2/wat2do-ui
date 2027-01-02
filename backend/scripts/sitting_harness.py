@@ -17,8 +17,9 @@ production sitting reads) has it.
    to the report folder and replaced. ``--positions-slide`` gives the draft the image of a
    positions slide when the copied carousel posted none, so a full carousel of eleven
    images can be tested on any day. ``test_account`` stands in for the Graph API,
-   which the test account has no connection to: its ``ig post`` posts the draft through
-   the app's composer from code, so the sitting finishes a fresh post as after a real one.
+   which the test account has no connection to: its ``ig prepare`` and ``ig record post``
+   let the sitting post the draft in the app by hand, as on a real account, and while
+   ``post_through_api`` is on its ``ig post`` posts it through the composer from code.
 2. Sitting: under the emulator's lock the app is switched to the test account
    (angrygooseinuw, Android user 12) and the real sitting runs, with the real prompt,
    model and ``ig`` moves, exactly as the worker runs it (``sitting.run``).

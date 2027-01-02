@@ -716,6 +716,16 @@ PROOF_OF_WORK = controlbox.site_messages.proof_of_work.model_dump()
 SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
 
 
+def _ai_prices(**changes: float) -> dict:
+    model = SITE_MESSAGES_AI["model"]
+    prices = {**SITE_MESSAGES_AI["dollars_per_million_tokens"][model], **changes}
+    return {"ai": {**SITE_MESSAGES_AI, "dollars_per_million_tokens": {model: prices}}}
+
+
+def _ai_credit(**changes: int) -> dict:
+    return {"ai": {**SITE_MESSAGES_AI, "credit": {**SITE_MESSAGES_AI["credit"], **changes}}}
+
+
 @pytest.mark.parametrize(
     "feature,patch",
     [
@@ -734,7 +744,14 @@ SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
         ("site_messages", {"flood_limit": {"maximum_requests": 60, "window_seconds": 0}}),
         ("site_messages", {"proof_of_work": {**PROOF_OF_WORK, "iterations": 0}}),
         ("site_messages", {"proof_of_work": {**PROOF_OF_WORK, "minimum_counter": 301}}),
-        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_answers_per_day": 0}}),
+        # Another model needs its own prices, or its answers would be counted wrongly.
+        ("site_messages", {"ai": {**SITE_MESSAGES_AI, "model": "claude-opus-5-6"}}),
+        ("site_messages", _ai_prices(output=0)),
+        ("site_messages", _ai_prices(cache_write=1.99)),
+        ("site_messages", _ai_credit(renews_on_day=29)),
+        ("site_messages", _ai_credit(stop_with_dollars_left=0)),
+        ("site_messages", _ai_credit(stop_with_dollars_left=500)),
+        ("site_messages", _ai_credit(maximum_dollars_per_day=0)),
         ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_turns": 0}}),
         ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_search_rounds": 0}}),
         ("site_messages", {"ai": {**SITE_MESSAGES_AI, "maximum_searches": 0}}),

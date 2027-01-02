@@ -41,7 +41,7 @@ from services.claude_code import (
 )
 from services.instagram_accounts import school_account_username
 from services.instagram_emulator.device import adb_path
-from services.instagram_sessions import notification, sitting
+from services.instagram_sessions import hand_post, notification, sitting
 from services.maintenance import coverage, night_sweep
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -151,6 +151,7 @@ def database(context: Context) -> dict[str, Any]:
     control = context.control
     hours = (control.baseline_days + 1) * 24
     fresh_days = controlbox.post_sweep.max_post_days
+    sitting_minutes = controlbox.instagram_sessions.sitting_timeout_minutes
     return _query(
         f"""
         with items as (
@@ -179,6 +180,9 @@ def database(context: Context) -> dict[str, Any]:
           'batch_failures', (select coalesce(json_agg(json_build_object(
              'school', coalesce(slug, account_key), 'error', left(coalesce(error_message, 'no error saved'), 160))), '[]')
              from batches where status = 'failed'),
+          'batches_claimed', (select coalesce(json_agg(coalesce(slug, account_key)), '[]')
+             from batches where status = 'publishing'
+               and updated_at < now() - interval '{sitting_minutes} minutes'),
           'music_failed', (select count(*) from batches where status = 'published' and music_status = 'failed'),
           'story_failed', (select count(*) from batches where status = 'published' and story_status = 'failed'),
           'posted_carousels', (with media as (
@@ -364,14 +368,92 @@ def _schools_without_digest(schools: list[str], context: Context) -> set[str]:
     }
 
 
+def _sitting_day(context: Context) -> dict[str, Any]:
+    """What the sittings kept of today (``sitting.STATE_PATH``): who has sat, and which
+    first passes left work for later."""
+    path = STATE / "instagram-sittings/sat.json"
+    if not path.exists():
+        return {}
+    day: dict[str, Any] = json.loads(path.read_text(encoding="utf-8")).get(
+        context.local.date().isoformat(), {}
+    )
+    return day
+
+
+def _ready_drafts(context: Context) -> tuple[list[str], list[str]]:
+    """Schools with a draft that could be posted (``sitting.postable_drafts``) and is not:
+    first those whose turn has passed, then those still to come. In the app a school's turn
+    is its sitting, one school after the other until the emulator's hours end; it has passed
+    too when the draft had enough events in time as the sittings started and lost them while
+    the schools before it posted. Through the API it is the morning post, which the sittings
+    have until the check hour to make up for; a draft saved after it is only a sitting's. An
+    account resting after a challenge has no turn (the sittings check lists it)."""
+    publishing = controlbox.instagram_publishing
+    if not publishing.post_drafts_automatically:
+        return [], []
+    resting = notification.resting(now=context.now)
+    if publishing.post_through_api:
+        morning = context.local.replace(
+            hour=publishing.publish_hour, minute=publishing.publish_minute, second=0, microsecond=0
+        )
+        ready = sitting.postable_drafts(morning, drafted_before=morning) - resting.keys()
+        passed = ready if context.local.hour >= context.control.carousels_check_hour else set()
+    else:
+        sessions = controlbox.instagram_sessions
+        opening = context.local.replace(
+            hour=sessions.start_hour, minute=sessions.start_minute, second=0, microsecond=0
+        )
+        in_time = sitting.postable_drafts(context.now) - resting.keys()
+        ready = in_time | (sitting.postable_drafts(opening) - resting.keys())
+        passed = ready if _sittings_over(context) else (ready - in_time) | (ready & _sat(context))
+    return sorted(passed), sorted(ready - passed)
+
+
+def _sittings_over(context: Context) -> bool:
+    """Whether no sitting is left today: the emulator's hours have ended."""
+    return context.local.hour >= controlbox.instagram_emulator.action_end_hour
+
+
+def _sat(context: Context) -> set[str]:
+    return set(_sitting_day(context).get("sat", []))
+
+
+NEVER_FOUND = "Share was tapped in the app, but the post was not found; look at its profile"
+STUCK = "claimed for posting, never posted, and no sitting will take it up again"
+
+
+def _left_claimed(claimed: list[str], context: Context) -> list[dict[str, str]]:
+    """Carousels a sitting claimed that are neither ready, failed nor posted, and that no
+    sitting of today looks at again: shared in the app but not found on Instagram, or
+    (``claimed`` longer than a sitting can take) never shared, such as one whose sitting was
+    killed before ``ig prepare`` had written down what it claimed."""
+    turn_passed = _sat(context)
+    over = _sittings_over(context)
+    left = []
+    for school in dict.fromkeys([*controlbox.instagram_emulator.android_user_by_school, *claimed]):
+        draft = hand_post.prepared(school)
+        if draft is not None and not over and school not in turn_passed:
+            continue  # Its next sitting settles it.
+        if draft is not None and draft.get("share_tapped_at"):
+            left.append({"school": school, "error": NEVER_FOUND})
+        elif school in claimed:
+            left.append({"school": school, "error": STUCK})
+    return left
+
+
 def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
-    """Today's batches. A failed carousel the agent diagnosed as Tony's to retry is in
-    ``ACCOUNT_WAITS`` as "<school> carousel": it moves to ``waiting`` (yellow), so it stays
-    listed without starting the agent again every debounce window."""
+    """Today's batches. A failed or unposted carousel the agent diagnosed as Tony's to
+    retry is in ``ACCOUNT_WAITS`` as "<school> carousel": it moves to ``waiting`` (yellow),
+    so it stays listed without starting the agent again every debounce window."""
     waits = account_waits(context)
     failures: list[dict[str, Any]] = []
     waiting: list[dict[str, Any]] = []
-    for failure in rows["batch_failures"]:
+    unposted, to_post = _ready_drafts(context)
+    missed = [
+        *({"school": school, "error": None} for school in unposted),
+        *_left_claimed(rows["batches_claimed"], context),
+    ]
+    for failure in [*rows["batch_failures"], *missed]:
         reason = waits.get(f"{failure['school']} carousel")
         if reason is None:
             failures.append(failure)
@@ -381,6 +463,7 @@ def carousels(rows: dict[str, Any], context: Context) -> dict[str, Any]:
         "hour": context.local.hour,
         "statuses": rows["batch_statuses"],
         "posted_by_hand": not controlbox.instagram_publishing.post_drafts_automatically,
+        "to_post": to_post,
         "failures": failures,
         "waiting": waiting,
         "music_failed": rows["music_failed"],
@@ -1023,18 +1106,13 @@ def app_serials(context: Context) -> dict[str, Any]:
 
 
 def sittings(context: Context) -> dict[str, Any]:
-    folder = STATE / "instagram-sittings"
-    today = context.local.date().isoformat()
-    sat_file = folder / "sat.json"
-    day = (
-        json.loads(sat_file.read_text(encoding="utf-8")).get(today, {}) if sat_file.exists() else {}
-    )
+    day = _sitting_day(context)
     # A first pass (the song, `left_for_later`) is a sitting too: with many carousels
     # waiting, the first passes run past the check hour before any school's later sitting
     # marks it `sat` (2026-12-09: 20 carousels, first passes 9:36 to 13:05).
     sat = list(dict.fromkeys([*day.get("sat", []), *day.get("left_for_later", {})]))
     failed = 0
-    log = folder / f"{today}.jsonl"
+    log = STATE / f"instagram-sittings/{context.local.date().isoformat()}.jsonl"
     if log.exists():
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
             try:

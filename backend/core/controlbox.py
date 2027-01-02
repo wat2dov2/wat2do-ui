@@ -640,11 +640,44 @@ class ProofOfWorkControl(_ControlModel):
         return self
 
 
+class TokenPricesControl(_ControlModel):
+    """What a million tokens of one model cost, in dollars."""
+
+    input: float = Field(gt=0, allow_inf_nan=False)
+    output: float = Field(gt=0, allow_inf_nan=False)
+    cache_read: float = Field(gt=0, allow_inf_nan=False)
+    # For the five minutes our cache lasts. Nothing costs more to send.
+    cache_write: float = Field(gt=0, allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def validate_dearest_input(self) -> "TokenPricesControl":
+        if self.cache_write < max(self.input, self.cache_read):
+            raise ValueError("cache_write must be the highest price of input")
+        return self
+
+
+class AiCreditControl(_ControlModel):
+    """The Claude API credit we get each month, and where the AI stops to keep some of it."""
+
+    dollars: int = Field(gt=0, le=100_000)
+    renews_on_day: int = Field(ge=1, le=28)
+    stop_with_dollars_left: int = Field(gt=0)
+    # For each UTC day, so that one bad day cannot take the whole month.
+    maximum_dollars_per_day: int = Field(gt=0)
+
+    @model_validator(mode="after")
+    def validate_stop(self) -> "AiCreditControl":
+        if self.stop_with_dollars_left >= self.dollars:
+            raise ValueError("stop_with_dollars_left must be less than dollars")
+        return self
+
+
 class SiteMessagesAiControl(_ControlModel):
     """The AI that answers the message bubble, and what it may cost."""
 
     model: str = Field(pattern=r"^claude-[a-z0-9-]+$")
-    maximum_answers_per_day: int = Field(gt=0, le=10_000)
+    dollars_per_million_tokens: dict[str, TokenPricesControl]
+    credit: AiCreditControl
     maximum_turns: int = Field(gt=0, le=50)
     # How often one answer may ask for searches, and how many it gets in all.
     maximum_search_rounds: int = Field(gt=0, le=5)
@@ -659,6 +692,12 @@ class SiteMessagesAiControl(_ControlModel):
     def validate_timeouts(self) -> "SiteMessagesAiControl":
         if self.request_timeout_seconds > self.answer_timeout_seconds:
             raise ValueError("request_timeout_seconds must not exceed answer_timeout_seconds")
+        return self
+
+    @model_validator(mode="after")
+    def validate_model_has_prices(self) -> "SiteMessagesAiControl":
+        if self.model not in self.dollars_per_million_tokens:
+            raise ValueError("dollars_per_million_tokens must have the prices of the model")
         return self
 
 
@@ -771,7 +810,8 @@ class InstagramPublishingControl(_ControlModel):
     # With the cover, the outro and the positions slide, a full carousel is eleven images.
     # The Graph API takes up to twenty (v25.0, tested 2026-12-24: twenty finished, 21 refused).
     maximum_event_slides: int = Field(gt=0, le=8)
-    # A carousel with fewer event slides is never published.
+    # A carousel with fewer event slides is never posted, whoever asks (Tony, 2027-01-01:
+    # "only post whenever there are at least two featured events"); its picks carry over.
     minimum_event_slides: int = Field(ge=1, le=8)
     # Curation refuses a carousel with more events than this read from one Instagram post
     # with the same poster (two slides of one basketball reel, ualberta 11-27), and more
@@ -794,14 +834,18 @@ class InstagramPublishingControl(_ControlModel):
     # Later runs draft only schools still missing today's draft, so one failed run is retried.
     curation_hours: tuple[Annotated[int, Field(ge=0, le=23)], ...] = Field(min_length=1)
     curation_minute: int = Field(ge=0, le=59)
-    # Whether a ready draft goes up by itself, through the morning post and the sittings.
-    # Off (Tony, 2026-12-24: he looks through the events himself), only the admin page's
-    # Publish button posts one, and a sitting still finishes it.
+    # Whether a ready draft goes up by itself (on again since 2027-01-01). Off, only the
+    # admin page's Publish button posts one, and a sitting still finishes it.
     post_drafts_automatically: bool
-    # The morning post (wat2do-instagram publish-all) puts every school's ready draft up
-    # through the Graph API at this Toronto time (Tony, 2026-12-04: "post all drafts at
-    # 9:35"), this many at a time, each started this many seconds after the last; the
-    # sittings then only finish each posted carousel.
+    # How a draft that goes up by itself is posted. Off (Tony, 2027-01-01: "I prefer we use
+    # the emulator"), each school's sitting posts it in the Instagram app (`ig prepare`).
+    # On, the morning post and `ig post` put it up through the Graph API: the one-step way
+    # back if the app's composer fails (then run `wat2do-instagram install-schedule`).
+    post_through_api: bool
+    # The morning post (wat2do-instagram publish-all), only while post_through_api is on,
+    # puts every school's ready draft up at this Toronto time (Tony, 2026-12-04: "post all
+    # drafts at 9:35"), this many at a time, each started this many seconds after the last;
+    # the sittings then only finish each posted carousel.
     publish_hour: int = Field(ge=0, le=23)
     publish_minute: int = Field(ge=0, le=59)
     publish_parallel_posts: int = Field(ge=1, le=16)
@@ -1995,9 +2039,11 @@ class InstagramDmsControl(_ControlModel):
 
 
 class InstagramSessionsControl(_ControlModel):
-    # Each school account's daily sitting starts from this Toronto time, after the morning
-    # post (instagram_publishing.json publish_hour:publish_minute) has put the day's drafts
-    # up; a posted carousel brings its school's sitting forward whatever the time.
+    # Each school account's daily sitting starts from this Toronto time, about five minutes
+    # before the first carousel is up in the Instagram app (9:35), or from the morning post
+    # (instagram_publishing.json publish_hour:publish_minute) when that is later and
+    # post_through_api is on. A draft is never posted while a curation run still writes; a
+    # posted carousel brings its school's sitting forward whatever the time.
     start_hour: int = Field(ge=0, le=23)
     start_minute: int = Field(ge=0, le=59)
     # The Claude model that runs a sitting, and the Claude Code login it runs on, kept

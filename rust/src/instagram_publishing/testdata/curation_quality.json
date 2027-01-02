@@ -177,8 +177,8 @@
    "source_post": "https://www.instagram.com/p/DgJQALANHWt/",
    "day": 3,
    "start": "19:00",
-   "expect": "banned",
-   "why": "premed"
+   "expect": "ok",
+   "why": "pre-med event with a real programme (Tony, 2027-01-01)"
   },
   {
    "id": 29674,
@@ -614,6 +614,42 @@
    "start": "18:00",
    "expect": "banned",
    "why": "nowhere to go: an online webinar"
+  },
+  {
+   "id": 900012,
+   "title": "Accounting Info Session",
+   "club": "Accounting Students' Society",
+   "ig_handle": "uwaccountingsociety",
+   "category": "Business",
+   "description": "Interested in accounting? Come to our info session on Wednesday at 5 PM in SLC 2134 and ask us your questions. See you there!",
+   "location": "SLC 2134",
+   "price": null,
+   "food": [],
+   "registration": false,
+   "source_post": "https://www.instagram.com/p/qualitytest-accounting-info/",
+   "day": 5,
+   "start": "17:00",
+   "expect": "banned",
+   "why": "thin one-field event: no speaker, company or activity named (Tony, 2027-01-01)"
+  },
+  {
+   "id": 900013,
+   "title": "Actuarial Case Night",
+   "club": "Actuarial Science Club",
+   "ig_handle": "uwactuarialclub",
+   "category": "Business",
+   "description": "Work through a real pricing case in teams of four with actuaries from Northfield Insurance and Lakeshore Life!\n\n5:30 PM: dinner and meet the actuaries\n6:00 PM: the case\n7:30 PM: teams present, and the winning team gets lunch with the judges\n\nThursday in DC 1350. No actuarial background needed, sign up at the link in our bio.",
+   "location": "DC 1350",
+   "price": null,
+   "food": [
+    "Dinner"
+   ],
+   "registration": true,
+   "source_post": "https://www.instagram.com/p/qualitytest-actuarial-case/",
+   "day": 6,
+   "start": "17:30",
+   "expect": "ok",
+   "why": "one-field event properly put together: companies, a programme and a case to work on (Tony, 2027-01-01)"
   },
   {
    "id": 900004,

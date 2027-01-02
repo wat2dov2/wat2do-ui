@@ -139,7 +139,8 @@ pub struct ProofOfWork {
 #[derive(Debug, Deserialize)]
 pub struct SiteMessagesAi {
     pub model: String,
-    pub maximum_answers_per_day: i32,
+    dollars_per_million_tokens: HashMap<String, TokenPrices>,
+    pub credit: AiCredit,
     /// Messages of one conversation that get an answer.
     pub maximum_turns: usize,
     /// How often one answer may ask for searches, and how many it gets in all.
@@ -150,6 +151,34 @@ pub struct SiteMessagesAi {
     /// For one request to the Claude API, and for a whole answer with its searches.
     pub request_timeout_seconds: u64,
     pub answer_timeout_seconds: u64,
+}
+
+impl SiteMessagesAi {
+    /// What `model` costs. `core.controlbox` refuses a model without prices.
+    pub fn prices(&self) -> &TokenPrices {
+        &self.dollars_per_million_tokens[&self.model]
+    }
+}
+
+/// What a million tokens of one model cost, in dollars.
+#[derive(Debug, Deserialize)]
+pub struct TokenPrices {
+    pub input: f64,
+    pub output: f64,
+    pub cache_read: f64,
+    /// The highest price of input.
+    pub cache_write: f64,
+}
+
+/// The Claude API credit we get each month, and where the AI stops to keep some of it.
+#[derive(Debug, Deserialize)]
+pub struct AiCredit {
+    pub dollars: i64,
+    /// A day every month has.
+    pub renews_on_day: u32,
+    pub stop_with_dollars_left: i64,
+    /// For each UTC day.
+    pub maximum_dollars_per_day: i64,
 }
 
 /// The read retry policy in `controlbox/database.json`.
@@ -499,6 +528,7 @@ pub struct InstagramPublishing {
     pub maximum_slides_per_post: usize,
     /// ...and at most this many from one post whose events have separate posters.
     pub maximum_slides_per_post_separate_posters: usize,
+    /// A carousel with fewer event slides is never posted, whoever asks.
     pub minimum_event_slides: usize,
     pub status_poll_interval_seconds: f64,
     pub meta_poll_attempts: u32,
@@ -526,12 +556,16 @@ pub struct InstagramPublishing {
     pub curation_poster_pixels: u32,
     pub curation_hours: Vec<u32>,
     pub curation_minute: u32,
-    /// Whether a ready draft goes up by itself, through the morning post and the
-    /// sittings. Off, only the admin page's Publish button posts one.
+    /// Whether a ready draft goes up by itself. Off, only the admin page's
+    /// Publish button posts one.
     pub post_drafts_automatically: bool,
-    /// The morning post (`publish-all`) puts every school's ready draft up
-    /// through the Graph API at this Toronto time, this many at a time, each
-    /// started this many seconds after the last.
+    /// How a draft that goes up by itself is posted: through the Graph API (the
+    /// morning post, and `ig post` in a sitting), or, off, by each school's
+    /// sitting in the Instagram app. The Publish button always uses the API.
+    pub post_through_api: bool,
+    /// The morning post (`publish-all`), while `post_through_api` is on, puts
+    /// every school's ready draft up at this Toronto time, this many at a time,
+    /// each started this many seconds after the last.
     pub publish_hour: u32,
     pub publish_minute: u32,
     pub publish_parallel_posts: usize,
@@ -1611,7 +1645,8 @@ mod tests {
         assert!(!CONTACT.recipient_emails.is_empty());
         assert!(CONTACT.business_support.business_name > 0);
         assert!(SITE_MESSAGES.maximum_body_length > 0);
-        assert!(SITE_MESSAGES.ai.maximum_answers_per_day > 0);
+        assert!(SITE_MESSAGES.ai.prices().output > 0.0);
+        assert!(SITE_MESSAGES.ai.credit.stop_with_dollars_left < SITE_MESSAGES.ai.credit.dollars);
         assert!(DATABASE.read_attempts > 0);
         assert!(RATE_LIMITS.default.maximum_requests > 0);
         assert!(RATE_LIMITS.maximum_saved_positions_per_user > 0);

@@ -1,5 +1,5 @@
 {
-  "channel_ids": ["1506442346219175966"],
+  "channel_ids": ["1506442346219175966", "1588728807710527571"],
   "read_interval_seconds": 600,
   "request_timeout_seconds": 20,
   "reread_days": 14,

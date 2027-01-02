@@ -305,6 +305,28 @@ fn a_carousel_promotes_the_next_date_in_its_lead_window() {
 }
 
 #[test]
+fn a_carousel_is_in_time_for_an_event_only_from_the_lead_time_on() {
+    let hours = |count: i64| now() + Duration::hours(count);
+    let lead = INSTAGRAM_PUBLISHING.minimum_lead_hours;
+    let in_time_on = |starts: &[i64]| {
+        let mut event = event(20);
+        event.occurrences = starts
+            .iter()
+            .map(|start| occurrence(20, hours(*start), Some(hours(start + 3))))
+            .collect();
+        in_time(&event, now())
+    };
+    assert!(in_time_on(&[lead]));
+    assert!(!in_time_on(&[lead - 1]));
+    // Under way, over, or without a date.
+    assert!(!in_time_on(&[-1]));
+    assert!(!in_time_on(&[-48]));
+    assert!(!in_time_on(&[]));
+    // A later date of its own still makes it worth a slide.
+    assert!(in_time_on(&[-48, 1, 72]));
+}
+
+#[test]
 fn batches_serialize_in_the_response_models_order() {
     let mut row = row("ready_for_review");
     row.sticker_selections = json!({"1": ["free food"]});

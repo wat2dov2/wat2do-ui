@@ -899,6 +899,35 @@ class EmulatorDevice:
             )
         return name
 
+    def remove_photos(self, user: int, prefix: str) -> None:
+        """Delete every picture ``put_photo`` left in the Android user's gallery whose name
+        starts with ``prefix``."""
+        pictures = f"/data/media/{user}/Pictures"
+        listing = self.adb("shell", "su", "0", "sh", "-c", shlex.quote(f"ls {pictures}"))
+        old = [
+            name for name in listing.split() if re.fullmatch(rf"{re.escape(prefix)}[\w.-]+", name)
+        ]
+        if not old:
+            return
+        removals = " && ".join(f"rm -f {pictures}/{name}" for name in old)
+        self.adb("shell", "su", "0", "sh", "-c", shlex.quote(removals))
+        for name in old:
+            self._scan(user, name)
+
+    def _scan(self, user: int, name: str) -> None:
+        """Tell Android's media scanner that a picture came or went."""
+        self.adb(
+            "shell",
+            "am",
+            "broadcast",
+            "--user",
+            str(user),
+            "-a",
+            "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+            "-d",
+            f"file:///storage/emulated/{user}/Pictures/{name}",
+        )
+
     def _swipe(
         self,
         *,

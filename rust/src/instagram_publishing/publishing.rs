@@ -1,9 +1,15 @@
 //! Posting a claimed carousel (`service.py`). The emulator worker's Claude
-//! sitting posts each school's ready draft for today when it is that
-//! school's turn (`publish-draft`), then does everything after the post
-//! itself: the like, repost, comment, song, club tags and the story of each
-//! event's original post. The admin's Publish button still posts one batch
-//! the API claimed (`publish-batch`).
+//! sitting posts each school's ready draft for today in the Instagram app when
+//! it is that school's turn (`prepare-draft`, then `record-post`), then does
+//! everything after the post itself: the like, repost, comment, song, club
+//! tags and the story of each event's original post. While `post_through_api`
+//! is on, the morning post and `publish-draft` post it through the Graph API
+//! instead. The admin's Publish button always posts one batch the API claimed
+//! that way (`publish-batch`).
+//!
+//! A draft waits in review until it has `minimum_event_slides` events a
+//! carousel posted at that moment is still in time for; its picks carry over
+//! to the next day's draft (`drafts::carried_picks`).
 //!
 //! The slides are drawn from the events' live data at this moment, uploaded,
 //! and handed to Meta as one carousel. Once posted, the batch keeps the
@@ -28,7 +34,7 @@ use super::{Refused, error_message, isoformat, job_error};
 use crate::api::events::model::Event;
 use crate::api::events::store;
 use crate::api::routes::instagram_publishing::batches::{
-    self, Batch, KIND_EVENTS, STATUS_FAILED, STATUS_PUBLISHED, STATUS_PUBLISHING,
+    self, Batch, DraftUpdate, KIND_EVENTS, STATUS_FAILED, STATUS_PUBLISHED, STATUS_PUBLISHING,
     STATUS_READY_FOR_REVIEW,
 };
 use crate::api::routes::instagram_publishing::credentials::load_account_credentials;
@@ -124,7 +130,7 @@ impl<'a> Publisher<'a> {
 
     /// `publish-draft`: post the school's events draft for today if it is
     /// still in review (a school's drafts are kept under its slug). A draft
-    /// with too few slides stays in review; one that cannot be claimed (an
+    /// with too few slides still in time stays in review; one that cannot be claimed (an
     /// admin changed it meanwhile, or its account cannot post) is skipped.
     pub async fn publish_draft(&self, school: &str, now: DateTime<Utc>) -> Result<DraftOutcome> {
         let batch = match self.claim_draft(school, now).await? {
@@ -147,13 +153,19 @@ impl<'a> Publisher<'a> {
 
     /// The school's draft for today, claimed for posting, or what kept it in
     /// review: no draft, too few slides, or a claim refused.
+    ///
+    /// Curation chose the events hours ago, so one that has passed since, or
+    /// now starts within `minimum_lead_hours`, leaves the draft here, and with
+    /// it the cover's line, which may name it. With too few left the draft is
+    /// not touched: it stays in review and its picks carry over. `now` only
+    /// says which day's draft is meant.
     async fn claim_draft(
         &self,
         school: &str,
         now: DateTime<Utc>,
     ) -> Result<Result<Batch, DraftOutcome>> {
-        let draft: Option<(Uuid, i32, i64)> = sqlx::query_as(
-            "SELECT b.id, b.version, \
+        let draft: Option<(Uuid, i64)> = sqlx::query_as(
+            "SELECT b.id, \
                  (SELECT count(*) FROM public.instagram_publish_items i WHERE i.batch_id = b.id) \
              FROM public.instagram_publish_batches b \
              WHERE b.account_key = $1 AND b.batch_kind = $2 AND b.local_date = $3 \
@@ -165,14 +177,42 @@ impl<'a> Publisher<'a> {
         .bind(STATUS_READY_FOR_REVIEW)
         .fetch_optional(self.db)
         .await?;
-        let Some((batch_id, version, slides)) = draft else {
+        let Some((batch_id, slides)) = draft else {
             return Ok(Err(DraftOutcome::NoDraft));
         };
-        if slides < INSTAGRAM_PUBLISHING.minimum_event_slides as i64 {
+        let draft = batches::get_batch(self.db, batch_id)
+            .await
+            .map_err(job_error)?;
+        let posting_at = Utc::now();
+        let kept: Vec<i64> = draft
+            .items
+            .iter()
+            .filter_map(|item| item.event.as_ref())
+            .filter(|event| batches::in_time(event, posting_at))
+            .map(|event| event.id)
+            .collect();
+        if kept.len() < INSTAGRAM_PUBLISHING.minimum_event_slides {
             return Ok(Err(DraftOutcome::TooFewEvents { batch_id }));
         }
-        let claimed =
-            batches::claim_batch(self.db, &self.encryption_key, batch_id, i64::from(version)).await;
+        let claimed = async {
+            let mut version = i64::from(draft.row.version);
+            if (kept.len() as i64) < slides {
+                let trimmed = batches::update_batch(
+                    self.db,
+                    batch_id,
+                    DraftUpdate {
+                        version,
+                        caption_intro: draft.row.caption_intro.clone(),
+                        cover_body: String::new(),
+                        event_ids: kept,
+                    },
+                )
+                .await?;
+                version = i64::from(trimmed.row.version);
+            }
+            batches::claim_batch(self.db, &self.encryption_key, batch_id, version).await
+        }
+        .await;
         Ok(claimed.map_err(|error| DraftOutcome::Skipped {
             error: error_message(&job_error(error)),
         }))
@@ -273,7 +313,7 @@ impl<'a> Publisher<'a> {
     }
 
     /// `release-draft`: hand a prepared draft that was never posted back to
-    /// review, so `publish-draft` (or an admin) can post it; false when it is
+    /// review, so its picks carry over or an admin can post it; false when it is
     /// no longer being posted by hand.
     pub async fn release(&self, batch_id: Uuid) -> Result<bool> {
         let released = sqlx::query(
@@ -533,7 +573,7 @@ impl<'a> Publisher<'a> {
 pub enum DraftOutcome {
     /// The school has no draft for today in review.
     NoDraft,
-    /// Too few slides to post: the draft stays in review.
+    /// Too few slides still in time to post: the draft stays in review.
     TooFewEvents { batch_id: Uuid },
     /// The draft could not be claimed, for this reason.
     Skipped { error: String },

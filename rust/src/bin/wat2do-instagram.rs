@@ -1,20 +1,19 @@
 //! `wat2do-instagram`: the daily Instagram carousels' background jobs.
 //!
-//! `curate` has Claude draft every school's carousel; `publish-all` posts
-//! every school's ready draft for today at once each morning (the sittings then
-//! finish them); `publish-draft` posts
-//! one school's ready draft for today (the emulator worker's Claude sitting
-//! runs it when it is that school's turn, as the fallback when its post by hand
-//! fails); `prepare-draft` claims that draft and draws its slides for the
-//! sitting agent to post by hand in the Instagram app, `record-post` records
-//! that post and `release-draft` hands back a prepared draft never posted;
+//! `curate` has Claude draft every school's carousel; `prepare-draft` claims one
+//! school's ready draft for today and draws its slides, for the sitting agent
+//! to post by hand in the Instagram app when it is that school's turn,
+//! `record-post` records that post and `release-draft` hands back a prepared
+//! draft never posted. While `post_through_api` is on, `publish-all` posts every
+//! school's ready draft for today at once each morning instead (the sittings
+//! then finish them), and `publish-draft` posts one school's (`ig post`);
 //! `publish-batch` posts one batch the
 //! API already claimed (the admin's Publish button starts it); `refresh-slide`
 //! draws a posted carousel's slide again after a club corrected its event and
 //! rebuilds the caption (the notification agent's `ig fix-slide`); `stats`
 //! refreshes expiring tokens and reads every account's followers and posts;
-//! `install-schedule` runs curate and publish-all daily through macOS
-//! LaunchAgents that keep no logs (publish-all keeps its own).
+//! `install-schedule` runs curate, and publish-all while it is on, daily through
+//! macOS LaunchAgents that keep no logs (publish-all keeps its own).
 
 use std::fs::OpenOptions;
 use std::path::PathBuf;
@@ -80,7 +79,8 @@ enum Command {
     Stats,
     /// Validate and store the account_key=token lines of a private file
     ImportTokens { token_file: PathBuf },
-    /// Run curate daily through a LaunchAgent
+    /// Run curate, and publish-all while drafts post through the API, daily
+    /// through LaunchAgents
     InstallSchedule,
     /// Test the live curation prompt and draft audit against a fixed packet;
     /// rerun after every change to them or to the promotion rules
@@ -110,6 +110,19 @@ fn drafts_post_themselves() -> anyhow::Result<()> {
     anyhow::ensure!(
         INSTAGRAM_PUBLISHING.post_drafts_automatically,
         "Drafts wait for a person: publish this one on the admin's Instagram page"
+    );
+    Ok(())
+}
+
+/// Refuses to post a draft through the Graph API by itself while the sittings
+/// post in the Instagram app (`post_through_api` off; Tony, 2027-01-01: "I
+/// prefer we use the emulator").
+fn drafts_post_through_the_api() -> anyhow::Result<()> {
+    drafts_post_themselves()?;
+    anyhow::ensure!(
+        INSTAGRAM_PUBLISHING.post_through_api,
+        "Drafts go up in the Instagram app during each school's sitting \
+         (post_through_api is off): prepare-draft claims one"
     );
     Ok(())
 }
@@ -185,7 +198,7 @@ async fn main() -> anyhow::Result<ExitCode> {
         }
         Command::PublishDraft { school } => {
             // Like publish-batch: what happened is printed; a nonzero exit means a crash.
-            drafts_post_themselves()?;
+            drafts_post_through_the_api()?;
             let _lock = carousel_lock().await?;
             let storage = wat2do::storage::shared()?;
             let outcome = Publisher::new(&db, settings, storage)
@@ -199,7 +212,7 @@ async fn main() -> anyhow::Result<ExitCode> {
             // for, while each post's own claim keeps a sitting's or an admin's
             // post of the same draft from going up twice.
             if !plan {
-                drafts_post_themselves()?;
+                drafts_post_through_the_api()?;
             }
             let lock = carousel_lock().await?;
             let ready = morning::ready_drafts(&db, Utc::now()).await?;

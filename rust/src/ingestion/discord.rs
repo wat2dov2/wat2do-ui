@@ -743,7 +743,7 @@ pub async fn run(pool: PgPool, stopping: Stop) {
 
 #[cfg(test)]
 mod tests {
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, OnceLock};
 
     use super::super::page_image::download_tests::{Reply, serve};
     use super::super::start_gg::tests::tournament;
@@ -943,9 +943,15 @@ mod tests {
         );
     }
 
-    /// Discord, as far as one channel's messages go: newest first, `before` a message.
+    /// Discord, as far as the messages of the first channel asked for go: newest first,
+    /// `before` a message. Every other channel is empty.
     pub async fn discord(messages: Arc<Mutex<Vec<Value>>>) -> Discord {
+        let filled = OnceLock::new();
         let answer = move |request: &str| -> Reply {
+            let channel = request.split("/messages").next().unwrap().to_owned();
+            if *filled.get_or_init(|| channel.clone()) != channel {
+                return ("200 OK", vec![], b"[]".to_vec());
+            }
             let number = |name: &str| {
                 let (_, value) = request.split_once(&format!("{name}="))?;
                 value.split('&').next()?.parse::<u64>().ok()
