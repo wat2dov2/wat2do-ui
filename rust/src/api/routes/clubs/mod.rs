@@ -18,6 +18,7 @@ pub mod members;
 pub mod payouts;
 pub mod removal;
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use axum::Json;
@@ -288,12 +289,26 @@ fn club_id_into(check: &mut Validator, path: &PathParams) -> i64 {
 
 /// `club_service.get_club`; a `preview` club is not found (`ClubStanding`).
 pub async fn get_club(db: &sqlx::PgPool, id: i64) -> Result<Option<ClubResponse>, ApiError> {
+    Ok(clubs_by_ids(db, &[id]).await?.remove(&id))
+}
+
+/// The clubs with these `ids`, by id, without `preview` ones.
+pub(crate) async fn clubs_by_ids(
+    db: &sqlx::PgPool,
+    ids: &[i64],
+) -> Result<HashMap<i64, ClubResponse>, ApiError> {
+    if ids.is_empty() {
+        return Ok(HashMap::new());
+    }
     let sql = format!(
-        "SELECT {} FROM public.clubs c {CLUB_JOINS} WHERE c.id = $1 AND c.status <> 'preview'",
+        "SELECT {} FROM public.clubs c {CLUB_JOINS} WHERE c.id = ANY($1) AND c.status <> 'preview'",
         club_columns(Computed::PUBLIC)
     );
-    let row = read_with_retry(|| sqlx::query(&sql).bind(id).fetch_optional(db)).await?;
-    Ok(row.as_ref().map(ClubResponse::from_row).transpose()?)
+    let rows = read_with_retry(|| sqlx::query(&sql).bind(ids).fetch_all(db)).await?;
+    rows.iter()
+        .map(|row| ClubResponse::from_row(row).map(|club| (i64::from(club.id), club)))
+        .collect::<Result<_, _>>()
+        .map_err(ApiError::from)
 }
 
 /// The account that owns a club (`clubs.created_by`, which created or claimed

@@ -6061,6 +6061,20 @@ export interface components {
             cta_label_translation_key: string;
             cta_href: string;
         };
+        /** @description What an answer shows besides its words, its events and its roles. */
+        SiteMessageCards: {
+            /** @description The clubs the answer names, best first. */
+            clubs: components["schemas"]["SiteMessageClub"][];
+            /**
+             * @description Lists of the site to open, each as the search that found more than the
+             *     cards show, or as the whole list.
+             */
+            lists: components["schemas"]["SiteMessageSearch"][];
+            places: components["schemas"]["SiteMessagePlace"][];
+            noted: components["schemas"]["SiteMessageEventDetails"] | null;
+            /** @description What the visitor could ask next. */
+            questions: string[];
+        };
         SiteMessageChallenge: {
             parameters: components["schemas"]["SiteMessageChallengeParameters"];
             signature: string;
@@ -6077,6 +6091,11 @@ export interface components {
             keySignature: string;
             nonce: string;
             salt: string;
+        };
+        /** @description A club the answer names, with what is next there. */
+        SiteMessageClub: {
+            club: components["schemas"]["ClubResponse"];
+            next_event: components["schemas"]["SiteMessageNextEvent"] | null;
         };
         SiteMessageCreate: {
             /**
@@ -6122,6 +6141,24 @@ export interface components {
             /** @enum {string} */
             type: "answer";
         });
+        SiteMessageEventDetails: {
+            name: string;
+            date: string;
+            time: string;
+            place: string;
+        };
+        /** @enum {string} */
+        SiteMessageEventKind: "any" | "sports" | "competition" | "career";
+        /** @enum {string} */
+        SiteMessageListing: "events" | "clubs" | "roles";
+        /** @description The next event of a club, as its card names it. */
+        SiteMessageNextEvent: {
+            title: string;
+            /** Format: date-time */
+            dtstart_utc: string;
+        };
+        /** @enum {string} */
+        SiteMessagePlace: "events" | "clubs" | "roles" | "map" | "calendar" | "add_event" | "add_club" | "add_role" | "sign_in" | "saved" | "email_settings" | "language" | "tickets" | "schools" | "about" | "data_policy" | "nominate_business" | "posters" | "instagram" | "linkedin" | "how_to_add_event" | "how_to_claim_club" | "how_to_get_reminders" | "how_to_give_tickets";
         SiteMessageResponse: {
             /** @description The AI's answer; none when only a person will answer. */
             reply: string | null;
@@ -6129,8 +6166,22 @@ export interface components {
             events: components["schemas"]["EventPublicResponse"][];
             /** @description The roles the answer names, best first, as `GET /positions/{position_id}` gives them. */
             positions: components["schemas"]["PositionResponse"][];
+            cards: components["schemas"]["SiteMessageCards"];
             /** @description Whether the team has an address for this conversation: the account's, or one typed into it. */
             can_write_back: boolean;
+        };
+        /** @enum {string} */
+        SiteMessageRoleType: "any" | "executive" | "committee" | "volunteer" | "staff" | "internship" | "general";
+        SiteMessageSearch: {
+            in: components["schemas"]["SiteMessageListing"];
+            words: string;
+            from: string;
+            to: string;
+            past: boolean;
+            free_food: boolean;
+            free_only: boolean;
+            kind: components["schemas"]["SiteMessageEventKind"];
+            role_type: components["schemas"]["SiteMessageRoleType"];
         };
         SponsorSubmissionCreate: {
             /** Format: email */

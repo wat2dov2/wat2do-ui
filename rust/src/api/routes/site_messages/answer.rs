@@ -27,7 +27,9 @@ use serde::de::{Deserializer, IntoDeserializer};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::types::Json;
+use utoipa::ToSchema;
 
+use super::cards::{self, Cards, Place};
 use super::credit::Credit;
 use super::search::{self, Found, Search};
 use super::steps::{Listener, SiteMessageEvent};
@@ -40,7 +42,7 @@ use crate::controlbox::SITE_MESSAGES;
 use crate::schools::School;
 
 /// Listings of one kind that an answer shows.
-const MAXIMUM_LISTINGS: usize = 5;
+pub(super) const MAXIMUM_LISTINGS: usize = 5;
 
 /// Every character that starts a new line.
 const LINE_ENDS: [char; 7] = [
@@ -70,21 +72,25 @@ static REPLY: LazyLock<Regex> =
 // a doc comment.)
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
-struct Answer {
+pub(super) struct Answer {
     searches: Vec<Search>,
     reply: String,
     #[serde(deserialize_with = "in_any_case")]
-    kind: Kind,
-    event_ids: Vec<i64>,
-    position_ids: Vec<i64>,
-    event: EventDetails,
+    pub(super) kind: Kind,
+    pub(super) event_ids: Vec<i64>,
+    pub(super) position_ids: Vec<i64>,
+    pub(super) club_ids: Vec<i64>,
+    #[serde(deserialize_with = "cards::known_places")]
+    pub(super) places: Vec<Place>,
+    pub(super) questions: Vec<String>,
+    pub(super) event: EventDetails,
     spam: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
 #[schemars(inline)]
-enum Kind {
+pub(super) enum Kind {
     Question,
     Event,
     Problem,
@@ -103,14 +109,16 @@ where
     T::deserialize(value.into_deserializer())
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+// An event as the visitor tells it, in their words.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
 #[serde(deny_unknown_fields)]
 #[schemars(inline)]
-struct EventDetails {
-    name: String,
-    date: String,
-    time: String,
-    place: String,
+#[schema(as = SiteMessageEventDetails)]
+pub struct EventDetails {
+    pub(super) name: String,
+    pub(super) date: String,
+    pub(super) time: String,
+    pub(super) place: String,
 }
 
 /// An earlier message of the conversation, with its answer if the AI gave one.
@@ -126,6 +134,7 @@ pub struct Shown {
     pub reply: Option<String>,
     pub events: Vec<Event>,
     pub positions: Vec<PositionResponse>,
+    pub cards: Cards,
 }
 
 /// One request, one attempt: a failed one is a person's to answer.
@@ -425,28 +434,32 @@ impl Conversation<'_> {
         searched: Vec<(Search, Found)>,
         cost: Cost,
     ) -> Result<Answered> {
-        let (searches, found): (Vec<Search>, Vec<Found>) = searched.into_iter().unzip();
         let mut known = self.said();
         known.extend(
-            found
+            searched
                 .iter()
-                .flat_map(|found| &found.names)
+                .flat_map(|(_, found)| &found.names)
                 .map(String::as_str),
         );
-        let mut answer = checked(answer, &known.join("\n").to_lowercase())?;
-        answer.searches = searches;
+        let known = known.join("\n").to_lowercase();
+        let mut answer = checked(answer, &known)?;
+        answer.searches = searched.iter().map(|(search, _)| search.clone()).collect();
         answer.event_ids = only_found(&answer.event_ids, |id| {
-            found.iter().any(|found| found.events.contains(id))
+            searched.iter().any(|(_, found)| found.events.contains(id))
         });
         answer.position_ids = only_found(&answer.position_ids, |id| {
-            found.iter().any(|found| found.positions.contains(id))
+            searched
+                .iter()
+                .any(|(_, found)| found.positions.contains(id))
         });
+        cards::check(&mut answer, &searched, &known);
         let mut events = events_by_ids(self.db, &answer.event_ids)
             .await
             .map_err(|error| anyhow!("its events could not be read: {error:?}"))?;
         let mut positions = positions_by_ids(self.db, &answer.position_ids)
             .await
             .map_err(|error| anyhow!("its roles could not be read: {error:?}"))?;
+        let today = self.now.with_timezone(&self.school.tz()).date_naive();
         let shown = Shown {
             reply: Some(answer.reply.clone()),
             events: answer
@@ -459,6 +472,7 @@ impl Conversation<'_> {
                 .iter()
                 .filter_map(|id| positions.remove(id))
                 .collect(),
+            cards: cards::cards(self.db, &answer, &searched, &known, today).await?,
         };
         Ok(Answered {
             answer,
@@ -527,7 +541,7 @@ fn has_link(reply: &str, known: &str) -> bool {
 }
 
 /// Refuses `text` of the AI's with a link or markup in it.
-fn check_plain(text: &str, known: &str) -> Result<()> {
+pub(super) fn check_plain(text: &str, known: &str) -> Result<()> {
     ensure!(!has_link(text, known), "the AI's reply had a link");
     ensure!(
         !text.contains(['<', '>']) && !text.contains(address::THEIRS),
@@ -615,6 +629,21 @@ pub mod tests {
             },
             "event_ids": {"type": "array", "items": {"type": "integer"}},
             "position_ids": {"type": "array", "items": {"type": "integer"}},
+            "club_ids": {"type": "array", "items": {"type": "integer"}},
+            "places": {
+                "type": "array",
+                "items": {
+                    "type": "string",
+                    "enum": [
+                        "events", "clubs", "roles", "map", "calendar", "add_event", "add_club",
+                        "add_role", "sign_in", "saved", "email_settings", "language", "tickets",
+                        "schools", "about", "data_policy", "nominate_business", "posters",
+                        "instagram", "linkedin", "how_to_add_event", "how_to_claim_club",
+                        "how_to_get_reminders", "how_to_give_tickets"
+                    ]
+                }
+            },
+            "questions": {"type": "array", "items": {"type": "string"}},
             "event": {
                 "type": "object",
                 "properties": {
@@ -629,7 +658,8 @@ pub mod tests {
             "spam": {"type": "boolean"}
         },
         "required": [
-            "searches", "reply", "kind", "event_ids", "position_ids", "event", "spam"
+            "searches", "reply", "kind", "event_ids", "position_ids", "club_ids", "places",
+            "questions", "event", "spam"
         ],
         "additionalProperties": false
     }"#;
@@ -800,6 +830,7 @@ pub mod tests {
     pub fn answer_json(reply: &str) -> Value {
         json!({
             "searches": [], "reply": reply, "kind": "event", "event_ids": [], "position_ids": [],
+            "club_ids": [], "places": [], "questions": [],
             "event": {"name": "Chess night", "date": "Friday", "time": "", "place": ""},
             "spam": false,
         })

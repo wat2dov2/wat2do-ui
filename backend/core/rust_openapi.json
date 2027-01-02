@@ -19705,6 +19705,61 @@
           }
         }
       },
+      "SiteMessageCards": {
+        "type": "object",
+        "description": "What an answer shows besides its words, its events and its roles.",
+        "required": [
+          "clubs",
+          "lists",
+          "places",
+          "noted",
+          "questions"
+        ],
+        "properties": {
+          "clubs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMessageClub"
+            },
+            "description": "The clubs the answer names, best first.",
+            "maxItems": 5
+          },
+          "lists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMessageSearch"
+            },
+            "description": "Lists of the site to open, each as the search that found more than the\ncards show, or as the whole list.",
+            "maxItems": 3
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMessagePlace"
+            },
+            "maxItems": 2
+          },
+          "noted": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageEventDetails",
+                "description": "The event the visitor told us about, in their words."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What the visitor could ask next.",
+            "maxItems": 2
+          }
+        }
+      },
       "SiteMessageChallenge": {
         "type": "object",
         "required": [
@@ -19761,6 +19816,29 @@
           },
           "salt": {
             "type": "string"
+          }
+        }
+      },
+      "SiteMessageClub": {
+        "type": "object",
+        "description": "A club the answer names, with what is next there.",
+        "required": [
+          "club",
+          "next_event"
+        ],
+        "properties": {
+          "club": {
+            "$ref": "#/components/schemas/ClubResponse"
+          },
+          "next_event": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SiteMessageNextEvent"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -19937,12 +20015,100 @@
           }
         ]
       },
+      "SiteMessageEventDetails": {
+        "type": "object",
+        "required": [
+          "name",
+          "date",
+          "time",
+          "place"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SiteMessageEventKind": {
+        "type": "string",
+        "enum": [
+          "any",
+          "sports",
+          "competition",
+          "career"
+        ]
+      },
+      "SiteMessageListing": {
+        "type": "string",
+        "enum": [
+          "events",
+          "clubs",
+          "roles"
+        ]
+      },
+      "SiteMessageNextEvent": {
+        "type": "object",
+        "description": "The next event of a club, as its card names it.",
+        "required": [
+          "title",
+          "dtstart_utc"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "dtstart_utc": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SiteMessagePlace": {
+        "type": "string",
+        "enum": [
+          "events",
+          "clubs",
+          "roles",
+          "map",
+          "calendar",
+          "add_event",
+          "add_club",
+          "add_role",
+          "sign_in",
+          "saved",
+          "email_settings",
+          "language",
+          "tickets",
+          "schools",
+          "about",
+          "data_policy",
+          "nominate_business",
+          "posters",
+          "instagram",
+          "linkedin",
+          "how_to_add_event",
+          "how_to_claim_club",
+          "how_to_get_reminders",
+          "how_to_give_tickets"
+        ]
+      },
       "SiteMessageResponse": {
         "type": "object",
         "required": [
           "reply",
           "events",
           "positions",
+          "cards",
           "can_write_back"
         ],
         "properties": {
@@ -19969,11 +20135,70 @@
             "description": "The roles the answer names, best first, as `GET /positions/{position_id}` gives them.",
             "maxItems": 5
           },
+          "cards": {
+            "$ref": "#/components/schemas/SiteMessageCards"
+          },
           "can_write_back": {
             "type": "boolean",
             "description": "Whether the team has an address for this conversation: the account's, or one typed into it."
           }
         }
+      },
+      "SiteMessageRoleType": {
+        "type": "string",
+        "enum": [
+          "any",
+          "executive",
+          "committee",
+          "volunteer",
+          "staff",
+          "internship",
+          "general"
+        ]
+      },
+      "SiteMessageSearch": {
+        "type": "object",
+        "required": [
+          "in",
+          "words",
+          "from",
+          "to",
+          "past",
+          "free_food",
+          "free_only",
+          "kind",
+          "role_type"
+        ],
+        "properties": {
+          "in": {
+            "$ref": "#/components/schemas/SiteMessageListing"
+          },
+          "words": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "past": {
+            "type": "boolean"
+          },
+          "free_food": {
+            "type": "boolean"
+          },
+          "free_only": {
+            "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SiteMessageEventKind"
+          },
+          "role_type": {
+            "$ref": "#/components/schemas/SiteMessageRoleType"
+          }
+        },
+        "additionalProperties": false
       },
       "SponsorSubmissionCreate": {
         "type": "object",
