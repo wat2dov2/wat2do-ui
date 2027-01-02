@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Chat evènman an",
+    "ask": "Poze kesyon sou evènman sa a",
+    "read": "Li chat la",
+    "signIn": "Konekte",
+    "signInToRead": "Konekte pou li ak ekri",
+    "loadFailed": "Chat la pa chaje.",
+    "earlierFailed": "Ansyen mesaj yo pa chaje. Eseye ankò.",
+    "failed": "Sa pa mache. Eseye ankò.",
+    "unread": "Nouvo",
+    "newest": "Ale nan dènye mesaj la",
+    "newMessages": "{{count}} nouvo",
+    "questions": {
+      "place": "Ki kote l ye egzakteman?",
+      "food": "Èske ap gen manje?",
+      "price": "Konbyen sa koute?",
+      "alone": "Gen moun k ap ale poukont yo?",
+      "howWasIt": "Kijan sa te ye?",
+      "nextOne": "Èske ap gen yon lòt?"
+    },
+    "empty": {
+      "title": "Pèsonn poko ekri",
+      "stays": "Kesyon ou an ap rete la pou tout moun ki louvri evènman sa a.",
+      "host": "Klib la ka reponn isit la."
+    },
+    "message": {
+      "you": "Ou",
+      "host": "Òganizatè",
+      "team": "Wat2Do",
+      "sending": "Ap voye",
+      "edited": "Modifye",
+      "more": "Plis opsyon pou mesaj sa a",
+      "react": "Reyaji",
+      "reactWith": "Reyaji ak {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Reponn",
+      "replyGone": "Mesaj sa a pa la ankò",
+      "showAll": "Montre tout",
+      "change": "Modifye",
+      "block": "Bloke {{name}}",
+      "mute": "Anpeche {{name}} ekri la a",
+      "unmute": "Kite {{name}} ekri ankò",
+      "remove": "Retire",
+      "keep": "Montre l ankò",
+      "reports": "Siyale {{count}} fwa",
+      "reports_one": "Siyale {{count}} fwa",
+      "reports_other": "Siyale {{count}} fwa",
+      "deleted": "Mesaj la efase",
+      "deletedByYou": "Ou efase mesaj sa a",
+      "removed": "Yon òganizatè retire l",
+      "held": "Kache pandan n ap verifye l",
+      "blocked": "Soti nan yon moun ou bloke",
+      "reported": "Ou siyale mesaj sa a"
+    },
+    "compose": {
+      "ask": "Poze yon kesyon",
+      "write": "Ekri yon bagay",
+      "send": "Voye",
+      "save": "Sere",
+      "editing": "Modifye mesaj ou",
+      "replying": "Reponn {{name}}",
+      "left": "Rete {{count}}"
+    },
+    "problems": {
+      "unreachable": "Li pa ale.",
+      "over": "Li pa ale: chat sa a fèmen.",
+      "muted": "Li pa ale: yon òganizatè anpeche w ekri la a.",
+      "hosts_only": "Li pa ale: se òganizatè yo sèlman ki ka ekri la a kounye a.",
+      "name_needed": "Li pa ale: ou bezwen yon non anvan.",
+      "links_too_early": "Li pa ale: nouvo kont poko ka voye lyen.",
+      "refused_word": "Li pa ale: gen yon mo ladan l nou pa aksepte.",
+      "same_text_again": "Li pa ale: ou sot ekri menm bagay la."
+    },
+    "status": {
+      "offline": "Ou pa gen koneksyon. Sa w ekri ap ale lè koneksyon an tounen.",
+      "lost": "Ap rekonekte...",
+      "slow": "Mòd dousman: ou ka ekri ankò nan {{count}} s",
+      "typingOne": "{{name}} ap ekri",
+      "typingTwo": "{{first}} ak {{second}} ap ekri",
+      "typingMany": "Plizyè moun ap ekri"
+    },
+    "closed": {
+      "over": "Chat sa a fèmen. Ou ka toujou li l.",
+      "muted": "Yon òganizatè anpeche w ekri la a.",
+      "hosts_only": "Se òganizatè yo sèlman ki ka ekri la a kounye a.",
+      "signed_out": "Ou dekonekte.",
+      "missing": "Chat sa a pa la ankò."
+    },
+    "notice": {
+      "cancelled": "Evènman sa a anile.",
+      "movedTime": "Nouvo lè. Anvan se te {{time}}.",
+      "movedPlace": "Nouvo kote. Anvan se te {{place}}.",
+      "ended": "Evènman sa a fini. Ou ka ekri la a jiska {{date}}."
+    },
+    "help": {
+      "title": "Ou bezwen èd kounye a?",
+      "text": "Si yon moun an danje, rele <emergency>911</emergency>. Pou pale ak yon moun, <call>rele</call> oswa <text>voye tèks</text> bay 9-8-8, lajounen kou lannwit."
+    },
+    "name": {
+      "title": "Ki non pou moun rele w isit la?",
+      "label": "Non ou",
+      "note": "Lòt moun wè sa nan tout chat evènman yo. Yo pa janm wè imèl ou.",
+      "photo": "Montre foto mwen",
+      "preview": "Kijan lòt moun wè w",
+      "notAllowed": "Non sa a pa pèmèt. Eseye yon lòt.",
+      "save": "Sere",
+      "saveAndSend": "Sere epi voye",
+      "saved": "Sere"
+    },
+    "report": {
+      "title": "Siyale mesaj sa a",
+      "harassment": "Li atake oswa entimide yon moun",
+      "sexual": "Li gen bagay seksyèl, oswa yon foto prive",
+      "spam": "Se spam oswa yon eskrokri",
+      "danger": "Yon moun ka blese",
+      "other": "Yon lòt bagay",
+      "alsoBlock": "Bloke {{name}} tou",
+      "thanks": "Mèsi. N ap gade sa."
+    },
+    "confirm": {
+      "deleteTitle": "Efase mesaj sa a?",
+      "deleteText": "L ap disparèt pou tout moun.",
+      "removeTitle": "Retire mesaj sa a?",
+      "removeText": "Pèsonn p ap wè l ankò.",
+      "remove": "Retire",
+      "blockTitle": "Bloke {{name}}?",
+      "blockText": "Ou p ap wè sa moun sa a ekri, nan chat okenn evènman. Yo p ap di l sa.",
+      "block": "Bloke"
+    },
+    "settings": {
+      "title": "Paramèt chat",
+      "you": "Ou menm nan tout chat evènman yo",
+      "host": "Pou òganizatè yo",
+      "slow": "Mòd dousman",
+      "slowNote": "Konbyen tan tout moun dwe tann ant de mesaj.",
+      "slowOff": "Etenn",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Òganizatè sèlman ki ka ekri",
+      "stopped": "Pa ka ekri la a",
+      "letWrite": "Kite yo ekri",
+      "blocked": "Moun ou bloke",
+      "unblock": "Debloke",
+      "somebody": "Yon moun",
+      "rules": "Bon pou konnen",
+      "readers": "Nenpòt moun ki konekte ka li chat sa a.",
+      "removal": "Òganizatè yo ka retire mesaj. Nou gade sa moun siyale.",
+      "keeps": "Mesaj yo efase {{count}} jou apre evènman an fini.",
+      "keeps_one": "Mesaj yo efase {{count}} jou apre evènman an fini.",
+      "keeps_other": "Mesaj yo efase {{count}} jou apre evènman an fini."
+    }
+  }
+}

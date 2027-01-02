@@ -11,8 +11,10 @@ export async function readServerSentEvents(
   const decoder = new TextDecoder();
   let text = "";
   for (;;) {
-    const chunk = await reader.read().catch((err) => {
-      console.error("An event stream was cut off:", err);
+    const chunk = await reader.read().catch((err: unknown) => {
+      // Ended by the page itself, as when it closes a chat.
+      const closedHere = err instanceof DOMException && err.name === "AbortError";
+      if (!closedHere) console.error("An event stream was cut off:", err);
       return { done: true as const, value: undefined };
     });
     if (chunk.done) return;

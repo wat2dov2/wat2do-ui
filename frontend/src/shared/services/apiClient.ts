@@ -1,6 +1,6 @@
 import type { ApiTokenResponse } from "@/shared/generated";
 import type { components } from "@/shared/generated/api-types";
-import { API_BASE_URL } from "@/shared/config/api";
+import { API_BASE_URL, directApiBaseUrl } from "@/shared/config/api";
 import { readServerSentEvents } from "@/shared/services/serverSentEvents";
 import { StorageService } from "@/shared/services/storageService";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
@@ -199,16 +199,17 @@ function handleAuthFailure(): void {
 }
 
 /**
- * Check whether the request URL's origin matches the configured API origin.
- * Only when origins match do we attach the in-memory access token. This
+ * Check whether the request URL's origin is the API's, through the site or at
+ * its own address. Only then do we attach the in-memory access token. This
  * prevents leaking the Bearer token to a misconfigured / attacker-controlled
  * API_BASE_URL or a full-URL path accidentally passed to `request`.
  */
 function sameOriginAsApi(targetUrl: string): boolean {
   try {
     const target = new URL(targetUrl, window.location.origin);
-    const api = new URL(API_BASE_URL, window.location.origin);
-    return target.origin === api.origin;
+    return [API_BASE_URL, directApiBaseUrl()].some(
+      (base) => new URL(base, window.location.origin).origin === target.origin,
+    );
   } catch (err) {
     console.error("Failed to parse URL for origin comparison:", err);
     return false;
@@ -219,9 +220,10 @@ async function request<T>(
   path: string,
   options: RequestInit = {},
   onEvent?: (event: unknown) => void,
+  baseUrl = API_BASE_URL,
   retryCount = 0,
 ): Promise<T> {
-  const url = `${API_BASE_URL}${path}`;
+  const url = `${baseUrl}${path}`;
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     ...(options.headers as Record<string, string> ?? {}),
@@ -263,12 +265,13 @@ async function request<T>(
       if (!authSessionInvalid && retryCount === 0) {
         const refreshOutcome = await refreshAccessToken();
         if (refreshOutcome === "refreshed" && !authSessionInvalid) {
-          const result = await request<T>(path, options, onEvent, retryCount + 1);
+          const result = await request<T>(path, options, onEvent, baseUrl, retryCount + 1);
           notifyAfterSuccessfulRefresh();
           return result;
         }
         if (refreshOutcome === "unreachable") {
-          throw new ApiError(res.status, body);
+          // Nobody said that the sign-in is over, so this is an outage and no 401.
+          throw new ApiError(503, body);
         }
       }
 
@@ -324,6 +327,18 @@ export const api = {
     return request<T>(path, { method: "DELETE" });
   },
 };
+
+/**
+ * A request to the API's own address (`directApiBaseUrl`), for what has to be
+ * quick. With `onEvent`, its server-sent events are handed over as they arrive.
+ */
+export function requestDirectly<T>(
+  path: string,
+  options?: RequestInit,
+  onEvent?: (event: unknown) => void,
+): Promise<T> {
+  return request<T>(path, options, onEvent, directApiBaseUrl());
+}
 
 export type PaginatedApiResponse<T> = Omit<components["schemas"]["PaginatedResponse_EventSummaryResponse_"], "items"> & { items: T[] };
 

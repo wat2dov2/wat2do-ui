@@ -157,3 +157,16 @@ export type ApiCareerTopic = components["schemas"]["CareerTopic"];
 export type ApiCareerEventsResponse = components["schemas"]["CareerEventsResponse"];
 export type ApiCareerPositionsResponse = components["schemas"]["CareerPositionsResponse"];
 export type ApiCareerDataEvent = components["schemas"]["CareerDataEvent"];
+
+// ── Event chats ─────────────────────────────────────────────────────
+export type ApiEventChatResponse = components["schemas"]["EventChatResponse"];
+export type ApiEventChatEvent = components["schemas"]["EventChatEvent"];
+export type ApiEventChatMessage = components["schemas"]["EventChatMessage"];
+export type ApiEventChatMessagesResponse = components["schemas"]["EventChatMessagesResponse"];
+export type ApiEventChatPerson = components["schemas"]["EventChatPerson"];
+export type ApiEventChatReply = components["schemas"]["EventChatReply"];
+export type ApiEventChatReportReason = components["schemas"]["EventChatReportCreate"]["reason"];
+export type ApiEventChatRoom = components["schemas"]["EventChatRoom"];
+export type ApiEventChatRoomUpdate = components["schemas"]["EventChatRoomUpdate"];
+export type ApiEventChatSentResponse = components["schemas"]["EventChatSentResponse"];
+export type ApiEventChatViewer = components["schemas"]["EventChatViewer"];

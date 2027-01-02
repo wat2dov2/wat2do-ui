@@ -19,6 +19,8 @@ export type AccountAction =
   | { kind: "goingFilter" }
   | { kind: "joinPromoters" }
   | { kind: "acceptInvite"; token: string }
+  /** To read and write in an event's chat. */
+  | { kind: "openChat"; eventId: number }
   /** Going on to pay for a plan of the career tier. */
   | { kind: "joinPlan"; plan: ApiPremiumPlan };
 
@@ -51,6 +53,7 @@ export function accountActionTarget(action: AccountAction): string {
     case "notifyMe":
     case "freeTicket":
     case "buyTickets":
+    case "openChat":
       return `${action.kind}:${action.eventId}`;
     case "savePosition":
       return `${action.kind}:${action.positionId}`;
@@ -77,6 +80,7 @@ function readAction(value: unknown): AccountAction | null {
   switch (action.kind) {
     case "saveEvent":
     case "notifyMe":
+    case "openChat":
       return isId(action.eventId) ? { kind: action.kind, eventId: action.eventId } : null;
     case "freeTicket":
       return isId(action.eventId) && isText(action.dateId)

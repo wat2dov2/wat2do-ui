@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "Chat sự kiện",
+    "ask": "Hỏi về sự kiện này",
+    "read": "Đọc đoạn chat",
+    "signIn": "Đăng nhập",
+    "signInToRead": "Đăng nhập để đọc và nhắn tin",
+    "loadFailed": "Không tải được đoạn chat.",
+    "earlierFailed": "Không tải được tin nhắn cũ hơn. Hãy thử lại.",
+    "failed": "Không thực hiện được. Hãy thử lại.",
+    "unread": "Mới",
+    "newest": "Đến tin nhắn mới nhất",
+    "newMessages": "{{count}} tin mới",
+    "questions": {
+      "place": "Chính xác là ở đâu vậy?",
+      "food": "Có đồ ăn không?",
+      "price": "Giá bao nhiêu vậy?",
+      "alone": "Có ai đi một mình không?",
+      "howWasIt": "Sự kiện thế nào?",
+      "nextOne": "Có đợt sau không?"
+    },
+    "empty": {
+      "title": "Chưa có ai nhắn gì",
+      "stays": "Câu hỏi của bạn sẽ ở lại đây cho mọi người mở sự kiện này.",
+      "host": "Câu lạc bộ có thể trả lời tại đây."
+    },
+    "message": {
+      "you": "Bạn",
+      "host": "Ban tổ chức",
+      "team": "Wat2Do",
+      "sending": "Đang gửi",
+      "edited": "Đã chỉnh sửa",
+      "more": "Tùy chọn khác cho tin nhắn này",
+      "react": "Bày tỏ cảm xúc",
+      "reactWith": "Thả {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Trả lời",
+      "replyGone": "Tin nhắn này không còn nữa",
+      "showAll": "Xem tất cả",
+      "change": "Chỉnh sửa",
+      "block": "Chặn {{name}}",
+      "mute": "Không cho {{name}} nhắn ở đây",
+      "unmute": "Cho {{name}} nhắn lại",
+      "remove": "Gỡ",
+      "keep": "Hiện lại",
+      "reports": "Bị báo cáo {{count}} lần",
+      "reports_other": "Bị báo cáo {{count}} lần",
+      "deleted": "Tin nhắn đã bị xóa",
+      "deletedByYou": "Bạn đã xóa tin nhắn này",
+      "removed": "Đã bị ban tổ chức gỡ",
+      "held": "Tạm ẩn trong lúc kiểm tra",
+      "blocked": "Từ người bạn đã chặn",
+      "reported": "Bạn đã báo cáo tin nhắn này"
+    },
+    "compose": {
+      "ask": "Hỏi gì đó",
+      "write": "Nhắn gì đó",
+      "send": "Gửi",
+      "save": "Lưu",
+      "editing": "Sửa tin nhắn của bạn",
+      "replying": "Trả lời {{name}}",
+      "left": "Còn {{count}} ký tự"
+    },
+    "problems": {
+      "unreachable": "Chưa gửi được.",
+      "over": "Chưa gửi: đoạn chat này đã đóng.",
+      "muted": "Chưa gửi: ban tổ chức không cho bạn nhắn ở đây.",
+      "hosts_only": "Chưa gửi: hiện chỉ ban tổ chức được nhắn ở đây.",
+      "name_needed": "Chưa gửi: bạn cần đặt tên trước.",
+      "links_too_early": "Chưa gửi: tài khoản mới chưa được gửi liên kết.",
+      "refused_word": "Chưa gửi: có từ không được phép.",
+      "same_text_again": "Chưa gửi: bạn vừa nhắn y hệt rồi."
+    },
+    "status": {
+      "offline": "Bạn đang ngoại tuyến. Tin bạn viết sẽ được gửi khi có mạng lại.",
+      "lost": "Đang kết nối lại...",
+      "slow": "Chế độ chậm: bạn có thể nhắn tiếp sau {{count}} giây",
+      "typingOne": "{{name}} đang nhập",
+      "typingTwo": "{{first}} và {{second}} đang nhập",
+      "typingMany": "Nhiều người đang nhập"
+    },
+    "closed": {
+      "over": "Đoạn chat này đã đóng. Bạn vẫn đọc được.",
+      "muted": "Ban tổ chức không cho bạn nhắn ở đây.",
+      "hosts_only": "Hiện chỉ ban tổ chức được nhắn ở đây.",
+      "signed_out": "Bạn đã đăng xuất.",
+      "missing": "Đoạn chat này không còn nữa."
+    },
+    "notice": {
+      "cancelled": "Sự kiện này đã bị hủy.",
+      "movedTime": "Đã đổi giờ. Giờ cũ: {{time}}.",
+      "movedPlace": "Đã đổi địa điểm. Địa điểm cũ: {{place}}.",
+      "ended": "Sự kiện này đã kết thúc. Bạn có thể nhắn ở đây đến {{date}}."
+    },
+    "help": {
+      "title": "Bạn cần giúp ngay?",
+      "text": "Nếu có người đang gặp nguy hiểm, hãy gọi <emergency>911</emergency>. Nếu muốn trò chuyện với ai đó, hãy <call>gọi</call> hoặc <text>nhắn tin</text> đến 9-8-8, bất kể ngày đêm."
+    },
+    "name": {
+      "title": "Mọi người nên gọi bạn là gì?",
+      "label": "Tên của bạn",
+      "note": "Người khác thấy tên này trong mọi chat sự kiện. Họ không bao giờ thấy email của bạn.",
+      "photo": "Hiện ảnh của tôi",
+      "preview": "Người khác thấy bạn thế này",
+      "notAllowed": "Tên này không được phép. Hãy thử tên khác.",
+      "save": "Lưu",
+      "saveAndSend": "Lưu và gửi",
+      "saved": "Đã lưu"
+    },
+    "report": {
+      "title": "Báo cáo tin nhắn này",
+      "harassment": "Công kích hoặc bắt nạt người khác",
+      "sexual": "Nội dung tình dục hoặc ảnh riêng tư",
+      "spam": "Spam hoặc lừa đảo",
+      "danger": "Có người có thể bị tổn hại",
+      "other": "Lý do khác",
+      "alsoBlock": "Chặn luôn {{name}}",
+      "thanks": "Cảm ơn bạn. Chúng tôi sẽ xem xét."
+    },
+    "confirm": {
+      "deleteTitle": "Xóa tin nhắn này?",
+      "deleteText": "Tin nhắn sẽ bị xóa với mọi người.",
+      "removeTitle": "Gỡ tin nhắn này?",
+      "removeText": "Sẽ không ai thấy nó nữa.",
+      "remove": "Gỡ",
+      "blockTitle": "Chặn {{name}}?",
+      "blockText": "Bạn sẽ không thấy tin của người này trong chat của mọi sự kiện. Họ không được thông báo.",
+      "block": "Chặn"
+    },
+    "settings": {
+      "title": "Cài đặt chat",
+      "you": "Bạn trong mọi chat sự kiện",
+      "host": "Dành cho ban tổ chức",
+      "slow": "Chế độ chậm",
+      "slowNote": "Thời gian mỗi người phải chờ giữa hai tin nhắn.",
+      "slowOff": "Tắt",
+      "seconds": "{{count}} giây",
+      "hostsOnly": "Chỉ ban tổ chức được nhắn",
+      "stopped": "Không được nhắn ở đây",
+      "letWrite": "Cho nhắn lại",
+      "blocked": "Bạn đã chặn",
+      "unblock": "Bỏ chặn",
+      "somebody": "Ai đó",
+      "rules": "Nên biết",
+      "readers": "Ai đã đăng nhập đều đọc được đoạn chat này.",
+      "removal": "Ban tổ chức có thể gỡ tin nhắn. Chúng tôi xem xét những tin bị báo cáo.",
+      "keeps": "Tin nhắn sẽ bị xóa {{count}} ngày sau khi sự kiện kết thúc.",
+      "keeps_other": "Tin nhắn sẽ bị xóa {{count}} ngày sau khi sự kiện kết thúc."
+    }
+  }
+}

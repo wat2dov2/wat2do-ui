@@ -1,0 +1,153 @@
+{
+  "eventChat": {
+    "title": "Eseménycsevegés",
+    "ask": "Kérdezz az eseményről",
+    "read": "Csevegés olvasása",
+    "signIn": "Bejelentkezés",
+    "signInToRead": "Jelentkezz be az olvasáshoz és íráshoz",
+    "loadFailed": "A csevegés nem töltődött be.",
+    "earlierFailed": "A korábbi üzenetek nem töltődtek be. Próbáld újra.",
+    "failed": "Ez nem sikerült. Próbáld újra.",
+    "unread": "Új",
+    "newest": "Ugrás a legújabb üzenethez",
+    "newMessages": "{{count}} új",
+    "questions": {
+      "place": "Pontosan hol lesz?",
+      "food": "Lesz kaja?",
+      "price": "Mennyibe kerül?",
+      "alone": "Jön még valaki egyedül?",
+      "howWasIt": "Milyen volt?",
+      "nextOne": "Lesz következő?"
+    },
+    "empty": {
+      "title": "Még senki sem írt",
+      "stays": "A kérdésed itt marad mindenkinek, aki megnyitja ezt az eseményt.",
+      "host": "A klub itt tud válaszolni."
+    },
+    "message": {
+      "you": "Te",
+      "host": "Szervező",
+      "team": "Wat2Do",
+      "sending": "Küldés",
+      "edited": "Szerkesztve",
+      "more": "További lehetőségek",
+      "react": "Reagálás",
+      "reactWith": "Reakció: {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Válasz",
+      "replyGone": "Ez az üzenet már nincs meg",
+      "showAll": "Összes megjelenítése",
+      "change": "Szerkesztés",
+      "block": "{{name}} letiltása",
+      "mute": "{{name}} ne írhasson ide",
+      "unmute": "{{name}} írhasson újra",
+      "remove": "Eltávolítás",
+      "keep": "Újra megjelenítés",
+      "reports": "{{count}} alkalommal jelentve",
+      "reports_one": "{{count}} alkalommal jelentve",
+      "reports_other": "{{count}} alkalommal jelentve",
+      "deleted": "Törölt üzenet",
+      "deletedByYou": "Törölted ezt az üzenetet",
+      "removed": "Egy szervező eltávolította",
+      "held": "Rejtve, amíg ellenőrizzük",
+      "blocked": "Letiltott felhasználótól",
+      "reported": "Jelentetted ezt az üzenetet"
+    },
+    "compose": {
+      "ask": "Kérdezz valamit",
+      "write": "Írj valamit",
+      "send": "Küldés",
+      "save": "Mentés",
+      "editing": "Üzenet szerkesztése",
+      "replying": "Válasz neki: {{name}}",
+      "left": "Még {{count}} karakter"
+    },
+    "problems": {
+      "unreachable": "Nem sikerült elküldeni.",
+      "over": "Nincs elküldve: ez a csevegés lezárult.",
+      "muted": "Nincs elküldve: egy szervező letiltotta, hogy ide írj.",
+      "hosts_only": "Nincs elküldve: most csak a szervezők írhatnak ide.",
+      "name_needed": "Nincs elküldve: előbb adj meg egy nevet.",
+      "links_too_early": "Nincs elküldve: új fiókkal még nem küldhetsz linket.",
+      "refused_word": "Nincs elküldve: nem engedélyezett szó van benne.",
+      "same_text_again": "Nincs elküldve: épp most írtad ugyanezt."
+    },
+    "status": {
+      "offline": "Offline vagy. Amit írsz, elküldjük, amint újra van kapcsolat.",
+      "lost": "Újracsatlakozás...",
+      "slow": "Lassú mód: {{count}} mp múlva írhatsz újra",
+      "typingOne": "{{name}} éppen ír",
+      "typingTwo": "{{first}} és {{second}} éppen ír",
+      "typingMany": "Többen is írnak"
+    },
+    "closed": {
+      "over": "Ez a csevegés lezárult. Olvasni továbbra is tudod.",
+      "muted": "Egy szervező letiltotta, hogy ide írj.",
+      "hosts_only": "Most csak a szervezők írhatnak ide.",
+      "signed_out": "Kijelentkeztél.",
+      "missing": "Ez a csevegés már nem létezik."
+    },
+    "notice": {
+      "cancelled": "Ez az esemény elmarad.",
+      "movedTime": "Új időpont. Korábban: {{time}}.",
+      "movedPlace": "Új helyszín. Korábban: {{place}}.",
+      "ended": "Ez az esemény véget ért. Eddig írhatsz ide: {{date}}."
+    },
+    "help": {
+      "title": "Most azonnal segítség kell?",
+      "text": "Ha valaki veszélyben van, hívd a <emergency>911</emergency>-et. Ha beszélnél valakivel, <call>hívd</call> a 9-8-8-at, vagy <text>írj SMS-t</text> rá, éjjel-nappal."
+    },
+    "name": {
+      "title": "Hogyan szólítsanak itt?",
+      "label": "Neved",
+      "note": "Ezt mások minden eseménycsevegésben látják. Az e-mail-címedet soha nem látják.",
+      "photo": "Fotóm megjelenítése",
+      "preview": "Így látnak mások",
+      "notAllowed": "Ez a név nem engedélyezett. Próbálj másikat.",
+      "save": "Mentés",
+      "saveAndSend": "Mentés és küldés",
+      "saved": "Mentve"
+    },
+    "report": {
+      "title": "Üzenet jelentése",
+      "harassment": "Támad vagy zaklat valakit",
+      "sexual": "Szexuális tartalom vagy privát kép",
+      "spam": "Spam vagy átverés",
+      "danger": "Valakinek baja eshet",
+      "other": "Valami más",
+      "alsoBlock": "{{name}} letiltása is",
+      "thanks": "Köszi. Megnézzük."
+    },
+    "confirm": {
+      "deleteTitle": "Törlöd ezt az üzenetet?",
+      "deleteText": "Mindenkinél eltűnik.",
+      "removeTitle": "Eltávolítod ezt az üzenetet?",
+      "removeText": "Többé senki sem látja.",
+      "remove": "Eltávolítás",
+      "blockTitle": "{{name}} letiltása?",
+      "blockText": "Nem fogod látni, amit ír, egyetlen esemény csevegésében sem. Erről nem kap értesítést.",
+      "block": "Letiltás"
+    },
+    "settings": {
+      "title": "Csevegés beállításai",
+      "you": "Te az eseménycsevegésekben",
+      "host": "Szervezőknek",
+      "slow": "Lassú mód",
+      "slowNote": "Ennyit kell várni mindenkinek két üzenet között.",
+      "slowOff": "Ki",
+      "seconds": "{{count}} mp",
+      "hostsOnly": "Csak a szervezők írhatnak",
+      "stopped": "Nem írhatnak ide",
+      "letWrite": "Írhasson újra",
+      "blocked": "Általad letiltva",
+      "unblock": "Letiltás feloldása",
+      "somebody": "Valaki",
+      "rules": "Jó tudni",
+      "readers": "Ezt a csevegést bármelyik bejelentkezett felhasználó olvashatja.",
+      "removal": "A szervezők eltávolíthatnak üzeneteket. A jelentetteket átnézzük.",
+      "keeps": "Az üzenetek {{count}} nappal az esemény vége után törlődnek.",
+      "keeps_one": "Az üzenetek {{count}} nappal az esemény vége után törlődnek.",
+      "keeps_other": "Az üzenetek {{count}} nappal az esemény vége után törlődnek."
+    }
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "eventChat": {
+    "title": "이벤트 채팅",
+    "ask": "이 이벤트에 대해 물어보기",
+    "read": "채팅 읽기",
+    "signIn": "로그인",
+    "signInToRead": "로그인하고 읽고 쓰기",
+    "loadFailed": "채팅을 불러오지 못했어요.",
+    "earlierFailed": "이전 메시지를 불러오지 못했어요. 다시 시도해 주세요.",
+    "failed": "문제가 발생했어요. 다시 시도해 주세요.",
+    "unread": "새 메시지",
+    "newest": "최신 메시지로 이동",
+    "newMessages": "새 글 {{count}}개",
+    "questions": {
+      "place": "정확히 어디에서 해요?",
+      "food": "음식 있어요?",
+      "price": "얼마예요?",
+      "alone": "혼자 가는 분 있어요?",
+      "howWasIt": "어땠어요?",
+      "nextOne": "다음에 또 해요?"
+    },
+    "empty": {
+      "title": "아직 아무도 글을 안 썼어요",
+      "stays": "질문은 여기 남아서 이 이벤트를 여는 모두가 볼 수 있어요.",
+      "host": "동아리가 여기서 답해 줄 수 있어요."
+    },
+    "message": {
+      "you": "나",
+      "host": "주최자",
+      "team": "Wat2Do",
+      "sending": "보내는 중",
+      "edited": "수정됨",
+      "more": "메시지 더보기",
+      "react": "반응하기",
+      "reactWith": "{{emoji}} 반응 남기기",
+      "reactionCount": "{{emoji}}, {{count}}개",
+      "reply": "답장",
+      "replyGone": "사라진 메시지예요",
+      "showAll": "전체 보기",
+      "change": "수정",
+      "block": "{{name}}님 차단",
+      "mute": "{{name}}님 글쓰기 막기",
+      "unmute": "{{name}}님 글쓰기 허용",
+      "remove": "삭제",
+      "keep": "다시 표시",
+      "reports": "신고 {{count}}회",
+      "reports_other": "신고 {{count}}회",
+      "deleted": "삭제된 메시지",
+      "deletedByYou": "내가 삭제한 메시지",
+      "removed": "주최자가 삭제함",
+      "held": "확인하는 동안 숨김",
+      "blocked": "차단한 사람의 메시지",
+      "reported": "내가 신고한 메시지"
+    },
+    "compose": {
+      "ask": "질문하기",
+      "write": "메시지 입력",
+      "send": "보내기",
+      "save": "저장",
+      "editing": "메시지 수정",
+      "replying": "{{name}}님에게 답장",
+      "left": "{{count}}자 남음"
+    },
+    "problems": {
+      "unreachable": "전송하지 못했어요.",
+      "over": "전송 안 됨: 종료된 채팅이에요.",
+      "muted": "전송 안 됨: 주최자가 글쓰기를 막았어요.",
+      "hosts_only": "전송 안 됨: 지금은 주최자만 쓸 수 있어요.",
+      "name_needed": "전송 안 됨: 먼저 이름을 정해 주세요.",
+      "links_too_early": "전송 안 됨: 새 계정은 아직 링크를 보낼 수 없어요.",
+      "refused_word": "전송 안 됨: 허용되지 않는 단어가 있어요.",
+      "same_text_again": "전송 안 됨: 방금 같은 내용을 보냈어요."
+    },
+    "status": {
+      "offline": "오프라인이에요. 작성한 글은 다시 연결되면 전송돼요.",
+      "lost": "다시 연결 중...",
+      "slow": "슬로우 모드: {{count}}초 후에 다시 쓸 수 있어요",
+      "typingOne": "{{name}}님이 입력 중",
+      "typingTwo": "{{first}}님, {{second}}님이 입력 중",
+      "typingMany": "여러 명이 입력 중"
+    },
+    "closed": {
+      "over": "종료된 채팅이에요. 읽기는 계속 할 수 있어요.",
+      "muted": "주최자가 글쓰기를 막았어요.",
+      "hosts_only": "지금은 주최자만 쓸 수 있어요.",
+      "signed_out": "로그아웃됐어요.",
+      "missing": "이제 없는 채팅이에요."
+    },
+    "notice": {
+      "cancelled": "취소된 이벤트예요.",
+      "movedTime": "시간이 바뀌었어요. 이전: {{time}}",
+      "movedPlace": "장소가 바뀌었어요. 이전: {{place}}",
+      "ended": "끝난 이벤트예요. {{date}}까지 여기에 글을 쓸 수 있어요."
+    },
+    "help": {
+      "title": "지금 도움이 필요하세요?",
+      "text": "누군가 위험한 상황이라면 <emergency>911</emergency>에 전화하세요. 누군가와 이야기하고 싶다면 9-8-8에 <call>전화</call>하거나 <text>문자</text>를 보내세요. 24시간 가능해요."
+    },
+    "name": {
+      "title": "여기서 뭐라고 불러 드릴까요?",
+      "label": "이름",
+      "note": "모든 이벤트 채팅에서 다른 사람에게 보이는 이름이에요. 이메일은 보이지 않아요.",
+      "photo": "내 사진 표시",
+      "preview": "다른 사람에게 보이는 모습",
+      "notAllowed": "사용할 수 없는 이름이에요. 다른 이름을 입력해 주세요.",
+      "save": "저장",
+      "saveAndSend": "저장하고 보내기",
+      "saved": "저장됨"
+    },
+    "report": {
+      "title": "메시지 신고",
+      "harassment": "누군가를 공격하거나 괴롭혀요",
+      "sexual": "성적인 내용이거나 사적인 사진이에요",
+      "spam": "스팸이나 사기예요",
+      "danger": "누군가 다칠 수 있어요",
+      "other": "기타",
+      "alsoBlock": "{{name}}님도 차단",
+      "thanks": "고마워요. 확인해 볼게요."
+    },
+    "confirm": {
+      "deleteTitle": "이 메시지를 삭제할까요?",
+      "deleteText": "모두에게서 사라져요.",
+      "removeTitle": "이 메시지를 삭제할까요?",
+      "removeText": "이제 아무도 볼 수 없게 돼요.",
+      "remove": "삭제",
+      "blockTitle": "{{name}}님을 차단할까요?",
+      "blockText": "어느 이벤트 채팅에서도 이 사람의 글이 보이지 않아요. 상대방에게는 알리지 않아요.",
+      "block": "차단"
+    },
+    "settings": {
+      "title": "채팅 설정",
+      "you": "모든 이벤트 채팅 속 내 정보",
+      "host": "주최자용",
+      "slow": "슬로우 모드",
+      "slowNote": "메시지를 보낸 뒤 다음 메시지까지 기다리는 시간이에요.",
+      "slowOff": "끔",
+      "seconds": "{{count}}초",
+      "hostsOnly": "주최자만 쓰기",
+      "stopped": "글쓰기가 막힌 사람",
+      "letWrite": "글쓰기 허용",
+      "blocked": "내가 차단한 사람",
+      "unblock": "차단 해제",
+      "somebody": "누군가",
+      "rules": "알아두세요",
+      "readers": "로그인한 사람은 누구나 이 채팅을 읽을 수 있어요.",
+      "removal": "주최자는 메시지를 삭제할 수 있어요. 신고된 메시지는 저희가 확인해요.",
+      "keeps": "이벤트가 끝나고 {{count}}일 후에 메시지가 삭제돼요.",
+      "keeps_other": "이벤트가 끝나고 {{count}}일 후에 메시지가 삭제돼요."
+    }
+  }
+}

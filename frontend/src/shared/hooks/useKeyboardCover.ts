@@ -17,6 +17,16 @@ function keyboardCover(): number {
   return Math.max(0, Math.round(window.innerHeight - view.height - view.offsetTop));
 }
 
+function visibleHeight(): number | null {
+  const view = window.visualViewport;
+  return view && keyboardCover() > 0 ? Math.round(view.height) : null;
+}
+
+/** The height of what an on-screen keyboard leaves of the window, or null while none covers it. */
+export function useHeightOverKeyboard(): number | null {
+  return useSyncExternalStore(subscribe, visibleHeight, () => null);
+}
+
 /**
  * How many pixels of the window's bottom a phone's on-screen keyboard covers,
  * followed as it slides. A fixed box stays behind the keyboard unless it moves

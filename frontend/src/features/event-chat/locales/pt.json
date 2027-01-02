@@ -1,0 +1,155 @@
+{
+  "eventChat": {
+    "title": "Chat do evento",
+    "ask": "Pergunte sobre este evento",
+    "read": "Ler o chat",
+    "signIn": "Entrar",
+    "signInToRead": "Entre para ler e escrever",
+    "loadFailed": "Não foi possível carregar o chat.",
+    "earlierFailed": "Não foi possível carregar as mensagens anteriores. Tente novamente.",
+    "failed": "Não deu certo. Tente novamente.",
+    "unread": "Novas",
+    "newest": "Ir para a última mensagem",
+    "newMessages": "Novas: {{count}}",
+    "questions": {
+      "place": "Onde é exatamente?",
+      "food": "Vai ter comida?",
+      "price": "Quanto custa?",
+      "alone": "Alguém vai sozinho?",
+      "howWasIt": "Como foi?",
+      "nextOne": "Vai ter outro?"
+    },
+    "empty": {
+      "title": "Ninguém escreveu ainda",
+      "stays": "Sua pergunta fica aqui para todos que abrirem este evento.",
+      "host": "O clube pode responder aqui."
+    },
+    "message": {
+      "you": "Você",
+      "host": "Organizador",
+      "team": "Wat2Do",
+      "sending": "Enviando",
+      "edited": "Editada",
+      "more": "Mais opções da mensagem",
+      "react": "Reagir",
+      "reactWith": "Reagir com {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Responder",
+      "replyGone": "Essa mensagem não existe mais",
+      "showAll": "Mostrar tudo",
+      "change": "Alterar",
+      "block": "Bloquear {{name}}",
+      "mute": "Impedir {{name}} de escrever aqui",
+      "unmute": "Deixar {{name}} escrever de novo",
+      "remove": "Remover",
+      "keep": "Mostrar de novo",
+      "reports": "Denunciada {{count}} vez",
+      "reports_one": "Denunciada {{count}} vez",
+      "reports_many": "Denunciada {{count}} de vezes",
+      "reports_other": "Denunciada {{count}} vezes",
+      "deleted": "Mensagem excluída",
+      "deletedByYou": "Você excluiu esta mensagem",
+      "removed": "Removida por um organizador",
+      "held": "Oculta enquanto verificamos",
+      "blocked": "De alguém que você bloqueou",
+      "reported": "Você denunciou esta mensagem"
+    },
+    "compose": {
+      "ask": "Pergunte algo",
+      "write": "Escreva algo",
+      "send": "Enviar",
+      "save": "Salvar",
+      "editing": "Altere sua mensagem",
+      "replying": "Responder a {{name}}",
+      "left": "Restantes: {{count}}"
+    },
+    "problems": {
+      "unreachable": "Não enviada.",
+      "over": "Não enviada: este chat está fechado.",
+      "muted": "Não enviada: um organizador impediu você de escrever aqui.",
+      "hosts_only": "Não enviada: agora só organizadores podem escrever aqui.",
+      "name_needed": "Não enviada: primeiro você precisa de um nome.",
+      "links_too_early": "Não enviada: contas novas ainda não podem mandar links.",
+      "refused_word": "Não enviada: tem uma palavra que não permitimos.",
+      "same_text_again": "Não enviada: você acabou de escrever a mesma coisa."
+    },
+    "status": {
+      "offline": "Você está offline. O que você escrever será enviado quando voltar.",
+      "lost": "Reconectando...",
+      "slow": "Modo lento: você pode escrever de novo em {{count}} s",
+      "typingOne": "{{name}} está digitando",
+      "typingTwo": "{{first}} e {{second}} estão digitando",
+      "typingMany": "Várias pessoas estão digitando"
+    },
+    "closed": {
+      "over": "Este chat está fechado. Você ainda pode ler.",
+      "muted": "Um organizador impediu você de escrever aqui.",
+      "hosts_only": "Agora só organizadores podem escrever aqui.",
+      "signed_out": "Você saiu da conta.",
+      "missing": "Este chat não existe mais."
+    },
+    "notice": {
+      "cancelled": "Este evento foi cancelado.",
+      "movedTime": "Novo horário. Antes era: {{time}}.",
+      "movedPlace": "Novo local. Antes era: {{place}}.",
+      "ended": "Este evento acabou. Você pode escrever aqui até {{date}}."
+    },
+    "help": {
+      "title": "Precisa de ajuda agora?",
+      "text": "Se alguém estiver em perigo, ligue para <emergency>911</emergency>. Para conversar com alguém, <call>ligue</call> ou <text>mande SMS</text> para 9-8-8, de dia ou de noite."
+    },
+    "name": {
+      "title": "Como quer que chamem você aqui?",
+      "label": "Seu nome",
+      "note": "Os outros veem esse nome em todos os chats de eventos. Eles nunca veem seu e-mail.",
+      "photo": "Mostrar minha foto",
+      "preview": "Como os outros veem você",
+      "notAllowed": "Esse nome não é permitido. Tente outro.",
+      "save": "Salvar",
+      "saveAndSend": "Salvar e enviar",
+      "saved": "Salvo"
+    },
+    "report": {
+      "title": "Denunciar esta mensagem",
+      "harassment": "Ataca ou faz bullying com alguém",
+      "sexual": "É sexual, ou uma foto íntima",
+      "spam": "É spam ou golpe",
+      "danger": "Alguém pode se machucar",
+      "other": "Outro motivo",
+      "alsoBlock": "Bloquear também {{name}}",
+      "thanks": "Valeu. Vamos verificar."
+    },
+    "confirm": {
+      "deleteTitle": "Excluir esta mensagem?",
+      "deleteText": "Ela some para todos.",
+      "removeTitle": "Remover esta mensagem?",
+      "removeText": "Ninguém mais vai ver.",
+      "remove": "Remover",
+      "blockTitle": "Bloquear {{name}}?",
+      "blockText": "Você não vai ver o que essa pessoa escrever, no chat de nenhum evento. Ela não é avisada.",
+      "block": "Bloquear"
+    },
+    "settings": {
+      "title": "Configurações do chat",
+      "you": "Você em todos os chats de eventos",
+      "host": "Para organizadores",
+      "slow": "Modo lento",
+      "slowNote": "Quanto tempo cada pessoa espera entre duas mensagens.",
+      "slowOff": "Desativado",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Só organizadores podem escrever",
+      "stopped": "Não podem escrever aqui",
+      "letWrite": "Deixar escrever",
+      "blocked": "Bloqueados por você",
+      "unblock": "Desbloquear",
+      "somebody": "Alguém",
+      "rules": "Bom saber",
+      "readers": "Quem estiver conectado pode ler este chat.",
+      "removal": "Organizadores podem remover mensagens. Verificamos o que é denunciado.",
+      "keeps": "As mensagens são excluídas {{count}} dia após o fim do evento.",
+      "keeps_one": "As mensagens são excluídas {{count}} dia após o fim do evento.",
+      "keeps_many": "As mensagens são excluídas {{count}} de dias após o fim do evento.",
+      "keeps_other": "As mensagens são excluídas {{count}} dias após o fim do evento."
+    }
+  }
+}

@@ -10,7 +10,8 @@ interface RadioOption<Value extends string> {
 
 interface RadioOptionGroupProps<Value extends string> {
   options: RadioOption<Value>[];
-  value: Value;
+  /** Null until one is chosen. */
+  value: Value | null;
   onChange: (value: Value) => void;
   name: string;
   className?: string;

@@ -1,0 +1,157 @@
+{
+  "eventChat": {
+    "title": "Czat wydarzenia",
+    "ask": "Zapytaj o to wydarzenie",
+    "read": "Czytaj czat",
+    "signIn": "Zaloguj się",
+    "signInToRead": "Zaloguj się, aby czytać i pisać",
+    "loadFailed": "Nie udało się załadować czatu.",
+    "earlierFailed": "Nie udało się załadować wcześniejszych wiadomości. Spróbuj ponownie.",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "unread": "Nowe",
+    "newest": "Przejdź do najnowszej wiadomości",
+    "newMessages": "Nowe: {{count}}",
+    "questions": {
+      "place": "Gdzie to dokładnie jest?",
+      "food": "Będzie jedzenie?",
+      "price": "Ile to kosztuje?",
+      "alone": "Ktoś jeszcze idzie w pojedynkę?",
+      "howWasIt": "Jak było?",
+      "nextOne": "Będzie następne?"
+    },
+    "empty": {
+      "title": "Nikt jeszcze nic nie napisał",
+      "stays": "Twoje pytanie zostanie tu dla wszystkich, którzy otworzą to wydarzenie.",
+      "host": "Klub może tu odpowiedzieć."
+    },
+    "message": {
+      "you": "Ty",
+      "host": "Organizator",
+      "team": "Wat2Do",
+      "sending": "Wysyłanie",
+      "edited": "Edytowano",
+      "more": "Więcej opcji wiadomości",
+      "react": "Zareaguj",
+      "reactWith": "Zareaguj: {{emoji}}",
+      "reactionCount": "{{emoji}}, {{count}}",
+      "reply": "Odpowiedz",
+      "replyGone": "Tej wiadomości już nie ma",
+      "showAll": "Pokaż całość",
+      "change": "Edytuj",
+      "block": "Zablokuj: {{name}}",
+      "mute": "Zablokuj pisanie tutaj: {{name}}",
+      "unmute": "Pozwól znów pisać: {{name}}",
+      "remove": "Usuń",
+      "keep": "Pokaż ponownie",
+      "reports": "Zgłoszono {{count}} razy",
+      "reports_one": "Zgłoszono {{count}} raz",
+      "reports_few": "Zgłoszono {{count}} razy",
+      "reports_many": "Zgłoszono {{count}} razy",
+      "reports_other": "Zgłoszono {{count}} razy",
+      "deleted": "Wiadomość usunięta",
+      "deletedByYou": "Wiadomość usunięta przez Ciebie",
+      "removed": "Usunięte przez organizatora",
+      "held": "Ukryte, dopóki to sprawdzamy",
+      "blocked": "Od osoby, którą blokujesz",
+      "reported": "Wiadomość zgłoszona przez Ciebie"
+    },
+    "compose": {
+      "ask": "Zapytaj o coś",
+      "write": "Napisz coś",
+      "send": "Wyślij",
+      "save": "Zapisz",
+      "editing": "Edytuj wiadomość",
+      "replying": "Odpowiedź do: {{name}}",
+      "left": "Pozostało: {{count}}"
+    },
+    "problems": {
+      "unreachable": "Nie wysłano.",
+      "over": "Nie wysłano: ten czat jest zamknięty.",
+      "muted": "Nie wysłano: organizator zablokował Ci tu pisanie.",
+      "hosts_only": "Nie wysłano: teraz mogą tu pisać tylko organizatorzy.",
+      "name_needed": "Nie wysłano: najpierw podaj nazwę.",
+      "links_too_early": "Nie wysłano: nowe konta nie mogą jeszcze wysyłać linków.",
+      "refused_word": "Nie wysłano: jest tu niedozwolone słowo.",
+      "same_text_again": "Nie wysłano: przed chwilą było to samo od Ciebie."
+    },
+    "status": {
+      "offline": "Jesteś offline. To, co napiszesz, wyśle się, gdy wrócisz do sieci.",
+      "lost": "Ponowne łączenie...",
+      "slow": "Tryb powolny: możesz znów pisać za {{count}} s",
+      "typingOne": "{{name}} pisze",
+      "typingTwo": "{{first}} i {{second}} piszą",
+      "typingMany": "Kilka osób pisze"
+    },
+    "closed": {
+      "over": "Ten czat jest zamknięty. Nadal możesz go czytać.",
+      "muted": "Organizator zablokował Ci tu pisanie.",
+      "hosts_only": "Teraz mogą tu pisać tylko organizatorzy.",
+      "signed_out": "Wylogowano Cię.",
+      "missing": "Tego czatu już nie ma."
+    },
+    "notice": {
+      "cancelled": "To wydarzenie zostało odwołane.",
+      "movedTime": "Nowy termin. Wcześniej: {{time}}.",
+      "movedPlace": "Nowe miejsce. Wcześniej: {{place}}.",
+      "ended": "To wydarzenie się skończyło. Możesz tu pisać do {{date}}."
+    },
+    "help": {
+      "title": "Potrzebujesz pomocy teraz?",
+      "text": "Jeśli ktoś jest w niebezpieczeństwie, zadzwoń pod <emergency>911</emergency>. Aby z kimś porozmawiać, <call>zadzwoń</call> lub <text>napisz SMS</text> na 9-8-8, w dzień i w nocy."
+    },
+    "name": {
+      "title": "Jak mają się tu do Ciebie zwracać?",
+      "label": "Twoja nazwa",
+      "note": "Inni widzą to na czacie każdego wydarzenia. Twojego e-maila nie widzą nigdy.",
+      "photo": "Pokazuj moje zdjęcie",
+      "preview": "Tak widzą Cię inni",
+      "notAllowed": "Ta nazwa jest niedozwolona. Spróbuj innej.",
+      "save": "Zapisz",
+      "saveAndSend": "Zapisz i wyślij",
+      "saved": "Zapisano"
+    },
+    "report": {
+      "title": "Zgłoś tę wiadomość",
+      "harassment": "Atakuje lub nęka kogoś",
+      "sexual": "To treść seksualna lub prywatne zdjęcie",
+      "spam": "To spam lub oszustwo",
+      "danger": "Komuś może stać się krzywda",
+      "other": "Coś innego",
+      "alsoBlock": "Zablokuj też: {{name}}",
+      "thanks": "Dzięki. Sprawdzimy to."
+    },
+    "confirm": {
+      "deleteTitle": "Usunąć tę wiadomość?",
+      "deleteText": "Zniknie u wszystkich.",
+      "removeTitle": "Usunąć tę wiadomość?",
+      "removeText": "Nikt jej już nie zobaczy.",
+      "remove": "Usuń",
+      "blockTitle": "Zablokować: {{name}}?",
+      "blockText": "Nie zobaczysz wiadomości tej osoby na czacie żadnego wydarzenia. Nie dostanie o tym informacji.",
+      "block": "Zablokuj"
+    },
+    "settings": {
+      "title": "Ustawienia czatu",
+      "you": "Ty na czatach wydarzeń",
+      "host": "Dla organizatorów",
+      "slow": "Tryb powolny",
+      "slowNote": "Ile każdy czeka między dwiema wiadomościami.",
+      "slowOff": "Wył.",
+      "seconds": "{{count}} s",
+      "hostsOnly": "Piszą tylko organizatorzy",
+      "stopped": "Nie mogą tu pisać",
+      "letWrite": "Pozwól pisać",
+      "blocked": "Zablokowani przez Ciebie",
+      "unblock": "Odblokuj",
+      "somebody": "Ktoś",
+      "rules": "Warto wiedzieć",
+      "readers": "Ten czat może czytać każda zalogowana osoba.",
+      "removal": "Organizatorzy mogą usuwać wiadomości. Zgłoszenia sprawdzamy my.",
+      "keeps": "Wiadomości są usuwane {{count}} dnia po zakończeniu wydarzenia.",
+      "keeps_one": "Wiadomości są usuwane {{count}} dzień po zakończeniu wydarzenia.",
+      "keeps_few": "Wiadomości są usuwane {{count}} dni po zakończeniu wydarzenia.",
+      "keeps_many": "Wiadomości są usuwane {{count}} dni po zakończeniu wydarzenia.",
+      "keeps_other": "Wiadomości są usuwane {{count}} dnia po zakończeniu wydarzenia."
+    }
+  }
+}
