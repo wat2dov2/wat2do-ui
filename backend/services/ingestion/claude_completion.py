@@ -61,7 +61,8 @@ def claude_completion(system: str, prompt: str, image_urls: list[str]) -> str | 
                     "Read",
                     "--permission-mode",
                     "dontAsk",
-                    "--strict-mcp-config",
+                    # Without what the login's owner keeps for their own sessions: CLAUDE.md, skills, hooks.
+                    "--safe-mode",
                     "--no-session-persistence",
                     "--output-format",
                     "text",

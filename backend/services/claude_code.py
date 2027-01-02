@@ -179,7 +179,8 @@ def _run_once(
                     *allowed_tools,
                     "--permission-mode",
                     "dontAsk",
-                    "--strict-mcp-config",
+                    # Without what the login's owner keeps for their own sessions: CLAUDE.md, skills, hooks.
+                    "--safe-mode",
                     *(() if job in KEPT_JOBS else ("--no-session-persistence",)),
                     "--output-format",
                     "json",
