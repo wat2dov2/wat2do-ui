@@ -94,7 +94,9 @@ function OpenChat({ event, userId, response, readAtMs, start, panel, onClose }: 
   const openSignup = useSignupPromptStore((store) => store.open);
   const { session, state } = useOpenChat(event.id, userId, response, readAtMs);
   const [view, setView] = useState<View>({ kind: "talk" });
+  // What was asked last stays after it was answered, so that the dialog closes with the words it had.
   const [question, setQuestion] = useState<Question | null>(null);
+  const [isAsking, setIsAsking] = useState(false);
   const [asksName, setAsksName] = useState(false);
   const [writing, setWriting] = useState<Writing>(() => {
     const draft = { body: readChatDraft(event.id, userId), reply: null };
@@ -136,18 +138,23 @@ function OpenChat({ event, userId, response, readAtMs, start, panel, onClose }: 
     { body: words, reply: null, editing: message, setAside: setAside ?? { body, reply } }
   )), [write]);
 
+  const ask = useCallback((next: Question) => {
+    setQuestion(next);
+    setIsAsking(true);
+  }, []);
+
   const actions = useMemo<ChatActions>(() => ({
     reply: ({ id, position, author, body }) => write((held) => (
       { ...(held.editing ? writingBefore(held) : held), reply: { id, position, name: author?.name ?? null, body } }
     )),
     edit: (message) => reopen(message, message.body ?? ""),
-    remove: (message) => setQuestion({ kind: "remove", message }),
-    block: (message) => setQuestion({ kind: "block", message }),
+    remove: (message) => ask({ kind: "remove", message }),
+    block: (message) => ask({ kind: "block", message }),
     report: (message) => setView({ kind: "report", message }),
     focusText,
     jumpTo: (reply: ApiEventChatReply) => void list.current?.show(reply.id),
     failed,
-  }), [write, reopen, focusText, failed]);
+  }), [write, reopen, ask, focusText, failed]);
 
   const role = viewer?.role ?? "person";
   const mutedPeople = viewer?.muted_people;
@@ -192,9 +199,9 @@ function OpenChat({ event, userId, response, readAtMs, start, panel, onClose }: 
   );
 
   const confirm = () => {
-    if (!question) return;
+    if (!question || !isAsking) return;
     const { kind, message } = question;
-    setQuestion(null);
+    setIsAsking(false);
     const done = kind === "remove" ? session.remove(message.id) : message.author ? session.block(message.author.id, true) : Promise.resolve();
     done.catch(failed);
   };
@@ -289,8 +296,8 @@ function OpenChat({ event, userId, response, readAtMs, start, panel, onClose }: 
           {view.kind === "report" ? <ChatReport message={view.message} onDone={() => setView({ kind: "talk" })} /> : null}
         </div>
         <ConfirmDialog
-          isOpen={question !== null}
-          onClose={() => setQuestion(null)}
+          isOpen={isAsking}
+          onClose={() => setIsAsking(false)}
           onConfirm={confirm}
           onCloseAutoFocus={(event) => {
             // The message's menu, which asked, can be gone with what it was for.

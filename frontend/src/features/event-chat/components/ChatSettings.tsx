@@ -12,7 +12,7 @@ import { Section, Stack } from "@/shared/layout";
 import { Button } from "@/shared/ui/button";
 import { SwitchField } from "@/shared/ui/switch-field";
 
-const { slowModeSeconds, deleteAfterDays } = controlBox.eventChats;
+const { slowModeSeconds, deletedDaysAfterEnd } = controlBox.eventChats;
 
 /** How the chat runs, for who hosts it. Each press counts at once. */
 function HostControls({ state: { room } }: { state: ChatState }) {
@@ -112,7 +112,7 @@ export function ChatSettings({ state, onDone }: { state: ChatState; onDone: () =
         <ul className="space-y-1.5 text-sm text-muted-foreground">
           <li>{t("eventChat.settings.readers")}</li>
           <li>{t("eventChat.settings.removal")}</li>
-          <li>{t("eventChat.settings.keeps", { count: deleteAfterDays })}</li>
+          <li>{t("eventChat.settings.keeps", { count: deletedDaysAfterEnd })}</li>
         </ul>
       </Section>
     </ChatPage>
