@@ -28,10 +28,12 @@ pub async fn system(db: &PgPool, school: &School, can_write_back: bool) -> Resul
 
 /// What Wat2Do lists and reads for `school`.
 async fn school_page(db: &PgPool, school: &School) -> Result<String> {
+    // The school's read accounts are listed once: asked for club by club, they
+    // kept a visitor waiting four seconds before the first step.
     let (clubs, read): (i64, i64) = sqlx::query_as(
-        "SELECT count(*), count(*) FILTER (WHERE EXISTS ( \
-             SELECT 1 FROM public.instagram_swept_accounts account \
-             WHERE account.school_id = c.school_id AND account.handle = public.club_handle_key(c.ig))) \
+        "SELECT count(*), count(*) FILTER (WHERE public.club_handle_key(c.ig) IN ( \
+             SELECT account.handle FROM public.instagram_swept_accounts account \
+             WHERE account.school_id = $1)) \
          FROM public.clubs c \
          WHERE c.school_id = $1 AND c.status = 'approved' AND c.organizer_kind <> 'campus'",
     )
