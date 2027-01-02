@@ -20,7 +20,7 @@ use anthropic::types::messages::{
 };
 use anthropic::{CallError, Client, ClientBuilder, StreamError};
 use anyhow::{Result, anyhow, bail, ensure};
-use chrono::Utc;
+use chrono::{DateTime, Days, NaiveTime, Utc};
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::de::{Deserializer, IntoDeserializer};
@@ -30,7 +30,7 @@ use sqlx::types::Json;
 use utoipa::ToSchema;
 
 use super::cards::{self, Cards, Place};
-use super::credit::Credit;
+use super::credit::{Credit, Spent};
 use super::search::{Found, Search, Site};
 use super::steps::{Listener, SiteMessageEvent};
 use super::{SavedMessage, address, prompt};
@@ -58,6 +58,10 @@ static DOTTED: LazyLock<Regex> = LazyLock::new(|| {
 /// The team's address and Instagram handles, which have dots too.
 static CONTACT: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\bteam@wat2do\.io\b|\B@[a-z0-9_.]+").expect("a valid regex"));
+
+/// The stop reason of a message that the API could not keep to our schema. Its
+/// docs say to throw that message away and that asking again can work.
+const OUT_OF_FORM: &str = "schema_enforcement_failed";
 
 /// An answer, as far as it is written, that looks nothing up.
 static NO_SEARCHES: LazyLock<Regex> =
@@ -127,6 +131,90 @@ struct Turn {
     reply: Option<String>,
 }
 
+/// Why a message waits for a person.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+#[schema(as = SiteMessageUnansweredReason)]
+pub enum Reason {
+    /// The account had all its answers for now.
+    PersonLimit,
+    /// So had the visitor's network, which many can share.
+    NetworkLimit,
+    /// The AI has cost all it may in one day.
+    DayLimit,
+    /// The month's credit is used up, or there is none.
+    MonthLimit,
+    /// The AI did not answer in time or in the agreed form, or could not be reached.
+    Failed,
+    /// The AI declined to answer.
+    Refused,
+}
+
+/// What a page says instead of an answer.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, ToSchema)]
+#[schema(as = SiteMessageUnanswered)]
+pub struct Unanswered {
+    #[serde(rename = "type")]
+    reason: Reason,
+    /// How long until the AI answers again, where that is known.
+    #[schema(required, minimum = 1)]
+    seconds: Option<u64>,
+}
+
+impl Unanswered {
+    /// Whether the sender gets an answer at once by signing in, as an account has its own count.
+    pub fn ends_with_an_account(&self) -> bool {
+        self.reason == Reason::NetworkLimit
+    }
+
+    pub fn for_now(reason: Reason, seconds: u64) -> Self {
+        Self {
+            reason,
+            seconds: Some(seconds),
+        }
+    }
+
+    /// Why an answer that began at `now` failed with `error`.
+    fn because(error: &anyhow::Error, now: DateTime<Utc>) -> Self {
+        let reason = match error.downcast_ref() {
+            Some(Spent::Day) => {
+                return Self::for_now(Reason::DayLimit, seconds_to_next_day(now));
+            }
+            Some(Spent::Month) => Reason::MonthLimit,
+            None if error.is::<Refused>() => Reason::Refused,
+            None => Reason::Failed,
+        };
+        Self::from(reason)
+    }
+}
+
+impl From<Reason> for Unanswered {
+    fn from(reason: Reason) -> Self {
+        Self {
+            reason,
+            seconds: None,
+        }
+    }
+}
+
+/// How long the UTC day of `now`, on which its cost counts, still lasts.
+fn seconds_to_next_day(now: DateTime<Utc>) -> u64 {
+    let next = (now.date_naive() + Days::new(1)).and_time(NaiveTime::MIN);
+    u64::try_from((next.and_utc() - now).num_seconds()).map_or(1, |seconds| seconds.max(1))
+}
+
+/// The AI declined to answer.
+#[derive(Debug)]
+struct Refused;
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "the AI refused")
+    }
+}
+
+impl std::error::Error for Refused {}
+
 /// What the visitor is shown, best listing first.
 #[derive(Debug, Default)]
 pub struct Shown {
@@ -154,25 +242,29 @@ pub fn client(api_key: &str) -> Option<Client> {
     client
 }
 
-/// The answer the visitor reads, now kept beside their message, or an empty one
-/// when they are only told that a person will look. `listener` hears each step.
-pub async fn answer(state: &AppState, message: &SavedMessage, listener: &Listener) -> Shown {
+/// The answer the visitor reads, now kept beside their message, or why there is
+/// none and only a person will look. `listener` hears each step.
+pub async fn answer(
+    state: &AppState,
+    message: &SavedMessage,
+    listener: &Listener,
+) -> Result<Shown, Unanswered> {
     let Some(claude) = state.claude.as_ref() else {
-        return Shown::default();
+        return Err(Reason::MonthLimit.into());
     };
+    let now = Utc::now();
     let site = Site {
         state,
         school: &message.school,
         page: &message.page,
-        now: Utc::now(),
+        now,
     };
-    match answer_with(claude, site, message, listener).await {
-        Ok(shown) => shown,
-        Err(reason) => {
-            tracing::warn!("Site message {} is left to a person: {reason}", message.id);
-            Shown::default()
-        }
-    }
+    answer_with(claude, site, message, listener)
+        .await
+        .map_err(|error| {
+            tracing::warn!("Site message {} is left to a person: {error}", message.id);
+            Unanswered::because(&error, now)
+        })
 }
 
 async fn answer_with(
@@ -183,10 +275,6 @@ async fn answer_with(
 ) -> Result<Shown> {
     let db = &site.state.db;
     let earlier = earlier_turns(db, message).await?;
-    ensure!(
-        earlier.len() < SITE_MESSAGES.ai.maximum_turns,
-        "its conversation had all its answers"
-    );
     let system = prompt::system(db, &message.school, message.can_write_back).await?;
     let ai = &SITE_MESSAGES.ai;
     let conversation = Conversation {
@@ -214,17 +302,20 @@ async fn answer_with(
     Ok(answered.shown)
 }
 
-/// What the same sender wrote before in this conversation, oldest first.
+/// The newest messages before this one in its conversation, oldest first: the
+/// sender's own, and those from before they signed in.
 async fn earlier_turns(db: &PgPool, message: &SavedMessage) -> sqlx::Result<Vec<Turn>> {
     sqlx::query_as(
-        "SELECT body, ai_answer ->> 'reply' AS reply FROM public.site_messages \
-         WHERE conversation_id = $1 AND user_id IS NOT DISTINCT FROM $2 AND id <> $3 \
-         ORDER BY created_at LIMIT $4",
+        "SELECT body, reply FROM ( \
+             SELECT body, ai_answer ->> 'reply' AS reply, created_at FROM public.site_messages \
+             WHERE conversation_id = $1 AND (user_id = $2 OR user_id IS NULL) AND id <> $3 \
+             ORDER BY created_at DESC LIMIT $4) AS newest \
+         ORDER BY created_at",
     )
     .bind(message.conversation_id)
     .bind(message.user_id)
     .bind(message.id)
-    .bind(i64::try_from(SITE_MESSAGES.ai.maximum_turns).unwrap_or(i64::MAX))
+    .bind(i64::try_from(SITE_MESSAGES.ai.maximum_turns - 1).unwrap_or(i64::MAX))
     .fetch_all(db)
     .await
 }
@@ -345,7 +436,8 @@ impl Conversation<'_> {
         earlier.chain([self.body]).collect()
     }
 
-    /// One request, if the credit allows it, whose usage is added to `cost`.
+    /// What one request says, or a second one when the API itself spoiled the first.
+    /// Each is sent only if the credit allows it, and its usage is added to `cost`.
     async fn ask(
         &self,
         searched: &[(Search, Found)],
@@ -369,17 +461,31 @@ impl Conversation<'_> {
                     .format(JsonOutputFormat::for_type::<Answer>()),
             );
         let is_first = searched.is_empty();
-        let reserved = self.credit.reserve(&request, is_first).await?;
-        if is_first {
-            self.listener.tell(&SiteMessageEvent::Reading);
+        let mut is_second = false;
+        loop {
+            let counts = is_first && !is_second;
+            let reserved = self.credit.reserve(&request, counts).await?;
+            if counts {
+                self.listener.tell(&SiteMessageEvent::Reading {
+                    cards: Cards::in_danger(self.body, &self.site.school.slug).map(Box::new),
+                });
+            }
+            // One that fails here keeps what was set aside for it.
+            let read = self.read(request.clone(), is_last);
+            let message = tokio::time::timeout(self.request_limit, read)
+                .await
+                .map_err(|_| anyhow!("the Claude API took too long"))??;
+            self.credit.settle(reserved, &message.usage).await?;
+            cost.add(&message.usage);
+            match message.parse_output() {
+                Err(OutputError::Stopped { reason, .. })
+                    if !is_second && reason.as_ref() == OUT_OF_FORM =>
+                {
+                    is_second = true;
+                }
+                parsed => return parsed.map_err(unfinished),
+            }
         }
-        // One that fails here keeps what was set aside for it.
-        let message = tokio::time::timeout(self.request_limit, self.read(request, is_last))
-            .await
-            .map_err(|_| anyhow!("the Claude API took too long"))??;
-        self.credit.settle(reserved, &message.usage).await?;
-        cost.add(&message.usage);
-        message.parse_output().map_err(unfinished)
     }
 
     /// The whole message Claude sends. It is streamed only to tell the visitor
@@ -469,7 +575,10 @@ impl Conversation<'_> {
             .await
             .map_err(|error| anyhow!("its roles could not be read: {error:?}"))?;
         let clubs = cards::club_cards(db, &answer, &found).await?;
-        let today = self.site.local_now().date_naive();
+        let here = (
+            self.site.school.slug.as_str(),
+            self.site.local_now().date_naive(),
+        );
         let shown = Shown {
             reply: Some(answer.reply.clone()),
             events: answer
@@ -482,7 +591,7 @@ impl Conversation<'_> {
                 .iter()
                 .filter_map(|id| positions.remove(id))
                 .collect(),
-            cards: cards::cards(&answer, clubs, &searched, &known, today),
+            cards: cards::cards(&answer, clubs, &searched, &known, here),
         };
         Ok(Answered {
             answer,
@@ -534,8 +643,10 @@ fn cut_off(error: &StreamError) -> anyhow::Error {
 /// Why the model's message holds no answer, without its text.
 fn unfinished(error: OutputError) -> anyhow::Error {
     match error {
-        OutputError::Refusal(_) => anyhow!("the AI refused"),
-        OutputError::Stopped { .. } => anyhow!("the AI stopped early"),
+        OutputError::Refusal(_) => Refused.into(),
+        OutputError::Stopped { reason, .. } => {
+            anyhow!("the AI stopped early: {}", reason.as_ref().escape_debug())
+        }
         _ => anyhow!("the AI's answer was not in the agreed form"),
     }
 }
@@ -656,7 +767,8 @@ pub mod tests {
                         "add_role", "sign_in", "saved", "email_settings", "language", "tickets",
                         "schools", "about", "data_policy", "nominate_business", "posters",
                         "instagram", "linkedin", "how_to_add_event", "how_to_claim_club",
-                        "how_to_get_reminders", "how_to_give_tickets"
+                        "how_to_get_reminders", "how_to_give_tickets", "help_911", "help_now",
+                        "help_assault"
                     ]
                 }
             },
@@ -919,9 +1031,11 @@ pub mod tests {
             answer_json(reply)
         );
         assert_eq!(answered.shown.reply.as_deref(), Some(reply));
+        let cost = answered.cost.to_string();
+        let (_time, used) = cost.split_once(" s, ").unwrap();
         assert_eq!(
-            answered.cost.to_string(),
-            "0.0 s, 1 requests, 0 searches, tokens 700 in, 4000 from cache, 0 to cache, 60 out"
+            used,
+            "1 requests, 0 searches, tokens 700 in, 4000 from cache, 0 to cache, 60 out"
         );
     }
 
@@ -1060,7 +1174,10 @@ pub mod tests {
         let quick = steps(claude, "Thanks").await;
         assert_eq!(
             quick,
-            [json!({"type": "reading"}), json!({"type": "writing"})]
+            [
+                json!({"type": "reading", "cards": null}),
+                json!({"type": "writing"})
+            ]
         );
 
         // What it says beside its searches is not the reply, so it is not writing yet.
@@ -1077,7 +1194,7 @@ pub mod tests {
         assert_eq!(
             steps(claude, "chess?").await,
             [
-                json!({"type": "reading"}),
+                json!({"type": "reading", "cards": null}),
                 searched(json!("chess"), Value::Null),
                 found.clone(),
                 searched(Value::Null, json!("2027-01-02")),
@@ -1086,9 +1203,17 @@ pub mod tests {
             ]
         );
 
+        // Who can help is there before the answer, for a page that loses its connection.
+        let claude = MockClaude::says(&[answer_json("Please call 9-8-8 now.")]).await;
+        let urgent = steps(claude, "i want to kill myself").await;
+        assert_eq!(urgent[0]["cards"]["places"], json!(["help_now"]));
+
         // An answer that never comes has no step of its own.
         let refusal = MockClaude::slow(vec![says("", "refusal")], Duration::ZERO).await;
-        assert_eq!(steps(refusal, "?").await, [json!({"type": "reading"})]);
+        assert_eq!(
+            steps(refusal, "?").await,
+            [json!({"type": "reading", "cards": null})]
+        );
     }
 
     #[tokio::test]
@@ -1127,12 +1252,64 @@ pub mod tests {
                 "the AI's answer was not in the agreed form"
             );
         }
-        for stop_reason in ["max_tokens", "schema_enforcement_failed"] {
-            let cut = says(r#"{"reply": "Th"#, stop_reason);
-            assert_eq!(left_to_a_person(cut).await, "the AI stopped early");
-        }
+        let cut = says(r#"{"reply": "Th"#, "max_tokens");
+        assert_eq!(
+            left_to_a_person(cut).await,
+            "the AI stopped early: max_tokens"
+        );
         let refusal = says("", "refusal");
         assert_eq!(left_to_a_person(refusal).await, "the AI refused");
+    }
+
+    #[tokio::test]
+    async fn an_answer_the_api_spoiled_is_asked_for_once_more() {
+        let spoiled = || says(r#"{"reply": "Th"#, OUT_OF_FORM);
+        let whole = says(&answer_json("Thanks!").to_string(), "end_turn");
+        let claude = MockClaude::slow(vec![spoiled(), whole], Duration::ZERO).await;
+        let limit = Duration::from_secs(10);
+        let (answered, steps) = claude
+            .follow(Credit::Endless, Vec::new(), "Hi", limit, limit)
+            .await;
+        let answered = answered.unwrap();
+        assert_eq!(answered.shown.reply.as_deref(), Some("Thanks!"));
+        assert_eq!(
+            (answered.cost.requests, answered.cost.output_tokens),
+            (2, 120)
+        );
+        let readings = steps.iter().filter(|step| step["type"] == "reading");
+        assert_eq!(readings.count(), 1, "the visitor hears of one answer");
+
+        let claude = MockClaude::slow(vec![spoiled()], Duration::ZERO).await;
+        let reason = claude.answer(Vec::new(), "Hi").await.unwrap_err();
+        assert_eq!(
+            reason.to_string(),
+            "the AI stopped early: schema_enforcement_failed"
+        );
+        assert_eq!(claude.requests.lock().unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_page_is_told_why_and_until_when() {
+        let why = |error: anyhow::Error, now: &str| {
+            serde_json::to_value(Unanswered::because(&error, now.parse().unwrap())).unwrap()
+        };
+        let noon = "2027-01-02T12:00:00Z";
+        // 7:30 PM in Toronto, half an hour into the next UTC day, and 6:59 PM.
+        for (now, seconds) in [
+            ("2027-01-02T00:30:00Z", 84_600),
+            ("2027-01-01T23:59:00Z", 60),
+            ("2027-01-01T23:59:59.9Z", 1),
+        ] {
+            let told = json!({"type": "day_limit", "seconds": seconds});
+            assert_eq!(why(Spent::Day.into(), now), told);
+        }
+        for (error, reason) in [
+            (Spent::Month.into(), "month_limit"),
+            (Refused.into(), "refused"),
+            (anyhow!("the Claude API took too long"), "failed"),
+        ] {
+            assert_eq!(why(error, noon), json!({"type": reason, "seconds": null}));
+        }
     }
 
     #[tokio::test]
@@ -1393,21 +1570,24 @@ mod database_tests {
             searches_json(&[json!({"words": "chess", "from": "soon"})]),
             answer_json("Which day?"),
         ];
-        let claude = MockClaude::says(&answers).await;
-        answer_on(own_day(&db).await, &school, &claude, &db)
-            .await
-            .0
-            .unwrap();
-        let first = set_aside(&claude, 0);
-
-        // Enough for the first request, and once it has cost its 2400, not for the second.
+        let claude = MockClaude::slow(
+            answers
+                .iter()
+                .map(|answer| says(&answer.to_string(), "end_turn"))
+                .collect(),
+            Duration::from_secs(1),
+        )
+        .await;
         let day = own_day(&db).await;
-        let (a_month, _) = limits();
-        set_spent(&db, day.pred_opt().unwrap(), a_month - first - 500).await;
-        let claude = MockClaude::says(&answers).await;
-        let (stopped, steps) = answer_on(day, &school, &claude, &db).await;
-        let reason = "the brake on the AI's cost is on, as one more request could pass $50 a day \
-                      or leave less than $5 of the month's $500";
+        // Other answers use the month up while the first request is under way.
+        let ((stopped, steps), ()) = tokio::join!(answer_on(day, &school, &claude, &db), async {
+            while claude.requests.lock().unwrap().is_empty() {
+                tokio::time::sleep(Duration::from_millis(10)).await;
+            }
+            set_spent(&db, day.pred_opt().unwrap(), limits().0).await;
+        });
+        let reason = "the brake on the AI's cost is on, as one more request could leave less \
+                      than $5 of the month's $500";
         assert_eq!(stopped.unwrap_err().to_string(), reason);
         assert_eq!(steps, ["reading", "searching", "found"]);
         assert_eq!(counted(&db, day).await, Some((1, 2400)));

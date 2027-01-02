@@ -8,7 +8,7 @@
 //! be too high, but never too low.
 
 use anthropic::types::messages::{MessageCreateParams, Usage};
-use anyhow::{Result, ensure};
+use anyhow::Result;
 use chrono::{Datelike, Months, NaiveDate};
 use sqlx::PgPool;
 
@@ -27,25 +27,43 @@ pub enum Credit<'a> {
     Endless,
 }
 
+/// The limit that one more request could pass.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Spent {
+    Day,
+    Month,
+}
+
+impl std::fmt::Display for Spent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let credit = &SITE_MESSAGES.ai.credit;
+        write!(
+            f,
+            "the brake on the AI's cost is on, as one more request could "
+        )?;
+        match self {
+            Self::Day => write!(f, "pass ${} a day", credit.maximum_dollars_per_day),
+            Self::Month => write!(
+                f,
+                "leave less than ${} of the month's ${}",
+                credit.stop_with_dollars_left, credit.dollars
+            ),
+        }
+    }
+}
+
+impl std::error::Error for Spent {}
+
 impl Credit<'_> {
-    /// Sets aside the most `request` can cost and returns it, or says why the
-    /// request must not be sent. The first one of an answer counts the answer.
+    /// Sets aside the most `request` can cost and returns it, or fails with the
+    /// limit ([`Spent`]) it could pass. The first one of an answer counts the answer.
     pub async fn reserve(&self, request: &MessageCreateParams, is_first: bool) -> Result<i64> {
         let most = most(request)?;
-        let is_reserved = match self {
-            Self::Ours { db, day } => reserve(db, *day, most, is_first).await?,
+        match self {
+            Self::Ours { db, day } => reserve(db, *day, most, is_first).await??,
             #[cfg(test)]
-            Self::Endless => true,
-        };
-        let credit = &SITE_MESSAGES.ai.credit;
-        ensure!(
-            is_reserved,
-            "the brake on the AI's cost is on, as one more request could pass ${} a day \
-             or leave less than ${} of the month's ${}",
-            credit.maximum_dollars_per_day,
-            credit.stop_with_dollars_left,
-            credit.dollars
-        );
+            Self::Endless => {}
+        }
         Ok(most)
     }
 
@@ -95,28 +113,38 @@ fn credit_start(day: NaiveDate) -> NaiveDate {
         .expect("every month has the day the credit renews on")
 }
 
-/// Adds `cost` to `day`, or says false when that could pass a limit. However
-/// many ask at once, each one waits for the days of its month and counts what
+/// Adds `cost` to `day`, or says which limit that could pass: the month's, which
+/// takes longer to lift, before the day's. However many ask at once, each one
+/// waits for the days of its month and counts what
 /// those before it have added. Only at midnight one that still counts on the old
 /// day can miss those that make the new day's row at that very moment, a few
 /// cents that the dollars left over have room for.
-async fn reserve(db: &PgPool, day: NaiveDate, cost: i64, is_first: bool) -> sqlx::Result<bool> {
+async fn reserve(
+    db: &PgPool,
+    day: NaiveDate,
+    cost: i64,
+    is_first: bool,
+) -> sqlx::Result<Result<(), Spent>> {
     let credit = &SITE_MESSAGES.ai.credit;
-    let reserved = sqlx::query(
+    let (is_reserved, is_month_spent): (bool, bool) = sqlx::query_as(
         "WITH month AS MATERIALIZED ( \
              SELECT day, spent_micro_dollars AS spent FROM public.site_message_ai_days \
              WHERE day BETWEEN $2::date AND $2::date + interval '1 month' \
              ORDER BY day FOR UPDATE), \
          others AS MATERIALIZED ( \
-             SELECT coalesce(sum(spent), 0)::bigint AS spent FROM month WHERE day <> $1::date) \
-         INSERT INTO public.site_message_ai_days AS today (day, answers, spent_micro_dollars) \
-         SELECT $1::date, 1, $3::bigint FROM others \
-         WHERE $3::bigint <= $4::bigint AND others.spent + $3::bigint <= $5::bigint \
-         ON CONFLICT (day) DO UPDATE SET \
-             answers = today.answers + $6::integer, \
-             spent_micro_dollars = today.spent_micro_dollars + $3::bigint \
-         WHERE today.spent_micro_dollars + $3::bigint <= $4::bigint \
-             AND (SELECT spent FROM others) + today.spent_micro_dollars + $3::bigint <= $5::bigint",
+             SELECT coalesce(sum(spent), 0)::bigint AS spent FROM month WHERE day <> $1::date), \
+         reserved AS ( \
+             INSERT INTO public.site_message_ai_days AS today (day, answers, spent_micro_dollars) \
+             SELECT $1::date, 1, $3::bigint FROM others \
+             WHERE $3::bigint <= $4::bigint AND others.spent + $3::bigint <= $5::bigint \
+             ON CONFLICT (day) DO UPDATE SET \
+                 answers = today.answers + $6::integer, \
+                 spent_micro_dollars = today.spent_micro_dollars + $3::bigint \
+             WHERE today.spent_micro_dollars + $3::bigint <= $4::bigint \
+                 AND (SELECT spent FROM others) + today.spent_micro_dollars + $3::bigint <= $5::bigint \
+             RETURNING day) \
+         SELECT EXISTS (SELECT 1 FROM reserved), \
+             (SELECT coalesce(sum(spent), 0) FROM month) + $3::bigint > $5::bigint",
     )
     .bind(day)
     .bind(credit_start(day))
@@ -124,9 +152,15 @@ async fn reserve(db: &PgPool, day: NaiveDate, cost: i64, is_first: bool) -> sqlx
     .bind(credit.maximum_dollars_per_day * MICRO_DOLLARS)
     .bind((credit.dollars - credit.stop_with_dollars_left) * MICRO_DOLLARS)
     .bind(i32::from(is_first))
-    .execute(db)
+    .fetch_one(db)
     .await?;
-    Ok(reserved.rows_affected() == 1)
+    Ok(if is_reserved {
+        Ok(())
+    } else if is_month_spent {
+        Err(Spent::Month)
+    } else {
+        Err(Spent::Day)
+    })
 }
 
 async fn settle(db: &PgPool, day: NaiveDate, reserved: i64, price: i64) -> sqlx::Result<()> {
@@ -250,7 +284,7 @@ pub mod database_tests {
         let claims = join_all(claims).await;
         claims
             .into_iter()
-            .filter(|claim| *claim.as_ref().unwrap())
+            .filter(|claim| claim.as_ref().unwrap().is_ok())
             .count()
     }
 
@@ -262,12 +296,15 @@ pub mod database_tests {
         let day = own_day(&db).await;
         assert_eq!(granted(&[day], a_day / 7).await, 7);
         assert_eq!(counted(&db, day).await, Some((7, a_day / 7 * 7)));
-        assert!(!reserve(&db, day, a_day / 7, true).await.unwrap());
+        let refused = reserve(&db, day, a_day / 7, true).await.unwrap();
+        assert_eq!(refused, Err(Spent::Day));
         let next = day.succ_opt().unwrap();
-        assert!(reserve(&db, next, a_day, true).await.unwrap(), "a new day");
+        let reserved = reserve(&db, next, a_day, true).await.unwrap();
+        assert_eq!(reserved, Ok(()), "a new day");
 
         let other = own_day(&db).await;
-        assert!(!reserve(&db, other, a_day + 1, true).await.unwrap());
+        let refused = reserve(&db, other, a_day + 1, true).await.unwrap();
+        assert_eq!(refused, Err(Spent::Day));
         assert_eq!(counted(&db, other).await, None);
     }
 
@@ -290,7 +327,12 @@ pub mod database_tests {
             spent += counted(&db, day).await.unwrap().1;
         }
         assert_eq!(spent, a_month);
-        assert!(!reserve(&db, day, 1, false).await.unwrap(), "the last cent");
+        let refused = reserve(&db, day, 1, false).await.unwrap();
+        assert_eq!(refused, Err(Spent::Month), "the last cent");
+        // A day that is used up as well comes back before the month does.
+        set_spent(&db, day, limits().1).await;
+        let refused = reserve(&db, day, 1, false).await.unwrap();
+        assert_eq!(refused, Err(Spent::Month));
     }
 
     #[tokio::test]
@@ -311,20 +353,27 @@ pub mod database_tests {
             (date(year + 1, 1, 11), true),
         ] {
             let reserved = reserve(&db, day, 1, true).await.unwrap();
-            assert_eq!(reserved, is_free, "{day}");
+            assert_eq!(reserved.is_ok(), is_free, "{day}");
         }
         // The credit of January 11 may have come on the 10th, so that day counts again.
         set_spent(&db, date(year + 1, 1, 10), a_month).await;
-        assert!(!reserve(&db, date(year + 1, 1, 11), 1, true).await.unwrap());
-        assert!(reserve(&db, date(year + 1, 2, 11), 1, true).await.unwrap());
+        for (day, is_free) in [
+            (date(year + 1, 1, 11), false),
+            (date(year + 1, 2, 11), true),
+        ] {
+            let reserved = reserve(&db, day, 1, true).await.unwrap();
+            assert_eq!(reserved.is_ok(), is_free, "{day}");
+        }
     }
 
     #[tokio::test]
     async fn a_price_takes_the_place_of_what_was_set_aside() {
         let Some(db) = database() else { return };
         let day = own_day(&db).await;
-        assert!(reserve(&db, day, 60_000, true).await.unwrap());
-        assert!(reserve(&db, day, 70_000, false).await.unwrap());
+        for (cost, is_first) in [(60_000, true), (70_000, false)] {
+            let reserved = reserve(&db, day, cost, is_first).await.unwrap();
+            assert_eq!(reserved, Ok(()));
+        }
         assert_eq!(counted(&db, day).await, Some((1, 130_000)), "one answer");
         settle(&db, day, 60_000, 2500).await.unwrap();
         assert_eq!(counted(&db, day).await, Some((1, 72_500)));

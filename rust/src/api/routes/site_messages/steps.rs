@@ -9,6 +9,7 @@ use tokio::sync::mpsc::UnboundedSender;
 use utoipa::ToSchema;
 
 use super::SiteMessageResponse;
+use super::cards::Cards;
 use super::search::{Listing, Search};
 use crate::api::json;
 
@@ -19,7 +20,12 @@ const MAXIMUM_WORDS: usize = 24;
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum SiteMessageEvent<'a> {
     /// The AI is given the message.
-    Reading,
+    Reading {
+        /// What a page shows if the connection breaks before the answer: who can
+        /// help, when the message sounds like danger.
+        #[schema(required)]
+        cards: Option<Box<Cards>>,
+    },
     Searching {
         #[schema(inline)]
         listing: Listing,

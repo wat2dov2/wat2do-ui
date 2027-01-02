@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "問問 Minnie",
+    "openNew": "問問 Minnie，有新回覆",
     "title": "問問 Minnie",
     "name": "Minnie",
     "prompt": "嗨，我是 Minnie！想知道最近有什麼活動，或想了解某個社團、Wat2Do，都可以問我。我是 AI，團隊也會看到這裡的訊息。",
     "placeholder": "什麼都可以問",
     "send": "傳送",
+    "held": "我還在回覆你的上一則訊息。等我回完再傳這則。",
+    "full": "一則訊息最多只能寫這麼長。剩下的請放在第二則裡傳。",
     "received": "謝謝，我們收到了！會有真人來看。",
     "leaveEmail": "想收到回覆的話，在這裡輸入你的 Email。",
+    "askAgain": "再問一次",
+    "unanswered": {
+      "personLimit": "我每 {{minutes}} 分鐘可以回答 {{messages}} 則訊息。請{{when}}再問我。",
+      "networkLimit": "你所在的網路傳來了很多訊息。請{{when}}再問我，或登入後馬上提問。",
+      "dayLimit": "今天能回答的我都回答完了。我{{when}}回來，會有真人閱讀你的訊息。",
+      "monthLimit": "我現在無法回答，但會有真人閱讀你的訊息。",
+      "failed": "抱歉，剛才沒能回答你。請再問我一次，也會有真人閱讀。",
+      "refused": "這個我幫不上忙，但會有真人閱讀你的訊息。",
+      "lost": "我的回覆還沒送到，連線就斷了。我們已收到你的訊息，你可以再問我一次。"
+    },
+    "notSent": {
+      "offline": "你目前沒有連上網路，所以訊息沒有送出。內容已放回輸入框：連上網路後再傳送。",
+      "unreachable": "現在無法連線到我們，所以訊息沒有送出。內容已放回輸入框：請過一分鐘再試。",
+      "refused": "訊息沒有送出。內容已放回輸入框：請重新傳送。",
+      "flood": "你所在的網路傳來的訊息太多，所以這則沒有送出。內容已放回輸入框：請{{when}}再傳送。"
+    },
+    "help": {
+      "title": "現在就能幫你的人",
+      "now": "請不要在這裡等回覆。這些人現在就可以和你說話。",
+      "anyTime": "打電話或傳簡訊，白天晚上都可以",
+      "callNumber": "撥打 {{number}}",
+      "textNumber": "傳簡訊給 {{number}}",
+      "call": "打電話",
+      "email": "寫 Email",
+      "inDanger": "現在正處於危險中",
+      "emergency": "警察、救護車、消防",
+      "crisisLineCa": "9-8-8 自殺危機求助專線",
+      "crisisLineUs": "988 自殺危機求助專線",
+      "assaultHotline": "全國性侵害求助專線（美國）",
+      "allDay": "{{number}}，全天 24 小時"
+    },
     "writing": "Minnie 正在寫回覆",
     "goodResponse": "回覆得好",
     "badResponse": "回覆得不好",
@@ -157,7 +191,8 @@
       "foundPositions": "找到 {{count}} 個職缺",
       "foundPositions_other": "找到 {{count}} 個職缺",
       "foundNothing": "沒有找到",
-      "writing": "正在寫回覆"
+      "writing": "正在寫回覆",
+      "stillWorking": "還在處理"
     },
     "nextEvent": "下一場：{{event}}",
     "noted": "已交給團隊",

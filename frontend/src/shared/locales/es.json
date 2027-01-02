@@ -137,13 +137,47 @@
   },
   "siteMessage": {
     "open": "Pregúntale a Minnie",
+    "openNew": "Pregúntale a Minnie, nueva respuesta",
     "title": "Pregúntale a Minnie",
     "name": "Minnie",
     "prompt": "¡Hola, soy Minnie! Pregúntame qué eventos hay, por un club o sobre Wat2Do. Soy una IA, y el equipo también lee los mensajes.",
     "placeholder": "Pregunta lo que quieras",
     "send": "Enviar",
+    "held": "Todavía estoy con tu último mensaje. Envía este justo después.",
+    "full": "No cabe más en un solo mensaje. Envía el resto en otro.",
     "received": "¡Gracias, lo recibimos! Una persona lo revisará.",
     "leaveEmail": "Escribe aquí tu correo si quieres una respuesta.",
+    "askAgain": "Preguntar otra vez",
+    "unanswered": {
+      "personLimit": "Puedo responder {{messages}} mensajes cada {{minutes}} minutos. Vuelve a preguntarme {{when}}.",
+      "networkLimit": "Están llegando muchos mensajes desde tu red. Vuelve a preguntarme {{when}}, o inicia sesión y pregunta ahora mismo.",
+      "dayLimit": "Ya di todas las respuestas que puedo dar hoy. Vuelvo {{when}}, y una persona leerá tu mensaje.",
+      "monthLimit": "Ahora mismo no puedo responder, pero una persona leerá tu mensaje.",
+      "failed": "Lo siento, no pude responder a eso ahora. Vuelve a preguntarme; una persona también lo leerá.",
+      "refused": "Con eso no puedo ayudarte, pero una persona leerá tu mensaje.",
+      "lost": "La conexión se cortó antes de que te llegara mi respuesta. Tenemos tu mensaje, y puedes volver a preguntarme."
+    },
+    "notSent": {
+      "offline": "No tienes conexión, así que esto no se envió. Está otra vez en el cuadro de texto: envíalo cuando vuelvas a tener conexión.",
+      "unreachable": "No podemos recibir mensajes en este momento, así que esto no se envió. Está otra vez en el cuadro de texto: inténtalo de nuevo en un minuto.",
+      "refused": "Eso no se envió. Está otra vez en el cuadro de texto: envíalo de nuevo, por favor.",
+      "flood": "Están llegando demasiados mensajes desde tu red, así que este no se envió. Está otra vez en el cuadro de texto: envíalo de nuevo {{when}}."
+    },
+    "help": {
+      "title": "Personas que pueden ayudar ahora",
+      "now": "Por favor, no esperes una respuesta aquí. Estas personas pueden hablar contigo ahora.",
+      "anyTime": "Por llamada o mensaje de texto, de día y de noche",
+      "callNumber": "Llamar al {{number}}",
+      "textNumber": "Enviar un mensaje al {{number}}",
+      "call": "Llamar",
+      "email": "Escribir un correo",
+      "inDanger": "En peligro ahora mismo",
+      "emergency": "Policía, ambulancia, bomberos",
+      "crisisLineCa": "9-8-8 Línea de ayuda en crisis de suicidio",
+      "crisisLineUs": "988 Línea de Prevención del Suicidio y Crisis",
+      "assaultHotline": "Línea Nacional de Asalto Sexual (EE. UU.)",
+      "allDay": "{{number}}, las 24 horas"
+    },
     "writing": "Minnie está escribiendo una respuesta",
     "goodResponse": "Buena respuesta",
     "badResponse": "Mala respuesta",
@@ -169,7 +203,8 @@
       "foundPositions_many": "{{count}} puestos encontrados",
       "foundPositions_other": "{{count}} puestos encontrados",
       "foundNothing": "No encontré nada",
-      "writing": "Escribiendo"
+      "writing": "Escribiendo",
+      "stillWorking": "Sigo en ello"
     },
     "nextEvent": "Próximo: {{event}}",
     "noted": "Ya lo tiene el equipo",

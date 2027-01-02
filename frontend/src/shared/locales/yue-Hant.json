@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "問 Minnie",
+    "openNew": "問 Minnie，有新回覆",
     "title": "問 Minnie",
     "name": "Minnie",
     "prompt": "你好，我係 Minnie！想知有咩活動，或者關於學會、Wat2Do 嘅嘢，都可以問我。我係 AI，團隊都會睇埋訊息。",
     "placeholder": "問咩都得",
     "send": "傳送",
+    "held": "我仲答緊你上一個訊息。等我答完先再傳呢個。",
+    "full": "一個訊息最多寫到咁長。剩低嘅放喺第二個訊息傳啦。",
     "received": "多謝，我哋收到喇！會有真人睇。",
     "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
+    "askAgain": "再問一次",
+    "unanswered": {
+      "personLimit": "我每 {{minutes}} 分鐘可以答 {{messages}} 個訊息。{{when}}再問我啦。",
+      "networkLimit": "你個網絡傳咗好多訊息嚟。{{when}}再問我，或者登入即刻問。",
+      "dayLimit": "今日可以答嘅我都答晒喇。我{{when}}返嚟，會有真人睇你嘅訊息。",
+      "monthLimit": "我而家答唔到，不過會有真人睇你嘅訊息。",
+      "failed": "唔好意思，啱啱答唔到你。再問我一次啦，亦都會有真人睇。",
+      "refused": "呢樣我幫唔到手，不過會有真人睇你嘅訊息。",
+      "lost": "我嘅答案未去到你度，連線就斷咗。我哋收到你嘅訊息，你可以再問我一次。"
+    },
+    "notSent": {
+      "offline": "你而家冇網絡，所以訊息傳唔到。內容放返喺輸入格度：有網絡之後再傳啦。",
+      "unreachable": "而家連唔到我哋，所以訊息傳唔到。內容放返喺輸入格度：過一分鐘再試啦。",
+      "refused": "訊息傳唔到。內容放返喺輸入格度：請再傳一次。",
+      "flood": "你個網絡傳嚟太多訊息，所以呢個傳唔到。內容放返喺輸入格度：{{when}}再傳啦。"
+    },
+    "help": {
+      "title": "而家就可以幫到你嘅人",
+      "now": "請唔好喺度等回覆。呢啲人而家就可以同你傾。",
+      "anyTime": "打電話或者傳短訊，日夜都得",
+      "callNumber": "打 {{number}}",
+      "textNumber": "傳短訊去 {{number}}",
+      "call": "打電話",
+      "email": "寫電郵",
+      "inDanger": "而家有危險",
+      "emergency": "警察、救護車、消防",
+      "crisisLineCa": "9-8-8 自殺危機求助熱線",
+      "crisisLineUs": "988 自殺危機求助熱線",
+      "assaultHotline": "全國性侵犯求助熱線（美國）",
+      "allDay": "{{number}}，24 小時"
+    },
     "writing": "Minnie 寫緊答案",
     "goodResponse": "答得好",
     "badResponse": "答得唔好",
@@ -157,7 +191,8 @@
       "foundPositions": "搵到 {{count}} 個職位",
       "foundPositions_other": "搵到 {{count}} 個職位",
       "foundNothing": "搵唔到",
-      "writing": "寫緊答案"
+      "writing": "寫緊答案",
+      "stillWorking": "仲做緊"
     },
     "nextEvent": "下個活動：{{event}}",
     "noted": "已交畀團隊",

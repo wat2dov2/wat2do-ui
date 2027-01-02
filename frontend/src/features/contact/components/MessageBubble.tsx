@@ -4,14 +4,17 @@ import { MessageCircle, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import navLogo from "@/assets/wat2do-logo-nav.webp";
+import { MessageBoxNote } from "@/features/contact/components/MessageBoxNote";
 import { MessageConversation } from "@/features/contact/components/MessageConversation";
 import { useSiteMessages } from "@/features/contact/hooks/useSiteMessages";
+import { sendFailureText } from "@/features/contact/lib/sendFailure";
 import { controlBox } from "@/shared/config/controlBox";
 import { useCoarsePointer } from "@/shared/hooks/useCoarsePointer";
 import { useKeyboardCover } from "@/shared/hooks/useKeyboardCover";
 import { useMediaQuery } from "@/shared/hooks/useMediaQuery";
 import { Stack } from "@/shared/layout";
 import { cn } from "@/shared/lib/utils";
+import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { MessageBox } from "@/shared/ui/message-box";
 import { Popover, PopoverContent, PopoverHeader, PopoverTrigger } from "@/shared/ui/popover";
@@ -26,14 +29,20 @@ const WINDOW_EDGE_PX = 8;
 /**
  * The round button in the bottom-right corner, and the chat it opens. Minnie,
  * an AI, answers each message and a person reads it too; what the AI cannot
- * answer waits for that person, which one fixed line says. Where the page has no
- * room for it (`hidden`), it closes and keeps the conversation, which a card can
- * leave for the map.
+ * answer waits for that person, and a line of ours says why. Where the page has
+ * no room for it (`hidden`), it closes and keeps the conversation, which a card
+ * can leave for the map; an answer that comes while it is closed puts a dot on
+ * the button.
  */
 export function MessageBubble({ hidden }: { hidden: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { body, setBody, exchanges, canSend, send, rate } = useSiteMessages();
+  const { body, setBody, exchanges, failure, isHeld, canSend, send, rate } = useSiteMessages();
+  const answers = exchanges.filter(({ answer }) => answer !== null).length;
+  const [seenAnswers, setSeenAnswers] = useState(0);
+  // A chat that began again has fewer than were seen.
+  if (seenAnswers !== answers && (open || answers < seenAnswers)) setSeenAnswers(answers);
+  const hasNewAnswer = !open && answers > seenAnswers;
   const coarsePointer = useCoarsePointer();
   const coversPage = useMediaQuery("(max-width: 639px)");
   const keyboardCover = useKeyboardCover();
@@ -46,10 +55,11 @@ export function MessageBubble({ hidden }: { hidden: boolean }) {
         {/* The corner it sits in lets presses through, all but its buttons'. */}
         <Button
           size="icon-floating"
-          aria-label={t("siteMessage.open")}
+          aria-label={hasNewAnswer ? t("siteMessage.openNew") : t("siteMessage.open")}
           className={cn("pointer-events-auto", HIDDEN_BEHIND_OVERLAY_CLASS, hidden && "hidden")}
         >
           <MessageCircle />
+          {hasNewAnswer ? <span aria-hidden="true" className="absolute end-0 top-0 size-3.5 rounded-full border-2 border-background bg-destructive" /> : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -95,6 +105,7 @@ export function MessageBubble({ hidden }: { hidden: boolean }) {
             className="pointer-events-none absolute inset-x-0 bottom-full h-6 bg-surface"
             style={{ maskImage: edgeFadeMask("top"), WebkitMaskImage: edgeFadeMask("top") }}
           />
+          {failure ? <Alert className="mb-2"><p className="col-span-full">{sendFailureText(failure, t, i18n.language)}</p></Alert> : null}
           <MessageBox
             textRef={textBox}
             value={body}
@@ -109,6 +120,7 @@ export function MessageBubble({ hidden }: { hidden: boolean }) {
             sendLabel={t("siteMessage.send")}
             maxLength={controlBox.siteMessages.maximumBodyLength}
           />
+          <MessageBoxNote length={body.length} isHeld={isHeld} />
         </div>
       </PopoverContent>
     </Popover>

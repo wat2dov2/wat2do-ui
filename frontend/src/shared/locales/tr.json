@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Minnie'ye sor",
+    "openNew": "Minnie'ye sor, yeni cevap",
     "title": "Minnie'ye sor",
     "name": "Minnie",
     "prompt": "Selam, ben Minnie! Neler olduğunu, bir kulübü ya da Wat2Do'yu bana sorabilirsin. Ben bir yapay zekâyım, yazışmaları ekip de okuyor.",
     "placeholder": "Ne istersen sor",
     "send": "Gönder",
+    "held": "Hâlâ son mesajınla ilgileniyorum. Bunu hemen ardından gönder.",
+    "full": "Bir mesaja en fazla bu kadar sığıyor. Gerisini ikinci bir mesajla gönder.",
     "received": "Teşekkürler, bize ulaştı! Ekipten biri bakacak.",
     "leaveEmail": "Yanıt istersen mail adresini buraya yaz.",
+    "askAgain": "Tekrar sor",
+    "unanswered": {
+      "personLimit": "Her {{minutes}} dakikada {{messages}} mesaja cevap verebiliyorum. Bana {{when}} tekrar sor.",
+      "networkLimit": "Bulunduğun ağdan çok mesaj geliyor. Bana {{when}} tekrar sor ya da giriş yapıp hemen sor.",
+      "dayLimit": "Bugün verebileceğim bütün cevapları verdim. {{when}} döneceğim, mesajını da bir insan okuyacak.",
+      "monthLimit": "Şu an cevap veremiyorum ama mesajını bir insan okuyacak.",
+      "failed": "Üzgünüm, buna şimdi cevap veremedim. Tekrar sor, ayrıca bir insan da okuyacak.",
+      "refused": "Bu konuda yardımcı olamıyorum ama mesajını bir insan okuyacak.",
+      "lost": "Cevabım sana ulaşmadan bağlantı koptu. Mesajın bizde, bana tekrar sorabilirsin."
+    },
+    "notSent": {
+      "offline": "Çevrimdışısın, bu yüzden mesaj gitmedi. Yeniden kutuda duruyor: bağlantın gelince gönder.",
+      "unreachable": "Şu an bize ulaşılamıyor, bu yüzden mesaj gitmedi. Yeniden kutuda duruyor: bir dakika sonra tekrar dene.",
+      "refused": "Mesaj gitmedi. Yeniden kutuda duruyor: lütfen tekrar gönder.",
+      "flood": "Bulunduğun ağdan çok fazla mesaj geliyor, bu yüzden bu mesaj gitmedi. Yeniden kutuda duruyor: {{when}} tekrar gönder."
+    },
+    "help": {
+      "title": "Şu anda yardım edebilecek kişiler",
+      "now": "Lütfen burada cevap bekleme. Bu kişiler seninle şimdi konuşabilir.",
+      "anyTime": "Ara ya da mesaj at, gece gündüz",
+      "callNumber": "{{number}} numarasını ara",
+      "textNumber": "{{number}} numarasına mesaj at",
+      "call": "Ara",
+      "email": "E-posta yaz",
+      "inDanger": "Şu anda tehlikede",
+      "emergency": "Polis, ambulans, itfaiye",
+      "crisisLineCa": "9-8-8 İntihar Krizi Yardım Hattı",
+      "crisisLineUs": "988 İntihar Krizi Yardım Hattı",
+      "assaultHotline": "Ulusal Cinsel Saldırı Yardım Hattı (ABD)",
+      "allDay": "{{number}}, günün 24 saati"
+    },
     "writing": "Minnie cevap yazıyor",
     "goodResponse": "İyi cevap",
     "badResponse": "Kötü cevap",
@@ -163,7 +197,8 @@
       "foundPositions_one": "{{count}} pozisyon bulundu",
       "foundPositions_other": "{{count}} pozisyon bulundu",
       "foundNothing": "Bir şey bulunamadı",
-      "writing": "Cevap yazıyorum"
+      "writing": "Cevap yazıyorum",
+      "stillWorking": "Hâlâ üzerinde çalışıyorum"
     },
     "nextEvent": "Sıradaki: {{event}}",
     "noted": "Ekibe iletildi",

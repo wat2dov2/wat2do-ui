@@ -3,7 +3,7 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { daysWithoutHour, formatCalendarDay, formatCardDate, formatCardTime, formatCardWhen, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, formatOccurrence, getEventDateSection, getPrimaryOccurrence, hasActiveEventOccurrence, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { daysWithoutHour, formatCalendarDay, formatCardDate, formatCardTime, formatCardWhen, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, formatOccurrence, formatTimeUntil, getEventDateSection, getPrimaryOccurrence, hasActiveEventOccurrence, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
@@ -27,6 +27,14 @@ test("future and invalid catalog arrivals never display just now", () => {
   } finally {
     Date.now = originalNow;
   }
+});
+
+test("a wait is rounded up, so nobody comes back too early", () => {
+  const until = (seconds: number, locale = "en") => formatTimeUntil(seconds, locale).replaceAll(/[\u202f\u00a0]/g, " ");
+  expect([1, 60, 61, 59 * 60, 59 * 60 + 1, 3600, 3601, 5 * 3600].map(seconds => until(seconds))).toEqual([
+    "in 1 minute", "in 1 minute", "in 2 minutes", "in 59 minutes", "in 1 hour", "in 1 hour", "in 2 hours", "in 5 hours",
+  ]);
+  expect(until(61, "de")).toBe("in 2 Minuten");
 });
 
 let buildEventSlideModel: typeof import("../src/features/admin/lib/instagramSlides").buildEventSlideModel;

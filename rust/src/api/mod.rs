@@ -15,6 +15,7 @@ pub mod client_ip;
 pub mod contract;
 pub mod cookies;
 pub mod cors;
+pub mod danger;
 pub mod email_address;
 pub mod errors;
 pub mod event_chats;

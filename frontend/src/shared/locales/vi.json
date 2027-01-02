@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "Hỏi Minnie",
+    "openNew": "Hỏi Minnie, có câu trả lời mới",
     "title": "Hỏi Minnie",
     "name": "Minnie",
     "prompt": "Chào bạn, mình là Minnie! Hỏi mình xem có sự kiện gì, về một câu lạc bộ hay về Wat2Do nhé. Mình là AI, và đội ngũ cũng đọc tin nhắn.",
     "placeholder": "Hỏi bất cứ điều gì",
     "send": "Gửi",
+    "held": "Mình vẫn đang trả lời tin nhắn trước của bạn. Hãy gửi tin này ngay sau đó.",
+    "full": "Một tin nhắn chỉ dài được đến vậy. Hãy gửi phần còn lại trong tin thứ hai.",
     "received": "Cảm ơn bạn, chúng tôi đã nhận được! Sẽ có người xem tin nhắn này.",
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
+    "askAgain": "Hỏi lại",
+    "unanswered": {
+      "personLimit": "Mình trả lời được {{messages}} tin nhắn mỗi {{minutes}} phút. Hãy hỏi lại mình {{when}}.",
+      "networkLimit": "Mạng của bạn đang gửi rất nhiều tin nhắn. Hãy hỏi lại mình {{when}}, hoặc đăng nhập để hỏi ngay.",
+      "dayLimit": "Hôm nay mình đã trả lời hết mức có thể. Mình sẽ trở lại {{when}}, và sẽ có người đọc tin nhắn của bạn.",
+      "monthLimit": "Hiện mình chưa trả lời được, nhưng sẽ có người đọc tin nhắn của bạn.",
+      "failed": "Xin lỗi, vừa rồi mình không trả lời được. Hãy hỏi lại mình nhé, và cũng sẽ có người đọc.",
+      "refused": "Việc này mình không giúp được, nhưng sẽ có người đọc tin nhắn của bạn.",
+      "lost": "Kết nối bị ngắt trước khi câu trả lời đến với bạn. Chúng tôi đã có tin nhắn của bạn, và bạn có thể hỏi lại mình."
+    },
+    "notSent": {
+      "offline": "Bạn đang ngoại tuyến nên tin này chưa được gửi. Nó đã trở lại ô nhập: hãy gửi khi có mạng.",
+      "unreachable": "Hiện không liên lạc được với chúng tôi nên tin này chưa được gửi. Nó đã trở lại ô nhập: hãy thử lại sau một phút.",
+      "refused": "Tin này chưa được gửi. Nó đã trở lại ô nhập: vui lòng gửi lại.",
+      "flood": "Mạng của bạn đang gửi quá nhiều tin nhắn nên tin này chưa được gửi. Nó đã trở lại ô nhập: hãy gửi lại {{when}}."
+    },
+    "help": {
+      "title": "Những người có thể giúp ngay bây giờ",
+      "now": "Xin đừng chờ câu trả lời ở đây. Những người này có thể nói chuyện với bạn ngay bây giờ.",
+      "anyTime": "Gọi hoặc nhắn tin, cả ngày lẫn đêm",
+      "callNumber": "Gọi {{number}}",
+      "textNumber": "Nhắn tin {{number}}",
+      "call": "Gọi",
+      "email": "Viết email",
+      "inDanger": "Đang gặp nguy hiểm",
+      "emergency": "Cảnh sát, cấp cứu, cứu hỏa",
+      "crisisLineCa": "9-8-8 Đường dây trợ giúp khủng hoảng tự tử",
+      "crisisLineUs": "988 Đường dây trợ giúp khủng hoảng tự tử",
+      "assaultHotline": "Đường dây nóng toàn quốc về tấn công tình dục (Hoa Kỳ)",
+      "allDay": "{{number}}, 24 giờ mỗi ngày"
+    },
     "writing": "Minnie đang viết câu trả lời",
     "goodResponse": "Câu trả lời tốt",
     "badResponse": "Câu trả lời chưa tốt",
@@ -157,7 +191,8 @@
       "foundPositions": "Tìm thấy {{count}} vị trí",
       "foundPositions_other": "Tìm thấy {{count}} vị trí",
       "foundNothing": "Không tìm thấy gì",
-      "writing": "Đang viết câu trả lời"
+      "writing": "Đang viết câu trả lời",
+      "stillWorking": "Mình vẫn đang làm"
     },
     "nextEvent": "Sắp tới: {{event}}",
     "noted": "Đã chuyển đến đội ngũ",

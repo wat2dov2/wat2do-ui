@@ -1,5 +1,6 @@
 import contactControl from "../../../../../backend/controlbox/contact.json" with { type: "json" };
 import { solveProofOfWork } from "@/features/contact/lib/proofOfWork";
+import { sendFailure } from "@/features/contact/lib/sendFailure";
 import type { SiteMessage, SiteMessageAnswer } from "@/features/contact/lib/siteMessage";
 import type { SiteMessageStep } from "@/features/contact/lib/steps";
 import type { SchoolSummary } from "@/shared/api/schools.api";
@@ -64,33 +65,67 @@ export async function submitContactMessage(
   );
 }
 
-/** What is left of an answer whose way here broke off: a person has the message. */
-const LOST_ANSWER: SiteMessageAnswer = {
+const EMPTY_ANSWER: SiteMessageAnswer = {
   reply: null,
   message_id: null,
+  unanswered: null,
   events: [],
   positions: [],
-  cards: { clubs: [], lists: [], places: [], noted: null, questions: [] },
+  cards: { clubs: [], lists: [], places: [], help: null, noted: null, questions: [] },
   can_write_back: false,
 };
 
-/** Sends a message and returns what answers it. That can take the AI some seconds, and `onStep` hears what it does. */
-export async function submitSiteMessage(
-  message: SiteMessage,
-  onStep: (step: SiteMessageStep) => void,
-): Promise<SiteMessageAnswer> {
-  const challenge = await api.get<components["schemas"]["SiteMessageChallenge"]>("/site-messages/challenge");
+/** How long a challenge may take. */
+const CHALLENGE_LIMIT_MS = 15_000;
+/** The API answers within 25 seconds: a connection that says nothing for this long is dead, as after a phone slept. */
+const SILENCE_LIMIT_MS = 45_000;
+
+async function sendWithProof(message: SiteMessage, onStep: (step: SiteMessageStep) => void): Promise<SiteMessageAnswer> {
+  const challenge = await api.get<components["schemas"]["SiteMessageChallenge"]>(
+    "/site-messages/challenge",
+    AbortSignal.timeout(CHALLENGE_LIMIT_MS),
+  );
   const payload: components["schemas"]["SiteMessageCreate"] = {
     ...message,
     proof: await solveProofOfWork(challenge),
   };
-  let answer = LOST_ANSWER;
-  await api.postForEvents<components["schemas"]["SiteMessageEvent"]>("/site-messages/", payload, (event) => {
-    // The page and the API go live minutes apart: what an older API does not send yet stays empty.
-    if (event.type === "answer") answer = { ...LOST_ANSWER, ...event };
-    else onStep(event);
-  });
+  // Once the events have begun, the message is kept: without its answer only that is lost.
+  let answer: SiteMessageAnswer = { ...EMPTY_ANSWER, unanswered: { type: "lost", seconds: null } };
+  const connection = new AbortController();
+  const hearing = () => setTimeout(() => connection.abort(), SILENCE_LIMIT_MS);
+  let silence = hearing();
+  try {
+    await api.postForEvents<components["schemas"]["SiteMessageEvent"]>("/site-messages/", payload, (event) => {
+      clearTimeout(silence);
+      silence = hearing();
+      // The page and the API go live minutes apart: what an older API does not send yet stays empty.
+      if (event.type === "answer") answer = { ...EMPTY_ANSWER, ...event };
+      else if (event.type === "reading") answer = { ...answer, cards: event.cards ?? EMPTY_ANSWER.cards };
+      else onStep(event);
+    }, connection.signal);
+  } finally {
+    clearTimeout(silence);
+  }
   return answer;
+}
+
+/**
+ * Sends a message and returns what answers it, or why nothing does. That can
+ * take the AI some seconds, and `onStep` hears what it does. It fails only for a
+ * message that did not go out (`sendFailure`).
+ */
+export async function submitSiteMessage(
+  message: SiteMessage,
+  onStep: (step: SiteMessageStep) => void,
+): Promise<SiteMessageAnswer> {
+  try {
+    return await sendWithProof(message, onStep);
+  } catch (error) {
+    // A proof can run out on the way, which a new one mends without a word.
+    if (sendFailure(error).reason !== "refused") throw error;
+    console.error("A site message was refused and is sent once more:", error);
+    return sendWithProof(message, onStep);
+  }
 }
 
 /** Keeps what the visitor thinks of the answer to a message, in place of what they thought before. */

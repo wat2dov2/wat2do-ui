@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Mande Minnie",
+    "openNew": "Mande Minnie, nouvo repons",
     "title": "Mande Minnie",
     "name": "Minnie",
     "prompt": "Bonjou, mwen se Minnie! Mande m sa k ap fèt, poze m kesyon sou yon klib oswa sou Wat2Do. Mwen se yon entèlijans atifisyèl (IA), epi ekip la li mesaj yo tou.",
     "placeholder": "Poze kesyon ou",
     "send": "Voye",
+    "held": "M ap travay toujou sou dènye mesaj ou a. Voye sa a touswit apre.",
+    "full": "Se sa yon sèl mesaj ka pran. Voye rès la nan yon dezyèm.",
     "received": "Mèsi, nou resevwa l! Yon moun nan ekip la ap gade l.",
     "leaveEmail": "Ekri imèl ou isit la si w vle yon repons.",
+    "askAgain": "Mande ankò",
+    "unanswered": {
+      "personLimit": "Mwen ka reponn {{messages}} mesaj chak {{minutes}} minit. Mande m ankò {{when}}.",
+      "networkLimit": "Anpil mesaj ap soti sou rezo ou a. Mande m ankò {{when}}, oswa konekte epi mande touswit.",
+      "dayLimit": "Mwen bay tout repons mwen kapab pou jodi a. M ap tounen {{when}}, epi yon moun pral li mesaj ou a.",
+      "monthLimit": "Mwen pa ka reponn kounye a, men yon moun pral li mesaj ou a.",
+      "failed": "Padon, mwen pa t rive reponn sa kounye a. Mande m ankò, epi yon moun ap li l tou.",
+      "refused": "Mwen pa ka ede ak sa, men yon moun pral li mesaj ou a.",
+      "lost": "Koneksyon an koupe anvan repons mwen an rive jwenn ou. Nou gen mesaj ou a, epi ou ka mande m ankò."
+    },
+    "notSent": {
+      "offline": "Ou pa gen entènèt, kidonk mesaj sa a pa ale. Li tounen nan bwat la: voye l lè ou konekte.",
+      "unreachable": "Moun pa ka jwenn nou kounye a, kidonk mesaj sa a pa ale. Li tounen nan bwat la: eseye ankò nan yon minit.",
+      "refused": "Mesaj la pa ale. Li tounen nan bwat la: tanpri voye l ankò.",
+      "flood": "Twòp mesaj ap soti sou rezo ou a, kidonk sa a pa ale. Li tounen nan bwat la: voye l ankò {{when}}."
+    },
+    "help": {
+      "title": "Moun ki ka ede kounye a",
+      "now": "Tanpri pa rete tann yon repons isit la. Moun sa yo ka pale avè w kounye a.",
+      "anyTime": "Rele oswa voye tèks, lajounen kou lannwit",
+      "callNumber": "Rele {{number}}",
+      "textNumber": "Voye tèks bay {{number}}",
+      "call": "Rele",
+      "email": "Ekri yon imèl",
+      "inDanger": "An danje kounye a",
+      "emergency": "Lapolis, anbilans, ponpye",
+      "crisisLineCa": "9-8-8 Liy èd pou kriz swisid",
+      "crisisLineUs": "988 Liy èd pou kriz swisid",
+      "assaultHotline": "Liy nasyonal èd pou agresyon seksyèl (Etazini)",
+      "allDay": "{{number}}, 24 sou 24"
+    },
     "writing": "Minnie ap ekri yon repons",
     "goodResponse": "Bon repons",
     "badResponse": "Move repons",
@@ -163,7 +197,8 @@
       "foundPositions_one": "Mwen jwenn {{count}} pòs",
       "foundPositions_other": "Mwen jwenn {{count}} pòs",
       "foundNothing": "Mwen pa jwenn anyen",
-      "writing": "M ap ekri"
+      "writing": "M ap ekri",
+      "stillWorking": "M ap travay sou li toujou"
     },
     "nextEvent": "Pwochen: {{event}}",
     "noted": "Ekip la resevwa l",

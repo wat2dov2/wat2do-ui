@@ -11,7 +11,12 @@ export type SiteMessage = Omit<components["schemas"]["SiteMessageCreate"], "proo
 /** The events in the rows at the top of the events page, which only the page knows. */
 export type SiteMessageRows = Pick<SiteMessage, "featured_event_ids" | "new_event_ids">;
 
-export type SiteMessageAnswer = components["schemas"]["SiteMessageResponse"];
+type SiteMessageResponse = components["schemas"]["SiteMessageResponse"];
+
+/** Why there is no answer: what the API says, or `lost` when the connection broke before it came. */
+export type SiteMessageUnanswered = NonNullable<SiteMessageResponse["unanswered"]> | { type: "lost"; seconds: null };
+/** With neither a reply nor a reason, an older API left the message to a person. */
+export type SiteMessageAnswer = Omit<SiteMessageResponse, "unanswered"> & { unanswered: SiteMessageUnanswered | null };
 /** What an answer shows besides its words, its events and its roles. */
 export type SiteMessageCards = components["schemas"]["SiteMessageCards"];
 /** A list of the site, as the search that narrows it. */

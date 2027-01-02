@@ -1,0 +1,1068 @@
+{
+  "baruch": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling Center",
+      "phone": "+16463122155",
+      "written": "646-312-2155",
+      "source": "https://studentaffairs.baruch.cuny.edu/counseling/crisis/"
+    },
+    "campus_security": {
+      "name": "Public Safety",
+      "phone": "+16463123333",
+      "written": "646-312-3333",
+      "source": "https://adminfinance.baruch.cuny.edu/public-safety/report-an-emergency/"
+    }
+  },
+  "berkeley": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+15106429494",
+      "written": "(510) 642-9494",
+      "source": "https://uhs.berkeley.edu/counseling/urgent"
+    },
+    "sexual_violence": {
+      "name": "PATH to Care Center",
+      "phone": "+15106432005",
+      "written": "510-643-2005",
+      "source": "https://svsh.berkeley.edu/node/267"
+    },
+    "campus_security": {
+      "name": "University of California Police Department (UCPD)",
+      "phone": "+15106423333",
+      "written": "(510) 642-3333",
+      "source": "https://ucpd.berkeley.edu/make-report"
+    }
+  },
+  "brocku": {
+    "country": "CA"
+  },
+  "carleton": {
+    "country": "CA",
+    "counselling": {
+      "name": "Counselling Services",
+      "phone": "+16135206674",
+      "written": "613-520-6674 ext. 2",
+      "source": "https://wellness.carleton.ca/counselling/"
+    },
+    "sexual_violence": {
+      "name": "Carleton University Sexual Assault Support Centre",
+      "phone": "+16135205622",
+      "written": "613-520-5622",
+      "source": "https://carleton.ca/equity/sexual-assault-support-"
+    },
+    "campus_security": {
+      "name": "Campus Safety Services",
+      "phone": "+16135204444",
+      "written": "613-520-4444",
+      "source": "https://students.carleton.ca/services/get-help-now"
+    }
+  },
+  "columbia": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Psychological Services (CPS)",
+      "phone": "+12128542878",
+      "written": "212-854-2878",
+      "source": "https://sps.columbia.edu/students/student-wellbeing-support/sps-wellbeing-support-resources/columbia-university-wellbeing-resources"
+    },
+    "campus_security": {
+      "name": "CUEMS/Public Safety",
+      "phone": "+12128545555",
+      "written": "212-854-5555",
+      "source": "https://sps.columbia.edu/students/student-wellbeing-support/sps-wellbeing-support-resources/columbia-university-wellbeing-resources"
+    }
+  },
+  "concordia": {
+    "country": "CA",
+    "counselling": {
+      "name": "Counselling and Psychological Services",
+      "phone": "+15148482424",
+      "extension": "3545",
+      "written": "514-848-2424 ext. 3545",
+      "source": "https://www.concordia.ca/health/mental/counselling.html"
+    },
+    "sexual_violence": {
+      "name": "Sexual Assault Resource Centre (SARC)",
+      "phone": "+15148482424",
+      "extension": "5972",
+      "written": "514-848-2424, ext. 5972",
+      "source": "https://www.concordia.ca/conduct/sexual-violence/sarc.html"
+    },
+    "campus_security": {
+      "name": "Campus Safety and Prevention Services",
+      "phone": "+15148483717",
+      "written": "514-848-3717",
+      "source": "https://www.concordia.ca/conduct/sexual-violence/sarc.html"
+    }
+  },
+  "cornell": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Psychological Services (CAPS)",
+      "phone": "+16072555155",
+      "written": "607-255-5155",
+      "source": "https://health.cornell.edu/services/counseling-psychiatry"
+    },
+    "sexual_violence": {
+      "name": "Victim Advocacy Program",
+      "phone": "+16072551212",
+      "written": "607-255-1212",
+      "source": "https://health.cornell.edu/VA"
+    }
+  },
+  "csuf": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+16572783040",
+      "written": "(657) 278-3040",
+      "source": "https://www.fullerton.edu/caps/"
+    },
+    "sexual_violence": {
+      "name": "TitanTHRIVE (Campus Confidential Advocacy)",
+      "phone": "+16572783220",
+      "written": "(657) 278-3220",
+      "source": "https://www.fullerton.edu/titanthrive/advocacy/advocacy.html"
+    },
+    "campus_security": {
+      "name": "CSUF Police Department",
+      "phone": "+16572782515",
+      "written": "(657) 278-2515",
+      "source": "https://police.fullerton.edu/contact-us-hours/index.html"
+    }
+  },
+  "csulb": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+15629854001",
+      "written": "562-985-4001",
+      "source": "https://www.csulb.edu/student-affairs/counseling-and-psychological-services/crisis-intervention"
+    },
+    "sexual_violence": {
+      "name": "Safer (Campus-Based Advocate)",
+      "phone": "+15629854770",
+      "written": "(562) 985-4770",
+      "source": "https://www.csulb.edu/student-affairs/safer"
+    },
+    "campus_security": {
+      "name": "University Police Department (UPD)",
+      "phone": "+15629854101",
+      "written": "(562) 985-4101",
+      "source": "https://www.csulb.edu/student-affairs/safer"
+    }
+  },
+  "csun": {
+    "country": "US",
+    "counselling": {
+      "name": "University Counseling Services (UCS)",
+      "phone": "+18186772366",
+      "written": "(818) 677-2366",
+      "source": "https://www.csun.edu/counseling/urgent-care"
+    },
+    "sexual_violence": {
+      "name": "Campus Care Advocates (Strength United)",
+      "phone": "+18186777492",
+      "written": "(818) 677-7492",
+      "source": "https://www.csun.edu/eisner-education/strength-united/services/intervention"
+    },
+    "campus_security": {
+      "name": "Department of Police Services",
+      "phone": "+18186772111",
+      "written": "(818) 677-2111",
+      "source": "https://www.csun.edu/counseling/urgent-care"
+    }
+  },
+  "dalhousie": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Health & Wellness Centre (Halifax)",
+      "phone": "+19024942171",
+      "written": "902-494-2171",
+      "source": "https://www.dal.ca/life-at-dal/health-and-wellness/my-health/mental-health.html"
+    },
+    "sexual_violence": {
+      "name": "Human Rights and Equity Services (sexualized violence advisor)",
+      "phone": "+19024946672",
+      "written": "902-494-6672",
+      "source": "https://www.dal.ca/about/mission-vision-values/equity-diversity-inclusion-and-accessibility/about-office-equity-inclusion/human-rights-and-equity-services/sexualized-violence/supports-and-resources.html"
+    },
+    "campus_security": {
+      "name": "Dal Security (Halifax)",
+      "phone": "+19024944109",
+      "written": "902-494-4109",
+      "source": "https://www.dal.ca/life-at-dal/student-support/safety-wellbeing.html"
+    }
+  },
+  "fiu": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Psychological Services (CAPS)",
+      "phone": "+13053482277",
+      "written": "305-348-2277",
+      "source": "https://dasa.fiu.edu/all-departments/counseling-and-psychological-services/"
+    },
+    "sexual_violence": {
+      "name": "Victim Empowerment Program",
+      "phone": "+13053482277",
+      "written": "305-348-2277",
+      "source": "https://dasa.fiu.edu/all-departments/victim-empowerment-program/"
+    },
+    "campus_security": {
+      "name": "FIU Police Department (FIU-PD)",
+      "phone": "+13053485911",
+      "written": "305-348-5911 (MMC); 305-919-5911 (BBC)",
+      "source": "https://dasa.fiu.edu/all-departments/victim-empowerment-program/"
+    }
+  },
+  "georgiastate": {
+    "country": "US"
+  },
+  "gmu": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+17039932380",
+      "written": "703-993-2380",
+      "source": "https://caps.gmu.edu/about-us/contact-us/"
+    },
+    "sexual_violence": {
+      "name": "Student Support and Advocacy Center (SSAC)",
+      "phone": "+17039933686",
+      "written": "(703) 993-3686",
+      "source": "https://stopviolence.gmu.edu/get-support"
+    },
+    "campus_security": {
+      "name": "George Mason University Police",
+      "phone": "+17039932810",
+      "written": "703-993-2810",
+      "source": "https://ulife.gmu.edu/sexual-and-interpersonal-violence/"
+    }
+  },
+  "guelph": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness (Counselling Services)",
+      "phone": "+15198244120",
+      "extension": "52131",
+      "written": "519-824-4120 x52131",
+      "source": "https://www.uoguelph.ca/wellness/mental-health/counselling"
+    },
+    "sexual_violence": {
+      "name": "Sexual and Gender-Based Violence Centre",
+      "phone": "+15198244120",
+      "extension": "53020",
+      "written": "519-824-4120 x53020",
+      "source": "https://www.uoguelph.ca/sexual-gender-based-violence/get-support"
+    },
+    "campus_security": {
+      "name": "Campus Safety Office",
+      "phone": "+15198244120",
+      "extension": "52000",
+      "written": "519-824-4120 ext. 52000",
+      "source": "https://www.uoguelph.ca/wellness/urgent-help"
+    }
+  },
+  "houston": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+17137435454",
+      "written": "713.743.5454",
+      "source": "https://www.uh.edu/caps/crisis-intervention/what-to-do/index.php"
+    },
+    "sexual_violence": {
+      "name": "Sexual Misconduct Support Services (SMSS)",
+      "phone": "+18328426183",
+      "written": "(832) 842-6183",
+      "source": "https://www.uh.edu/dos/sexual-misconduct-support-services/index.php"
+    },
+    "campus_security": {
+      "name": "University of Houston Police Department",
+      "phone": "+17137433333",
+      "written": "(713) 743-3333",
+      "source": "https://www.uh.edu/police/contact/"
+    }
+  },
+  "hunter": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Wellness Services",
+      "phone": "+12127724931",
+      "written": "212-772-4931",
+      "source": "https://www.hunter.cuny.edu/wp-content/uploads/hc-annual-security-and-fire-safety-report-2026.pdf"
+    },
+    "campus_security": {
+      "name": "Office of Public Safety",
+      "phone": "+12127724444",
+      "written": "(212) 772-4444",
+      "source": "https://www.hunter.cuny.edu/wp-content/uploads/hc-annual-security-and-fire-safety-report-2026.pdf"
+    }
+  },
+  "kennesaw": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services",
+      "phone": "+14705786600",
+      "written": "470-578-6600",
+      "source": "https://campus.kennesaw.edu/current-students/student-affairs/wellbeing/counseling/emergency.php"
+    },
+    "sexual_violence": {
+      "name": "SAFE Center",
+      "phone": "+14706062081",
+      "written": "470-606-2081",
+      "source": "https://campus.kennesaw.edu/offices-services/safe-center/"
+    },
+    "campus_security": {
+      "name": "KSU Department of Public Safety and University Police",
+      "phone": "+14705786666",
+      "written": "470-578-6666",
+      "source": "https://campus.kennesaw.edu/offices-services/safe-center/"
+    }
+  },
+  "mcgill": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Hub",
+      "phone": "+15143986017",
+      "written": "(514) 398-6017",
+      "source": "https://www.mcgill.ca/wellness-hub/contact"
+    },
+    "sexual_violence": {
+      "name": "Office for Sexual Violence Response, Support and Education",
+      "phone": "+15143983954",
+      "written": "514-398-3954",
+      "source": "https://mcgill.ca/osvrse/contact-us"
+    },
+    "campus_security": {
+      "name": "Security Services (Downtown Campus)",
+      "phone": "+15143983000",
+      "written": "514-398-3000",
+      "source": "https://www.mcgill.ca/campussafety/security-services"
+    }
+  },
+  "mcmaster": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Centre",
+      "phone": "+19055259140",
+      "extension": "27700",
+      "written": "905-525-9140 ext. 27700",
+      "source": "https://wellness.mcmaster.ca/contact-us/"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Prevention and Response Office",
+      "phone": "+19055259140",
+      "extension": "20909",
+      "written": "905-525-9140 ext. 20909",
+      "source": "https://svpro.mcmaster.ca/response/getting-support/"
+    },
+    "campus_security": {
+      "name": "Campus Safety Services",
+      "phone": "+19055224135",
+      "written": "905-522-4135",
+      "source": "https://css.mcmaster.ca/services/campus-emergency/"
+    }
+  },
+  "mit": {
+    "country": "US",
+    "counselling": {
+      "name": "Student Mental Health & Counseling",
+      "phone": "+16172532916",
+      "written": "617-253-2916",
+      "source": "https://health.mit.edu/services/mental-health-counseling/getting-started"
+    },
+    "sexual_violence": {
+      "name": "Violence Prevention and Response (VPR)",
+      "phone": "+16172532300",
+      "written": "617-253-2300",
+      "source": "https://facultyguide.mit.edu/section-4/vpr/"
+    },
+    "campus_security": {
+      "name": "MIT Police",
+      "phone": "+16172531212",
+      "written": "(617) 253-1212",
+      "source": "https://police.mit.edu/contact"
+    }
+  },
+  "mun": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness and Counselling Centre",
+      "phone": "+17098648500",
+      "written": "(709) 864-8500 (Option #2)",
+      "source": "https://mun.ca/student/student-supports-and-services/supports/urgent-supports-and-memorial-counselling-services/"
+    },
+    "sexual_violence": {
+      "name": "Sexual Harassment Office",
+      "phone": "+17098648199",
+      "written": "(709) 864-8199",
+      "source": "https://mun.ca/sexualharassment/"
+    },
+    "campus_security": {
+      "name": "Campus Enforcement and Patrol Office",
+      "phone": "+17098644100",
+      "written": "(709) 864-4100",
+      "source": "https://mun.ca/student/student-supports-and-services/supports/urgent-supports-and-memorial-counselling-services/"
+    }
+  },
+  "nyu": {
+    "country": "US",
+    "counselling": {
+      "name": "NYU Wellness Exchange",
+      "phone": "+12124439999",
+      "written": "212.443.9999",
+      "source": "https://tisch.nyu.edu/film-tv/CurrentStudentInfo/help-and-resources"
+    },
+    "sexual_violence": {
+      "name": "NYU Wellness Exchange (Crisis Response Counselors), confidential resource",
+      "phone": "+12124439999",
+      "written": "212-443-9999",
+      "source": "https://www.nyu.edu/content/dam/nyu/campusSafety/documents/NYU-NEWYORK-ASR-26.pdf"
+    },
+    "campus_security": {
+      "name": "NYU Department of Campus Safety",
+      "phone": "+12129982222",
+      "written": "212-998-2222",
+      "source": "https://www.nyu.edu/content/dam/nyu/campusSafety/documents/NYU-NEWYORK-ASR-26.pdf"
+    }
+  },
+  "ocadu": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Centre",
+      "phone": "+14169776000",
+      "extension": "260",
+      "written": "416-977-6000 ext 260",
+      "source": "https://ocadu.ca/student-services/student-wellness-centre/urgent-support"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Response Team (SVRT)",
+      "email": "svp@ocadu.ca",
+      "source": "https://ocadu.ca/wellness/sexual-gender-based-violence-support"
+    },
+    "campus_security": {
+      "name": "Safety & Security Services",
+      "phone": "+14169776000",
+      "extension": "511",
+      "written": "416-977-6000, Ext. 511",
+      "source": "https://ocadu.ca/wellness/sexual-gender-based-violence-support"
+    }
+  },
+  "ontariotech": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Mental Health Services",
+      "phone": "+19057213392",
+      "written": "905.721.3392",
+      "source": "https://studentservices.ontariotechu.ca/current-students/health-and-wellness/i-am-in-distress/index.php"
+    },
+    "campus_security": {
+      "name": "Campus Security",
+      "phone": "+19057218668",
+      "extension": "2400",
+      "written": "905.721.8668 ext. 2400",
+      "source": "https://studentservices.ontariotechu.ca/current-students/health-and-wellness/i-am-in-distress/index.php"
+    }
+  },
+  "ottawa": {
+    "country": "CA"
+  },
+  "queensu": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Services",
+      "phone": "+16135332506",
+      "written": "613-533-2506",
+      "source": "https://www.queensu.ca/studentwellness/contact"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Prevention and Response Services",
+      "phone": "+16135336000",
+      "extension": "36330",
+      "written": "(613) 533-6000 x 36330",
+      "source": "https://www.queensu.ca/sexualviolencesupport/frequently-asked-questions"
+    },
+    "campus_security": {
+      "name": "Campus Security and Emergency Services",
+      "phone": "+16135336111",
+      "written": "613-533-6111",
+      "source": "https://www.queensu.ca/studentwellness/get-help-now"
+    }
+  },
+  "rutgers": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling, ADAP & Psychiatric Services (CAPS)",
+      "phone": "+18489327884",
+      "written": "848-932-7884",
+      "source": "https://health.rutgers.edu/medical-and-counseling-services/counseling-services/crisis-intervention"
+    },
+    "sexual_violence": {
+      "name": "Office for Violence Prevention and Victim Assistance",
+      "phone": "+18489321181",
+      "written": "848-932-1181",
+      "source": "https://vpva.rutgers.edu/contact-us"
+    }
+  },
+  "sdsu": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Psychological Services (C&PS)",
+      "phone": "+16195945220",
+      "written": "619-594-5220",
+      "source": "https://sacd.sdsu.edu/cps/get-started"
+    },
+    "sexual_violence": {
+      "name": "Survivor Advocacy Services",
+      "phone": "+16195942348",
+      "written": "619-594-2348",
+      "source": "https://survivor-advocacy.sdsu.edu/resources_faqs"
+    }
+  },
+  "sfu": {
+    "country": "CA",
+    "counselling": {
+      "name": "Health & Counselling Services",
+      "phone": "+17787824615",
+      "written": "778-782-4615",
+      "source": "https://www.sfu.ca/students/wellbeing-services/health-and-counselling/about.html"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Support & Prevention Office",
+      "phone": "+17787827233",
+      "written": "778.782.7233",
+      "source": "https://www.sfu.ca/sexual-violence/get-help/contact-us.html"
+    },
+    "campus_security": {
+      "name": "Campus Public Safety",
+      "phone": "+17787824500",
+      "written": "778-782-4500",
+      "source": "https://www.sfu.ca/students/wellbeing-services/health-and-counselling/urgent-support.html"
+    }
+  },
+  "sjsu": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling & Psychological Services (CAPS)",
+      "phone": "+14089245678",
+      "written": "408-924-5678",
+      "source": "https://sjsu.edu/counseling/index.php"
+    },
+    "sexual_violence": {
+      "name": "Campus Survivor Advocate",
+      "phone": "+14089247300",
+      "written": "408-924-7300",
+      "source": "https://www.sjsu.edu/titleixeo/resources-guides/complainant-support/index.php"
+    },
+    "campus_security": {
+      "name": "University Police Department (UPD)",
+      "phone": "+14089242222",
+      "written": "408-924-2222",
+      "source": "https://www.sjsu.edu/police/"
+    }
+  },
+  "temple": {
+    "country": "US",
+    "counselling": {
+      "name": "Tuttleman Counseling Services",
+      "phone": "+12152047276",
+      "written": "215-204-7276",
+      "source": "https://studenthealth.temple.edu/student-mental-health-suicide-prevention"
+    },
+    "sexual_violence": {
+      "name": "Sexual Assault Counseling and Education (SACE) Unit, Tuttleman Counseling Services",
+      "phone": "+12152047276",
+      "written": "(215) 204-7276",
+      "source": "https://counseling.temple.edu/our-services/sexual-assault-counseling-education-sace-unit"
+    },
+    "campus_security": {
+      "name": "Temple University Police Department",
+      "phone": "+12152041234",
+      "written": "215-204-1234",
+      "source": "https://studenthealth.temple.edu/student-mental-health-suicide-prevention"
+    }
+  },
+  "tmu": {
+    "country": "CA",
+    "counselling": {
+      "name": "Centre for Student Development and Counselling",
+      "phone": "+14169795195",
+      "written": "416-979-5195",
+      "source": "https://www.torontomu.ca/student-wellbeing/counselling/"
+    },
+    "sexual_violence": {
+      "name": "Consent Comes First (Office of Sexual Violence Support and Education)",
+      "phone": "+14169795000",
+      "extension": "553596",
+      "written": "416-979-5000 ext. 553596",
+      "source": "https://www.torontomu.ca/sexual-violence/get-support/connect-to-services/"
+    },
+    "campus_security": {
+      "name": "Community Safety & Security",
+      "phone": "+14169795040",
+      "written": "416-979-5040",
+      "source": "https://www.torontomu.ca/sexual-violence/get-support/connect-to-services/"
+    }
+  },
+  "ualberta": {
+    "country": "CA",
+    "counselling": {
+      "name": "Counselling & Clinical Services",
+      "phone": "+17804925205",
+      "written": "780-492-5205",
+      "source": "http://www.ualberta.ca/en/current-students/counselling/index.html"
+    },
+    "sexual_violence": {
+      "name": "Sexual Assault Centre",
+      "phone": "+17804929771",
+      "written": "780-492-9771",
+      "source": "http://www.ualberta.ca/en/sexual-assault-centre/get-help.html"
+    },
+    "campus_security": {
+      "name": "University of Alberta Protective Services",
+      "phone": "+17804925050",
+      "written": "780-492-5050",
+      "source": "https://www.ualberta.ca/en/protective-services/index.html"
+    }
+  },
+  "ubc": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Health and Wellbeing",
+      "phone": "+16048223811",
+      "written": "604 822 3811",
+      "source": "https://students.ubc.ca/health/counselling-services/"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Prevention and Response Office",
+      "phone": "+16048221588",
+      "written": "604-822-1588",
+      "source": "https://svpro.ubc.ca/"
+    },
+    "campus_security": {
+      "name": "Campus Security",
+      "phone": "+16048222222",
+      "written": "604-822-2222",
+      "source": "https://communitysafety.ubc.ca/"
+    }
+  },
+  "ucalgary": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Services",
+      "phone": "+14032109355",
+      "written": "403-210-9355",
+      "source": "https://www.ucalgary.ca/wellness-services/contact/after-hours"
+    },
+    "sexual_violence": {
+      "name": "Sexual and Gender-Based Violence Prevention and Support",
+      "email": "svsa@ucalgary.ca",
+      "source": "https://www.ucalgary.ca/sexual-violence-support/contact"
+    },
+    "campus_security": {
+      "name": "Campus Security",
+      "phone": "+14032205333",
+      "written": "403.220.5333",
+      "source": "https://www.ucalgary.ca/ancillary/residence/contact-us/emergency-contacts"
+    }
+  },
+  "ucf": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+14078232811",
+      "written": "407-823-2811",
+      "source": "https://caps.sdes.ucf.edu/services/crisis-counseling/"
+    },
+    "sexual_violence": {
+      "name": "UCF Victim Services (Confidential)",
+      "phone": "+14078231200",
+      "written": "(407) 823-1200",
+      "source": "https://letsbeclear.ucf.edu/get-help/survivors-complainants/immediate-steps/"
+    },
+    "campus_security": {
+      "name": "UCF Police Department",
+      "phone": "+14078235555",
+      "written": "407-823-5555",
+      "source": "https://caps.sswb.ucf.edu/"
+    }
+  },
+  "udem": {
+    "country": "CA",
+    "counselling": {
+      "name": "Centre de santé et de consultation psychologique",
+      "phone": "+15143436452",
+      "written": "514 343-6452",
+      "source": "https://vieetudiante.umontreal.ca/a-propos/service/consultation-psychologique"
+    },
+    "sexual_violence": {
+      "name": "Bureau du respect de la personne",
+      "phone": "+15143437020",
+      "written": "514 343-7020",
+      "source": "https://respect.umontreal.ca/le-bureau/nous-joindre/"
+    },
+    "campus_security": {
+      "name": "Sûreté UdeM",
+      "phone": "+15143437771",
+      "written": "514 343-7771",
+      "source": "https://urgence.umontreal.ca/quoi-faire/"
+    }
+  },
+  "uic": {
+    "country": "US",
+    "counselling": {
+      "name": "UIC Counseling Center",
+      "phone": "+13129963490",
+      "written": "(312) 996-3490",
+      "source": "https://counseling.uic.edu/crisis/"
+    },
+    "sexual_violence": {
+      "name": "Campus Advocacy Network (CAN)",
+      "phone": "+13124138206",
+      "written": "(312) 413-8206",
+      "source": "https://can.uic.edu/"
+    },
+    "campus_security": {
+      "name": "UIC Police Department",
+      "phone": "+13123555555",
+      "written": "312-355-5555",
+      "source": "https://counseling.uic.edu/crisis/"
+    }
+  },
+  "ulaval": {
+    "country": "CA",
+    "counselling": {
+      "name": "Centre d'aide à la communauté étudiante (CACE)",
+      "phone": "+14186567987",
+      "written": "418 656-7987",
+      "source": "https://www.ulaval.ca/espace-etudiant/sante-mentale"
+    },
+    "sexual_violence": {
+      "name": "Bureau du respect de la personne",
+      "phone": "+14186563468",
+      "written": "418 656-3468",
+      "source": "https://www.ulaval.ca/respect-de-la-personne/rapporter-une-situation"
+    },
+    "campus_security": {
+      "name": "Service de sécurité et de prévention",
+      "phone": "+14186565555",
+      "written": "418 656-5555",
+      "source": "https://www.ulaval.ca/respect-de-la-personne/obtenir-de-laide"
+    }
+  },
+  "umanitoba": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Counselling Centre",
+      "phone": "+12044748592",
+      "written": "204-474-8592",
+      "source": "https://umanitoba.ca/student-supports/student-health-and-wellness/student-counselling-centre-scc"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Resource Centre",
+      "phone": "+12044746562",
+      "written": "204-474-6562",
+      "source": "https://umanitoba.ca/student-supports/sexual-violence-support-and-education"
+    },
+    "campus_security": {
+      "name": "Security Services",
+      "phone": "+12044749341",
+      "written": "204-474-9341",
+      "source": "https://umanitoba.ca/security/"
+    }
+  },
+  "umich": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+17347648312",
+      "written": "(734) 764-8312",
+      "source": "https://dpss.umich.edu/prevention-and-training/safety-tips/personal-safety/suicide-attempts-or-threats/"
+    },
+    "sexual_violence": {
+      "name": "Sexual Assault Prevention and Awareness Center (SAPAC)",
+      "phone": "+17349363333",
+      "written": "(734) 936-3333",
+      "source": "https://ecrt.umich.edu/wp-content/uploads/our-community-matters.pdf"
+    }
+  },
+  "unlv": {
+    "country": "US",
+    "counselling": {
+      "name": "Student Counseling and Psychological Services (CAPS)",
+      "phone": "+17028953627",
+      "written": "702-895-3627",
+      "source": "https://www.unlv.edu/caps/services/crisis"
+    },
+    "sexual_violence": {
+      "name": "Jean Nidetch CARE Center (Care Line)",
+      "phone": "+17028950602",
+      "written": "702-895-0602",
+      "source": "https://www.unlv.edu/carecenter"
+    },
+    "campus_security": {
+      "name": "University Police Services",
+      "phone": "+17028953669",
+      "written": "702-895-3669",
+      "source": "https://www.unlv.edu/safety-emergency/contacts"
+    }
+  },
+  "upenn": {
+    "country": "US",
+    "counselling": {
+      "name": "Student Health and Counseling, Counseling (CAPS)",
+      "phone": "+12158987021",
+      "written": "215-898-7021",
+      "source": "https://www.upenn.edu/life-at-penn/safety/emergency-phone-numbers"
+    },
+    "sexual_violence": {
+      "name": "Special Services, Division of Public Safety (confidential, 24/7)",
+      "phone": "+12158986600",
+      "written": "215-898-6600",
+      "source": "https://titleixoffice.upenn.edu/get-help-now"
+    },
+    "campus_security": {
+      "name": "University of Pennsylvania Police",
+      "phone": "+12155733333",
+      "written": "215-573-3333",
+      "source": "https://www.upenn.edu/life-at-penn/safety/emergency-phone-numbers"
+    }
+  },
+  "uqam": {
+    "country": "CA",
+    "counselling": {
+      "name": "Soutien psychologique (Services à la vie étudiante)",
+      "phone": "+15149873185",
+      "written": "514 987-3185",
+      "source": "https://srve.uqam.ca/services-offerts/soutien-psychologique/"
+    },
+    "sexual_violence": {
+      "name": "Bureau du respect des personnes",
+      "phone": "+15149873000",
+      "extension": "0886",
+      "written": "514 987-3000, poste 0886",
+      "source": "https://respect.uqam.ca/"
+    },
+    "campus_security": {
+      "name": "Service de la prévention et de la sécurité",
+      "phone": "+15149873131",
+      "written": "514 987-3131",
+      "source": "https://respect.uqam.ca/ressource/ressources-en-cas-durgence/"
+    }
+  },
+  "usask": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Centre",
+      "phone": "+13069665768",
+      "written": "306-966-5768",
+      "source": "https://students.usask.ca/health/centres/wellness-centre.php"
+    },
+    "sexual_violence": {
+      "name": "Student Affairs and Outreach (support for students impacted by sexual and/or gender-based violence)",
+      "phone": "+13069665757",
+      "written": "(306) 966-5757",
+      "source": "https://students.usask.ca/health/centres/student-affairs-and-outreach.php"
+    },
+    "campus_security": {
+      "name": "Protective Services",
+      "phone": "+13069665555",
+      "written": "306-966-5555",
+      "source": "https://www.usask.ca/protectiveservices/index.php"
+    }
+  },
+  "uta": {
+    "country": "US",
+    "counselling": {
+      "name": "Counseling and Psychological Services (CAPS)",
+      "phone": "+18172723671",
+      "written": "817-272-3671",
+      "source": "https://www.uta.edu/student-affairs/caps/crisis"
+    },
+    "sexual_violence": {
+      "name": "Relationship Violence & Sexual Assault Prevention (RVSP)",
+      "phone": "+18172723947",
+      "written": "817-272-3947",
+      "source": "https://www.uta.edu/student-affairs/rvsp/contact"
+    },
+    "campus_security": {
+      "name": "UTA Police",
+      "phone": "+18172723003",
+      "written": "(817) 272-3003",
+      "source": "https://www.uta.edu/student-affairs/caps/crisis"
+    }
+  },
+  "utm": {
+    "country": "CA",
+    "counselling": {
+      "name": "Health & Counselling Centre",
+      "phone": "+19058285255",
+      "written": "905-828-5255",
+      "source": "https://utm.utoronto.ca/health/about-us/clinic-location-hours-operation-and-contact"
+    },
+    "campus_security": {
+      "name": "UTM Campus Safety - Special Constable Service",
+      "phone": "+14169782222",
+      "written": "416-978-2222",
+      "source": "https://utm.utoronto.ca/campus-police/"
+    }
+  },
+  "utsa": {
+    "country": "US",
+    "counselling": {
+      "name": "Wellness 360 Counseling Services",
+      "phone": "+12104584142",
+      "written": "210-458-4142",
+      "source": "https://www.utsa.edu/students/wellbeing/services/counseling.html"
+    },
+    "sexual_violence": {
+      "name": "PEACE Center (campus victim advocate)",
+      "phone": "+12104584077",
+      "written": "210-458-4077",
+      "source": "https://www.utsa.edu/students/advocacy/peace/about/index.html"
+    },
+    "campus_security": {
+      "name": "UTSA University Police",
+      "phone": "+12104584242",
+      "written": "(210) 458-4242",
+      "source": "https://www.utsa.edu/students/wellbeing/assistance/index.html"
+    }
+  },
+  "utsc": {
+    "country": "CA",
+    "counselling": {
+      "name": "UTSC Health & Wellness Centre",
+      "phone": "+14162877065",
+      "written": "416-287-7065",
+      "source": "https://utsc.utoronto.ca/hwc/contact-and-location"
+    },
+    "campus_security": {
+      "name": "Campus Safety",
+      "phone": "+14169782222",
+      "written": "416-978-2222",
+      "source": "https://utsc.utoronto.ca/hwc/contact-and-location"
+    }
+  },
+  "utsg": {
+    "country": "CA",
+    "counselling": {
+      "name": "Health & Wellness Centre",
+      "phone": "+14169788030",
+      "written": "416-978-8030",
+      "source": "https://studentlife.utoronto.ca/task/support-when-you-feel-distressed/"
+    },
+    "campus_security": {
+      "name": "University Campus Safety",
+      "phone": "+14169782222",
+      "written": "416-978-2222",
+      "source": "https://studentlife.utoronto.ca/task/support-when-you-feel-distressed/"
+    }
+  },
+  "uwaterloo": {
+    "country": "CA",
+    "counselling": {
+      "name": "Counselling Services",
+      "phone": "+15198884096",
+      "written": "519-888-4096",
+      "source": "https://uwaterloo.ca/about/contact-us"
+    },
+    "sexual_violence": {
+      "name": "Sexual Violence Prevention and Response Office",
+      "email": "svpro@uwaterloo.ca",
+      "source": "https://uwaterloo.ca/sexual-violence-prevention-response-office/get-support"
+    },
+    "campus_security": {
+      "name": "Special Constable Service",
+      "phone": "+15198884911",
+      "written": "519-888-4911",
+      "source": "https://uwaterloo.ca/about/contact-us"
+    }
+  },
+  "uwindsor": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Counselling Centre",
+      "phone": "+15192533000",
+      "extension": "4616",
+      "written": "(519) 253-3000 extension 4616",
+      "source": "https://uwindsor.ca/wellness/395/crisis"
+    },
+    "sexual_violence": {
+      "name": "Office of Sexual Violence Prevention, Resistance, and Support",
+      "email": "svsupport@uwindsor.ca",
+      "source": "https://www.uwindsor.ca/prevent-resist-support/contact"
+    },
+    "campus_security": {
+      "name": "Special Constable Service",
+      "phone": "+15192533000",
+      "extension": "4444",
+      "written": "519-253-3000 ext 4444",
+      "source": "https://www.uwindsor.ca/special-constable-service/"
+    }
+  },
+  "uwo": {
+    "country": "CA",
+    "counselling": {
+      "name": "Health & Wellness Services",
+      "phone": "+15196613030",
+      "written": "519-661-3030",
+      "source": "https://www.uwo.ca/health/mental-health/appointments.html"
+    },
+    "sexual_violence": {
+      "name": "Gender-Based Violence & Survivor Support Case Manager",
+      "email": "support@uwo.ca",
+      "source": "https://www.uwo.ca/health/gbsv/support/get-help.html"
+    },
+    "campus_security": {
+      "name": "Western Special Constable Service",
+      "phone": "+15196613300",
+      "written": "519-661-3300",
+      "source": "https://www.uwo.ca/health/crisis.html"
+    }
+  },
+  "wlu": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Wellness Centre",
+      "phone": "+15488893239",
+      "written": "548.889.3239",
+      "source": "https://students.wlu.ca/support-and-wellness/student-wellness-centre/index.html"
+    },
+    "sexual_violence": {
+      "name": "Gendered and Sexual Violence Prevention and Support (Response Team)",
+      "phone": "+15488893517",
+      "written": "548-889-3517",
+      "source": "https://students.wlu.ca/support-and-wellness/gendered-violence-prevention-and-support/assets/resources/golden-hearts-campaign.html"
+    },
+    "campus_security": {
+      "name": "Special Constable Service",
+      "phone": "+15198853333",
+      "written": "519-885-3333",
+      "source": "https://students.wlu.ca/campus-services/safety/special-constable-service/index.html"
+    }
+  },
+  "yorku": {
+    "country": "CA",
+    "counselling": {
+      "name": "Student Counselling, Health & Well-being",
+      "phone": "+14167365297",
+      "written": "416-736-5297",
+      "source": "https://www.yorku.ca/gradstudies/get-urgent-help/"
+    },
+    "sexual_violence": {
+      "name": "The Centre for Sexual Violence Response, Support & Education",
+      "phone": "+14167365211",
+      "written": "416-736-5211",
+      "source": "https://thecentre.yorku.ca/contact"
+    },
+    "campus_security": {
+      "name": "Community Safety Department (Security Services)",
+      "phone": "+14167365333",
+      "written": "416-736-5333",
+      "source": "https://www.yorku.ca/safety/"
+    }
+  }
+}

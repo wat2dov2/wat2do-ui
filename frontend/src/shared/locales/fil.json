@@ -134,13 +134,47 @@
   },
   "siteMessage": {
     "open": "Tanungin si Minnie",
+    "openNew": "Tanungin si Minnie, may bagong sagot",
     "title": "Tanungin si Minnie",
     "name": "Minnie",
     "prompt": "Hi, ako si Minnie! Tanungin mo ako kung anong meron, tungkol sa isang club, o tungkol sa Wat2Do. AI ako, at binabasa rin ng team ang mga mensahe.",
     "placeholder": "Magtanong ng kahit ano",
     "send": "Ipadala",
+    "held": "Sinasagot ko pa ang huli mong mensahe. Ipadala ito pagkatapos.",
+    "full": "Hanggang dito lang ang kasya sa isang mensahe. Ipadala ang natitira sa pangalawa.",
     "received": "Salamat, natanggap namin! May taong titingin dito.",
     "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
+    "askAgain": "Magtanong ulit",
+    "unanswered": {
+      "personLimit": "Nakakasagot ako ng {{messages}} mensahe kada {{minutes}} minuto. Tanungin mo ulit ako {{when}}.",
+      "networkLimit": "Maraming mensaheng galing sa network mo. Tanungin mo ulit ako {{when}}, o mag-sign in at magtanong agad.",
+      "dayLimit": "Naibigay ko na ang lahat ng sagot na kaya ko ngayong araw. Babalik ako {{when}}, at may taong babasa ng mensahe mo.",
+      "monthLimit": "Hindi ako makasagot ngayon, pero may taong babasa ng mensahe mo.",
+      "failed": "Pasensya na, hindi ko iyon nasagot ngayon. Tanungin mo ulit ako, at may tao ring babasa nito.",
+      "refused": "Hindi ako makakatulong diyan, pero may taong babasa ng mensahe mo.",
+      "lost": "Naputol ang koneksyon bago dumating sa iyo ang sagot ko. Nasa amin ang mensahe mo, at puwede mo ulit akong tanungin."
+    },
+    "notSent": {
+      "offline": "Offline ka, kaya hindi ito naipadala. Nasa kahon ulit ito: ipadala kapag may koneksyon ka na.",
+      "unreachable": "Hindi kami maabot ngayon, kaya hindi ito naipadala. Nasa kahon ulit ito: subukan ulit pagkalipas ng isang minuto.",
+      "refused": "Hindi iyon naipadala. Nasa kahon ulit ito: pakipadala ulit.",
+      "flood": "Sobrang daming mensaheng galing sa network mo, kaya hindi ito naipadala. Nasa kahon ulit ito: ipadala ulit {{when}}."
+    },
+    "help": {
+      "title": "Mga taong makakatulong ngayon",
+      "now": "Huwag ka nang maghintay ng sagot dito. Puwede kang kausapin ng mga taong ito ngayon.",
+      "anyTime": "Tumawag o mag-text, araw o gabi",
+      "callNumber": "Tawagan ang {{number}}",
+      "textNumber": "I-text ang {{number}}",
+      "call": "Tumawag",
+      "email": "Sumulat ng email",
+      "inDanger": "Nasa panganib ngayon",
+      "emergency": "Pulis, ambulansya, bumbero",
+      "crisisLineCa": "9-8-8 Helpline para sa Krisis ng Pagpapakamatay",
+      "crisisLineUs": "988 Helpline para sa Krisis ng Pagpapakamatay",
+      "assaultHotline": "Pambansang Hotline para sa Sexual Assault (US)",
+      "allDay": "{{number}}, 24 oras araw-araw"
+    },
     "writing": "Nagsusulat si Minnie ng sagot",
     "goodResponse": "Magandang sagot",
     "badResponse": "Hindi magandang sagot",
@@ -163,7 +197,8 @@
       "foundPositions_one": "{{count}} posisyon ang nahanap",
       "foundPositions_other": "{{count}} posisyon ang nahanap",
       "foundNothing": "Walang nahanap",
-      "writing": "Nagsusulat"
+      "writing": "Nagsusulat",
+      "stillWorking": "Ginagawa ko pa"
     },
     "nextEvent": "Susunod: {{event}}",
     "noted": "Nasa team na",

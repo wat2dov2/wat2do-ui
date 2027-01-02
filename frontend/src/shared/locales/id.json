@@ -131,13 +131,47 @@
   },
   "siteMessage": {
     "open": "Tanya Minnie",
+    "openNew": "Tanya Minnie, jawaban baru",
     "title": "Tanya Minnie",
     "name": "Minnie",
     "prompt": "Hai, aku Minnie! Tanya aku soal acara yang lagi ada, klub, atau Wat2Do. Aku AI, dan tim kami ikut membaca pesannya.",
     "placeholder": "Tanya apa saja",
     "send": "Kirim",
+    "held": "Aku masih mengerjakan pesanmu yang terakhir. Kirim yang ini setelahnya, ya.",
+    "full": "Segini batas satu pesan. Kirim sisanya di pesan kedua.",
     "received": "Makasih, pesanmu sudah kami terima! Nanti ada orang dari tim yang mengeceknya.",
     "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
+    "askAgain": "Tanya lagi",
+    "unanswered": {
+      "personLimit": "Aku bisa menjawab {{messages}} pesan setiap {{minutes}} menit. Tanya aku lagi {{when}}.",
+      "networkLimit": "Banyak pesan masuk dari jaringanmu. Tanya aku lagi {{when}}, atau masuk ke akunmu dan tanya sekarang juga.",
+      "dayLimit": "Jatah jawabanku untuk hari ini sudah habis. Aku kembali {{when}}, dan pesanmu akan dibaca orang dari tim.",
+      "monthLimit": "Aku belum bisa menjawab sekarang, tapi pesanmu akan dibaca orang dari tim.",
+      "failed": "Maaf, barusan aku gagal menjawab. Tanya lagi, ya; orang dari tim juga akan membacanya.",
+      "refused": "Yang itu aku tidak bisa bantu, tapi pesanmu akan dibaca orang dari tim.",
+      "lost": "Koneksinya terputus sebelum jawabanku sampai. Pesanmu sudah kami terima, dan kamu bisa tanya aku lagi."
+    },
+    "notSent": {
+      "offline": "Kamu sedang offline, jadi pesannya tidak terkirim. Pesannya ada lagi di kotak: kirim kalau sudah tersambung.",
+      "unreachable": "Kami sedang tidak bisa dihubungi, jadi pesannya tidak terkirim. Pesannya ada lagi di kotak: coba lagi sebentar lagi.",
+      "refused": "Pesannya tidak terkirim. Pesannya ada lagi di kotak: tolong kirim ulang.",
+      "flood": "Terlalu banyak pesan dari jaringanmu, jadi yang ini tidak terkirim. Pesannya ada lagi di kotak: kirim ulang {{when}}."
+    },
+    "help": {
+      "title": "Orang yang bisa membantu sekarang",
+      "now": "Tolong jangan menunggu jawaban di sini. Mereka bisa bicara denganmu sekarang.",
+      "anyTime": "Telepon atau SMS, siang dan malam",
+      "callNumber": "Telepon {{number}}",
+      "textNumber": "SMS {{number}}",
+      "call": "Telepon",
+      "email": "Tulis email",
+      "inDanger": "Sedang dalam bahaya",
+      "emergency": "Polisi, ambulans, pemadam kebakaran",
+      "crisisLineCa": "9-8-8 Saluran Bantuan Krisis Bunuh Diri",
+      "crisisLineUs": "988 Saluran Bantuan Krisis Bunuh Diri",
+      "assaultHotline": "Saluran Nasional Kekerasan Seksual (AS)",
+      "allDay": "{{number}}, 24 jam sehari"
+    },
     "writing": "Minnie sedang menulis jawaban",
     "goodResponse": "Jawaban bagus",
     "badResponse": "Jawaban kurang bagus",
@@ -157,7 +191,8 @@
       "foundPositions": "{{count}} posisi ditemukan",
       "foundPositions_other": "{{count}} posisi ditemukan",
       "foundNothing": "Tidak ada yang ditemukan",
-      "writing": "Menulis jawaban"
+      "writing": "Menulis jawaban",
+      "stillWorking": "Masih kukerjakan"
     },
     "nextEvent": "Berikutnya: {{event}}",
     "noted": "Sudah diterima tim",

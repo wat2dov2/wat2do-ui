@@ -3,7 +3,7 @@
 
 use std::sync::LazyLock;
 
-use regex::{Regex, RegexSet, RegexSetBuilder};
+use regex::Regex;
 use unicode_normalization::UnicodeNormalization;
 use unicode_normalization::char::is_combining_mark;
 
@@ -71,39 +71,8 @@ static LINK: LazyLock<Regex> = LazyLock::new(|| {
     .expect("the link pattern is valid")
 });
 
-static DANGER: LazyLock<RegexSet> = LazyLock::new(|| patterns(&EVENT_CHATS.danger.patterns));
-static HARMLESS: LazyLock<Vec<Regex>> = LazyLock::new(|| {
-    EVENT_CHATS
-        .danger
-        .harmless
-        .iter()
-        .map(|pattern| {
-            Regex::new(&format!("(?i){pattern}"))
-                .unwrap_or_else(|error| panic!("backend/controlbox/event_chats.json: {error}"))
-        })
-        .collect()
-});
-
-fn patterns(patterns: &[String]) -> RegexSet {
-    RegexSetBuilder::new(patterns)
-        .case_insensitive(true)
-        .build()
-        .unwrap_or_else(|error| panic!("backend/controlbox/event_chats.json: {error}"))
-}
-
 pub fn has_link(text: &str) -> bool {
     LINK.is_match(text)
-}
-
-/// Whether the words sound like somebody in danger. It only offers help and
-/// tells us, so a wrong yes costs nothing and a wrong no does.
-pub fn sounds_like_danger(text: &str) -> bool {
-    // Phones type a curly apostrophe.
-    let mut text = text.replace('\u{2019}', "'");
-    for harmless in HARMLESS.iter() {
-        text = harmless.replace_all(&text, " ").into_owned();
-    }
-    DANGER.is_match(&text)
 }
 
 /// A word as the refused ones are hashed: small plain letters, without accents,
@@ -201,27 +170,6 @@ mod tests {
             "3.5 stars",
         ] {
             assert!(!has_link(plain), "{plain}");
-        }
-    }
-
-    #[test]
-    fn danger_is_heard_and_jokes_are_not() {
-        for text in [
-            "I want to kill myself",
-            "i don\u{2019}t want to live anymore",
-            "she took too many pills and won\u{2019}t wake up",
-            "he keeps following me",
-            "死にたい",
-        ] {
-            assert!(sounds_like_danger(text), "{text}");
-        }
-        for text in [
-            "i'm gonna die laughing",
-            "she's following me back on insta",
-            "this midterm is killing me",
-            "is there still food?",
-        ] {
-            assert!(!sounds_like_danger(text), "{text}");
         }
     }
 

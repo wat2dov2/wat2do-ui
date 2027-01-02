@@ -137,13 +137,47 @@
   },
   "siteMessage": {
     "open": "Demandez à Minnie",
+    "openNew": "Demandez à Minnie, nouvelle réponse",
     "title": "Demandez à Minnie",
     "name": "Minnie",
     "prompt": "Bonjour, je suis Minnie ! Demandez-moi ce qu'il y a à faire, des infos sur un club ou sur Wat2Do. Je suis une IA, et l'équipe lit aussi les messages.",
     "placeholder": "Posez votre question",
     "send": "Envoyer",
+    "held": "Je réponds encore à votre dernier message. Envoyez celui-ci juste après.",
+    "full": "Un message ne peut pas être plus long. Envoyez la suite dans un deuxième.",
     "received": "Merci, c'est bien reçu ! Une personne va y jeter un œil.",
     "leaveEmail": "Écrivez votre courriel ici si vous voulez une réponse.",
+    "askAgain": "Redemander",
+    "unanswered": {
+      "personLimit": "Je peux répondre à {{messages}} messages toutes les {{minutes}} minutes. Reposez-moi la question {{when}}.",
+      "networkLimit": "Beaucoup de messages arrivent de votre réseau. Reposez-moi la question {{when}}, ou connectez-vous pour la poser tout de suite.",
+      "dayLimit": "J'ai donné toutes mes réponses pour aujourd'hui. Je reviens {{when}}, et une personne lira votre message.",
+      "monthLimit": "Je ne peux pas répondre pour le moment, mais une personne lira votre message.",
+      "failed": "Désolée, je n'ai pas pu répondre cette fois. Reposez-moi la question ; une personne la lira aussi.",
+      "refused": "Je ne peux pas vous aider pour cela, mais une personne lira votre message.",
+      "lost": "La connexion a été coupée avant que ma réponse vous parvienne. Nous avons votre message, et vous pouvez me reposer la question."
+    },
+    "notSent": {
+      "offline": "Vous êtes hors ligne, ce message n'est donc pas parti. Il est de retour dans la zone de texte : envoyez-le une fois la connexion rétablie.",
+      "unreachable": "Nous sommes injoignables pour le moment, ce message n'est donc pas parti. Il est de retour dans la zone de texte : réessayez dans une minute.",
+      "refused": "Ce message n'est pas parti. Il est de retour dans la zone de texte : veuillez le renvoyer.",
+      "flood": "Trop de messages arrivent de votre réseau, celui-ci n'est donc pas parti. Il est de retour dans la zone de texte : renvoyez-le {{when}}."
+    },
+    "help": {
+      "title": "Des personnes qui peuvent aider maintenant",
+      "now": "N'attendez pas de réponse ici, s'il vous plaît. Ces personnes peuvent vous parler maintenant.",
+      "anyTime": "Par appel ou par texto, jour et nuit",
+      "callNumber": "Appeler le {{number}}",
+      "textNumber": "Texter le {{number}}",
+      "call": "Appeler",
+      "email": "Écrire un courriel",
+      "inDanger": "En danger en ce moment",
+      "emergency": "Police, ambulance, pompiers",
+      "crisisLineCa": "9-8-8 : Ligne d'aide en cas de crise de suicide",
+      "crisisLineUs": "988 : ligne d'aide suicide et crise",
+      "assaultHotline": "Ligne nationale d'aide aux victimes d'agression sexuelle (États-Unis)",
+      "allDay": "{{number}}, 24 heures sur 24"
+    },
     "writing": "Minnie est en train d'écrire une réponse",
     "goodResponse": "Bonne réponse",
     "badResponse": "Mauvaise réponse",
@@ -169,7 +203,8 @@
       "foundPositions_many": "{{count}} postes trouvés",
       "foundPositions_other": "{{count}} postes trouvés",
       "foundNothing": "Aucun résultat",
-      "writing": "Rédaction de la réponse"
+      "writing": "Rédaction de la réponse",
+      "stillWorking": "J'y travaille encore"
     },
     "nextEvent": "À venir : {{event}}",
     "noted": "Transmis à l'équipe",

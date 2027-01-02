@@ -245,13 +245,17 @@ export interface MessageAnswer {
   reply?: string;
   events?: typeof EVENTS;
   positions?: typeof POSITIONS;
+  /** Why there are no words, and for how long; an API older than the page gives no reason. */
+  unanswered?: SiteMessageAnswer["unanswered"];
   /** What else it shows; nothing by itself. */
   cards?: Partial<SiteMessageCards>;
+  /** The connection breaks before it, when the message is kept already. */
+  lost?: boolean;
   canWriteBack?: boolean;
   /** Held until it opens, for the wait to be seen. */
   gate?: Gate;
-  /** The message is refused with these words instead. */
-  refusal?: string;
+  /** The message is turned away with these, one after the other, before anything answers it. */
+  refusals?: { status: number; body?: string; headers?: Record<string, string> }[];
   /** What the visitor thinks of it cannot be kept. */
   ratingRefused?: boolean;
 }
@@ -297,15 +301,18 @@ export async function installMocks(
     if (path === "/premium") return json({ detail: "Not found" }, 404);
     if (path === "/site-messages/challenge") return json(siteMessageChallenge);
     if (path === "/site-messages") {
-      const { reply = null, events = [], positions = [], cards, canWriteBack = false, gate, refusal } = messageAnswer;
+      const { reply = null, unanswered = null, events = [], positions = [], canWriteBack = false, gate, lost } = messageAnswer;
       await gate?.opened;
-      if (refusal) return json({ detail: refusal }, 429);
-      const answer = {
-        type: "answer", reply, message_id: reply === null ? null : randomUUID(), events, positions,
-        cards: { clubs: [], lists: [], places: [], noted: null, questions: [], ...cards },
-        can_write_back: canWriteBack,
-      };
-      return { status: 201, contentType: "text/event-stream", body: `data: ${JSON.stringify(answer)}\n\n` };
+      const refusal = messageAnswer.refusals?.shift();
+      if (refusal) return { body: "<html><body>Not from the API</body></html>", ...refusal };
+      const cards = { clubs: [], lists: [], places: [], help: null, noted: null, questions: [], ...messageAnswer.cards };
+      const event = lost
+        ? { type: "reading", cards }
+        : {
+          type: "answer", reply, message_id: reply === null ? null : randomUUID(), unanswered, events, positions, cards,
+          can_write_back: canWriteBack,
+        };
+      return { status: 201, contentType: "text/event-stream", body: `data: ${JSON.stringify(event)}\n\n` };
     }
     if (/^\/site-messages\/[^/]+\/rating$/.test(path)) {
       await messageAnswer.gate?.opened;

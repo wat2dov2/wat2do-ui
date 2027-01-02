@@ -12,8 +12,9 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use indexmap::IndexMap;
-use serde::Deserialize;
 use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
 
 use crate::constants::{
     NOTIFICATION_TYPE_EVENT_CHANGE, NOTIFICATION_TYPE_EVENT_REMINDER,
@@ -135,6 +136,48 @@ pub struct PosterReading {
     pub answer_timeout_seconds: u64,
 }
 
+/// `controlbox/danger_words.json`, every field: the words of somebody who may be
+/// in danger, as patterns in any case.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DangerWords {
+    pub patterns: Vec<String>,
+    /// Taken out of the text before it is compared, such as "die laughing".
+    pub harmless: Vec<String>,
+}
+
+/// `controlbox/campus_help.json`: who helps somebody in danger at each school, by slug.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CampusHelp {
+    pub country: HelpCountry,
+    pub counselling: Option<HelpOffice>,
+    pub sexual_violence: Option<HelpOffice>,
+    pub campus_security: Option<HelpOffice>,
+}
+
+/// The crisis line has the same number in both, and another name.
+#[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize, ToSchema)]
+pub enum HelpCountry {
+    #[serde(rename = "CA")]
+    Canada,
+    #[serde(rename = "US")]
+    UnitedStates,
+}
+
+/// An office as its own page (`source`) gives it. It has a phone or an email address.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HelpOffice {
+    pub name: String,
+    pub phone: Option<String>,
+    pub extension: Option<String>,
+    /// The phone number as the page writes it, with its extension.
+    pub written: Option<String>,
+    pub email: Option<String>,
+    pub source: String,
+}
+
 /// What a browser computes before it sends a message: a counter between the
 /// two bounds, each try costing `iterations` rounds of PBKDF2.
 #[derive(Debug, Deserialize)]
@@ -151,7 +194,7 @@ pub struct SiteMessagesAi {
     pub model: String,
     dollars_per_million_tokens: HashMap<String, TokenPrices>,
     pub credit: AiCredit,
-    /// Messages of one conversation that get an answer.
+    /// The newest messages of a conversation that the AI reads, the one it answers among them.
     pub maximum_turns: usize,
     /// How often one answer may ask for searches, and how many it gets in all.
     pub maximum_search_rounds: usize,
@@ -1007,7 +1050,6 @@ pub struct EventChats {
     /// SHA-256 of each refused word as `event_chats::rules` spells it, so that the
     /// words themselves stand nowhere.
     pub refused_word_hashes: Vec<String>,
-    pub danger: DangerWords,
 }
 
 /// The open connections that hear of new messages.
@@ -1024,15 +1066,6 @@ pub struct EventChatStream {
     pub maximum_listeners_per_person: usize,
     /// A connection this many changes behind is ended, and catches up when it is back.
     pub waiting_changes: usize,
-}
-
-/// The words of somebody who may be in danger, as patterns in any case.
-#[derive(Debug, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct DangerWords {
-    pub patterns: Vec<String>,
-    /// Taken out of the text before it is compared, such as "die laughing".
-    pub harmless: Vec<String>,
 }
 
 /// What one key to the company data may ask for.
@@ -1309,6 +1342,18 @@ pub static POSTER_READING: LazyLock<PosterReading> = LazyLock::new(|| {
     parse(
         "poster_reading",
         include_str!("../../backend/controlbox/poster_reading.json"),
+    )
+});
+pub static DANGER_WORDS: LazyLock<DangerWords> = LazyLock::new(|| {
+    parse(
+        "danger_words",
+        include_str!("../../backend/controlbox/danger_words.json"),
+    )
+});
+pub static CAMPUS_HELP: LazyLock<HashMap<String, CampusHelp>> = LazyLock::new(|| {
+    parse(
+        "campus_help",
+        include_str!("../../backend/controlbox/campus_help.json"),
     )
 });
 pub static DATABASE: LazyLock<Database> = LazyLock::new(|| {

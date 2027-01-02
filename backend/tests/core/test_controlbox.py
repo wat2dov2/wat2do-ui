@@ -742,6 +742,16 @@ def _ai_prices(**changes: float) -> dict:
     return {"ai": {**SITE_MESSAGES_AI, "dollars_per_million_tokens": {model: prices}}}
 
 
+def _campus_help(**changes: str | None) -> dict:
+    office = {
+        "name": "Counselling Services",
+        "phone": "+15198884096",
+        "written": "519-888-4096",
+        "source": "https://uwaterloo.ca/about/contact-us",
+    }
+    return {"uwaterloo": {"country": "CA", "counselling": {**office, **changes}}}
+
+
 def _ai_credit(**changes: int) -> dict:
     return {"ai": {**SITE_MESSAGES_AI, "credit": {**SITE_MESSAGES_AI["credit"], **changes}}}
 
@@ -780,6 +790,14 @@ def _ai_credit(**changes: int) -> dict:
         # One request may not have longer than the answer it is part of.
         ("site_messages", {"ai": {**SITE_MESSAGES_AI, "answer_timeout_seconds": 11}}),
         ("site_messages", {"ai": {**SITE_MESSAGES_AI, "temperature": 0}}),
+        ("danger_words", {"patterns": []}),
+        ("danger_words", {"patterns": [""]}),
+        ("danger_words", {"words": ["suicid"]}),
+        ("campus_help", _campus_help(phone="519-888-4096")),
+        ("campus_help", _campus_help(written=None)),
+        ("campus_help", _campus_help(email="help@example.com")),
+        ("campus_help", _campus_help(phone=None, written=None)),
+        ("campus_help", _campus_help(source="")),
         ("event_discovery", {"initial_render_count": 0}),
         ("event_discovery", {"initial_render_count": 101}),
         ("database", {"read_attempts": 0}),

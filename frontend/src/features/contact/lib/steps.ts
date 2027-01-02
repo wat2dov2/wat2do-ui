@@ -5,26 +5,32 @@ import { dateTimeFormat } from "@/shared/utils/dateTimeFormat";
 
 type SiteMessageEvent = components["schemas"]["SiteMessageEvent"];
 
-/** What is being done about a message, as the API tells it while it happens. */
-export type SiteMessageStep = Exclude<SiteMessageEvent, { type: "answer" }>;
+/** What is being done about a message, as the API tells it while it happens, or that it takes long. */
+export type SiteMessageStep = Exclude<SiteMessageEvent, { type: "reading" | "answer" }> | { type: "reading" | "still_working" };
 
 /** An answer that comes sooner than this has no steps to show. */
 const QUICK_MS = 300;
 /** How long a step stays, for it to be read. */
 const STEP_MS = 600;
+/** A step that takes longer than this looks as if nothing happened any more. */
+const LONG_STEP_MS = 10_000;
 
 /**
  * Shows steps one after another, each long enough to be read: a search can
  * take less time than its name. The first one waits until the answer is not
- * just about to come, and is then the newest.
+ * just about to come, and is then the newest. One that takes long says so.
  */
 export function paceSteps(show: (step: SiteMessageStep) => void) {
   const waiting: SiteMessageStep[] = [];
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let longStep: ReturnType<typeof setTimeout> | undefined;
   const showNext = () => {
     const step = waiting.shift();
     timer = step && setTimeout(showNext, STEP_MS);
-    if (step) show(step);
+    if (!step) return;
+    show(step);
+    clearTimeout(longStep);
+    longStep = setTimeout(() => show({ type: "still_working" }), LONG_STEP_MS);
   };
   timer = setTimeout(() => {
     waiting.splice(0, waiting.length - 1);
@@ -38,6 +44,7 @@ export function paceSteps(show: (step: SiteMessageStep) => void) {
     },
     stop() {
       clearTimeout(timer);
+      clearTimeout(longStep);
       waiting.length = 0;
     },
   };
@@ -92,5 +99,7 @@ export function describeStep(
       };
     case "writing":
       return { state: "now", label: t("siteMessage.steps.writing") };
+    case "still_working":
+      return { state: "now", label: t("siteMessage.steps.stillWorking") };
   }
 }
