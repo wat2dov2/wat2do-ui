@@ -440,22 +440,28 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
       const messageAnswer: MessageAnswer = { ...ANSWERS[2]!.answer };
       await installMocks(page, next, openGates(), () => false, { messageAnswer, freeFood: FREE_FOOD });
       await page.goto(`${BASE}/clubs`);
-      for (const [filters, path, results] of [
+      await bubble(page).click();
+      for (const [index, [filters, path, results]] of ([
         [{ free_food: true }, "/events", "events found"],
         [{ words: "chess" }, "/events", "events found"],
         [{ in: "clubs", words: "robotics" }, "/clubs", "clubs found"],
         [{ in: "roles", words: "photographer", role_type: "volunteer" }, "/positions", "positions found"],
-      ] as const) {
+      ] as const).entries()) {
         messageAnswer.events = [];
         messageAnswer.cards = { lists: [list(filters)] };
-        if (await panel(page).count() === 0) await bubble(page).click();
         await say(page, "Show me");
-        const row = card(page, /^Show all \(\d+\)$/).last();
+        // The earlier answers keep theirs.
+        const row = card(page, /^Show all \(\d+\)$/).nth(index);
         const count = /\d+/.exec(await row.innerText())![0];
         await row.click();
         await page.waitForURL(`${BASE}${path}`);
         await expect(page.getByRole("list", { name: `${count} ${results}`, includeHidden: true }).first()).toBeAttached();
         if ("words" in filters) await expect(page.locator("[data-search-input]:visible")).toHaveValue(filters.words);
+        if (name === "desktop") continue;
+        // On a phone the chat gives way to the page it opened.
+        await expect(panel(page)).toHaveCount(0);
+        await picture(page, `list-${index}`);
+        await bubble(page).click();
       }
       await picture(page, "list-opened");
     });
