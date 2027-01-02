@@ -647,6 +647,8 @@ mod database_tests {
         reply["position_ids"] = json!([other.role, own.role, own.event]);
         reply["club_ids"] = json!([other.club, own.club]);
         reply["places"] = json!(["map", "clubs"]);
+        let mut about_the_club = answer_json("They meet in the SLC.");
+        about_the_club["club_ids"] = json!([own.club]);
         let in_clubs = json!({"in": "clubs", "words": "quidditch"});
         let claude = MockClaude::says(&[
             searches_json(&[
@@ -655,6 +657,8 @@ mod database_tests {
                 in_clubs.clone(),
             ]),
             reply,
+            searches_json(std::slice::from_ref(&in_clubs)),
+            about_the_club,
         ])
         .await;
         let sender = Sender::new(&db, Some(&claude.client));
@@ -675,7 +679,6 @@ mod database_tests {
             .await
             .unwrap()
             .unwrap();
-        let next = json!(event.public())["occurrences"][0]["dtstart_utc"].clone();
         assert_eq!(
             response,
             json!({
@@ -684,10 +687,8 @@ mod database_tests {
                 "events": [event.public()],
                 "positions": [role],
                 "cards": {
-                    "clubs": [{
-                        "club": club,
-                        "next_event": {"title": "Quidditch Night", "dtstart_utc": next},
-                    }],
+                    // Its next event has a card of its own.
+                    "clubs": [{"club": club, "next_event": null}],
                     "lists": [searches_json(&[in_clubs])["searches"][0]],
                     "places": ["map"],
                     "noted": null,
@@ -705,6 +706,20 @@ mod database_tests {
         assert_eq!(kept["event_ids"], json!([own.event]));
         assert_eq!(kept["position_ids"], json!([own.role]));
         assert_eq!(kept["searches"][1]["words"], "quidditch");
+
+        let response = sender
+            .send(json!({"conversation_id": conversation, "school": own.school.slug}))
+            .await
+            .unwrap();
+        let start = &json!(event.public())["occurrences"][0]["dtstart_utc"];
+        assert_eq!(
+            response["cards"]["clubs"],
+            json!([{
+                "club": club,
+                "next_event": {"title": "Quidditch Night", "dtstart_utc": start},
+            }])
+        );
+        assert_eq!(response["cards"]["lists"], json!([]), "there is one club");
     }
 
     #[tokio::test]
