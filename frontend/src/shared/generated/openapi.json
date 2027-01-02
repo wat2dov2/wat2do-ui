@@ -19883,6 +19883,30 @@
             "description": "The school the page shows: the site's own, or the default one on wat2do.io itself.",
             "maxLength": 255,
             "minLength": 1
+          },
+          "featured_event_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The events in the Featured row of the events page, in its order; none when it is not read yet.",
+            "maxItems": 100
+          },
+          "new_event_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "The events in its New row, in its order.",
+            "maxItems": 100
           }
         }
       },
@@ -20053,6 +20077,14 @@
           "career"
         ]
       },
+      "SiteMessageHosts": {
+        "type": "string",
+        "enum": [
+          "any",
+          "clubs",
+          "university"
+        ]
+      },
       "SiteMessageListing": {
         "type": "string",
         "enum": [
@@ -20172,7 +20204,9 @@
           "free_food",
           "free_only",
           "kind",
-          "role_type"
+          "role_type",
+          "show",
+          "hosts"
         ],
         "properties": {
           "in": {
@@ -20201,9 +20235,25 @@
           },
           "role_type": {
             "$ref": "#/components/schemas/SiteMessageRoleType"
+          },
+          "show": {
+            "$ref": "#/components/schemas/SiteMessageShow"
+          },
+          "hosts": {
+            "$ref": "#/components/schemas/SiteMessageHosts"
           }
         },
         "additionalProperties": false
+      },
+      "SiteMessageShow": {
+        "type": "string",
+        "enum": [
+          "all",
+          "featured",
+          "new",
+          "popular",
+          "claimed"
+        ]
       },
       "SponsorSubmissionCreate": {
         "type": "object",

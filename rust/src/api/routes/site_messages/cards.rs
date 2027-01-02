@@ -112,13 +112,13 @@ pub struct Cards {
 
 /// Leaves in `answer` only what may be shown: clubs its searches `found`, a few
 /// places, and plain questions. `known` is what `check_plain` takes.
-pub fn check(answer: &mut Answer, found: &[(Search, Found)], known: &str) {
+pub fn check(answer: &mut Answer, found: &[&Found], known: &str) {
     let room = MAXIMUM_LISTINGS
         .saturating_sub(answer.event_ids.len())
         .saturating_sub(answer.position_ids.len());
     answer
         .club_ids
-        .retain(|id| found.iter().any(|(_, found)| found.club(*id).is_some()));
+        .retain(|id| found.iter().any(|found| found.club(*id).is_some()));
     keep_first(&mut answer.club_ids, room);
     keep_first(&mut answer.places, usize::MAX);
     // An event they told us about has a button to the form, and so do its steps.
@@ -148,14 +148,8 @@ fn keep_first<T: PartialEq>(items: &mut Vec<T>, most: usize) {
     *items = kept;
 }
 
-/// The cards of a checked `answer`, `today` at its school.
-pub async fn cards(
-    db: &PgPool,
-    answer: &Answer,
-    found: &[(Search, Found)],
-    known: &str,
-    today: NaiveDate,
-) -> Result<Cards> {
+/// The clubs a checked `answer` names, of those `found`.
+pub async fn club_cards(db: &PgPool, answer: &Answer, found: &[&Found]) -> Result<Vec<ClubCard>> {
     let mut clubs = clubs_by_ids(db, &answer.club_ids)
         .await
         .map_err(|error| anyhow!("its clubs could not be read: {error:?}"))?;
@@ -164,23 +158,34 @@ pub async fn cards(
             club: clubs.remove(id)?,
             next_event: found
                 .iter()
-                .find_map(|(_, found)| found.club(*id))
+                .find_map(|found| found.club(*id))
                 .and_then(|club| club.next_event.clone())
                 // One with a card of its own is not named twice.
                 .filter(|next| !answer.event_ids.contains(&next.id)),
         })
     };
+    Ok(answer.club_ids.iter().filter_map(club_card).collect())
+}
+
+/// The cards of a checked `answer` with its `clubs`, `today` at its school.
+pub fn cards(
+    answer: &Answer,
+    clubs: Vec<ClubCard>,
+    searched: &[(Search, Found)],
+    known: &str,
+    today: NaiveDate,
+) -> Cards {
     let pages = answer
         .places
         .iter()
         .filter(|place| listing(**place).is_none());
-    Ok(Cards {
-        clubs: answer.club_ids.iter().filter_map(club_card).collect(),
-        lists: lists(answer, found, today),
+    Cards {
+        clubs,
+        lists: lists(answer, searched, today),
         places: pages.take(MAXIMUM_PLACES).copied().collect(),
         noted: noted(answer, known),
         questions: answer.questions.clone(),
-    })
+    }
 }
 
 /// The list a place is, if it is one.
@@ -212,7 +217,7 @@ fn lists(answer: &Answer, found: &[(Search, Found)], today: NaiveDate) -> Vec<Se
         let source = found
             .iter()
             .filter(|(search, found)| {
-                search.listing() == kind && found.count > 0 && !search.is_over(today)
+                search.listing() == kind && found.count > 0 && search.has_page(today)
             })
             .map(|(search, found)| {
                 let held = shown.iter().filter(|id| found.holds(kind, **id)).count();
@@ -307,7 +312,7 @@ mod tests {
                 "Free food today?", "Where's the map?", "Any chess clubs?",
             ],
         }));
-        check(&mut answer, &searched, "");
+        check(&mut answer, &[&searched[0].1], "");
         assert_eq!(answer.club_ids, [2, 1], "five listings in all");
         assert_eq!(answer.places, [Place::Map, Place::HowToAddEvent]);
         assert_eq!(answer.questions, ["Free food today?", "Where's the map?"]);

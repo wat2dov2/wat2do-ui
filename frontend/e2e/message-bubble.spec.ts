@@ -37,7 +37,7 @@ const card = (page: Page, name: string | RegExp) => conversation(page).getByRole
 
 /** A list, narrowed by `filters`. */
 const list = (filters: Partial<SiteMessageList>): SiteMessageList => ({
-  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", ...filters,
+  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", show: "all", hosts: "any", ...filters,
 });
 /** The events that have free food, more of them than an answer shows. */
 const FREE_FOOD = [1, 5, 9, 13, 17];

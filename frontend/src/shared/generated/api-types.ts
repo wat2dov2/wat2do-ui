@@ -6110,6 +6110,10 @@ export interface components {
             page_path: string;
             /** @description The school the page shows: the site's own, or the default one on wat2do.io itself. */
             school: string;
+            /** @description The events in the Featured row of the events page, in its order; none when it is not read yet. */
+            featured_event_ids?: number[] | null;
+            /** @description The events in its New row, in its order. */
+            new_event_ids?: number[] | null;
         };
         SiteMessageEvent: {
             /** @enum {string} */
@@ -6150,6 +6154,8 @@ export interface components {
         /** @enum {string} */
         SiteMessageEventKind: "any" | "sports" | "competition" | "career";
         /** @enum {string} */
+        SiteMessageHosts: "any" | "clubs" | "university";
+        /** @enum {string} */
         SiteMessageListing: "events" | "clubs" | "roles";
         /** @description The next event of a club, as its card names it. */
         SiteMessageNextEvent: {
@@ -6182,7 +6188,11 @@ export interface components {
             free_only: boolean;
             kind: components["schemas"]["SiteMessageEventKind"];
             role_type: components["schemas"]["SiteMessageRoleType"];
+            show: components["schemas"]["SiteMessageShow"];
+            hosts: components["schemas"]["SiteMessageHosts"];
         };
+        /** @enum {string} */
+        SiteMessageShow: "all" | "featured" | "new" | "popular" | "claimed";
         SponsorSubmissionCreate: {
             /** Format: email */
             email: string;

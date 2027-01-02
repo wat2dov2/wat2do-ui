@@ -4,11 +4,13 @@ import siteMessages from "../../backend/controlbox/site_messages.json" with { ty
 import { cornerControls } from "../src/app/cornerControls";
 import { submitSiteMessage } from "../src/features/contact/api/contact.api";
 import { solveProofOfWork } from "../src/features/contact/lib/proofOfWork";
-import { buildSiteMessage } from "../src/features/contact/lib/siteMessage";
+import { buildSiteMessage, rowsOnPage } from "../src/features/contact/lib/siteMessage";
 import { describeStep, paceSteps, type SiteMessageStep } from "../src/features/contact/lib/steps";
 import en from "../src/shared/locales/en.json" with { type: "json" };
 import fr from "../src/shared/locales/fr.json" with { type: "json" };
 import { readServerSentEvents } from "../src/shared/services/serverSentEvents";
+import type { Event } from "../src/shared/types";
+import { makeEvent } from "./campus-fixture";
 import challenge from "./site-message-challenge.json" with { type: "json" };
 
 const conversationId = "0b9f6a52-5d0c-4a39-9d8e-0c3a4f1d2e6b";
@@ -47,6 +49,27 @@ test("nothing but spaces is not a message", () => {
 test("a long address never keeps a message from being sent", () => {
   const message = buildSiteMessage({ conversationId, body: "Hi" }, { ...page, pathname: `/${"x".repeat(5000)}` });
   expect(message?.page_path).toHaveLength(siteMessages.maximum_page_path_length);
+});
+
+test("a message says what the rows at the top of the events page show, in their order", () => {
+  const now = Date.now();
+  const event = (id: number, startsInHours: number, more: Partial<Event> = {}) => ({
+    ...makeEvent(0), id, title: `Event ${id}`, club_id: id, featured: false, verified: false,
+    source_image_url: `https://media.wat2do.io/event-images/${id}.jpg`,
+    title_svg: `<svg viewBox="0 0 400 80"><text x="200" y="60">EVENT ${id}</text></svg>`,
+    announced_at: new Date(now - 48 * 3_600_000).toISOString(),
+    occurrences: [{ id, event_id: id, dtstart_utc: new Date(now + startsInHours * 3_600_000).toISOString(), dtend_utc: null }],
+    ...more,
+  }) as Event;
+  const undrawn = { title_svg: null, announced_at: new Date(now - 3_600_000).toISOString() };
+  expect(rowsOnPage([event(1, 9), event(2, 5, { featured: true }), event(3, 2, undrawn)], now, null)).toEqual({
+    featured_event_ids: [2, 1],
+    new_event_ids: [3],
+  });
+  // An empty row is said too: it is not the same as not knowing.
+  expect(rowsOnPage([], now, null)).toEqual({ featured_event_ids: [], new_event_ids: [] });
+  const many = Array.from({ length: siteMessages.maximum_row_events + 1 }, (_, id) => event(id + 1, 5, { featured: true }));
+  expect(rowsOnPage(many, now, null).featured_event_ids).toHaveLength(siteMessages.maximum_row_events);
 });
 
 test("a challenge from the API is solved and sent back with its solution", async () => {

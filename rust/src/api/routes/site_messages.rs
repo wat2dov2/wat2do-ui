@@ -48,6 +48,7 @@ use crate::schools::{self, School};
 
 pub use answer::client as claude_client;
 use cards::Cards;
+use search::Page;
 use steps::{Listener, SiteMessageEvent};
 
 /// Per person: the account, or the client IP without one. Past it a message is
@@ -67,6 +68,8 @@ struct SiteMessage {
     body: String,
     page_path: String,
     school: String,
+    featured_event_ids: Option<Vec<i64>>,
+    new_event_ids: Option<Vec<i64>>,
 }
 
 /// A stored message, as the AI needs it.
@@ -77,6 +80,7 @@ struct SavedMessage {
     body: String,
     /// The school its page shows, and the only one the AI can search.
     school: School,
+    page: Page,
     /// Whether the team has an address for its sender.
     can_write_back: bool,
 }
@@ -91,6 +95,18 @@ fn parse_site_message(mut fields: Body) -> Result<SiteMessage, ApiError> {
         SITE_MESSAGES.maximum_page_path_length,
     );
     let school = fields.required_string("school", &Str::new().min(1).max(MAX_SCHOOL_LENGTH));
+    let mut row = |name| {
+        fields
+            .list(
+                name,
+                0,
+                SITE_MESSAGES.maximum_row_events,
+                |fields, loc, id| fields.int_item(loc, id),
+            )
+            .value()
+    };
+    let featured_event_ids = row("featured_event_ids");
+    let new_event_ids = row("new_event_ids");
     fields.finish()?;
     match (conversation_id, proof, body, page_path, school) {
         (Some(conversation_id), Some(proof), Some(body), Some(page_path), Some(school)) => {
@@ -100,6 +116,8 @@ fn parse_site_message(mut fields: Body) -> Result<SiteMessage, ApiError> {
                 body,
                 page_path,
                 school,
+                featured_event_ids,
+                new_event_ids,
             })
         }
         _ => Err(ApiError::Internal(anyhow::anyhow!(
@@ -124,6 +142,12 @@ pub struct SiteMessageCreate {
     /// The school the page shows: the site's own, or the default one on wat2do.io itself.
     #[schema(min_length = 1, max_length = 255)]
     school: String,
+    /// The events in the Featured row of the events page, in its order; none when it is not read yet.
+    #[schema(max_items = 100)]
+    featured_event_ids: Option<Vec<i64>>,
+    /// The events in its New row, in its order.
+    #[schema(max_items = 100)]
+    new_event_ids: Option<Vec<i64>>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -240,6 +264,11 @@ pub async fn submit_site_message(
         user_id,
         body: message.body,
         school,
+        page: Page::new(
+            &message.page_path,
+            message.featured_event_ids,
+            message.new_event_ids,
+        ),
         can_write_back,
     };
     let (sender, mut told) = mpsc::unbounded_channel();
@@ -324,6 +353,8 @@ mod tests {
                 body: "A link".into(),
                 page_path: "/events".into(),
                 school: "uwaterloo".into(),
+                featured_event_ids: None,
+                new_event_ids: None,
             }
         );
         assert!(parse(json!({"body": "x".repeat(1000), "page_path": "/clubs/4"})).is_ok());
@@ -331,6 +362,24 @@ mod tests {
         assert_eq!(none, ["Input should be a valid string"]);
         let empty = issues(json!({"body": "Hi", "page_path": "/", "school": ""}));
         assert_eq!(empty, ["String should have at least 1 character"]);
+    }
+
+    #[test]
+    fn a_page_says_what_its_rows_show_or_that_it_does_not_know() {
+        let rows = |fields: Value| {
+            let mut message = json!({"body": "Hi", "page_path": "/events"});
+            for (name, value) in fields.as_object().unwrap() {
+                message[name] = value.clone();
+            }
+            parse(message).map(|message| (message.featured_event_ids, message.new_event_ids))
+        };
+        let told = rows(json!({"featured_event_ids": [7, 3], "new_event_ids": []}));
+        assert_eq!(told.unwrap(), (Some(vec![7, 3]), Some(vec![])));
+        let untold = rows(json!({"featured_event_ids": null}));
+        assert_eq!(untold.unwrap(), (None, None));
+        for refused in [json!(["x"]), json!("7"), json!(vec![1; 101])] {
+            assert!(rows(json!({"new_event_ids": refused})).is_err());
+        }
     }
 
     #[test]
@@ -585,6 +634,47 @@ mod database_tests {
             json!({"type": "found", "listing": "events", "count": 1})
         );
         assert_eq!(events[4].1["reply"], "It is on tomorrow.");
+    }
+
+    /// What the page shows reaches the AI as the site's own lines, and what it
+    /// names of them is shown without a search.
+    #[tokio::test]
+    async fn the_page_a_message_comes_from_is_known_to_the_ai() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let mut named = answer_json("It is on tomorrow.");
+        named["event_ids"] = json!([own.event]);
+        let claude = MockClaude::says(&[
+            named,
+            searches_json(&[json!({"show": "featured"})]),
+            answer_json("One is."),
+        ])
+        .await;
+        let sender = Sender::new(&db, Some(&claude.client));
+        let sent = json!({
+            "school": own.school.slug, "page_path": format!("/events/{}", own.event),
+            "body": "When is this?",
+        });
+        let answer = sender.send(sent).await.unwrap();
+        assert_eq!(answer["events"][0]["id"], own.event);
+        let sent = json!({
+            "school": own.school.slug, "featured_event_ids": [own.event], "new_event_ids": [],
+            "body": "What is featured?",
+        });
+        sender.send(sent).await.unwrap();
+        let requests = claude.requests.lock().unwrap();
+        let asked = |request: usize| {
+            let messages = requests[request].1["messages"].as_array().unwrap();
+            messages.last().unwrap()["content"].to_string()
+        };
+        let here = format!("has this page open:\\n#{} ", own.event);
+        assert!(asked(0).contains(&here), "{}", asked(0));
+        assert!(!asked(1).contains("has this page open"));
+        let row = format!(
+            "1 found in the Featured row, in its order\\n#{} ",
+            own.event
+        );
+        assert!(asked(2).contains(&row), "{}", asked(2));
     }
 
     /// The team can write back from the message that gives an address on, and

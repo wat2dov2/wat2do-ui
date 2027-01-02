@@ -20,7 +20,7 @@ use anthropic::types::messages::{
 };
 use anthropic::{CallError, Client, ClientBuilder, StreamError};
 use anyhow::{Result, anyhow, bail, ensure};
-use chrono::{DateTime, Utc};
+use chrono::Utc;
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::de::{Deserializer, IntoDeserializer};
@@ -31,7 +31,7 @@ use utoipa::ToSchema;
 
 use super::cards::{self, Cards, Place};
 use super::credit::Credit;
-use super::search::{self, Found, Search};
+use super::search::{Found, Search, Site};
 use super::steps::{Listener, SiteMessageEvent};
 use super::{SavedMessage, address, prompt};
 use crate::api::AppState;
@@ -39,7 +39,6 @@ use crate::api::events::model::Event;
 use crate::api::events::store::events_by_ids;
 use crate::api::routes::positions::{PositionResponse, positions_by_ids};
 use crate::controlbox::SITE_MESSAGES;
-use crate::schools::School;
 
 /// Listings of one kind that an answer shows.
 pub(super) const MAXIMUM_LISTINGS: usize = 5;
@@ -161,7 +160,13 @@ pub async fn answer(state: &AppState, message: &SavedMessage, listener: &Listene
     let Some(claude) = state.claude.as_ref() else {
         return Shown::default();
     };
-    match answer_with(claude, &state.db, message, listener, Utc::now()).await {
+    let site = Site {
+        state,
+        school: &message.school,
+        page: &message.page,
+        now: Utc::now(),
+    };
+    match answer_with(claude, site, message, listener).await {
         Ok(shown) => shown,
         Err(reason) => {
             tracing::warn!("Site message {} is left to a person: {reason}", message.id);
@@ -172,11 +177,11 @@ pub async fn answer(state: &AppState, message: &SavedMessage, listener: &Listene
 
 async fn answer_with(
     claude: &Client,
-    db: &PgPool,
+    site: Site<'_>,
     message: &SavedMessage,
     listener: &Listener,
-    now: DateTime<Utc>,
 ) -> Result<Shown> {
+    let db = &site.state.db;
     let earlier = earlier_turns(db, message).await?;
     ensure!(
         earlier.len() < SITE_MESSAGES.ai.maximum_turns,
@@ -188,15 +193,14 @@ async fn answer_with(
         claude,
         credit: Credit::Ours {
             db,
-            day: now.date_naive(),
+            day: site.now.date_naive(),
         },
-        db,
+        here: site.here().await?,
+        site,
         listener,
-        school: &message.school,
         system,
         earlier,
         body: &message.body,
-        now,
         request_limit: Duration::from_secs(ai.request_timeout_seconds),
         answer_limit: Duration::from_secs(ai.answer_timeout_seconds),
     };
@@ -275,13 +279,13 @@ struct Answered {
 struct Conversation<'a> {
     claude: &'a Client,
     credit: Credit<'a>,
-    db: &'a PgPool,
+    site: Site<'a>,
+    /// The event or club whose own page the visitor is on.
+    here: Option<Found>,
     listener: &'a Listener,
-    school: &'a School,
     system: String,
     earlier: Vec<Turn>,
     body: &'a str,
-    now: DateTime<Utc>,
     /// How long one request to the Claude API may take, and how long all of it.
     request_limit: Duration,
     answer_limit: Duration,
@@ -324,7 +328,7 @@ impl Conversation<'_> {
             .filter(|words| check_plain(words, &self.said().join("\n").to_lowercase()).is_ok());
         self.listener
             .tell(&SiteMessageEvent::searching(&search, words));
-        let found = search::run(self.db, self.school, &search, self.now).await?;
+        let found = self.site.search(&search).await?;
         self.listener.tell(&SiteMessageEvent::Found {
             listing: search.listing(),
             count: found.count,
@@ -407,14 +411,15 @@ impl Conversation<'_> {
             .map_err(|error| cut_off(&error))
     }
 
-    /// The new message with the time at the school, then what the searches found.
+    /// The new message with the time at the school and the page it comes from,
+    /// then what the searches found.
     fn newest_turn(&self, searched: &[(Search, Found)], is_last: bool) -> String {
-        let now = self.now.with_timezone(&self.school.tz());
-        let mut turn = format!(
-            "It is {}.\n\nThe visitor's message:\n{}",
-            now.format("%A, %B %-d, %Y, %-I:%M %p"),
-            typed(self.body)
-        );
+        let now = self.site.local_now();
+        let mut turn = format!("It is {}.", now.format("%A, %B %-d, %Y, %-I:%M %p"));
+        if let Some(here) = &self.here {
+            turn += &format!("\n\nThe visitor has this page open:{}", here.lines);
+        }
+        turn += &format!("\n\nThe visitor's message:\n{}", typed(self.body));
         if !searched.is_empty() {
             turn += "\n\n# Your searches and what they returned";
         }
@@ -434,32 +439,37 @@ impl Conversation<'_> {
         searched: Vec<(Search, Found)>,
         cost: Cost,
     ) -> Result<Answered> {
+        let found: Vec<&Found> = self
+            .here
+            .iter()
+            .chain(searched.iter().map(|(_, found)| found))
+            .collect();
         let mut known = self.said();
         known.extend(
-            searched
+            found
                 .iter()
-                .flat_map(|(_, found)| &found.names)
+                .flat_map(|found| &found.names)
                 .map(String::as_str),
         );
         let known = known.join("\n").to_lowercase();
         let mut answer = checked(answer, &known)?;
         answer.searches = searched.iter().map(|(search, _)| search.clone()).collect();
         answer.event_ids = only_found(&answer.event_ids, |id| {
-            searched.iter().any(|(_, found)| found.events.contains(id))
+            found.iter().any(|found| found.events.contains(id))
         });
         answer.position_ids = only_found(&answer.position_ids, |id| {
-            searched
-                .iter()
-                .any(|(_, found)| found.positions.contains(id))
+            found.iter().any(|found| found.positions.contains(id))
         });
-        cards::check(&mut answer, &searched, &known);
-        let mut events = events_by_ids(self.db, &answer.event_ids)
+        cards::check(&mut answer, &found, &known);
+        let db = &self.site.state.db;
+        let mut events = events_by_ids(db, &answer.event_ids)
             .await
             .map_err(|error| anyhow!("its events could not be read: {error:?}"))?;
-        let mut positions = positions_by_ids(self.db, &answer.position_ids)
+        let mut positions = positions_by_ids(db, &answer.position_ids)
             .await
             .map_err(|error| anyhow!("its roles could not be read: {error:?}"))?;
-        let today = self.now.with_timezone(&self.school.tz()).date_naive();
+        let clubs = cards::club_cards(db, &answer, &found).await?;
+        let today = self.site.local_now().date_naive();
         let shown = Shown {
             reply: Some(answer.reply.clone()),
             events: answer
@@ -472,7 +482,7 @@ impl Conversation<'_> {
                 .iter()
                 .filter_map(|id| positions.remove(id))
                 .collect(),
-            cards: cards::cards(self.db, &answer, &searched, &known, today).await?,
+            cards: cards::cards(&answer, clubs, &searched, &known, today),
         };
         Ok(Answered {
             answer,
@@ -583,7 +593,9 @@ pub mod tests {
     use axum::http::{HeaderMap, StatusCode, header};
     use serde_json::{Value, json};
 
+    use super::super::search::Page;
     use super::*;
+    use crate::schools::School;
 
     const KEY: &str = "test-key";
     /// The form the prompt was tested with, and the ids of roles in their own field.
@@ -613,11 +625,16 @@ pub mod tests {
                                 "any", "executive", "committee", "volunteer", "staff",
                                 "internship", "general"
                             ]
-                        }
+                        },
+                        "show": {
+                            "type": "string",
+                            "enum": ["all", "featured", "new", "popular", "claimed"]
+                        },
+                        "hosts": {"type": "string", "enum": ["any", "clubs", "university"]}
                     },
                     "required": [
                         "in", "words", "from", "to", "past", "free_food", "free_only", "kind",
-                        "role_type"
+                        "role_type", "show", "hosts"
                     ],
                     "additionalProperties": false
                 }
@@ -755,16 +772,22 @@ pub mod tests {
                 semester_end: None,
                 recipient_id: None,
             };
+            let db = PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap();
+            let settings = Box::leak(Box::new(crate::settings::test_settings(&[])));
             let conversation = Conversation {
                 claude: &self.client,
                 credit,
-                db: &PgPool::connect_lazy("postgres://nobody@127.0.0.1:1/none").unwrap(),
+                site: Site {
+                    state: &AppState::new(settings, db, None).unwrap(),
+                    school: &school,
+                    page: &Page::default(),
+                    now: "2026-12-30T22:40:00Z".parse().unwrap(),
+                },
+                here: None,
                 listener: &Listener(sender),
-                school: &school,
                 system: "Be brief.".into(),
                 earlier,
                 body,
-                now: "2026-12-30T22:40:00Z".parse().unwrap(),
                 request_limit,
                 answer_limit,
             };
@@ -843,6 +866,7 @@ pub mod tests {
             let mut search = json!({
                 "in": "events", "words": "", "from": "", "to": "", "past": false,
                 "free_food": false, "free_only": false, "kind": "any", "role_type": "any",
+                "show": "all", "hosts": "any",
             });
             for (name, value) in narrowed.as_object().unwrap() {
                 search[name] = value.clone();
@@ -1276,10 +1300,12 @@ mod database_tests {
     use uuid::Uuid;
 
     use super::super::credit::database_tests::{counted, limits, own_day, set_spent};
-    use super::super::search::database_tests::TestSchool;
+    use super::super::search::Page;
+    use super::super::search::database_tests::{TestSchool, state};
     use super::tests::{MockClaude, answer_json, says, searches_json};
     use super::*;
     use crate::api::test_database::database;
+    use crate::schools::School;
 
     /// What comes of a new message at `school` on `day`, and the steps told meanwhile.
     async fn answer_on(
@@ -1294,11 +1320,17 @@ mod database_tests {
             user_id: None,
             body: "chess?".into(),
             school: school.clone(),
+            page: Page::default(),
             can_write_back: false,
         };
         let (sender, mut told) = tokio::sync::mpsc::unbounded_channel();
-        let now = day.and_hms_opt(12, 0, 0).unwrap().and_utc();
-        let shown = answer_with(&claude.client, db, &message, &Listener(sender), now).await;
+        let site = Site {
+            state: &state(db),
+            school,
+            page: &message.page,
+            now: day.and_hms_opt(12, 0, 0).unwrap().and_utc(),
+        };
+        let shown = answer_with(&claude.client, site, &message, &Listener(sender)).await;
         let mut steps = Vec::new();
         while let Ok(step) = told.try_recv() {
             let step: Value = serde_json::from_str(&step).unwrap();

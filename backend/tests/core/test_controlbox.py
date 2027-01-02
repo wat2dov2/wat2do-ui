@@ -740,6 +740,7 @@ def _ai_credit(**changes: int) -> dict:
         ("discord_announcements", {"bot_token": "never here"}),
         ("site_messages", {"maximum_body_length": 0}),
         ("site_messages", {"maximum_page_path_length": 0}),
+        ("site_messages", {"maximum_row_events": 0}),
         ("site_messages", {"rate_limit": {"maximum_requests": 0, "window_seconds": 600}}),
         ("site_messages", {"flood_limit": {"maximum_requests": 60, "window_seconds": 0}}),
         ("site_messages", {"proof_of_work": {**PROOF_OF_WORK, "iterations": 0}}),

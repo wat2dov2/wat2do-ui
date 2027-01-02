@@ -7,8 +7,10 @@ import { NO_POSITION_FILTERS, usePositionFiltersStore } from "@/features/positio
 import { clearNarrowingFilterState, storeStatesToFilterState } from "@/features/search/api/filterService";
 import { useSearchStore } from "@/features/search/store/search.store";
 import { EVENTS_RESULTS_PATH, ROUTES } from "@/shared/constants/routes";
+import { MAIN_CONTENT_SCROLL_ROOT_SELECTOR } from "@/shared/constants/ui";
+import type { EventHostScope } from "@/shared/types";
 import type { EventBrowseView, FilterState } from "@/shared/types/filter.types";
-import { addCalendarDays } from "@/shared/utils/date";
+import { addCalendarDays, newlyAddedSince } from "@/shared/utils/date";
 
 /** The day after `day` ("2027-01-08"). */
 function dayAfter(day: string): string {
@@ -24,6 +26,13 @@ function dateFilters({ from, to }: SiteMessageList, today: string): Partial<Filt
   return { dateFilter: "custom", customDate: first, customDateEnd: to };
 }
 
+const HOST_SCOPES = { clubs: "clubs", university: "institutional" } as const;
+
+/** The host choice a list asks for, one value for the events and the clubs page; the reader's `current` one when it asks for none. */
+export function listHostScope({ hosts }: SiteMessageList, current: EventHostScope): EventHostScope {
+  return hosts === "clubs" || hosts === "university" ? HOST_SCOPES[hosts] : current;
+}
+
 /** An events list as the events page's own filters, over `current`'s standing choices. */
 export function eventListFilters(list: SiteMessageList, today: string, current: FilterState): FilterState {
   return {
@@ -34,13 +43,20 @@ export function eventListFilters(list: SiteMessageList, today: string, current: 
     competitions: list.kind === "competition",
     employersOnCampus: list.kind === "career",
     sportsGame: list.kind === "sports",
+    addedSince: list.show === "new" ? newlyAddedSince() : "",
+    hostScope: listHostScope(list, current.hostScope),
     ...dateFilters(list, today),
   };
 }
 
 /** A roles list as the positions page's own filters. */
 export function roleListFilters(list: SiteMessageList) {
-  return { ...NO_POSITION_FILTERS, positionType: list.role_type === "any" ? "all" as const : list.role_type, past: list.past };
+  return {
+    ...NO_POSITION_FILTERS,
+    positionType: list.role_type === "any" ? "all" as const : list.role_type,
+    addedSince: list.show === "new" ? newlyAddedSince() : null,
+    past: list.past,
+  };
 }
 
 /**
@@ -55,17 +71,30 @@ export function prepareEventsPage(school: string, view: EventBrowseView, today: 
   store.setView(view);
 }
 
+/** Shows the top of the events page, where its featured row is, whatever the reader searches or filters there. */
+function showFeaturedRow(school: string) {
+  const store = useSearchStore.getState();
+  store.keepFor(school);
+  store.setView("grid");
+  // Another page opens at its top by itself.
+  document.querySelector(MAIN_CONTENT_SCROLL_ROOT_SELECTOR)?.scrollTo({ top: 0, behavior: "instant" });
+}
+
 /** The page of `list`, and what sets it up as the link to it is followed. */
 export function listLink(list: SiteMessageList, school: string, today: string): { href: string; prepare: () => void } {
   switch (list.in) {
     case "events":
+      if (list.show === "featured") return { href: ROUTES.EVENTS, prepare: () => showFeaturedRow(school) };
       return { href: EVENTS_RESULTS_PATH, prepare: () => prepareEventsPage(school, "grid", today, list) };
     case "clubs":
       return {
         href: ROUTES.CLUBS,
         prepare: () => {
           const { defaultFilters, searchFor } = useClubFiltersStore.getState();
-          searchFor(list.words, defaultFilters);
+          searchFor(list.words, { ...defaultFilters, addedSince: list.show === "new" ? newlyAddedSince() : null });
+          const events = useSearchStore.getState();
+          const hostScope = listHostScope(list, events.hostScope);
+          if (hostScope !== events.hostScope) events.setFilterState({ ...storeStatesToFilterState(events), hostScope });
         },
       };
     case "roles":
@@ -85,6 +114,8 @@ function describeDays(list: SiteMessageList, today: string, t: TFunction, langua
 
 /** What `list` is of and what narrows it, as the pages' own filters say it: "Events", "Free food", "Today". */
 export function describeList(list: SiteMessageList, today: string, t: TFunction, language: string): string[] {
+  // The row is a list of its own: nothing else narrows it there.
+  if (list.in === "events" && list.show === "featured") return [t(LISTING_KEYS.events), t("filters.featured")];
   return [
     t(LISTING_KEYS[list.in]),
     list.words && `\u2068“${list.words}”\u2069`,
@@ -96,6 +127,8 @@ export function describeList(list: SiteMessageList, today: string, t: TFunction,
       list.kind === "sports" && t("filters.sportsGame"),
       describeDays(list, today, t, language),
     ] : []),
+    ...(list.in !== "roles" && (list.hosts === "clubs" || list.hosts === "university") ? [t(`filters.hostScope.${HOST_SCOPES[list.hosts]}`)] : []),
+    list.show === "new" && t("common.newlyAddedFilter.last24Hours"),
     ...(list.in === "roles" ? [
       list.role_type !== "any" && t(`positions.types.${list.role_type}`),
       list.past && t("positions.pastPositions"),

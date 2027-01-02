@@ -30,6 +30,7 @@ export const controlBox = {
   siteMessages: {
     maximumBodyLength: siteMessages.maximum_body_length,
     maximumPagePathLength: siteMessages.maximum_page_path_length,
+    maximumRowEvents: siteMessages.maximum_row_events,
   },
   eventDiscovery: {
     newEventWindowHours: eventDiscovery.new_event_window_hours,
