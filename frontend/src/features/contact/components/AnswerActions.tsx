@@ -17,7 +17,7 @@ import { IconSwap } from "@/shared/ui/icon-swap";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 
 /** One icon of the row, which its tooltip names. */
-function ActionButton({ label, ...button }: { label: string } & Pick<ComponentProps<typeof Button>, "selected" | "onClick" | "children">) {
+function ActionButton({ label, ...button }: { label: string } & Pick<ComponentProps<typeof Button>, "aria-pressed" | "onClick" | "children">) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -34,7 +34,7 @@ function RatingButton({ icon: Icon, label, selected, onPress }: { icon: typeof T
   return (
     <ActionButton
       label={label}
-      selected={selected}
+      aria-pressed={selected}
       onClick={() => {
         pop.press();
         onPress();

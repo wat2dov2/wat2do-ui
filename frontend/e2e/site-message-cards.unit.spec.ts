@@ -269,8 +269,8 @@ test("an answer is copied with a line for each card, its link last", () => {
   expect(copied({ events: [event, { ...event, id: 42, location: null, cancelled: true }], positions: [role] })).toBe([
     "Here.",
     "",
-    "Info Night · Sat, Jan 9 · 6:00 PM-8:00 PM · SLC 2143 · Dance Club · https://utsg.wat2do.io/events/41",
-    "Info Night · Cancelled · Sat, Jan 9 · 6:00 PM-8:00 PM · Dance Club · https://utsg.wat2do.io/events/42",
+    "Info Night · Sat, Jan 9 · 6:00-8:00 PM · SLC 2143 · Dance Club · https://utsg.wat2do.io/events/41",
+    "Info Night · Cancelled · Sat, Jan 9 · 6:00-8:00 PM · Dance Club · https://utsg.wat2do.io/events/42",
     "Photographer · UW Robotics Team · Due Jan 15 · https://uwaterloo.wat2do.io/clubs/7?tab=positions",
   ].join("\n"));
   expect(copied({

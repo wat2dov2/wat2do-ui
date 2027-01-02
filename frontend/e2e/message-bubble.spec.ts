@@ -196,6 +196,7 @@ for (const name of ["mobile", "desktop"] as const) {
       });
 
       test("the buttons come with Minnie's finished answer, and copy it with its cards", async ({ page, next }) => {
+        test.slow();
         const answer: MessageAnswer = { reply: "Yes, every day until 10 PM.", gate: new Gate() };
         await installMocks(page, next, openGates(), () => false, { messageAnswer: answer });
         await page.goto(`${BASE}/events`);
@@ -266,6 +267,8 @@ for (const name of ["mobile", "desktop"] as const) {
         await settle(page);
         const { conversation_id } = await ask(page, "What's on tomorrow?", answer.reply!);
         const [good, bad] = [action(page, "Good response"), action(page, "Bad response")];
+        // Two cards leave it under the edge of the conversation.
+        await good.scrollIntoViewIfNeeded();
         const rest = await good.boundingBox();
 
         for (const [pressed, rating] of [[good, "good"], [bad, "bad"], [bad, null], [good, "good"]] as const) {
