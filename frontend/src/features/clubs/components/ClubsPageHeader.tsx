@@ -7,6 +7,7 @@ import { useSchoolListIntro } from "@/shared/hooks/useSchoolListIntro";
 import { PageHeader } from "@/shared/layout";
 import { FilterBar } from "@/shared/layout/filter-bar";
 import { Button } from "@/shared/ui/button";
+import { ChoiceFilter } from "@/shared/ui/choice-filter";
 import { HostScopeSelect } from "@/shared/ui/host-scope-select";
 import { IntegerFilter } from "@/shared/ui/integer-filter";
 import { NewlyAddedFilterButton } from "@/shared/ui/newly-added-filter-button";
@@ -20,7 +21,7 @@ import {
 } from "@/shared/ui/select";
 import { SubmittedSearchInput } from "@/shared/ui/submitted-search-input";
 import { translateCategory } from "@/shared/utils/event";
-import type { ClubScope } from "@/features/clubs/store/clubFilters.store";
+import { POSITION_MINIMUMS, type ClubScope, type PositionMinimum } from "@/features/clubs/store/clubFilters.store";
 
 const ClubSuggestions = lazy(() =>
   import("@/features/clubs/components/ClubSuggestions").then((module) => ({ default: module.ClubSuggestions })),
@@ -31,7 +32,7 @@ export type ClubsHeaderState = Pick<
   ReturnType<typeof useClubsPage>,
   | "appliedQueryKey" | "addedSince" | "setAddedSince" | "clearNew"
   | "searchQuery" | "setSearchQuery" | "submitSearch" | "clearSearch"
-  | "minEvents" | "setMinEvents" | "selectedCategories" | "toggleCategory"
+  | "minEvents" | "setMinEvents" | "minPositions" | "setMinPositions" | "selectedCategories" | "toggleCategory"
   | "allCategories" | "activeTab" | "setActiveTab" | "hostScope" | "setHostScope" | "canReset" | "resetFilters"
 >;
 
@@ -69,6 +70,8 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
   ] satisfies Array<{ value: ClubScope; label: string }>;
   const activeTabOption =
     tabOptions.find((option) => option.value === state.activeTab) ?? tabOptions[0]!;
+  const positionsLabel = (minimum: PositionMinimum) =>
+    minimum === 1 ? t("clubs.positionFilter.any") : t("clubs.positionFilter.atLeast", { count: minimum });
 
   return (
     <PageHeader variant="listing" placeholder={placeholder} {...intro}>
@@ -90,7 +93,7 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
       />
 
       <FilterBar appliedQueryKey={state.appliedQueryKey} disabled={disabled} refreshKey={state.allCategories.length} data-testid="club-category-filter-scroll" onReset={state.canReset ? state.resetFilters : undefined}
-        more={{ count: state.selectedCategories.length + Number(state.minEvents > 0) + Number(Boolean(state.addedSince)) + Number(state.activeTab !== "all") }}
+        more={{ count: state.selectedCategories.length + Number(state.minEvents > 0) + Number(state.minPositions !== null) + Number(Boolean(state.addedSince)) + Number(state.activeTab !== "all") }}
       >
         {/* First in the row, so it scrolls with the filters instead of staying pinned. */}
         <Select
@@ -110,6 +113,15 @@ export function ClubsPageHeader({ state, count, updatedAtMs, placeholder, disabl
           </SelectContent>
         </Select>
         {state.hostScope ? <HostScopeSelect value={state.hostScope} onChange={state.setHostScope} /> : null}
+        <ChoiceFilter
+          label={state.minPositions === null ? t("navigation.positions") : positionsLabel(state.minPositions)}
+          listLabel={t("navigation.positions")}
+          options={POSITION_MINIMUMS.map((minimum) => ({ value: minimum, label: positionsLabel(minimum) }))}
+          value={state.minPositions}
+          active={state.minPositions !== null}
+          onChange={state.setMinPositions}
+          clear={{ label: t("clubs.positionFilter.clear"), onClear: () => state.setMinPositions(null) }}
+        />
         <NewlyAddedFilterButton
           value={state.addedSince}
           onValueChange={state.setAddedSince}

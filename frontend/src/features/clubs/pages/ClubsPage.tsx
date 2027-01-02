@@ -8,6 +8,7 @@ import { Bookmark } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { ClubList } from "@/features/clubs/components/ClubList";
 import { useClubsPage } from "@/features/clubs/hooks/useClubsPage";
+import { usePositionsInAddress } from "@/features/clubs/hooks/usePositionsInAddress";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
 import { clubPagePath, ROUTES } from "@/shared/constants/routes";
@@ -31,6 +32,7 @@ export function ClubsPage({
   const { isAuthenticated: authed } = useAuthState();
 
   const clubsPage = useClubsPage({ initialDirectory, initialSchool });
+  usePositionsInAddress();
   const { toggleCategory, clubs, listedClubs, isLoading, isError, refresh, totalItems, activeTab, hostScope, searchEventsOf } = clubsPage;
   const institutionalOnly = hostScope === "institutional";
 

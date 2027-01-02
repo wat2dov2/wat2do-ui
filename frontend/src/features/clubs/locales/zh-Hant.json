@@ -80,6 +80,11 @@
     "awaitingReview": "這個社團正在等待站方管理員審核。通過前不會公開顯示，也無法發布活動。",
     "reviewRejected": "這個社團未通過審核。如果你覺得有誤，請聯絡 Wat2Do 團隊。",
     "minimumEvents": "最少活動數",
+    "positionFilter": {
+      "any": "有開放中的職缺",
+      "atLeast": "{{count}} 個以上職缺",
+      "clear": "清除"
+    },
     "claimLink": {
       "title": "在 Wat2Do 認領 {{club}}",
       "description": "你的社團頁面準備好了。認領後你就是頁面的擁有者：社團和活動都會有認證勾勾，你還可以發布活動和職缺、發送免費的 QR Code 票券，並在入口掃描。",

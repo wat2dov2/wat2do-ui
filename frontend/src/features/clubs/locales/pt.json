@@ -86,6 +86,11 @@
     "positionCount_one": "{{count}} vaga",
     "positionCount_many": "{{count}} vagas",
     "minimumEvents": "Mínimo de eventos",
+    "positionFilter": {
+      "any": "Alguma vaga aberta",
+      "atLeast": "{{count}} vagas ou mais",
+      "clear": "Limpar"
+    },
     "claimLink": {
       "title": "Reivindique {{club}} no Wat2Do",
       "description": "A página do seu clube está pronta. Ao reivindicá-la, você passa a ser responsável por ela: seu clube e os eventos dele ganham o selo de verificado, e você pode publicar eventos e vagas, oferecer ingressos grátis com código QR e lê-los na entrada.",

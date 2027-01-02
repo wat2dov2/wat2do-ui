@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { filterClubs, normalizeClub, sortClubsByEvents, resolveClubByInstagramHandle, suggestClubsByHandle } from "../src/features/clubs/api/clubService";
+import { filterClubs, normalizeClub, sortClubsByEvents, sortClubsByPositions, resolveClubByInstagramHandle, suggestClubsByHandle } from "../src/features/clubs/api/clubService";
 import { normalizeInstagramHandle } from "../src/shared/utils/url";
 import type { ApiClubResponse } from "../src/shared/generated";
 import { dateTimeFormat } from "../src/shared/utils/dateTimeFormat";
@@ -26,6 +26,18 @@ test("lists the clubs with the most events first, then by name, without mutation
   const more = [...clubs, normalizeClub({ id: 4, club_name: "Archery", categories: [], event_count: 2, club_type: "independent", school: "uwaterloo" } as ApiClubResponse)];
   expect(sortClubsByEvents(more).map(club => club.id)).toEqual([4, 1, 2, 3]);
   expect(more.map(club => club.id)).toEqual([1, 2, 3, 4]);
+});
+
+test("lists the clubs with enough open positions, the most first and equal ones in the usual order", () => {
+  const hiring = [[1, 3], [2, 12], [3, 3], [4, 1]].map(([id, position_count]) =>
+    normalizeClub({ id, club_name: `Club ${id}`, categories: [], event_count: id, position_count, club_type: "independent", school: "uwaterloo" } as unknown as ApiClubResponse));
+  const ids = (minPositions: number | null) =>
+    sortClubsByPositions(filterClubs(hiring, { search: "", categories: [], minEvents: 0, minPositions })).map(club => club.id);
+  expect(ids(null)).toEqual([2, 3, 1, 4]);
+  expect(ids(3)).toEqual([2, 3, 1]);
+  expect(ids(10)).toEqual([2]);
+  expect(filterClubs(clubs, { search: "", categories: [], minEvents: 0, minPositions: 1 })).toEqual([]);
+  expect(hiring.map(club => club.id)).toEqual([1, 2, 3, 4]);
 });
 
 test("search also finds a club by its Instagram handle, with or without the @", () => {

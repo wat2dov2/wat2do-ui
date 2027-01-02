@@ -86,6 +86,11 @@
     "positionCount_one": "{{count}} posizione",
     "positionCount_many": "{{count}} posizioni",
     "minimumEvents": "Numero minimo di eventi",
+    "positionFilter": {
+      "any": "Almeno una posizione aperta",
+      "atLeast": "{{count}} o più posizioni",
+      "clear": "Cancella"
+    },
     "claimLink": {
       "title": "Rivendica {{club}} su Wat2Do",
       "description": "La pagina del tuo club è pronta. Rivendicandola ne diventi il proprietario: il tuo club e i suoi eventi ricevono la spunta di verifica, e puoi pubblicare eventi e posizioni, dare biglietti QR gratuiti e scansionarli all'ingresso.",

@@ -11,13 +11,15 @@ const KEPT_FILTERS_WAIT_MS = 4000;
  * the results (their count, and the view picker's label) hidden until the page
  * has put them back (keptFilters), instead of flashing the unfiltered list or
  * the default view first. A copy is kept only while it differs from the page's
- * defaults, so finding one is enough.
+ * defaults, so finding one is enough. A link that carries a filter in the
+ * address (`linkParam`) waits the same way.
  */
-export function keptFiltersInitScript(storageKey: string, school: string): string {
+export function keptFiltersInitScript(storageKey: string, school: string, linkParam?: string): string {
   return `(function() {
   try {
     var kept = JSON.parse(localStorage.getItem(${JSON.stringify(storageKey)}) || "null");
-    if (!kept || typeof kept !== "object" || !kept[${JSON.stringify(school)}]) return;
+    var linked = ${linkParam ? `new URLSearchParams(location.search).has(${JSON.stringify(linkParam)})` : "false"};
+    if (!linked && (!kept || typeof kept !== "object" || !kept[${JSON.stringify(school)}])) return;
     var root = document.documentElement;
     root.setAttribute(${JSON.stringify(KEPT_FILTERS_PENDING_ATTRIBUTE)}, "pending");
     setTimeout(function() { root.removeAttribute(${JSON.stringify(KEPT_FILTERS_PENDING_ATTRIBUTE)}); }, ${KEPT_FILTERS_WAIT_MS});

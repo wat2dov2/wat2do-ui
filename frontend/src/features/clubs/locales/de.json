@@ -83,6 +83,11 @@
     "eventCount_one": "{{count}} Veranstaltung",
     "positionCount_one": "{{count}} Position",
     "minimumEvents": "Mindestanzahl an Veranstaltungen",
+    "positionFilter": {
+      "any": "Mind. eine offene Position",
+      "atLeast": "{{count}} oder mehr Positionen",
+      "clear": "Löschen"
+    },
     "claimLink": {
       "title": "Beanspruche {{club}} auf Wat2Do",
       "description": "Die Seite deines Clubs ist fertig. Wenn du sie beanspruchst, wirst du ihr Inhaber: Dein Club und seine Veranstaltungen bekommen ein Verifiziert-Häkchen, und du kannst Veranstaltungen und Positionen veröffentlichen, kostenlose QR-Tickets ausgeben und sie am Einlass scannen.",

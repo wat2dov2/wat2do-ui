@@ -89,6 +89,11 @@
     "positionCount_few": "{{count}} stanowiska",
     "positionCount_many": "{{count}} stanowisk",
     "minimumEvents": "Minimalna liczba wydarzeń",
+    "positionFilter": {
+      "any": "Dowolne otwarte stanowisko",
+      "atLeast": "Od {{count}} stanowisk",
+      "clear": "Wyczyść"
+    },
     "claimLink": {
       "title": "Przejmij klub {{club}} na Wat2Do",
       "description": "Strona Twojego klubu jest gotowa. Po jej przejęciu dostajesz rolę właściciela: Twój klub i jego wydarzenia mają znaczek weryfikacji, a Ty możesz publikować wydarzenia i stanowiska, rozdawać darmowe bilety z kodem QR i skanować je przy wejściu.",

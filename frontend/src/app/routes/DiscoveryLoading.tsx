@@ -108,7 +108,7 @@ function ClubsLoading() {
   const state: ClubsHeaderState = {
     ...filters, appliedQueryKey: "", setAddedSince: ignore, clearNew: ignore,
     searchQuery, setSearchQuery: ignore, submitSearch: ignore, clearSearch: ignore,
-    setMinEvents: ignore, toggleCategory: ignore, allCategories, setActiveTab: ignore,
+    setMinEvents: ignore, setMinPositions: ignore, toggleCategory: ignore, allCategories, setActiveTab: ignore,
     hostScope: nonClubs !== null && filters.activeTab === "all" ? hostScope : null, setHostScope: ignore,
     canReset, resetFilters: ignore,
   };

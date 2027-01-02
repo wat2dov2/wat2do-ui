@@ -1,7 +1,8 @@
 import { test } from "next/experimental/testmode/playwright.js";
+import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
-import { Gate, installMocks, settle } from "./campus-fixture";
+import { CLUBS, Gate, VIEWPORTS, installMocks, settle } from "./campus-fixture";
 
 /*
  * The filter row at the widths readers have: it shows what fits, and More
@@ -23,14 +24,16 @@ function openGates() {
   return gates;
 }
 
-/** The events page with its row in view, in the site's own font (another font's widths would fit other filters). */
-async function openEvents(page: Page) {
-  await page.goto(`${BASE}/events`);
+/** A list page with its row in view, in the site's own font (another font's widths would fit other filters). */
+async function openList(page: Page, path: string) {
+  await page.goto(`${BASE}${path}`);
   await settle(page);
   await expect(bar(page)).toHaveAttribute("aria-busy", "false");
   await page.evaluate(() => document.fonts.ready);
   await bar(page).evaluate(row => row.scrollIntoView({ block: "center" }));
 }
+
+const openEvents = (page: Page) => openList(page, "/events");
 
 /** Opens the sheet and waits until it has slid all the way up: a click on a moving sheet is retried, and each retry scrolls the sheet. */
 async function openSheet(page: Page) {
@@ -143,3 +146,123 @@ test("the club filter finds clubs by typing and keeps every checked one", async 
   await expect(sheet(page).getByRole("combobox", { name: "Search club..." })).toBeInViewport();
   await picture(page, "club-checked");
 });
+
+/** Clubs with no, a few and many open positions. */
+const HIRING = CLUBS.map((club, index) => ({ ...club, position_count: [0, 1, 2, 4, 7, 12][index % 6]! }));
+const heading = (page: Page) => page.locator("[data-skeleton-key=count-heading]:visible");
+const chip = (page: Page, name: string) => bar(page).getByRole("button", { name, exact: true });
+/** The page lists the clubs with `minimum` open positions, and the address says so. */
+async function expectClubsWith(page: Page, minimum: number) {
+  await expect(heading(page)).toContainText(String(HIRING.filter(club => club.position_count >= minimum).length));
+  await expect(page).toHaveURL(`${BASE}/clubs${minimum ? `?positions=${minimum}` : ""}`);
+}
+
+for (const [name, viewport] of Object.entries(VIEWPORTS)) {
+  for (const theme of ["dark", "light"] as const) {
+    test(`clubs are filtered by how many positions they have open (${name}, ${theme})`, async ({ page, next }) => {
+      await page.setViewportSize(viewport);
+      await page.context().addCookies([{ name: STORAGE_KEYS.THEME, value: theme, url: BASE }]);
+      await installMocks(page, next, openGates(), () => false, { clubs: HIRING });
+      await openList(page, "/clubs");
+      await expectClubsWith(page, 0);
+      // Seen without a swipe, in the weight of the row's other chips.
+      const closed = (await chip(page, "Positions").boundingBox())!;
+      expect(closed.x + closed.width).toBeLessThanOrEqual((await more(page).boundingBox())!.x);
+      await expect(chip(page, "Positions")).toHaveCSS("font-weight", "500");
+      await picture(page, "clubs-closed");
+
+      await chip(page, "Positions").click();
+      const choices = page.getByRole("listbox", { name: "Positions", exact: true });
+      await expect(choices.getByRole("option")).toHaveText(["Any open position", "3 or more positions", "5 or more positions", "10 or more positions"]);
+      await expect(page.getByRole("button", { name: "Clear", exact: true })).toHaveCount(0);
+      await settle(page);
+      await picture(page, "clubs-open");
+
+      await choices.getByRole("option", { name: "3 or more positions" }).click();
+      await expectClubsWith(page, 3);
+      await expect(page.locator("[data-club-card]:visible").first()).toContainText("12 positions");
+      await expect(more(page)).toHaveText(/^1/);
+      await settle(page);
+      expect((await controls(page)).lines).toBe(1);
+      await picture(page, "clubs-on");
+
+      await chip(page, "3 or more positions").click();
+      await settle(page);
+      await picture(page, "clubs-on-open");
+      await page.getByRole("button", { name: "Clear", exact: true }).click();
+      await expectClubsWith(page, 0);
+      await expect(chip(page, "Positions")).toBeVisible();
+
+      await chip(page, "Positions").click();
+      await choices.getByRole("option", { name: "Any open position" }).click();
+      await expectClubsWith(page, 1);
+      await bar(page).getByRole("button", { name: "Reset filters", exact: true }).click();
+      await expectClubsWith(page, 0);
+    });
+  }
+}
+
+test("a link opens the clubs with enough open positions, and a reload keeps the other filters", async ({ page, next }) => {
+  await page.setViewportSize(VIEWPORTS.mobile);
+  await installMocks(page, next, openGates(), () => false, { clubs: HIRING });
+  await openList(page, "/clubs?positions=10");
+  await expect(chip(page, "10 or more positions")).toBeVisible();
+  await expectClubsWith(page, 10);
+
+  await page.locator("[data-search-input]:visible").fill("club");
+  await page.locator("[data-search-input]:visible").press("Enter");
+  const found = HIRING.filter(club => club.position_count >= 10 && club.club_name.toLowerCase().includes("club")).length;
+  await expect(heading(page)).toContainText(String(found));
+  await page.reload();
+  await expect(bar(page)).toHaveAttribute("aria-busy", "false");
+  await expect(page.locator("[data-search-input]:visible")).toHaveValue("club");
+  await expect(heading(page)).toContainText(String(found));
+
+  // Another link starts over with what it asks for; one that asks for nothing we offer is an ordinary visit.
+  await openList(page, "/clubs?positions=5");
+  await expect(page.locator("[data-search-input]:visible")).toHaveValue("");
+  await expectClubsWith(page, 5);
+  await bar(page).getByRole("button", { name: "Reset filters", exact: true }).click();
+  await openList(page, "/clubs?positions=4");
+  await expectClubsWith(page, 0);
+
+  // Nothing found: the page says so and offers the way out.
+  await openList(page, "/clubs?positions=10");
+  await page.locator("[data-search-input]:visible").fill("zzqqzz");
+  await page.locator("[data-search-input]:visible").press("Enter");
+  await expect(page.getByText("No clubs found", { exact: true })).toBeVisible();
+  await settle(page);
+  await picture(page, "clubs-none");
+  await page.getByRole("button", { name: "Clear all filters" }).click();
+  await expectClubsWith(page, 0);
+});
+
+// Right to left, and the languages that say it longest.
+for (const language of ["ar", "fr", "es", "de", "el", "ml", "ta", "tr"]) {
+  test(`the positions filter's words fit a phone (${language})`, async ({ page, next }) => {
+    const words = (path: string) => JSON.parse(readFileSync(new URL(`../src/${path}/locales/${language}.json`, import.meta.url), "utf8"));
+    const positions = words("shared").navigation.positions as string;
+    const { any, clear } = words("features/clubs").clubs.positionFilter as { any: string; clear: string };
+    await page.setViewportSize(VIEWPORTS.mobile);
+    await page.addInitScript(([key, value]) => localStorage.setItem(key, JSON.stringify(value)), [STORAGE_KEYS.LANGUAGE, language] as const);
+    await installMocks(page, next, openGates(), () => false, { clubs: HIRING });
+    await openList(page, "/clubs");
+    await chip(page, positions).click();
+    const choices = page.getByRole("listbox", { name: positions, exact: true });
+    await expect(choices.getByRole("option").first()).toHaveText(any);
+    await settle(page);
+    const menu = (await choices.boundingBox())!;
+    expect(menu.x).toBeGreaterThanOrEqual(0);
+    expect(menu.x + menu.width).toBeLessThanOrEqual(VIEWPORTS.mobile.width);
+    for (const option of await choices.getByRole("option").all()) {
+      expect(await option.evaluate(line => line.scrollWidth - line.clientWidth)).toBe(0);
+    }
+    await picture(page, "open");
+    await choices.getByRole("option").nth(3).click();
+    await expect(page).toHaveURL(`${BASE}/clubs?positions=10`);
+    await settle(page);
+    await picture(page, "on");
+    await bar(page).locator("[aria-haspopup=listbox]").first().click();
+    await expect(page.getByRole("button", { name: clear, exact: true })).toBeVisible();
+  });
+}

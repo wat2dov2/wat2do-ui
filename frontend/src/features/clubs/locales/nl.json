@@ -83,6 +83,11 @@
     "awaitingReview": "Deze club wordt nog gecontroleerd door een admin. De club is nog niet openbaar te zien en events kunnen pas na goedkeuring worden gepubliceerd.",
     "reviewRejected": "Deze club is niet goedgekeurd. Neem contact op met het team van Wat2Do als je denkt dat dit niet klopt.",
     "minimumEvents": "Minimum aantal events",
+    "positionFilter": {
+      "any": "Minstens één open vacature",
+      "atLeast": "{{count}} of meer vacatures",
+      "clear": "Wissen"
+    },
     "claimLink": {
       "title": "Claim {{club}} op Wat2Do",
       "description": "De pagina van je club staat klaar. Als je de club claimt, word je eigenaar: bij je club en jullie events komt een vinkje te staan dat laat zien dat ze geverifieerd zijn, en je kunt events en vacatures plaatsen, gratis tickets met QR-code uitdelen en die bij de deur scannen.",

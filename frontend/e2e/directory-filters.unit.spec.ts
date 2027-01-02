@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
-import { filterClubs, normalizeClub, sortClubsByEvents } from "../src/features/clubs/api/clubService";
+import { filterClubs, normalizeClub, sortClubsByEvents, sortClubsByPositions } from "../src/features/clubs/api/clubService";
 import { clubsInHostScope, type NonClubHosts } from "../src/features/clubs/lib/nonClubHosts";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { filterPositions, newestAnnouncedPosition } from "../src/features/positions/api/positionService";
@@ -15,8 +15,8 @@ import type { ApiClubResponse } from "../src/shared/generated";
 import type { Position } from "../src/shared/types";
 
 const clubs = [
-  { id: 1, club_name: "Tech Club", categories: ["Technology"], event_count: 2 },
-  { id: 2, club_name: "Board Games", categories: ["Social"], event_count: 1 },
+  { id: 1, club_name: "Tech Club", categories: ["Technology"], event_count: 2, position_count: 1 },
+  { id: 2, club_name: "Board Games", categories: ["Social"], event_count: 1, position_count: 4 },
   { id: 3, club_name: "Tech Society", categories: ["Technology", "Social"], event_count: 0 },
 ].map(club => normalizeClub({ ...club, club_type: "independent", school: "uwaterloo" } as ApiClubResponse));
 
@@ -126,7 +126,7 @@ function loadClubsPage(nonClubs: NonClubHosts | null = null) {
       "@/features/auth/hooks/useAuthState": { useAuthState: () => ({ isAuthenticated: true, clubs: [] }) },
       "@tanstack/react-query": { useQuery: () => ({ data: { items: clubs }, isLoading: false, isLoadingError: false }) },
       "@/features/clubs/api/clubs.api": { clubDirectoryQueryOptions: () => ({}) },
-      "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents },
+      "@/features/clubs/api/clubService": { filterClubs, sortClubsByEvents, sortClubsByPositions },
       "@/features/clubs/hooks/useNonClubHosts": { useNonClubHosts: () => nonClubs },
       "@/features/clubs/lib/nonClubHosts": { clubsInHostScope },
       "@/features/search/api/filterService": { EMPTY_FILTER_STATE, storeStatesToFilterState },
@@ -166,6 +166,21 @@ test("coming back to the clubs directory keeps its search, categories, minimum a
   directory.setMinEvents(0);
   directory.setActiveTab("all");
   page.mount();
+  expect(page.render(options).clubs.map(club => club.id)).toEqual([1, 2, 3]);
+});
+
+test("the open positions filter lists the clubs with the most first, and Reset turns it off", () => {
+  useClubFiltersStore.getState().resetFilters();
+  const page = loadClubsPage();
+  const options = { initialDirectory: null, initialSchool: "uwaterloo" };
+  page.mount();
+  page.render(options).setMinPositions(1);
+  expect(page.render(options)).toMatchObject({ minPositions: 1, totalItems: 2, canReset: true });
+  expect(page.render(options).clubs.map(club => club.id)).toEqual([2, 1]);
+  page.render(options).setMinPositions(3);
+  expect(page.render(options).clubs.map(club => club.id)).toEqual([2]);
+  page.render(options).resetFilters();
+  expect(page.render(options)).toMatchObject({ minPositions: null, canReset: false });
   expect(page.render(options).clubs.map(club => club.id)).toEqual([1, 2, 3]);
 });
 

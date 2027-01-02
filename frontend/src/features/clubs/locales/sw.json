@@ -83,6 +83,11 @@
     "awaitingReview": "Klabu hii inasubiri kukaguliwa na admin. Bado haionekani kwa umma, na matukio yake hayawezi kuchapishwa hadi ikubaliwe.",
     "reviewRejected": "Klabu hii haikukubaliwa. Wasiliana na timu ya Wat2Do kama unadhani ni kosa.",
     "minimumEvents": "Idadi ya chini ya matukio",
+    "positionFilter": {
+      "any": "Nafasi yoyote iliyo wazi",
+      "atLeast": "Nafasi {{count}} au zaidi",
+      "clear": "Ondoa"
+    },
     "claimLink": {
       "title": "Dai umiliki wa {{club}} kwenye Wat2Do",
       "description": "Ukurasa wa klabu yako uko tayari. Ukidai umiliki wake unakuwa mmiliki: klabu yako na matukio yake yanapata alama ya kuthibitishwa, nawe unaweza kuweka matukio na nafasi, kutoa tiketi za bure zenye msimbo wa QR na kuziskani mlangoni.",

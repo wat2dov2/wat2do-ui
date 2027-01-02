@@ -83,6 +83,11 @@
     "eventCount_one": "{{count}} event",
     "positionCount_one": "{{count}} posisyon",
     "minimumEvents": "Minimum na mga event",
+    "positionFilter": {
+      "any": "Kahit anong bukas na posisyon",
+      "atLeast": "{{count}} o higit pang posisyon",
+      "clear": "I-clear"
+    },
     "claimLink": {
       "title": "I-claim ang {{club}} sa Wat2Do",
       "description": "Handa na ang page ng club mo. Kapag na-claim mo ito, ikaw na ang may-ari: magkakaroon ng verified check ang club mo at ang mga event nito, at puwede kang mag-post ng mga event at posisyon, mamigay ng libreng tiket na may QR, at i-scan ang mga ito sa pasukan.",

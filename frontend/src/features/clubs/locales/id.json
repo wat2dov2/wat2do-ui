@@ -80,6 +80,11 @@
     "awaitingReview": "Klub ini sedang menunggu peninjauan admin. Klub ini belum tampil untuk umum, dan acaranya belum bisa diterbitkan sebelum klub disetujui.",
     "reviewRejected": "Klub ini tidak disetujui. Hubungi tim Wat2Do kalau menurutmu ini keliru.",
     "minimumEvents": "Jumlah acara minimal",
+    "positionFilter": {
+      "any": "Ada posisi yang dibuka",
+      "atLeast": "{{count}} posisi atau lebih",
+      "clear": "Hapus"
+    },
     "claimLink": {
       "title": "Klaim {{club}} di Wat2Do",
       "description": "Halaman klubmu sudah siap. Dengan mengklaimnya, kamu jadi pemiliknya: klubmu dan acaranya mendapat centang terverifikasi, dan kamu bisa memasang acara dan posisi, membagikan tiket QR gratis, lalu men-scan tiketnya di pintu masuk.",

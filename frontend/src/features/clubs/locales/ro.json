@@ -86,6 +86,11 @@
     "awaitingReview": "Clubul e în verificare la echipa Wat2Do. Încă nu e vizibil public și nu poate publica evenimente până nu e aprobat.",
     "reviewRejected": "Acest club nu a fost aprobat. Scrie echipei Wat2Do dacă crezi că e o greșeală.",
     "minimumEvents": "Număr minim de evenimente",
+    "positionFilter": {
+      "any": "Cel puțin un post deschis",
+      "atLeast": "{{count}} sau mai multe posturi",
+      "clear": "Șterge"
+    },
     "claimLink": {
       "title": "Revendică {{club}} pe Wat2Do",
       "description": "Pagina clubului tău e gata. Dacă o revendici, devii proprietarul ei: clubul și evenimentele lui primesc bifa de verificare, iar tu poți publica evenimente și posturi, poți oferi bilete QR gratis și le poți scana la intrare.",

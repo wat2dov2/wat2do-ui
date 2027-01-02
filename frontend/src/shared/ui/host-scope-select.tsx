@@ -1,10 +1,7 @@
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown } from "lucide-react";
 import { DEFAULT_HOST_SCOPE, EVENT_HOST_SCOPES } from "@/shared/constants/eventFilters";
 import type { EventHostScope } from "@/shared/types";
-import { Button } from "@/shared/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { ChoiceFilter } from "@/shared/ui/choice-filter";
 
 interface HostScopeSelectProps {
   value: EventHostScope;
@@ -20,44 +17,14 @@ interface HostScopeSelectProps {
  */
 export function HostScopeSelect({ value, onChange }: HostScopeSelectProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger activation="click" asChild>
-        <Button
-          activation="click"
-          type="button"
-          size="sm"
-          variant={value === DEFAULT_HOST_SCOPE ? "outline" : "primary"}
-          aria-expanded={open}
-          aria-haspopup="listbox"
-        >
-          {t(`filters.hostScope.${value}`)}
-          <ChevronDown aria-hidden="true" />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent data-activation="click" variant="menu" align="start">
-        <div role="listbox" aria-label={t("filters.hostScope.label")}>
-          {EVENT_HOST_SCOPES.map((scope) => (
-            <Button
-              activation="click"
-              key={scope}
-              type="button"
-              role="option"
-              size="sm"
-              variant={scope === value ? "primary" : "ghost"}
-              aria-selected={scope === value}
-              className="w-full justify-start"
-              onClick={() => {
-                onChange(scope);
-                setOpen(false);
-              }}
-            >
-              {t(`filters.hostScope.${scope}`)}
-            </Button>
-          ))}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <ChoiceFilter
+      label={t(`filters.hostScope.${value}`)}
+      listLabel={t("filters.hostScope.label")}
+      options={EVENT_HOST_SCOPES.map((scope) => ({ value: scope, label: t(`filters.hostScope.${scope}`) }))}
+      value={value}
+      active={value !== DEFAULT_HOST_SCOPE}
+      onChange={onChange}
+    />
   );
 }
