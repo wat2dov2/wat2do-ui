@@ -346,6 +346,11 @@ def source_checks(reading: dict[str, Any], control: MaintenanceControl) -> Check
                 for host in hosts
             )
         )
+    if refused := [host for host in status["refused_hosts"] if host["today"]]:
+        yellow.append(
+            "sites that refused us today and are left alone, to add to hosts_not_asked: "
+            + ", ".join(f"{host['host']} ({host['why']})" for host in refused)
+        )
     if not status["hide_gone"]:
         held = sum(kind["held"] for kind in status["kinds"].values())
         yellow.append(f"hide_gone is off: {held} sources gone twice are still shown")

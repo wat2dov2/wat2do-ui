@@ -367,6 +367,11 @@ pub struct SourceChecksControl {
     pub page_delay_seconds: f64,
     pub page_timeout_seconds: f64,
     pub page_hosts_at_once: usize,
+    /// How long a host that refused us is left alone.
+    pub refused_host_days: i32,
+    /// Sites that closed themselves to us: `x.y` is that host, with or without `www.`,
+    /// `*.x.y` everything under it too, and `x.y/path/` only what starts with that.
+    pub hosts_not_asked: Vec<String>,
     pub reposts_asked: usize,
     pub repost_same_caption: f64,
     pub repost_min_shared_words: usize,

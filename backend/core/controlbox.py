@@ -1710,6 +1710,15 @@ class SourceChecksControl(_ControlModel):
     page_delay_seconds: float = Field(ge=2, le=120, allow_inf_nan=False)
     page_timeout_seconds: float = Field(gt=0, le=60, allow_inf_nan=False)
     page_hosts_at_once: int = Field(ge=1, le=64)
+    # A host that answers 401, 403, 406 or 451, or with a robot check, is left alone this
+    # long, and the maintenance report names it once, to be added below.
+    refused_host_days: int = Field(ge=7, le=365)
+    # Sites nobody asks: they refused us, or their terms forbid automatic reading, as
+    # Discord's do. "x.y" is that host, with or without "www.", "*.x.y" everything under
+    # it too, and "x.y/path/" only what starts with that. No redirect is followed there.
+    hosts_not_asked: list[
+        Annotated[str, Field(pattern=r"^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(/[^\s?#]+)?$")]
+    ] = Field(min_length=1)
     # A role or an event to come whose post is gone moves to another post of the same
     # account: a later one with the same caption (this share of the words of both, and at
     # least so many), or one the reader filed under the listing that names this share of

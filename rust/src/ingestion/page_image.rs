@@ -123,17 +123,7 @@ const MIN_EVENT_PATH: usize = 8;
 /// decoded body. Every hop must be http(s) on a host whose addresses are all
 /// public, since the URLs come from pages and agents.
 pub async fn download(url: &str, timeout: Duration, max_bytes: usize) -> Result<Vec<u8>> {
-    download_as(USER_AGENT, url, timeout, max_bytes).await
-}
-
-/// [`download`] under the name `user_agent`.
-pub async fn download_as(
-    user_agent: &str,
-    url: &str,
-    timeout: Duration,
-    max_bytes: usize,
-) -> Result<Vec<u8>> {
-    download_from(user_agent, url, None, timeout, max_bytes, public_hop).await
+    download_from(USER_AGENT, url, None, timeout, max_bytes, public_hop).await
 }
 
 /// [`download`], but POSTing `body` as JSON to `url` itself; a redirect is
@@ -147,14 +137,40 @@ pub async fn post_json(
     download_from(USER_AGENT, url, Some(body), timeout, max_bytes, public_hop).await
 }
 
-/// What GET `url` ends in, redirects followed as [`download`] does: the status and the
-/// address that answered with it.
-pub async fn answer(user_agent: &str, url: &str, timeout: Duration) -> Result<(u16, Url)> {
-    let (response, address) = respond(user_agent, url, None, timeout, public_hop).await?;
-    Ok((response.status().as_u16(), address))
+/// What GET `url` ends in.
+#[derive(Debug)]
+pub struct Answered {
+    pub status: u16,
+    /// Where the redirects led.
+    pub address: Url,
+    /// Its beginning.
+    pub text: String,
 }
 
-async fn public_hop(hop: Url) -> bool {
+/// GET `url` as `user_agent` whatever its status, going only where `allowed` lets each
+/// hop go. A page that breaks off answered all the same.
+pub(super) async fn answer<F, Allowed>(
+    user_agent: &str,
+    url: &str,
+    timeout: Duration,
+    max_bytes: usize,
+    allowed: F,
+) -> Result<Answered>
+where
+    F: Fn(Url) -> Allowed,
+    Allowed: Future<Output = bool>,
+{
+    let (response, address) = respond(user_agent, url, None, timeout, allowed).await?;
+    let status = response.status().as_u16();
+    let body = body_of(response, max_bytes).await.unwrap_or_default();
+    Ok(Answered {
+        status,
+        address,
+        text: String::from_utf8_lossy(&body).into_owned(),
+    })
+}
+
+pub(super) async fn public_hop(hop: Url) -> bool {
     is_public_url(&hop).await
 }
 
@@ -182,6 +198,11 @@ where
     if !response.status().is_success() {
         bail!("HTTP {}", response.status().as_u16());
     }
+    body_of(response, max_bytes).await
+}
+
+/// The first `max_bytes` of a decoded body.
+async fn body_of(response: wreq::Response, max_bytes: usize) -> Result<Vec<u8>> {
     let mut body = Vec::new();
     let mut chunks = response.bytes_stream();
     while let Some(chunk) = chunks.next().await {
@@ -757,6 +778,20 @@ pub(super) mod download_tests {
     }
 
     const SECOND: Duration = Duration::from_secs(1);
+
+    #[tokio::test]
+    async fn a_page_answers_with_where_it_led_and_its_beginning() {
+        let (base, _) = serve(pages).await;
+        let ask = async |path: &str| {
+            answer(USER_AGENT, &format!("{base}{path}"), SECOND, 3, not_private).await
+        };
+        let page = ask("/start").await.unwrap();
+        assert_eq!((page.status, page.address.path()), (200, "/final"));
+        assert_eq!(page.text, "hel");
+        assert_eq!(ask("/nope").await.unwrap().status, 404);
+        let refused = ask("/to-private").await.unwrap_err();
+        assert_eq!(refused.to_string(), NOT_ALLOWED);
+    }
 
     #[tokio::test]
     async fn redirects_are_followed_and_each_hop_is_checked() {

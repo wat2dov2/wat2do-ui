@@ -581,6 +581,9 @@ def test_every_listed_source_is_asked_twice_a_week_within_the_sweeps_patience() 
     assert checks.posts_per_hour <= 45
     # 3 of 90 listed posts were gone in a sample: up to 9.4 % with 95 % confidence.
     assert 0.094 <= checks.guard_max_missing_share <= 0.12
+    # Discord's terms forbid automatic collection.
+    assert {"*.discord.com", "*.discordapp.com", "*.discord.gg"} <= {*checks.hosts_not_asked}
+    assert checks.refused_host_days >= 30
 
 
 @pytest.mark.parametrize(
@@ -592,6 +595,10 @@ def test_every_listed_source_is_asked_twice_a_week_within_the_sweeps_patience() 
         ({"guard_max_missing_share": 0.5}, "guard_max_missing_share"),
         ({"guard_min_answers": 0}, "guard_min_answers"),
         ({"page_delay_seconds": 0}, "page_delay_seconds"),
+        ({"refused_host_days": 0}, "refused_host_days"),
+        ({"hosts_not_asked": []}, "hosts_not_asked"),
+        ({"hosts_not_asked": ["https://closed.example/"]}, "hosts_not_asked"),
+        ({"hosts_not_asked": ["*.*.example"]}, "hosts_not_asked"),
     ],
 )
 def test_source_checks_that_could_hide_what_is_there_are_rejected(

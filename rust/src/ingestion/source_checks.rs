@@ -12,8 +12,9 @@
 //! that stops with the post sweep whenever Instagram refuses. Most need no request: the
 //! sweep reads every club's profile every few days, and a post in the grid is there
 //! ([`read_by_sweep`]). One that should be in the grid and is not goes to the front.
-//! Pages elsewhere (school calendars, clubs' own pages, Discord invites) are asked under
-//! [`USER_AGENT`], host by host as its robots.txt says ([`run`]).
+//! Pages elsewhere (school calendars, clubs' own pages) are asked under [`USER_AGENT`],
+//! host by host as its robots.txt says ([`run`]). A site that closed itself to us is not
+//! asked ([`Closed`]), and neither is Discord, whose terms forbid automatic collection.
 //!
 //! An event to come or an open role whose post is gone moves to another live post of the
 //! same account about it, when there is one ([`follow_repost`]) or once there is
@@ -39,7 +40,7 @@ use url::Url;
 
 use super::fetch::{Grid, GridPost, PostPage, fetch_post};
 use super::items::shortcode;
-use super::page_image::answer;
+use super::page_image::{Answered, NOT_ALLOWED, answer, public_hop};
 use super::robots::Robots;
 use super::stop::Stop;
 use crate::api::events::store::{not_ended_sql, still_on_at};
@@ -55,6 +56,8 @@ pub const STATUS_FILE: &str = "source_checks.json";
 
 /// This many pages of a host in a row that did not answer end its turn.
 const HOST_FAILURES: usize = 3;
+/// A robot check says so at its start.
+const PAGE_START_BYTES: usize = 65_536;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -73,14 +76,13 @@ impl Kind {
         }
     }
 
-    /// Whether the address in SQL `url` is one of these, among those asked. A Discord message
-    /// is not: signed out, each shows the same page, and one deleted says nothing of what it
-    /// announced (`discord`).
-    fn has(self, url: &str) -> String {
+    /// Whether the address in SQL `url` is one of these, among those asked: `closed` is the
+    /// SQL of a [`Closed`] pattern.
+    fn has(self, url: &str, closed: &str) -> String {
         match self {
             Self::Post => format!("{url} LIKE 'https://www.instagram.com/p/%'"),
             _ => format!(
-                "{url} !~* '^https?://([^/]+\\.)?(instagram\\.com|discord(app)?\\.com/channels)(/|$)'"
+                "({url} !~* '^https?://([^/]+\\.)?instagram\\.com(/|$)' AND {url} !~ {closed})"
             ),
         }
     }
@@ -96,6 +98,11 @@ pub enum Answer {
     Private,
     /// Neither, and why.
     Unclear(String),
+    /// Its host does not want to be asked by us.
+    Refused {
+        host: String,
+        why: String,
+    },
 }
 
 /// What an answer changed.
@@ -155,6 +162,7 @@ const SUSPECTED: &str =
 /// missed, then the soonest.
 async fn listed_due(pool: &PgPool, kind: Kind, limit: i64) -> Result<Vec<Due>> {
     let control = controls();
+    let closed = Closed::now(pool, &control).await?;
     let open = OpenWindow::now();
     Ok(sqlx::query_as(&format!(
         "SELECT l.url, true AS listed FROM ({}) l \
@@ -162,7 +170,7 @@ async fn listed_due(pool: &PgPool, kind: Kind, limit: i64) -> Result<Vec<Due>> {
          WHERE {} AND {} \
          ORDER BY coalesce({WAITING}, false) DESC, {SUSPECTED} DESC, l.soon, l.url LIMIT $5",
         listed_sql(),
-        kind.has("l.url"),
+        kind.has("l.url", "$6"),
         due_sql("$3", "l.added", "make_interval(hours => $4)"),
     ))
     .bind(open.now)
@@ -170,6 +178,7 @@ async fn listed_due(pool: &PgPool, kind: Kind, limit: i64) -> Result<Vec<Due>> {
     .bind(control.confirm_after_hours)
     .bind(control.recheck_hours)
     .bind(limit)
+    .bind(closed.0.as_str())
     .fetch_all(pool)
     .await?)
 }
@@ -188,6 +197,7 @@ fn due_sql(confirm: &str, added: &str, again: &str) -> String {
 /// Up to `limit` addresses of events that are over, newest first.
 async fn past_due(pool: &PgPool, kind: Kind, limit: i64) -> Result<Vec<Due>> {
     let control = controls();
+    let closed = Closed::now(pool, &control).await?;
     Ok(sqlx::query_as(&format!(
         "SELECT p.url, false AS listed FROM (\
              SELECT e.source_url::text AS url, max(coalesce(d.dtend_utc, d.dtstart_utc)) AS ended \
@@ -197,12 +207,13 @@ async fn past_due(pool: &PgPool, kind: Kind, limit: i64) -> Result<Vec<Due>> {
          WHERE p.ended < now() AND {} AND {} \
          ORDER BY coalesce({WAITING}, false) DESC, (c.url IS NULL) DESC, p.ended DESC, p.url \
          LIMIT $3",
-        kind.has("p.url"),
+        kind.has("p.url", "$4"),
         due_sql("$1", "'-infinity'", "make_interval(days => $2)"),
     ))
     .bind(control.confirm_after_hours)
     .bind(control.past_recheck_days)
     .bind(limit)
+    .bind(closed.0.as_str())
     .fetch_all(pool)
     .await?)
 }
@@ -225,11 +236,13 @@ pub async fn record(
         Answer::Private => {
             "live_at = NULL, missing_since = NULL, gone_at = NULL, note = EXCLUDED.note"
         }
-        Answer::Unclear(_) => "note = EXCLUDED.note",
+        Answer::Unclear(_) | Answer::Refused { .. } => "note = EXCLUDED.note",
     };
     let note = match answer {
-        Answer::Private => Some("private account"),
-        Answer::Unclear(why) => Some(why.as_str()),
+        Answer::Private => Some("private account".to_owned()),
+        Answer::Unclear(why) => Some(why.clone()),
+        // `refused_hosts` reads this.
+        Answer::Refused { host, why } => Some(format!("refused by {host} ({why})")),
         _ => None,
     };
     let back: bool = sqlx::query_scalar(&format!(
@@ -258,14 +271,16 @@ pub async fn record(
     Ok(Outcome::Back)
 }
 
-/// `url` was not there: the first miss is kept, a later one confirms it if the guard lets it.
+/// `url` was not there: the first miss is kept, a later one confirms it if the guard lets
+/// it. An account keeps its note, the handle it was renamed to.
 async fn miss(pool: &PgPool, kind: Kind, url: &str, listed: bool) -> Result<Outcome> {
     let control = controls();
     let (gone, again): (bool, bool) = sqlx::query_as(
         "INSERT INTO public.source_checks AS c (url, kind, listed, asked_at, missing_since) \
          VALUES ($1, $2, $3, now(), now()) \
          ON CONFLICT (url) DO UPDATE SET listed = EXCLUDED.listed, asked_at = now(), \
-             missing_since = coalesce(c.missing_since, now()) \
+             missing_since = coalesce(c.missing_since, now()), \
+             note = CASE WHEN c.kind = 'account' THEN c.note END \
          RETURNING gone_at IS NOT NULL, missing_since <= now() - make_interval(hours => $4)",
     )
     .bind(url)
@@ -832,8 +847,13 @@ async fn check_host(
     let mut spent = Duration::ZERO;
     let mut failures = 0;
     for page in pages {
-        let answer = match way_in(&mut robots, &page.url, control).await {
-            Some((address, pause)) => {
+        // It may have refused since the round began, here or where another site led.
+        let closed = Closed::now(pool, control).await?;
+        if closed.covers(&page.url) {
+            return Ok(());
+        }
+        let answer = match way_in(&mut robots, &page.url, control, &closed).await {
+            Ok(pause) => {
                 if !spent.is_zero() && spent + pause > round(control) {
                     return Ok(());
                 }
@@ -842,9 +862,9 @@ async fn check_host(
                 if stopping.is_set() {
                     return Ok(());
                 }
-                ask_page(&address, control).await
+                ask_page(&page.url, control, &closed).await
             }
-            None => closed(),
+            Err(answer) => answer,
         };
         failures = match &answer {
             Answer::Unclear(why) if why.starts_with(NO_ANSWER) => failures + 1,
@@ -858,67 +878,148 @@ async fn check_host(
     Ok(())
 }
 
-/// Where to ask for the page and how long to wait first; None when its robots.txt leaves
-/// it out.
+/// A host that refused us, left alone for `refused_host_days`.
+#[derive(Debug, Clone, Serialize, sqlx::FromRow)]
+pub struct RefusedHost {
+    pub host: String,
+    pub why: String,
+    /// In the last 24 hours.
+    pub today: bool,
+}
+
+async fn refused_hosts(pool: &PgPool, control: &SourceChecksControl) -> Result<Vec<RefusedHost>> {
+    Ok(sqlx::query_as(
+        "SELECT DISTINCT ON (said[1]) said[1] AS host, said[2] AS why, \
+             asked_at > now() - interval '24 hours' AS today \
+         FROM (SELECT c.asked_at, regexp_match(c.note, '^refused by (\\S+) \\((.*)\\)$') AS said \
+             FROM public.source_checks c \
+             WHERE c.kind = 'page' AND c.asked_at > now() - make_interval(days => $1)) c \
+         WHERE said IS NOT NULL ORDER BY said[1], asked_at DESC",
+    )
+    .bind(control.refused_host_days)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// The pages nobody asks for: those of `hosts_not_asked`, and of every host that refused us
+/// and is still left alone. Postgres reads the same pattern as [`Regex`].
+struct Closed(Regex);
+
+impl Closed {
+    async fn now(pool: &PgPool, control: &SourceChecksControl) -> Result<Self> {
+        Self::of(control, &refused_hosts(pool, control).await?)
+    }
+
+    fn of(control: &SourceChecksControl, refused: &[RefusedHost]) -> Result<Self> {
+        let sites: Vec<String> = control
+            .hosts_not_asked
+            .iter()
+            .chain(refused.iter().map(|refused| &refused.host))
+            .map(|site| closed_site(site))
+            .collect();
+        let pattern = format!("(?i)^https?://([^/?#@]*@)?({})", sites.join("|"));
+        Ok(Self(Regex::new(&pattern)?))
+    }
+
+    fn covers(&self, url: &str) -> bool {
+        self.0.is_match(url)
+    }
+
+    /// Whether a request may go to `hop`: a page elsewhere can lead to a closed site.
+    async fn lets(&self, hop: Url) -> bool {
+        !self.covers(hop.as_str()) && public_hop(hop).await
+    }
+}
+
+/// The pattern of one entry of `hosts_not_asked`, or of a host that refused.
+fn closed_site(entry: &str) -> String {
+    let (host, end) = match entry.split_once('/') {
+        Some((host, path)) => (host, format!("/{}", regex::escape(path))),
+        None => (entry, "([/?#]|$)".to_owned()),
+    };
+    let (before, host) = match host.strip_prefix("*.") {
+        Some(host) => (r"([^/?#]+\.)?", host),
+        None => (r"(www\.)?", host.strip_prefix("www.").unwrap_or(host)),
+    };
+    format!("{before}{}(:[0-9]+)?{end}", regex::escape(host))
+}
+
+/// How long to wait before asking for the page, or why it is not asked.
 async fn way_in(
     robots: &mut Robots,
     url: &str,
     control: &SourceChecksControl,
-) -> Option<(String, Duration)> {
-    let address = asked_address(url);
-    let rules = robots.rules(&address).await;
-    let pause = Duration::from_secs_f64(control.page_delay_seconds).max(rules.crawl_delay);
-    rules.allows(&address).then_some((address, pause))
-}
-
-fn closed() -> Answer {
-    Answer::Unclear("its robots.txt leaves it out".into())
+    closed: &Closed,
+) -> Result<Duration, Answer> {
+    let rules = robots.rules_within(url, |hop| closed.lets(hop)).await;
+    if let Some(why) = rules.closed {
+        return Err(match host_of(url) {
+            Some(host) if REFUSALS.contains(&why.as_str()) => Answer::Refused { host, why },
+            _ => Answer::Unclear(format!("no robots.txt to go by ({why})")),
+        });
+    }
+    if !rules.allows(url) {
+        return Err(Answer::Unclear("its robots.txt leaves it out".into()));
+    }
+    Ok(Duration::from_secs_f64(control.page_delay_seconds).max(rules.crawl_delay))
 }
 
 /// What the note of a page starts with that gave no answer, or asked us to wait.
 const NO_ANSWER: &str = "no answer";
+/// What a host answers that does not want to be asked.
+const REFUSALS: [&str; 4] = ["HTTP 401", "HTTP 403", "HTTP 406", "HTTP 451"];
 
-async fn ask_page(address: &str, control: &SourceChecksControl) -> Answer {
+async fn ask_page(url: &str, control: &SourceChecksControl, closed: &Closed) -> Answer {
     let timeout = Duration::from_secs_f64(control.page_timeout_seconds);
-    match answer(USER_AGENT, address, timeout).await {
-        Ok((status, answered)) => page_answer(status, address, &answered),
+    let lets = |hop| closed.lets(hop);
+    match answer(USER_AGENT, url, timeout, PAGE_START_BYTES, lets).await {
+        Ok(page) => page_answer(url, &page),
+        Err(error) if error.to_string() == NOT_ALLOWED => {
+            Answer::Unclear("leads to a site that is not asked".into())
+        }
         Err(error) => Answer::Unclear(format!("{NO_ANSWER} ({error})")),
-    }
-}
-
-/// Where the page is asked for. Discord shows every invite the same page; its API, which
-/// its robots.txt leaves open, tells one that no longer works.
-fn asked_address(url: &str) -> String {
-    static INVITE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(
-            r"^(?i:https?://(?:www\.)?(?:discord\.gg|discord(?:app)?\.com/invite))/([A-Za-z0-9-]+)",
-        )
-        .expect("valid regex")
-    });
-    match INVITE.captures(url) {
-        Some(invite) => format!("https://discord.com/api/v10/invites/{}", &invite[1]),
-        None => url.to_owned(),
     }
 }
 
 /// Only "not found" and "gone" are misses. A site's front page or sign-in page in place of
 /// the one asked for says nothing about it.
-fn page_answer(status: u16, asked: &str, answered: &Url) -> Answer {
+fn page_answer(asked: &str, page: &Answered) -> Answer {
     static SIGN_IN: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"(?i)/(?:log-?in|sign-?in|cas|sso|saml2?)(?:/|\.|$)").expect("valid regex")
     });
-    let moved = Url::parse(asked).is_ok_and(|asked| asked.path() != answered.path());
-    match status {
+    static ROBOT_CHECK: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"(?i)checking your browser|<title[^>]*>\s*(?:just a moment(?:\.\.\.|…)?\s*<|[^<]*(?:attention required|captcha|human verification|are you (?:a )?(?:human|robot)|you are (?:a )?human|not a robot|robot check|pardon our interruption))",
+        )
+        .expect("valid regex")
+    });
+    let said = format!("HTTP {}", page.status);
+    // AWS serves its robot check as 202.
+    let why = if REFUSALS.contains(&said.as_str()) {
+        Some(said.as_str())
+    } else if page.status == 202 || ROBOT_CHECK.is_match(&page.text) {
+        Some("robot check")
+    } else {
+        None
+    };
+    if let (Some(why), Some(host)) = (why, page.address.host_str()) {
+        return Answer::Refused {
+            host: host.to_owned(),
+            why: why.to_owned(),
+        };
+    }
+    let moved = Url::parse(asked).is_ok_and(|asked| asked.path() != page.address.path());
+    match page.status {
         404 | 410 => Answer::Missing,
-        429 | 503 => Answer::Unclear(format!("{NO_ANSWER} (HTTP {status})")),
-        200..=299 if moved && answered.path() == "/" => {
+        429 | 503 => Answer::Unclear(format!("{NO_ANSWER} ({said})")),
+        200..=299 if moved && page.address.path() == "/" => {
             Answer::Unclear("sent to the site's front page".into())
         }
-        200..=299 if moved && SIGN_IN.is_match(answered.path()) => {
+        200..=299 if moved && SIGN_IN.is_match(page.address.path()) => {
             Answer::Unclear("sent to a sign-in page".into())
         }
         200..=299 => Answer::Live,
-        _ => Answer::Unclear(format!("HTTP {status}")),
+        _ => Answer::Unclear(said),
     }
 }
 
@@ -932,6 +1033,8 @@ pub struct Status {
     pub kinds: BTreeMap<&'static str, KindStatus>,
     /// Sites most of whose pages went missing: none of their pages is confirmed gone.
     pub broken_hosts: Vec<BrokenHost>,
+    /// Sites that refused us and are not in `hosts_not_asked` yet.
+    pub refused_hosts: Vec<RefusedHost>,
     pub gone_accounts: Vec<GoneAccount>,
 }
 
@@ -996,11 +1099,15 @@ pub async fn status(pool: &PgPool, control: &SourceChecksControl) -> Result<Stat
         row.hold = tally(pool, kind, control).await?.hold(control);
         kinds.insert(kind.name(), row);
     }
+    let not_asked = Closed::of(control, &[])?;
+    let mut refused = refused_hosts(pool, control).await?;
+    refused.retain(|refused| !not_asked.covers(&format!("https://{}/", refused.host)));
     Ok(Status {
         checked_at: Utc::now(),
         hide_gone: control.hide_gone,
         kinds,
         broken_hosts: broken_hosts(pool, control).await?,
+        refused_hosts: refused,
         gone_accounts: gone_accounts(pool).await?,
     })
 }
@@ -1009,6 +1116,7 @@ pub async fn status(pool: &PgPool, control: &SourceChecksControl) -> Result<Stat
 /// waited since it was added, at the longest since the checks began.
 async fn backlog(pool: &PgPool, kind: Kind, control: &SourceChecksControl) -> Result<(i64, i64)> {
     let open = OpenWindow::now();
+    let closed = Closed::now(pool, control).await?;
     Ok(sqlx::query_as(&format!(
         "SELECT count(*) FILTER (WHERE {}), \
              count(*) FILTER (WHERE coalesce(greatest(c.asked_at, c.live_at), \
@@ -1018,12 +1126,13 @@ async fn backlog(pool: &PgPool, kind: Kind, control: &SourceChecksControl) -> Re
          WHERE {}",
         due_sql("$3", "l.added", "make_interval(hours => $4)"),
         listed_sql(),
-        kind.has("l.url"),
+        kind.has("l.url", "$5"),
     ))
     .bind(open.now)
     .bind(open.cutoff)
     .bind(control.confirm_after_hours)
     .bind(control.recheck_hours)
+    .bind(closed.0.as_str())
     .fetch_one(pool)
     .await?)
 }
@@ -1095,14 +1204,26 @@ pub async fn dry_run(pool: &PgPool, ask: usize) -> Result<DryRun> {
         });
     }
     let mut robots = Robots::new(USER_AGENT);
+    let mut refused = refused_hosts(pool, &control).await?;
     for due in listed_due(pool, Kind::Page, limit).await? {
-        let answer = match way_in(&mut robots, &due.url, &control).await {
-            Some((address, pause)) => {
+        let closed = Closed::of(&control, &refused)?;
+        if closed.covers(&due.url) {
+            continue;
+        }
+        let answer = match way_in(&mut robots, &due.url, &control, &closed).await {
+            Ok(pause) => {
                 tokio::time::sleep(pause).await;
-                ask_page(&address, &control).await
+                ask_page(&due.url, &control, &closed).await
             }
-            None => closed(),
+            Err(answer) => answer,
         };
+        if let Answer::Refused { host, why } = &answer {
+            refused.push(RefusedHost {
+                host: host.clone(),
+                why: why.clone(),
+                today: true,
+            });
+        }
         asked.push(Asked {
             url: due.url,
             answer,
@@ -1157,8 +1278,16 @@ async fn affected(pool: &PgPool, control: &SourceChecksControl) -> Result<Vec<Af
 mod tests {
     use super::*;
 
+    fn page(status: u16, address: &str, text: &str) -> Answered {
+        Answered {
+            status,
+            address: Url::parse(address).unwrap(),
+            text: text.into(),
+        }
+    }
+
     fn reads(status: u16, asked: &str, answered: &str) -> Answer {
-        page_answer(status, asked, &Url::parse(answered).unwrap())
+        page_answer(asked, &page(status, answered, "<title>Games night</title>"))
     }
 
     #[test]
@@ -1167,7 +1296,7 @@ mod tests {
         assert_eq!(reads(404, page, page), Answer::Missing);
         assert_eq!(reads(410, page, page), Answer::Missing);
         assert_eq!(reads(200, page, page), Answer::Live);
-        for status in [401, 403, 429, 500, 503] {
+        for status in [429, 500, 503] {
             assert!(
                 matches!(reads(status, page, page), Answer::Unclear(_)),
                 "{status}"
@@ -1199,23 +1328,102 @@ mod tests {
     }
 
     #[test]
-    fn a_discord_invite_is_asked_for_at_the_api_that_knows_it() {
-        for invite in [
-            "https://discord.gg/abc-12",
-            "https://discord.com/invite/abc-12",
-            "http://www.discordapp.com/invite/abc-12?x=1",
-        ] {
+    fn a_host_that_refuses_or_checks_for_robots_is_named() {
+        let asked = "https://club.example/events";
+        let host = "www.club.example";
+        let led = format!("https://{host}/events");
+        for status in [401, 403, 406, 451] {
             assert_eq!(
-                asked_address(invite),
-                "https://discord.com/api/v10/invites/abc-12"
+                reads(status, asked, &led),
+                Answer::Refused {
+                    host: host.into(),
+                    why: format!("HTTP {status}"),
+                }
             );
         }
-        for page in [
-            "https://discord.com/channels/1",
-            "https://example.com/discord.gg/a",
+        for (status, text) in [
+            (200, "<html><title>Just a moment...</title>"),
+            (
+                503,
+                "<p>Checking your browser before accessing club.example",
+            ),
+            (405, "<title>Human Verification</title>"),
+            (200, "<TITLE>\nAttention Required! | Cloudflare</TITLE>"),
+            (202, ""),
         ] {
-            assert_eq!(asked_address(page), page);
+            assert_eq!(
+                page_answer(asked, &page(status, &led, text)),
+                Answer::Refused {
+                    host: host.into(),
+                    why: "robot check".into(),
+                },
+                "{text}"
+            );
         }
+        // A form's own captcha and an event's name are no robot check.
+        for text in [
+            "<title>Contact us</title><div class=\"g-recaptcha\"></div>",
+            "<title>Just a Moment: a mindful hour</title>",
+        ] {
+            assert_eq!(page_answer(asked, &page(200, asked, text)), Answer::Live);
+        }
+    }
+
+    #[test]
+    fn an_entry_closes_its_host_and_only_that() {
+        let control = SourceChecksControl {
+            hosts_not_asked: [
+                "*.closed.example",
+                "www.alone.example",
+                "part.example/asset/",
+            ]
+            .map(str::to_owned)
+            .to_vec(),
+            ..(*controls()).clone()
+        };
+        let refused = RefusedHost {
+            host: "said-no.example".into(),
+            why: "HTTP 403".into(),
+            today: true,
+        };
+        let closed = Closed::of(&control, &[refused]).unwrap();
+        for url in [
+            "https://closed.example",
+            "http://a.b.Closed.example:8080/x",
+            "https://me@closed.example/",
+            "https://alone.example/clubs",
+            "https://www.alone.example?x=1",
+            "https://part.example/asset/1",
+            "https://www.said-no.example/",
+        ] {
+            assert!(closed.covers(url), "{url}");
+        }
+        for url in [
+            "https://notclosed.example/",
+            "https://closed.example.org/",
+            "https://open.example/closed.example/",
+            "https://open.example?from=www.closed.example",
+            "https://sub.alone.example/",
+            "https://part.example/clubs",
+        ] {
+            assert!(!closed.covers(url), "{url}");
+        }
+    }
+
+    #[test]
+    fn discord_is_never_asked() {
+        let closed = Closed::of(&controls(), &[]).unwrap();
+        for url in [
+            "https://discord.gg/chess",
+            "https://discord.com/invite/chess",
+            "https://discord.com/api/v10/invites/chess",
+            "https://discord.com/channels/9/44/101",
+            "https://ptb.discord.com/channels/9/44/101",
+            "http://www.discordapp.com/invite/chess",
+        ] {
+            assert!(closed.covers(url), "{url}");
+        }
+        assert!(!closed.covers("https://example.edu/discord.com/"));
     }
 
     #[test]
@@ -1820,23 +2028,108 @@ mod database_tests {
     }
 
     #[tokio::test]
-    async fn a_discord_message_or_another_instagram_link_is_never_asked_as_a_page() {
+    async fn a_closed_site_is_never_due() {
         let Some(db) = database() else { return };
-        for (url, asked) in [
-            ("https://discord.com/channels/9/44/101", false),
-            ("https://www.discordapp.com/channels/9/44/101", false),
-            ("https://www.instagram.com/reel/abc/", false),
-            ("https://discord.gg/chess", true),
-            ("https://discord.com/invite/chess", true),
-            ("https://example.edu/discord.com/channels/9", true),
-        ] {
-            let is_page: bool =
-                sqlx::query_scalar(&format!("SELECT {}", Kind::Page.has("$1::text")))
-                    .bind(url)
-                    .fetch_one(&db)
-                    .await
-                    .unwrap();
-            assert_eq!(is_page, asked, "{url}");
+        let (school, _, _) = setting(&db).await;
+        let name = Uuid::new_v4().simple().to_string();
+        let addresses = [
+            format!("https://discord.gg/{name}"),
+            format!("https://discord.com/channels/9/{name}"),
+            format!("https://www.instagram.com/reel/{name}/"),
+            format!("https://{name}.campuslabs.com/engage/event/1"),
+            format!("https://clubs.wusa.ca/events/{name}"),
+            format!("https://isaw.clubs.wusa.ca/{name}"),
+            format!("https://open.example/{name}"),
+        ];
+        for address in &addresses {
+            event(&db, school, "Soon", address, "directory", 1).await;
+            event(
+                &db,
+                school,
+                "Over",
+                &format!("{address}?over"),
+                "directory",
+                -9,
+            )
+            .await;
         }
+        let of_these = |due: Vec<Due>| -> Vec<String> {
+            due.into_iter()
+                .map(|due| due.url)
+                .filter(|url| url.contains(&name))
+                .collect()
+        };
+        let open = &addresses[6];
+        let listed = listed_due(&db, Kind::Page, i64::MAX).await.unwrap();
+        assert_eq!(of_these(listed), std::slice::from_ref(open));
+        let past = past_due(&db, Kind::Page, i64::MAX).await.unwrap();
+        assert_eq!(of_these(past), [format!("{open}?over")]);
+
+        // Nor does it count as waiting. Other tests have a few pages due.
+        for number in 0..200 {
+            let address = format!("https://discord.gg/{name}-{number}");
+            event(&db, school, "Soon", &address, "directory", 1).await;
+        }
+        let (due, _) = backlog(&db, Kind::Page, &controls()).await.unwrap();
+        assert!(due < 200, "{due}");
+    }
+
+    #[tokio::test]
+    async fn a_host_that_refused_is_left_alone_for_its_days_and_named() {
+        let Some(db) = database() else { return };
+        let (school, _, _) = setting(&db).await;
+        let control = controls();
+        let host = format!("{}.example", Uuid::new_v4().simple());
+        let page = |name: &str| format!("https://{host}/{name}");
+        for (name, days) in [("first", 1), ("second", 2), ("over", -9)] {
+            event(&db, school, name, &page(name), "directory", days).await;
+        }
+        let due = async || -> Vec<String> {
+            let mut due = listed_due(&db, Kind::Page, i64::MAX).await.unwrap();
+            due.extend(past_due(&db, Kind::Page, i64::MAX).await.unwrap());
+            let of_host = due.into_iter().map(|due| due.url);
+            of_host.filter(|url| url.contains(&host)).collect()
+        };
+        assert_eq!(due().await, ["first", "second", "over"].map(page));
+
+        let why = "HTTP 403".to_owned();
+        let refused = Answer::Refused {
+            host: format!("www.{host}"),
+            why,
+        };
+        answered(&db, Kind::Page, &page("first"), refused).await;
+        assert!(due().await.is_empty());
+        let named = status(&db, &control).await.unwrap().refused_hosts;
+        let named: Vec<_> = named
+            .iter()
+            .filter(|refused| refused.host.ends_with(&host))
+            .map(|refused| (refused.why.as_str(), refused.today))
+            .collect();
+        assert_eq!(named, [("HTTP 403", true)]);
+
+        // The round that had its other pages in hand asks none of them.
+        let rest = vec![Due {
+            url: page("second"),
+            listed: true,
+        }];
+        check_host(&db, &control, &Stop::default(), rest)
+            .await
+            .unwrap();
+        let asked: bool =
+            sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM public.source_checks WHERE url = $1)")
+                .bind(page("second"))
+                .fetch_one(&db)
+                .await
+                .unwrap();
+        assert!(!asked);
+
+        earlier(&db, &page("first"), control.refused_host_days * 24 - 1).await;
+        assert!(due().await.is_empty());
+        earlier(&db, &page("first"), 2).await;
+        assert_eq!(due().await, ["first", "second", "over"].map(page));
+
+        // Asked again and only missing, it is no longer closed.
+        answered(&db, Kind::Page, &page("first"), Answer::Missing).await;
+        assert_eq!(due().await, ["second", "over"].map(page));
     }
 }

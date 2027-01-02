@@ -1501,6 +1501,7 @@ def _source_checks(age: float = 20, **changes) -> judges.Check:
         "hide_gone": True,
         "kinds": {name: kind(**changes.pop(name, {})) for name in ("post", "account", "page")},
         "broken_hosts": [],
+        "refused_hosts": [],
         "gone_accounts": [],
         **changes,
     }
@@ -1547,6 +1548,16 @@ def test_source_checks_that_see_too_much_gone_hide_nothing_and_say_so():
     off = _source_checks(hide_gone=False, post={"held": 7})
     assert off.status == "yellow"
     assert "7 sources gone twice are still shown" in off.summary
+
+
+def test_a_site_that_refused_the_source_checks_is_named_the_day_it_did():
+    refused = {"host": "clubs.example.edu", "why": "HTTP 403", "today": True}
+    earlier = {**refused, "host": "old.example.edu", "today": False}
+    check = _source_checks(refused_hosts=[refused, earlier])
+    assert check.status == "yellow"
+    assert "hosts_not_asked: clubs.example.edu (HTTP 403)" in check.summary
+    assert "old.example.edu" not in check.summary
+    assert _source_checks(refused_hosts=[earlier]).status == "green"
 
 
 def test_source_check_readings_come_from_the_processors_status_file(tmp_path, monkeypatch):
