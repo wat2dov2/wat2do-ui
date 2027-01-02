@@ -58,6 +58,14 @@ SKIPPED_GET_ROUTES = {
     "/premium/data-sample": "Answers only the career tier's preview accounts, as /premium does.",
     "/premium/billing": "Answers only the career tier's preview accounts, and asks Stripe.",
     "/premium/api-keys": "Answers only the career tier's preview accounts, as /premium does.",
+    "/event-chats/{event_id}": (
+        "The event chats answer only their preview accounts (controlbox/event_chats.json), "
+        "so the profiling account gets a 404."
+    ),
+    "/event-chats/{event_id}/messages": "Answers only the event chats' preview accounts.",
+    "/event-chats/{event_id}/stream": (
+        "Answers only the event chats' preview accounts, and stays open for minutes."
+    ),
     "/data/v1/events": "Requires a company's private API key, and counts against its month.",
     "/data/v1/positions": "Requires a company's private API key, and counts against its month.",
     "/qr/{qr_code_id}": "Records a scan and is intentionally excluded from profiling.",

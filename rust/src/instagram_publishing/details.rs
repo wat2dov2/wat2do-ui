@@ -45,6 +45,16 @@ static TIME_PENDING: LazyLock<Regex> = LazyLock::new(|| {
 static TITLE_PENDING: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(?i)\b(tbd|tba|tbc)\b").expect("a valid pattern"));
 
+/// Whether a location names no place yet.
+pub fn location_pending(location: &str) -> bool {
+    let location = location.trim();
+    location.is_empty()
+        || ["?", "-", "n/a", "na", "none", "unknown"]
+            .iter()
+            .any(|placeholder| location.eq_ignore_ascii_case(placeholder))
+        || LOCATION_PENDING.is_match(location)
+}
+
 /// Why an event cannot be promoted yet, or `None` when its place and start
 /// time are both known. `start` is the occurrence its slide would print and
 /// `zone` the zone it prints in; a start at exactly local midnight is how an
@@ -56,12 +66,7 @@ pub fn pending_detail(
     start: DateTime<Utc>,
     zone: &str,
 ) -> Option<&'static str> {
-    let location = location.map(str::trim).unwrap_or_default();
-    let blank = location.is_empty()
-        || ["?", "-", "n/a", "na", "none", "unknown"]
-            .iter()
-            .any(|placeholder| location.eq_ignore_ascii_case(placeholder));
-    if blank || LOCATION_PENDING.is_match(location) {
+    if location_pending(location.unwrap_or_default()) {
         return Some("location TBD");
     }
     if TITLE_PENDING.is_match(title) {

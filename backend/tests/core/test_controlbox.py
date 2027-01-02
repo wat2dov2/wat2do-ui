@@ -719,6 +719,7 @@ def test_discovery_controls_load_checked_in_feature_sources():
 
 
 PREMIUM_PRICES = controlbox.premium.prices.model_dump()
+EVENT_CHAT_STREAM = controlbox.event_chats.stream.model_dump()
 PROOF_OF_WORK = controlbox.site_messages.proof_of_work.model_dump()
 SITE_MESSAGES_AI = controlbox.site_messages.ai.model_dump()
 
@@ -1734,6 +1735,29 @@ def test_the_career_tier_ships_closed_with_its_label_pass_on() -> None:
 )
 def test_the_career_tier_rejects_unsafe_settings(tmp_path: Path, patch, message) -> None:
     path = _write_control(tmp_path, "premium", lambda payload: payload.update(patch))
+    with pytest.raises(ValidationError, match=message):
+        load_controlbox(path)
+
+
+def test_the_event_chats_ship_closed() -> None:
+    control = controlbox.event_chats
+    assert control.open is False
+    assert len(control.preview_email_hashes) == 1
+
+
+@pytest.mark.parametrize(
+    ("patch", "message"),
+    [
+        ({"preview_email_hashes": ["someone@example.com"]}, "String should match pattern"),
+        ({"refused_word_hashes": ["word"]}, "String should match pattern"),
+        ({"maximum_name_length": 1}, "minimum_name_length cannot exceed"),
+        ({"slow_mode_seconds": [10, 30]}, "has to hold 0"),
+        ({"same_text_limit": 1}, "greater than 1"),
+        ({"stream": {**EVENT_CHAT_STREAM, "ping_seconds": 60}}, "less than or equal to 45"),
+    ],
+)
+def test_the_event_chats_reject_unsafe_settings(tmp_path: Path, patch, message) -> None:
+    path = _write_control(tmp_path, "event_chats", lambda payload: payload.update(patch))
     with pytest.raises(ValidationError, match=message):
         load_controlbox(path)
 

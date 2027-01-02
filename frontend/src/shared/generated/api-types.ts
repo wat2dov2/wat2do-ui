@@ -1903,6 +1903,262 @@ export interface paths {
         patch: operations["review_submission_position_submissions__submission_id__patch"];
         trace?: never;
     };
+    "/event-chats/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Event Chat
+         * @description An event's chat with its newest messages. Somebody who is not signed in gets no message.
+         */
+        get: operations["get_event_chat_event_chats__event_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Event Chat
+         * @description A host sets slow mode, and whether only hosts can write.
+         */
+        patch: operations["update_event_chat_event_chats__event_id__patch"];
+        trace?: never;
+    };
+    "/event-chats/{event_id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listen To Event Chat
+         * @description The chat as it stands, then everything that happens in it, as server-sent events. With `after`, a revision, only what changed since, unless that is too much.
+         */
+        get: operations["listen_to_event_chat_event_chats__event_id__stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Event Chat Messages
+         * @description The messages before one place in the chat.
+         */
+        get: operations["list_event_chat_messages_event_chats__event_id__messages_get"];
+        put?: never;
+        /**
+         * Send Event Chat Message
+         * @description Sends a message. Sending one with the same id again changes nothing and returns it.
+         */
+        post: operations["send_event_chat_message_event_chats__event_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Event Chat Message
+         * @description Deletes one's own message, or removes anybody's as a host of the event.
+         */
+        delete: operations["delete_event_chat_message_event_chats__event_id__messages__message_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Event Chat Message
+         * @description Gives one's own message other words.
+         */
+        patch: operations["edit_event_chat_message_event_chats__event_id__messages__message_id__patch"];
+        trace?: never;
+    };
+    "/event-chats/{event_id}/messages/{message_id}/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Event Chat Message
+         * @description Wat2Do's own team settles a message's reports and shows it again.
+         */
+        post: operations["keep_event_chat_message_event_chats__event_id__messages__message_id__keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/messages/{message_id}/reaction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * React To Event Chat Message
+         * @description Sets, changes or takes back one's reaction to a message.
+         */
+        put: operations["react_to_event_chat_message_event_chats__event_id__messages__message_id__reaction_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/messages/{message_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report Event Chat Message
+         * @description Asks Wat2Do to look at a message, which the sender of the report no longer sees.
+         */
+        post: operations["report_event_chat_message_event_chats__event_id__messages__message_id__report_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/typing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Type In Event Chat
+         * @description Tells the others who have the chat open that one is typing.
+         */
+        post: operations["type_in_event_chat_event_chats__event_id__typing_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Read Event Chat
+         * @description Remembers how far one has read, on all of one's devices. It is told to nobody.
+         */
+        put: operations["read_event_chat_event_chats__event_id__read_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chats/{event_id}/people/{person_id}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mute In Event Chat
+         * @description A host stops somebody from writing in the event's chat, or lets them again.
+         */
+        put: operations["mute_in_event_chat_event_chats__event_id__people__person_id__mute_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chat-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Update Event Chat Profile
+         * @description Sets the name, and whether the photo shows, that others see in every chat.
+         */
+        put: operations["update_event_chat_profile_event_chat_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/event-chat-blocks/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Block In Event Chats
+         * @description Hides what somebody writes from oneself, in every chat. They are not told.
+         */
+        put: operations["block_in_event_chats_event_chat_blocks__person_id__put"];
+        post?: never;
+        /**
+         * Unblock In Event Chats
+         * @description Shows what somebody writes again.
+         */
+        delete: operations["unblock_in_event_chats_event_chat_blocks__person_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/premium": {
         parameters: {
             query?: never;
@@ -3517,6 +3773,231 @@ export interface components {
             going_count: number;
             /** Attendees */
             attendees: components["schemas"]["EventAttendeeResponse"][];
+        };
+        /** @description What a page that has the chat open is told, as server-sent events. */
+        EventChatEvent: (components["schemas"]["EventChatResponse"] & {
+            /** @enum {string} */
+            type: "joined";
+        }) | {
+            messages: components["schemas"]["EventChatMessage"][];
+            /**
+             * Format: int64
+             * @description How many messages everybody can read now.
+             */
+            message_count: number;
+            /** @enum {string} */
+            type: "messages";
+        } | {
+            /** Format: uuid */
+            person_id: string;
+            name: string;
+            /** @enum {string} */
+            type: "typing";
+        } | {
+            room: components["schemas"]["EventChatRoom"];
+            viewer: components["schemas"]["EventChatViewer"];
+            /** @enum {string} */
+            type: "room";
+        } | {
+            /** @enum {string} */
+            type: "ping";
+        };
+        /** @description One message as one reader sees it. */
+        EventChatMessage: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Its place in the chat: later messages have higher ones.
+             */
+            position: number;
+            /**
+             * Format: int64
+             * @description The chat's revision when it last changed. Of two copies the higher one counts.
+             */
+            revision: number;
+            state: components["schemas"]["EventChatMessageState"];
+            author: components["schemas"]["EventChatPerson"] | null;
+            role: components["schemas"]["EventChatRole"];
+            mine: boolean;
+            /** @description None unless `state` is `shown`; Wat2Do's own team also reads a held one. */
+            body: string | null;
+            reply: components["schemas"]["EventChatReply"] | null;
+            reactions: components["schemas"]["EventChatReaction"][];
+            /**
+             * Format: int64
+             * @description How many reports wait for us, which only Wat2Do's own team is told.
+             */
+            reports: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            edited_at: string | null;
+        };
+        EventChatMessageCreate: {
+            /**
+             * Format: uuid
+             * @description Made by the sender. Sending it again changes nothing and returns the message.
+             */
+            id: string;
+            body: string;
+            /**
+             * Format: uuid
+             * @description The message it answers.
+             */
+            reply_to?: string | null;
+        };
+        /**
+         * @description What the reader sees of a message.
+         * @enum {string}
+         */
+        EventChatMessageState: "shown" | "held" | "deleted" | "removed" | "blocked" | "reported";
+        EventChatMessageUpdate: {
+            body: string;
+        };
+        EventChatMessagesResponse: {
+            messages: components["schemas"]["EventChatMessage"][];
+            earlier: boolean;
+        };
+        /** @description Where and when the event was when its chat began, as far as that changed. */
+        EventChatMove: {
+            /** Format: date-time */
+            starts_at: string | null;
+            location: string | null;
+        };
+        EventChatMuteUpdate: {
+            muted: boolean;
+        };
+        /**
+         * @description Somebody as the others see them: the name they typed for it, and never
+         *     anything of their account but the photo they chose to show.
+         */
+        EventChatPerson: {
+            /**
+             * Format: uuid
+             * @description Stands for the person in every chat; it is not their account's id.
+             */
+            id: string;
+            name: string;
+            photo_url: string | null;
+        };
+        EventChatPersonUpdate: {
+            name: string;
+            /** @description Show the account's own photo beside the name, if it has one. */
+            shows_photo: boolean;
+        };
+        EventChatReaction: {
+            emoji: string;
+            count: number;
+            /** @description The reader is one of them. */
+            mine: boolean;
+        };
+        EventChatReactionUpdate: {
+            /** @description One of `reactions` in `controlbox/event_chats.json`, or null to take it back. */
+            emoji: string | null;
+        };
+        EventChatReadUpdate: {
+            /**
+             * Format: int64
+             * @description The place of the last message seen.
+             */
+            position: number;
+        };
+        /** @description The message another one answers. */
+        EventChatReply: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description Its place in the chat.
+             */
+            position: number;
+            /** @description Its writer and the start of its words; none when the reader sees neither. */
+            name: string | null;
+            body: string | null;
+        };
+        EventChatReportCreate: {
+            /** @enum {string} */
+            reason: "harassment" | "sexual" | "spam" | "danger" | "other";
+        };
+        /** @description An event's chat as its reader sees it. */
+        EventChatResponse: {
+            room: components["schemas"]["EventChatRoom"];
+            viewer: components["schemas"]["EventChatViewer"] | null;
+            /** @description In their places, first to last. */
+            messages: components["schemas"]["EventChatMessage"][];
+            /** @description There are messages before these. */
+            earlier: boolean;
+            /** @description `messages` are the newest page, to replace what the page holds, and not only what it missed. */
+            fresh: boolean;
+        };
+        /**
+         * @description Whom somebody speaks for in one event's chat.
+         * @enum {string}
+         */
+        EventChatRole: "person" | "host" | "team";
+        EventChatRoom: {
+            /**
+             * Format: int64
+             * @description The number of its latest change: what to ask the stream to go on from.
+             */
+            revision: number;
+            /**
+             * Format: int64
+             * @description Messages everybody can read.
+             */
+            message_count: number;
+            /** @description Nobody can write any more. */
+            over: boolean;
+            /**
+             * Format: date-time
+             * @description When that is, or was.
+             */
+            closes_at: string;
+            cancelled: boolean;
+            moved: components["schemas"]["EventChatMove"] | null;
+            /**
+             * Format: int32
+             * @description The seconds between two messages of one person; 0 without slow mode.
+             */
+            slow_seconds: number;
+            /** @description Only hosts can write. */
+            hosts_only: boolean;
+            /** @description A club hosting the event has a team on Wat2Do, who can answer. */
+            host_here: boolean;
+        };
+        EventChatRoomUpdate: {
+            /**
+             * Format: int32
+             * @description One of `slow_mode_seconds` in `controlbox/event_chats.json`.
+             */
+            slow_seconds: number;
+            hosts_only: boolean;
+        };
+        EventChatSentResponse: {
+            message: components["schemas"]["EventChatMessage"];
+            /** @description Its words sound like somebody in danger: its writer should see where help is. */
+            offer_help: boolean;
+        };
+        /** @description The reader, who is signed in. */
+        EventChatViewer: {
+            person: components["schemas"]["EventChatPerson"] | null;
+            /** @description Their account's first name, to start from. */
+            suggested_name: string | null;
+            /** @description The photo they could show. */
+            photo_url: string | null;
+            role: components["schemas"]["EventChatRole"];
+            /** @description The hosts stopped them from writing here. */
+            muted: boolean;
+            /**
+             * Format: int64
+             * @description The place of the last message they have seen.
+             */
+            read_position: number;
+            /** @description Whom they blocked, in every chat. */
+            blocked: components["schemas"]["EventChatPerson"][];
+            /** @description Who cannot write here, which only those who can change it are told. */
+            muted_people: string[];
         };
         /** EventCreate */
         EventCreate: {
@@ -10482,6 +10963,530 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PositionSubmissionResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_event_chat_event_chats__event_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_event_chat_event_chats__event_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatRoomUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    listen_to_event_chat_event_chats__event_id__stream_get: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["EventChatEvent"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_event_chat_messages_event_chats__event_id__messages_get: {
+        parameters: {
+            query: {
+                before: number;
+            };
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatMessagesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_event_chat_message_event_chats__event_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatMessageCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatSentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_event_chat_message_event_chats__event_id__messages__message_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_event_chat_message_event_chats__event_id__messages__message_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatMessageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatSentResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_event_chat_message_event_chats__event_id__messages__message_id__keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    react_to_event_chat_message_event_chats__event_id__messages__message_id__reaction_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatReactionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_event_chat_message_event_chats__event_id__messages__message_id__report_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatReportCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatMessage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    type_in_event_chat_event_chats__event_id__typing_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_event_chat_event_chats__event_id__read_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatReadUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mute_in_event_chat_event_chats__event_id__people__person_id__mute_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: number;
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatMuteUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_event_chat_profile_event_chat_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventChatPersonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventChatPerson"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_in_event_chats_event_chat_blocks__person_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_in_event_chats_event_chat_blocks__person_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

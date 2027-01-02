@@ -16,7 +16,6 @@ pub mod engage;
 pub mod fetch;
 pub mod items;
 pub mod labels;
-pub mod notify;
 mod older_posts;
 pub mod page_image;
 pub mod post_sweep;

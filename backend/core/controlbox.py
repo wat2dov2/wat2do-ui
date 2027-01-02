@@ -2887,6 +2887,66 @@ class PremiumControl(_ControlModel):
         return self
 
 
+class EventChatStreamControl(_ControlModel):
+    """The open connections that hear of new messages."""
+
+    # CloudFront and Cloudflare end a connection that says nothing for 60 and 100 seconds.
+    ping_seconds: int = Field(gt=0, le=45)
+    maximum_minutes: int = Field(gt=0, le=60)
+    maximum_listeners: int = Field(gt=0)
+    maximum_listeners_per_person: int = Field(gt=0)
+    waiting_changes: int = Field(gt=0)
+
+
+class DangerWordsControl(_ControlModel):
+    """Patterns in the syntax of Rust's regex crate, whose tests find one it cannot read."""
+
+    patterns: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1)
+    harmless: list[Annotated[str, Field(min_length=1)]]
+
+
+class EventChatsControl(_ControlModel):
+    """The chat on every event.
+
+    The Rust API (``rust/src/api/event_chats``) reads this file; Python only validates it.
+    """
+
+    # Until it is open, only the accounts whose email address has one of these SHA-256
+    # hashes (trimmed, in lower case) can tell it exists.
+    open: bool
+    preview_email_hashes: list[Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]]
+    maximum_body_length: int = Field(gt=0, le=4000)
+    minimum_name_length: int = Field(gt=0)
+    maximum_name_length: int = Field(gt=0, le=60)
+    page_size: int = Field(gt=0, le=100)
+    maximum_missed_messages: int = Field(gt=0, le=1000)
+    read_only_after_days: int = Field(ge=0, le=30)
+    delete_after_days: int = Field(gt=0, le=365)
+    resolved_reports_kept_days: int = Field(gt=0, le=365)
+    reports_that_hide: int = Field(gt=0)
+    links_after_account_days: int = Field(ge=0)
+    # At least the second time the same words come, so that no message is its own repeat.
+    same_text_limit: int = Field(gt=1)
+    slow_mode_seconds: list[Annotated[int, Field(ge=0, le=3600)]] = Field(min_length=1)
+    reactions: list[Annotated[str, Field(min_length=1)]] = Field(min_length=1, max_length=8)
+    send_rate_limit: RateLimitControl
+    action_rate_limit: RateLimitControl
+    typing_rate_limit: RateLimitControl
+    typing_seconds: int = Field(gt=0, le=30)
+    stream: EventChatStreamControl
+    reserved_names: list[Annotated[str, Field(min_length=1)]]
+    refused_word_hashes: list[Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]]
+    danger: DangerWordsControl
+
+    @model_validator(mode="after")
+    def _the_limits_fit_together(self) -> EventChatsControl:
+        if self.minimum_name_length > self.maximum_name_length:
+            raise ValueError("minimum_name_length cannot exceed maximum_name_length")
+        if 0 not in self.slow_mode_seconds:
+            raise ValueError("slow_mode_seconds has to hold 0, which turns it off")
+        return self
+
+
 class ControlBox(_ControlModel):
     ai_crawlers: AiCrawlersControl
     api_server: ApiServerControl
@@ -2951,6 +3011,7 @@ class ControlBox(_ControlModel):
     term_starts: TermStartsControl
     ticketing: TicketingControl
     premium: PremiumControl
+    event_chats: EventChatsControl
 
 
 def load_controlbox(directory: Path = CONTROLBOX_DIRECTORY) -> ControlBox:

@@ -946,6 +946,78 @@ pub struct PremiumPrices {
     pub company_month_cents: i64,
 }
 
+/// `controlbox/event_chats.json`, every field (Python's `EventChatsControl`
+/// validates it): the chat on every event.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EventChats {
+    /// Until it is open, only the preview accounts can tell it exists.
+    pub open: bool,
+    /// SHA-256 of each preview account's trimmed, lower-cased email address.
+    pub preview_email_hashes: Vec<String>,
+    pub maximum_body_length: usize,
+    pub minimum_name_length: usize,
+    pub maximum_name_length: usize,
+    /// Messages read at once.
+    pub page_size: i64,
+    /// Somebody who missed more changes than this reads the newest page instead.
+    pub maximum_missed_messages: i64,
+    /// Nobody writes this long after the event's last date.
+    pub read_only_after_days: i64,
+    /// The chat is deleted this long after it became read only.
+    pub delete_after_days: i64,
+    /// A report's copy of the message goes this long after we settled it.
+    pub resolved_reports_kept_days: i64,
+    /// This many different people's reports hide a message until we have looked.
+    pub reports_that_hide: i64,
+    /// A younger account cannot send links.
+    pub links_after_account_days: i64,
+    /// The same words this many times in a row are refused.
+    pub same_text_limit: i64,
+    /// What a host can choose between: the seconds between two messages of one person.
+    pub slow_mode_seconds: Vec<i32>,
+    pub reactions: Vec<String>,
+    /// Per person, messages.
+    pub send_rate_limit: RateLimit,
+    /// Per person, everything else that changes a chat.
+    pub action_rate_limit: RateLimit,
+    pub typing_rate_limit: RateLimit,
+    /// How often a page says that its person is typing.
+    pub typing_seconds: u64,
+    pub stream: EventChatStream,
+    /// Names nobody can take, in lower case.
+    pub reserved_names: Vec<String>,
+    /// SHA-256 of each refused word as `event_chats::rules` spells it, so that the
+    /// words themselves stand nowhere.
+    pub refused_word_hashes: Vec<String>,
+    pub danger: DangerWords,
+}
+
+/// The open connections that hear of new messages.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EventChatStream {
+    /// A quiet connection says this often that it is alive; CloudFront and
+    /// Cloudflare end one that says nothing for 60 and 100 seconds.
+    pub ping_seconds: u64,
+    /// A connection ends after this long and the page opens another, with a
+    /// sign-in that is checked again.
+    pub maximum_minutes: u64,
+    pub maximum_listeners: usize,
+    pub maximum_listeners_per_person: usize,
+    /// A connection this many changes behind is ended, and catches up when it is back.
+    pub waiting_changes: usize,
+}
+
+/// The words of somebody who may be in danger, as patterns in any case.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DangerWords {
+    pub patterns: Vec<String>,
+    /// Taken out of the text before it is compared, such as "die laughing".
+    pub harmless: Vec<String>,
+}
+
 /// What one key to the company data may ask for.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1317,6 +1389,12 @@ pub static TICKETING: LazyLock<Ticketing> = LazyLock::new(|| {
         include_str!("../../backend/controlbox/ticketing.json"),
     )
 });
+pub static EVENT_CHATS: LazyLock<EventChats> = LazyLock::new(|| {
+    parse(
+        "event_chats",
+        include_str!("../../backend/controlbox/event_chats.json"),
+    )
+});
 pub static PREMIUM: LazyLock<Premium> = LazyLock::new(|| {
     parse(
         "premium",
@@ -1679,6 +1757,7 @@ mod tests {
         assert!(!PROMOTER_PROGRAM.tos_version.is_empty());
         assert!(TICKETING.maximum_tickets_per_order > 0);
         assert!(PREMIUM.free_items <= PREMIUM.page_size);
+        assert!(EVENT_CHATS.minimum_name_length <= EVENT_CHATS.maximum_name_length);
         assert!(POSITIONS.undated_visibility_months > 0);
         assert!(
             PARTNERS
