@@ -1310,7 +1310,7 @@ mod database_tests {
             _ = answer_on(day, &school, &slow, &db) => panic!("it was answered"),
             () = asked => {}
         }
-        let all = 3 * set_aside(&slow);
+        let all = 2 * set_aside(&broken) + set_aside(&slow);
         assert_eq!(counted(&db, day).await, Some((3, all)));
 
         // One that does not fail costs what it used: 700 in, 4000 from cache, 60 out.
