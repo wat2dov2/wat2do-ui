@@ -11,16 +11,21 @@ const PROMPT: &str = "site_messages/prompt.md";
 
 /// What the AI is told before it reads the conversation.
 pub async fn system(db: &PgPool, school: &School, can_write_back: bool) -> Result<String> {
-    let schools: i64 = sqlx::query_scalar("SELECT count(*) FROM public.schools WHERE NOT hidden")
-        .fetch_one(db)
-        .await?;
-    let page = school_page(db, school).await?;
+    let schools: Vec<String> =
+        sqlx::query_scalar("SELECT name FROM public.schools WHERE NOT hidden ORDER BY name")
+            .fetch_all(db)
+            .await?;
+    let page = format!(
+        "{}\n- The universities on Wat2Do: {}.",
+        school_page(db, school).await?,
+        schools.join("; ")
+    );
     fill(
         &prompts::read(PROMPT)?,
         &[
             ("school", &school.name),
             ("page", &page),
-            ("schools", &schools.to_string()),
+            ("schools", &schools.len().to_string()),
             ("write_back", if can_write_back { "yes" } else { "no" }),
         ],
     )

@@ -8,6 +8,7 @@ import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.sto
 import { usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
 import { EMPTY_FILTER_STATE, storeStatesToFilterState } from "../src/features/search/api/filterService";
 import { useSearchStore } from "../src/features/search/store/search.store";
+import { controlBox } from "../src/shared/config/controlBox";
 import { STORAGE_KEYS } from "../src/shared/constants/storageKeys";
 import clubs from "../src/features/clubs/locales/en.json" with { type: "json" };
 import events from "../src/features/events/locales/en.json" with { type: "json" };
@@ -155,7 +156,7 @@ test("a view kept from an earlier visit does not come back over the card's", () 
 });
 
 const list = (filters: Partial<SiteMessageList>): SiteMessageList => ({
-  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", ...filters,
+  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", show: "all", hosts: "any", ...filters,
 });
 
 test("an events list opens with the filters of its search", () => {
@@ -172,6 +173,8 @@ test("an events list opens with the filters of its search", () => {
     [{ kind: "competition" }, { competitions: true }, "Events · Competitions"],
     [{ kind: "career" }, { employersOnCampus: true }, "Events · Networking events"],
     [{ kind: "sports" }, { sportsGame: true }, "Events · Varsity games"],
+    [{ hosts: "university" }, { hostScope: "institutional" }, "Events · University only"],
+    [{ hosts: "clubs" }, { hostScope: "clubs" }, "Events · Clubs only"],
   ] as const) {
     const wanted = list(asked);
     useSearchStore.getState().setView("map");
@@ -195,6 +198,55 @@ test("a list of clubs or roles opens searched and narrowed", () => {
   expect(volunteers.href).toBe("/positions");
   expect(usePositionFiltersStore.getState()).toMatchObject({ submittedSearch: "", filters: { positionType: "volunteer", past: false } });
   expect(describeList(list({ in: "roles", role_type: "volunteer", past: true }), TODAY, t, "en")).toEqual(["Positions", "Volunteer", "Past positions"]);
+});
+
+test("a list of what is new counts from the same hours as the New row", () => {
+  const windowStart = Date.now() - controlBox.eventDiscovery.newEventWindowMs;
+  const opened = (listing: SiteMessageList["in"]) => {
+    const wanted = list({ in: listing, show: "new" });
+    listLink(wanted, "uwaterloo", TODAY).prepare();
+    expect(describeList(wanted, TODAY, t, "en").at(-1)).toBe("New");
+  };
+  opened("events");
+  opened("clubs");
+  opened("roles");
+  for (const since of [
+    eventFilters().addedSince,
+    useClubFiltersStore.getState().filters.addedSince,
+    usePositionFiltersStore.getState().filters.addedSince,
+  ]) expect(Math.abs(Date.parse(since ?? "") - windowStart)).toBeLessThan(60_000);
+});
+
+test("the featured events open at their row, and no filter of the reader's changes", () => {
+  const scrolled: unknown[] = [];
+  nodeGlobals.document = { querySelector: () => ({ scrollTo: (to: unknown) => scrolled.push(to) }) };
+  try {
+    const mine = { ...EMPTY_FILTER_STATE, searchQuery: "chess" };
+    useSearchStore.getState().setFilterState(mine);
+    useSearchStore.getState().setView("map");
+    const featured = list({ show: "featured" });
+    const { href, prepare } = listLink(featured, "uwaterloo", TODAY);
+    prepare();
+    expect(href).toBe("/events");
+    expect(eventFilters()).toEqual(mine);
+    expect(useSearchStore.getState().view).toBe("grid");
+    expect(scrolled).toEqual([{ top: 0, behavior: "instant" }]);
+    expect(describeList(featured, TODAY, t, "en")).toEqual(["Events", "Featured"]);
+  } finally {
+    delete nodeGlobals.document;
+  }
+});
+
+test("an older API's list, which names neither a row nor a host, opens as before", () => {
+  const older: Partial<SiteMessageList> = list({ words: "chess" });
+  delete older.show;
+  delete older.hosts;
+  useSearchStore.getState().setFilterState({ ...EMPTY_FILTER_STATE, hostScope: "all" });
+  const { href, prepare } = listLink(older as SiteMessageList, "uwaterloo", TODAY);
+  prepare();
+  expect(href).toBe("/events?results=1");
+  expect(eventFilters()).toEqual({ ...EMPTY_FILTER_STATE, hostScope: "all", searchQuery: "chess" });
+  expect(describeList(older as SiteMessageList, TODAY, t, "en")).toHaveLength(2);
 });
 
 test("the first questions fit what is on", () => {

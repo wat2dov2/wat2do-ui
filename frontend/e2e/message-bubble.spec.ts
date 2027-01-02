@@ -37,7 +37,7 @@ const card = (page: Page, name: string | RegExp) => conversation(page).getByRole
 
 /** A list, narrowed by `filters`. */
 const list = (filters: Partial<SiteMessageList>): SiteMessageList => ({
-  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", ...filters,
+  in: "events", words: "", from: "", to: "", past: false, free_food: false, free_only: false, kind: "any", role_type: "any", show: "all", hosts: "any", ...filters,
 });
 /** The events that have free food, more of them than an answer shows. */
 const FREE_FOOD = [1, 5, 9, 13, 17];
@@ -521,6 +521,37 @@ for (const name of ["mobile", "desktop"] as const) {
       }
       await settle(page);
       await picture(page, "list-opened");
+    });
+
+    test("a message carries the rows the page shows, and their card opens the featured one", async ({ page, next }) => {
+      await previewing(page);
+      const messageAnswer: MessageAnswer = {
+        reply: "These are in the Featured row right now.", cards: { lists: [list({ show: "featured" })] },
+      };
+      await installMocks(page, next, openGates(), () => false, { messageAnswer });
+      await page.goto(`${BASE}/events`);
+      const featuredCards = page.locator("[data-slot=featured-event-card]");
+      await expect(featuredCards.first()).toBeVisible();
+      const titles = await featuredCards.getByRole("button").evaluateAll(cards => cards.map(event => event.getAttribute("aria-label")));
+      const fresh = await page.locator("[data-slot=event-highlights] [data-event-id]")
+        .evaluateAll(cards => cards.map(event => Number(event.getAttribute("data-event-id"))));
+      await bubble(page).click();
+      const sent = await say(page, "What's featured?");
+      const featured = sent.featured_event_ids as number[];
+      expect(featured.map(id => EVENTS.find(event => event.id === id)!.title)).toEqual(titles);
+      expect(sent.new_event_ids).toEqual(fresh);
+
+      // From further down the page, its card goes back up to the row.
+      const row = card(page, `Show all (${featured.length})`);
+      await expect(row).toBeVisible();
+      await settle(page);
+      await picture(page, "featured-card");
+      await page.locator(".main-content-grid").evaluate(scroller => scroller.scrollTo({ top: 1200 }));
+      await expect(featuredCards.first()).not.toBeInViewport();
+      await row.click();
+      await expect(featuredCards.first()).toBeInViewport();
+      await settle(page);
+      await picture(page, "featured-row-opened");
     });
 
     test("the cards open their event and role", async ({ page, next }) => {

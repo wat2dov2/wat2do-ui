@@ -1,26 +1,41 @@
 //! What the AI can look up: one school's events, clubs and open roles, as the
 //! public site lists them, answered as lines of text. The school is the page's
-//! own, never one the AI names. The prompt was tested with this order, these
-//! limits and these lines.
+//! own, never one the AI names. What the site counts, marks or puts in a row is
+//! read where the site reads it, so the two never differ. The prompt was tested
+//! with this order, these limits and these lines.
 
-use std::collections::HashSet;
+use std::cmp::Reverse;
+use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::LazyLock;
 
-use anyhow::Result;
-use chrono::{DateTime, NaiveDate, Utc};
+use anyhow::{Result, anyhow};
+use chrono::{DateTime, Duration, NaiveDate, NaiveTime, Timelike, Utc};
 use regex::Regex;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use sqlx::PgPool;
+use sqlx::{PgPool, Row};
 use utoipa::ToSchema;
 
 use super::answer::in_any_case;
 use super::cards::NextEvent;
 use super::{address, matching};
-use crate::api::events::store::listed_sql;
-use crate::api::routes::positions::OpenWindow;
+use crate::api::AppState;
+use crate::api::errors::ApiError;
+use crate::api::events::store::{
+    self, campus_event_kept_out, claimed_club, featured_events, listed_sql, source_gone,
+};
+use crate::api::routes::clubs::{
+    CLUB_JOINS, ClubResponse, Computed, club_columns, open_position_count,
+};
+use crate::api::routes::positions::{
+    OpenWindow, POSITION_COLUMNS, POSITION_JOINS, PositionResponse, click_counts,
+};
+use crate::api::tickets::model::EventTicketingResponse;
+use crate::api::tickets::ticketing;
+use crate::constants::MAX_LIST_LIMIT;
+use crate::controlbox::EVENT_DISCOVERY;
 use crate::pyjson;
 use crate::schools::School;
 use crate::time_zones::Tz;
@@ -31,6 +46,7 @@ const CLUB_CLOSE_TO_BEST: f64 = 0.5;
 /// How many lines a search shows.
 const EVENTS_BY_WORDS: usize = 25;
 const EVENTS_BY_DATE: usize = 70;
+const EVENTS_BY_CLICKS: usize = 10;
 const CLUBS: usize = 20;
 const ROLES: usize = 20;
 /// Up to this many events are all shown with their own text; past it, the best few are.
@@ -61,6 +77,10 @@ pub struct Search {
     kind: EventKind,
     #[serde(deserialize_with = "in_any_case")]
     role_type: RoleType,
+    #[serde(deserialize_with = "in_any_case")]
+    show: Show,
+    #[serde(deserialize_with = "in_any_case")]
+    hosts: Hosts,
 }
 
 impl Search {
@@ -76,14 +96,31 @@ impl Search {
             free_only: false,
             kind: EventKind::Any,
             role_type: RoleType::Any,
+            show: Show::All,
+            hosts: Hosts::Any,
         }
     }
 
-    /// Whether it also looks for events that were over before `today`, which the
-    /// events page does not list.
-    pub fn is_over(&self, today: NaiveDate) -> bool {
-        let (_, to) = self.days();
-        self.listing == Listing::Events && (self.past || to.is_some_and(|to| to < today))
+    /// Whether a page of the site lists what it looks for: none lists events
+    /// that were over before `today`, roles by their deadline, or claimed clubs
+    /// alone.
+    pub fn has_page(&self, today: NaiveDate) -> bool {
+        let (from, to) = self.days();
+        let is_unlisted = match self.listing {
+            Listing::Events => self.past || to.is_some_and(|to| to < today),
+            Listing::Clubs => false,
+            Listing::Roles => from.is_some() || to.is_some(),
+        };
+        !is_unlisted && self.show != Show::Claimed
+    }
+
+    /// Whether what the campus runs (`by_university`), or what a club does, is asked for.
+    fn is_hosted(&self, by_university: bool) -> bool {
+        match self.hosts {
+            Hosts::Any => true,
+            Hosts::Clubs => !by_university,
+            Hosts::University => by_university,
+        }
     }
 
     pub fn listing(&self) -> Listing {
@@ -138,6 +175,31 @@ enum RoleType {
     General,
 }
 
+// Which of them, in which order: a row of the events page, what is new, by
+// clicks (clubs by their events), or what claimed clubs run.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
+#[schema(as = SiteMessageShow)]
+enum Show {
+    All,
+    Featured,
+    New,
+    Popular,
+    Claimed,
+}
+
+// Who runs them, as the pages' host choice has it: a student union is a club.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, JsonSchema, ToSchema)]
+#[serde(rename_all = "lowercase")]
+#[schemars(inline)]
+#[schema(as = SiteMessageHosts)]
+enum Hosts {
+    Any,
+    Clubs,
+    University,
+}
+
 /// `{"words": "chess", "past": true} in events`: only what narrows the search.
 impl fmt::Display for Search {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -151,6 +213,8 @@ impl fmt::Display for Search {
             ("free_only", json!(self.free_only), json!(false)),
             ("kind", json!(self.kind), json!("any")),
             ("role_type", json!(self.role_type), json!("any")),
+            ("show", json!(self.show), json!("all")),
+            ("hosts", json!(self.hosts), json!("any")),
         ] {
             if value != widest {
                 asked.insert(name.into(), value);
@@ -214,19 +278,83 @@ impl Found {
     }
 }
 
-/// Runs `search` over what `school`'s pages list at `now`.
-pub async fn run(
-    db: &PgPool,
-    school: &School,
-    search: &Search,
-    now: DateTime<Utc>,
-) -> Result<Found> {
-    let now = now.with_timezone(&school.tz());
-    match search.listing {
-        Listing::Events => events(db, school, search, now).await,
-        Listing::Clubs => clubs(db, school, search, now).await,
-        Listing::Roles => roles(db, school, search, now).await,
+/// What the page a message comes from shows, as it says itself. A visitor can
+/// make up any id, so one counts only as a listing of the page's own school.
+#[derive(Debug, Default, PartialEq)]
+pub struct Page {
+    /// The event or club whose own page it is.
+    of: Option<(Listing, i64)>,
+    /// The Featured and New rows of the events page, in their order, as
+    /// `buildEventHighlights` cuts them there; `None` from a page that does not say.
+    featured: Option<Vec<i64>>,
+    new: Option<Vec<i64>>,
+}
+
+impl Page {
+    pub fn new(path: &str, featured: Option<Vec<i64>>, new: Option<Vec<i64>>) -> Self {
+        let named = |start: &str| path.strip_prefix(start)?.trim_end_matches('/').parse().ok();
+        let of = named("/events/")
+            .map(|id| (Listing::Events, id))
+            .or_else(|| Some((Listing::Clubs, named("/clubs/")?)));
+        Self { of, featured, new }
     }
+
+    fn row_of(&self, event: i64) -> Option<Show> {
+        let holds = |row: &Option<Vec<i64>>| row.as_ref().is_some_and(|row| row.contains(&event));
+        if holds(&self.featured) {
+            Some(Show::Featured)
+        } else {
+            holds(&self.new).then_some(Show::New)
+        }
+    }
+}
+
+/// Where the AI looks: what the pages of one school list at `now`.
+pub struct Site<'a> {
+    pub state: &'a AppState,
+    pub school: &'a School,
+    pub page: &'a Page,
+    pub now: DateTime<Utc>,
+}
+
+impl Site<'_> {
+    pub async fn search(&self, search: &Search) -> Result<Found> {
+        match search.listing {
+            Listing::Events => events(self, search).await,
+            Listing::Clubs => clubs(self, search).await,
+            Listing::Roles => roles(self, search).await,
+        }
+    }
+
+    /// The event or club whose own page the visitor is on, as a search finds it.
+    pub async fn here(&self) -> Result<Option<Found>> {
+        let found = match self.page.of {
+            Some((Listing::Events, id)) => event_here(self, id).await?,
+            Some((_, id)) => club_here(self, id).await?,
+            None => return Ok(None),
+        };
+        Ok(Some(found).filter(|found| found.count > 0))
+    }
+
+    /// The time at the school.
+    pub fn local_now(&self) -> DateTime<Tz> {
+        self.now.with_timezone(&self.school.tz())
+    }
+
+    fn db(&self) -> &PgPool {
+        &self.state.db
+    }
+
+    /// Whether `at` is in the window that the site calls new.
+    fn is_new(&self, at: Option<DateTime<Utc>>) -> bool {
+        let window = Duration::hours(EVENT_DISCOVERY.new_event_window_hours);
+        at.is_some_and(|at| at <= self.now && self.now - at <= window)
+    }
+}
+
+/// Why something the site reads too could not be read.
+fn unread(error: ApiError) -> anyhow::Error {
+    anyhow!("the site's own numbers could not be read: {error:?}")
 }
 
 // ── Events ──────────────────────────────────────────────────────────────
@@ -246,6 +374,10 @@ struct ListedEvent {
     sports_game: bool,
     competition: bool,
     employers_on_campus: bool,
+    free_food_on_campus: bool,
+    campus_season_ids: Vec<String>,
+    by_university: bool,
+    by_claimed_club: bool,
     category: Option<String>,
     description: Option<String>,
     from_a_page: bool,
@@ -261,8 +393,21 @@ struct Date {
 }
 
 impl Date {
+    /// Whether the site has stopped listing it. One without a start time is on all day.
     fn is_over(&self, now: DateTime<Tz>) -> bool {
-        self.end.unwrap_or(self.start) < now
+        match self.end {
+            Some(end) => end < now,
+            None if !self.has_start_time() => self.start.date_naive() < now.date_naive(),
+            None => {
+                let listed = EVENT_DISCOVERY.event_without_end_visibility_minutes;
+                self.start + Duration::minutes(listed) < now
+            }
+        }
+    }
+
+    /// An event whose start time nobody gave is kept at midnight.
+    fn has_start_time(&self) -> bool {
+        self.start.time() != NaiveTime::MIN
     }
 }
 
@@ -273,7 +418,9 @@ impl ListedEvent {
             .zip(&self.ends)
             .map(|(start, end)| Date {
                 start: start.with_timezone(&zone),
-                end: end.map(|end| end.with_timezone(&zone)),
+                end: end
+                    .filter(|end| end != start)
+                    .map(|end| end.with_timezone(&zone)),
             })
             .collect()
     }
@@ -287,6 +434,15 @@ impl ListedEvent {
             .collect()
     }
 
+    /// The campus seasons it belongs to, as the page's filters name them.
+    fn seasons(&self) -> Vec<&str> {
+        let seasons = &EVENT_DISCOVERY.campus_seasons.definitions;
+        let ids = self.campus_season_ids.iter();
+        ids.filter_map(|id| seasons.get(id)?.labels.get("en"))
+            .map(String::as_str)
+            .collect()
+    }
+
     fn admitted_by(&self, search: &Search) -> bool {
         let is_of_kind = match search.kind {
             EventKind::Any => true,
@@ -295,15 +451,17 @@ impl ListedEvent {
             EventKind::Career => self.employers_on_campus || CAREER_TITLE.is_match(&self.title),
         };
         is_of_kind
-            && (!search.free_food || !self.food().is_empty())
+            && (!search.free_food || self.free_food_on_campus)
             && (!search.free_only || self.price == Some(0.0))
+            && (search.show != Show::Claimed || self.by_claimed_club)
+            && search.is_hosted(self.by_university)
     }
 }
 
-/// The events `school`'s pages list, or those that one of `hosts` runs.
+/// The events the site's pages list, or of those `only` one, or the ones `hosts` run.
 async fn listed_events(
-    db: &PgPool,
-    school: &School,
+    site: &Site<'_>,
+    only: Option<i64>,
     hosts: Option<&[i32]>,
 ) -> sqlx::Result<Vec<ListedEvent>> {
     sqlx::query_as(&format!(
@@ -311,7 +469,13 @@ async fn listed_events(
              array_remove(e.club_id || e.cohost_club_ids, NULL) AS host_ids, e.cancelled, \
              e.location, e.price, e.food, e.registration, \
              e.sports_game IS TRUE AS sports_game, e.competition IS TRUE AS competition, \
-             e.employers_on_campus IS TRUE AS employers_on_campus, e.category, e.description, \
+             e.employers_on_campus IS TRUE AS employers_on_campus, \
+             e.free_food_on_campus IS TRUE AS free_food_on_campus, \
+             COALESCE(e.campus_season_ids, '{{}}') AS campus_season_ids, \
+             {by_university} AS by_university, \
+             COALESCE(e.club_id IN (SELECT c.id FROM public.clubs c \
+                 WHERE c.school_id = $1 AND {claimed}), false) AS by_claimed_club, \
+             e.category, e.description, \
              e.ingestion_source IN ('directory', 'campus_calendar') AS from_a_page, \
              ARRAY(SELECT d.dtstart_utc FROM public.event_dates d WHERE d.event_id = e.id \
                  ORDER BY d.dtstart_utc, d.id) AS starts, \
@@ -320,15 +484,82 @@ async fn listed_events(
          FROM public.events e \
          WHERE e.school_id = $1 \
              AND ($2::int4[] IS NULL OR e.club_id = ANY($2) OR e.cohost_club_ids && $2) \
-             AND {} \
+             AND ($3::int8 IS NULL OR e.id = $3) \
+             AND {listed} \
          ORDER BY e.id",
-        listed_sql()
+        by_university = campus_event_kept_out!("e"),
+        claimed = claimed_club!("c"),
+        listed = listed_sql(),
     ))
-    .bind(school.id)
+    .bind(site.school.id)
     .bind(hosts)
-    .fetch_all(db)
+    .bind(only)
+    .fetch_all(site.db())
     .await
 }
+
+/// What an event's own page shows beyond its line here.
+#[derive(sqlx::FromRow)]
+struct EventFacts {
+    id: i64,
+    cohosts: Vec<String>,
+    /// Featured itself, not only there to fill the row.
+    is_featured: bool,
+    added_at: DateTime<Utc>,
+    source_gone: bool,
+    has_tickets: bool,
+    /// Its clicks and how many are going, which the site counts until it is over.
+    #[sqlx(skip)]
+    counts: Option<(i64, i64)>,
+    #[sqlx(skip)]
+    tickets: Option<EventTicketingResponse>,
+}
+
+async fn event_facts(site: &Site<'_>, ids: &[i64], counts: &Counts) -> Result<Vec<EventFacts>> {
+    let mut facts: Vec<EventFacts> = sqlx::query_as(concat!(
+        "SELECT e.id::int8 AS id, \
+             ARRAY(SELECT c.club_name FROM public.clubs c WHERE c.id = ANY(e.cohost_club_ids) \
+                 ORDER BY c.id) AS cohosts, \
+             e.id IN (",
+        featured_events!("$1::int8[]::int4[]"),
+        ") AS is_featured, e.added_at, ",
+        source_gone!("e"),
+        " AS source_gone, \
+             EXISTS (SELECT 1 FROM public.event_ticketing t WHERE t.event_id = e.id) AS has_tickets \
+         FROM public.events e WHERE e.id = ANY($1)"
+    ))
+    .bind(ids)
+    .fetch_all(site.db())
+    .await?;
+    for event in &mut facts {
+        event.counts = counts.get(&event.id).copied();
+        if event.has_tickets {
+            event.tickets = ticketing::current(site.state, event.id)
+                .await
+                .map_err(unread)?;
+        }
+    }
+    Ok(facts)
+}
+
+/// Each event's clicks and how many are going, by id.
+type Counts = HashMap<i64, (i64, i64)>;
+
+/// The numbers under the events page's cards (`GET /events/stats`).
+async fn event_counts(site: &Site<'_>) -> Result<Counts> {
+    let today = store::today_start_utc(&site.school.timezone, site.now).map_err(unread)?;
+    let stats = store::event_stats(site.db(), today, site.school.id.into(), MAX_LIST_LIMIT)
+        .await
+        .map_err(unread)?;
+    // A failed count reads as zero, which would be no answer.
+    let counts = stats.counts.into_iter().filter(|_| stats.complete);
+    Ok(counts
+        .map(|(id, clicks, going)| (id, (clicks, going)))
+        .collect())
+}
+
+/// What to say of a day that is none.
+const WRONG_DATES: &str = "That search did not work: check the dates.";
 
 /// `YYYY-MM-DD`, or none for an empty string.
 fn day(text: &str) -> Result<Option<NaiveDate>, chrono::ParseError> {
@@ -365,14 +596,46 @@ fn asked_dates(
         .collect()
 }
 
-async fn events(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>) -> Result<Found> {
-    let (Ok(from), Ok(to)) = (day(&search.from), day(&search.to)) else {
-        return Ok(Found::nothing("That search did not work: check the dates."));
+/// The events of the page's row that `show` asks for, in their order, or what
+/// to say of a row that shows none. `None` when it asks for no row.
+fn asked_row(page: &Page, show: Show) -> Option<Result<&[i64], &'static str>> {
+    let (row, none) = match show {
+        Show::Featured => (
+            &page.featured,
+            "The Featured row is empty right now: nothing is featured.",
+        ),
+        Show::New => (
+            &page.new,
+            "The New row is empty right now: nothing new in the last 24 hours, unless an event \
+             in the Featured row was added since then (its line says when).",
+        ),
+        _ => return None,
     };
+    Some(match row.as_deref() {
+        None => Err("What is in that row is not known here: it is at the top of the events page."),
+        Some([]) => Err(none),
+        Some(row) => Ok(row),
+    })
+}
+
+async fn events(site: &Site<'_>, search: &Search) -> Result<Found> {
+    let now = site.local_now();
+    let (Ok(from), Ok(to)) = (day(&search.from), day(&search.to)) else {
+        return Ok(Found::nothing(WRONG_DATES));
+    };
+    let row = match asked_row(site.page, search.show).transpose() {
+        Ok(row) => row,
+        Err(none) => return Ok(Found::nothing(none)),
+    };
+    // A row and the most popular name each event once, with its next date.
+    let once = row.is_some() || search.show == Show::Popular;
     let words = matching::words(&search.words);
-    let events = listed_events(db, school, None).await?;
+    let events = listed_events(site, None, None).await?;
     let mut hits = Vec::new();
-    for event in events.iter().filter(|event| event.admitted_by(search)) {
+    for event in events
+        .iter()
+        .filter(|event| event.admitted_by(search) && row.is_none_or(|row| row.contains(&event.id)))
+    {
         let score = if words.is_empty() {
             1.0
         } else {
@@ -383,22 +646,43 @@ async fn events(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>
                     event.description.as_deref().unwrap_or_default(),
                     &event.location,
                     event.category.as_deref().unwrap_or_default(),
+                    &event.food().join(" "),
+                    &event.seasons().join(" "),
                 ]),
             )
         };
         if score > 0.0 {
             let dates = event.dates(now.timezone());
-            for date in asked_dates(&dates, (from, to), !words.is_empty(), search.past, now) {
+            let asked = asked_dates(&dates, (from, to), !words.is_empty(), search.past, now);
+            for date in asked.into_iter().take(if once { 1 } else { usize::MAX }) {
                 hits.push((score, date, event));
             }
         }
     }
-    let shown = if words.is_empty() {
+    if !words.is_empty() {
+        let best = hits.iter().map(|hit| hit.0).fold(0.0, f64::max);
+        hits.retain(|hit| hit.0 >= best * CLOSE_TO_BEST);
+    }
+    if hits.is_empty() {
+        return Ok(Found::nothing(match row {
+            Some(row) => format!("None of the {} events in that row fits.", row.len()),
+            None => "Nothing found.".to_owned(),
+        }));
+    }
+    let counts = event_counts(site).await?;
+    let shown = if let Some(row) = row {
+        hits.sort_by_key(|(_, _, event)| row.iter().position(|id| *id == event.id));
+        EVENTS_BY_WORDS
+    } else if search.show == Show::Popular {
+        hits.sort_by_key(|(_, date, event)| {
+            let counts = counts.get(&event.id).copied().unwrap_or_default();
+            (Reverse(counts), date.start)
+        });
+        EVENTS_BY_CLICKS
+    } else if words.is_empty() {
         hits.sort_by_key(|(_, date, _)| date.start);
         EVENTS_BY_DATE
     } else {
-        let best = hits.iter().map(|hit| hit.0).fold(0.0, f64::max);
-        hits.retain(|hit| hit.0 >= best * CLOSE_TO_BEST);
         // The best match first, then what is on soonest, then what was on last.
         hits.sort_by(|a, b| {
             let nearness = |date: &Date| (date.is_over(now), (date.start - now).abs());
@@ -407,9 +691,6 @@ async fn events(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>
         });
         EVENTS_BY_WORDS
     };
-    if hits.is_empty() {
-        return Ok(Found::nothing("Nothing found."));
-    }
     // A weekly event is one event, however many of its dates match.
     let count = hits
         .iter()
@@ -417,23 +698,76 @@ async fn events(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>
         .collect::<HashSet<_>>()
         .len();
     let mut found = Found::listings(count, format!("{} found", hits.len()));
+    found.lines += match search.show {
+        Show::Featured => " in the Featured row, in its order",
+        Show::New => " in the New row, the newest first",
+        Show::Popular => ", the most clicks first",
+        Show::All | Show::Claimed => "",
+    };
     if hits.len() > shown {
         found.lines += &format!(", showing {shown}: narrow the dates or words for the rest");
         hits.truncate(shown);
     }
     let all_in_full = hits.len() <= EVENTS_IN_FULL;
+    let in_full =
+        |place: usize| !once && (all_in_full || (!words.is_empty() && place < BEST_EVENTS_IN_FULL));
+    let with_facts: Vec<i64> = (0..)
+        .zip(&hits)
+        .filter(|(place, _)| once || in_full(*place))
+        .map(|(_, hit)| hit.2.id)
+        .collect();
+    let facts = event_facts(site, &with_facts, &counts).await?;
     for (place, (_, date, event)) in hits.iter().enumerate() {
-        let in_full = all_in_full || (!words.is_empty() && place < BEST_EVENTS_IN_FULL);
-        found.lines += &format!("\n{}", event_line(event, date, now, in_full));
-        found.events.push(event.id);
-        found
-            .names
-            .extend([event.title.clone(), event.club.clone()]);
+        found.add_event(site, event, date, &facts, in_full(place));
     }
     Ok(found)
 }
 
-fn event_line(event: &ListedEvent, date: &Date, now: DateTime<Tz>, in_full: bool) -> String {
+/// The event `id` with its next date, or its last one.
+async fn event_here(site: &Site<'_>, id: i64) -> Result<Found> {
+    let now = site.local_now();
+    let events = listed_events(site, Some(id), None).await?;
+    let mut found = Found::default();
+    for event in &events {
+        let dates = event.dates(now.timezone());
+        let facts = event_facts(site, &[id], &event_counts(site).await?).await?;
+        for date in asked_dates(&dates, (None, None), true, false, now) {
+            found.count += 1;
+            found.add_event(site, event, &date, &facts, true);
+        }
+    }
+    Ok(found)
+}
+
+impl Found {
+    /// The line of `event` on `date`, with what `facts` has of it and its own
+    /// text when `in_full`.
+    fn add_event(
+        &mut self,
+        site: &Site<'_>,
+        event: &ListedEvent,
+        date: &Date,
+        facts: &[EventFacts],
+        in_full: bool,
+    ) {
+        let facts = facts.iter().find(|facts| facts.id == event.id);
+        self.lines += "\n";
+        self.lines += &event_line(event, date, site, facts, in_full);
+        self.events.push(event.id);
+        self.names.extend([event.title.clone(), event.club.clone()]);
+        self.names
+            .extend(facts.iter().flat_map(|facts| facts.cohosts.clone()));
+    }
+}
+
+fn event_line(
+    event: &ListedEvent,
+    date: &Date,
+    site: &Site<'_>,
+    facts: Option<&EventFacts>,
+    in_full: bool,
+) -> String {
+    let now = site.local_now();
     let mut line = format!("#{} {}", event.id, when(date, now));
     if event.cancelled {
         line += " | CANCELLED";
@@ -467,10 +801,14 @@ fn event_line(event: &ListedEvent, date: &Date, now: DateTime<Tz>, in_full: bool
         (event.sports_game, "sports game"),
         (event.competition, "competition"),
         (event.employers_on_campus, "employers there"),
+        (event.by_university, "run by the university"),
     ] {
         if is_one {
             line += &format!(" | {kind}");
         }
+    }
+    for season in event.seasons() {
+        line += &format!(" | {season}");
     }
     let dates = event.dates(now.timezone());
     let later: Vec<&Date> = dates
@@ -484,6 +822,21 @@ fn event_line(event: &ListedEvent, date: &Date, now: DateTime<Tz>, in_full: bool
             next.start.format("%a %b %-d")
         );
     }
+    let why_featured = facts.map_or("", |facts| {
+        match (facts.is_featured, event.by_claimed_club) {
+            (true, true) => ": its club is claimed",
+            (true, false) => ": picked by Wat2Do",
+            (false, _) => ": fills a free place",
+        }
+    });
+    match site.page.row_of(event.id) {
+        Some(Show::Featured) => line += &format!(" | in the Featured row{why_featured}"),
+        Some(_) => line += " | in the New row",
+        None => {}
+    }
+    if let Some(facts) = facts {
+        line += &facts_of(event, facts, date, now);
+    }
     let text = post_text(event.description.as_deref().unwrap_or_default(), 420);
     if in_full && !text.is_empty() {
         let source = if event.from_a_page {
@@ -496,23 +849,78 @@ fn event_line(event: &ListedEvent, date: &Date, now: DateTime<Tz>, in_full: bool
     line
 }
 
+/// ` | 12 clicks, 4 going | with Chess Club | added Thu Dec 31`.
+fn facts_of(event: &ListedEvent, facts: &EventFacts, date: &Date, now: DateTime<Tz>) -> String {
+    let mut line = String::new();
+    if let Some((clicks, going)) = facts.counts {
+        line += &format!(" | {clicks} clicks, {going} going");
+    }
+    if let Some(tickets) = &facts.tickets {
+        line += &format!(" | tickets on Wat2Do: {}", tickets_left(tickets, date, now));
+    }
+    if !facts.cohosts.is_empty() {
+        line += &format!(" | with {}", tidy(&facts.cohosts.join(", "), 120));
+    }
+    if event.by_claimed_club {
+        line += " | claimed club";
+    }
+    let added = facts.added_at.with_timezone(&now.timezone());
+    line += &format!(" | added {}", added.format("%a %b %-d"));
+    if facts.source_gone {
+        line += " | the club took its post down";
+    }
+    line
+}
+
+/// What the ticket card of the event's page says of `date`.
+fn tickets_left(tickets: &EventTicketingResponse, date: &Date, now: DateTime<Tz>) -> String {
+    let offer = tickets
+        .dates
+        .iter()
+        .find(|offer| offer.dtstart_utc == date.start);
+    match offer {
+        None => "none for this date".to_owned(),
+        Some(_) if tickets.paused => "paused, nobody can get one now".to_owned(),
+        Some(offer) => match (offer.on_sale_at, offer.remaining) {
+            (Some(at), _) => {
+                let at = at.with_timezone(&now.timezone());
+                format!("not yet, from {}, {}", at.format("%a %b %-d"), time(at))
+            }
+            (None, Some(0)) => "sold out".to_owned(),
+            (None, _) if !tickets.available || !offer.open => "closed".to_owned(),
+            (None, Some(left)) => format!("{left} left"),
+            (None, None) => "still available".to_owned(),
+        },
+    }
+}
+
 /// `Tue Nov 17, 2026, 4 PM to 6 PM (today)`.
 fn when(date: &Date, now: DateTime<Tz>) -> String {
     let Date { start, end } = *date;
-    let mut when = format!("{}, {}", start.format("%a %b %-d, %Y"), time(start));
-    if let Some(end) = end.filter(|end| *end != start) {
-        when += " to ";
-        if end.date_naive() != start.date_naive() {
-            when += &format!("{}, ", end.format("%a %b %-d, %Y"));
+    let has_start_time = date.has_start_time();
+    let mut when = start.format("%a %b %-d, %Y, ").to_string();
+    when += &if has_start_time {
+        time(start)
+    } else {
+        "start time not given".to_owned()
+    };
+    if let Some(end) = end {
+        let is_same_day = end.date_naive() == start.date_naive();
+        // One whose end nobody gave is kept at the last minute of its day.
+        let end_time = ((end.hour(), end.minute()) != (23, 59)).then(|| time(end));
+        let day = (!is_same_day).then(|| end.format("%a %b %-d, %Y").to_string());
+        let parts: Vec<String> = day.into_iter().chain(end_time).collect();
+        if !parts.is_empty() {
+            when += if has_start_time { " to " } else { ", ends " };
+            when += &parts.join(", ");
         }
-        when += &time(end);
     }
     let days = (start.date_naive() - now.date_naive()).num_days();
     when += match days {
         _ if date.is_over(now) => " (OVER)",
-        0 if start <= now => " (today, under way)",
-        _ if start <= now => " (under way)",
+        0 if start <= now && has_start_time => " (today, under way)",
         0 => " (today)",
+        _ if start <= now => " (under way)",
         1 => " (tomorrow)",
         _ => "",
     };
@@ -526,34 +934,66 @@ fn time(at: DateTime<Tz>) -> String {
 
 // ── Clubs ───────────────────────────────────────────────────────────────
 
-#[derive(sqlx::FromRow)]
 struct ListedClub {
-    id: i32,
-    club_name: String,
-    ig: String,
-    club_type: String,
+    club: ClubResponse,
     is_campus: bool,
 }
 
-async fn clubs(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>) -> Result<Found> {
-    let words = matching::words(&search.words);
-    let listed: Vec<ListedClub> = sqlx::query_as(
-        "SELECT c.id, c.club_name, COALESCE(ltrim(btrim(c.ig), '@'), '') AS ig, c.club_type, \
-             c.organizer_kind = 'campus' AS is_campus \
-         FROM public.clubs c WHERE c.school_id = $1 AND c.status = 'approved' \
+/// The clubs of the site's directory, or of those `only` one.
+async fn listed_clubs(site: &Site<'_>, only: Option<i64>) -> Result<Vec<ListedClub>> {
+    let open = OpenWindow::at(site.now);
+    let rows = sqlx::query(&format!(
+        "SELECT {}, {} AS position_count, c.organizer_kind = 'campus' AS is_campus \
+         FROM public.clubs c {CLUB_JOINS} \
+         WHERE c.school_id = $1 AND c.status = 'approved' AND ($4::int8 IS NULL OR c.id = $4) \
          ORDER BY c.club_name, c.id",
-    )
-    .bind(school.id)
-    .fetch_all(db)
+        club_columns(Computed::PUBLIC),
+        open_position_count("c.id", "$2", "$3"),
+    ))
+    .bind(site.school.id)
+    .bind(open.now)
+    .bind(open.cutoff)
+    .bind(only)
+    .fetch_all(site.db())
     .await?;
+    let clubs = rows.iter().map(|row| {
+        Ok(ListedClub {
+            club: ClubResponse::from_row(row)?,
+            is_campus: row.try_get("is_campus")?,
+        })
+    });
+    clubs.collect()
+}
+
+async fn clubs(site: &Site<'_>, search: &Search) -> Result<Found> {
+    if search.show == Show::Featured {
+        return Ok(Found::nothing("Only events are featured, never clubs."));
+    }
+    let words = matching::words(&search.words);
+    let listed = listed_clubs(site, None).await?;
     // As the prompt counts them (`prompt::school_page`): an office is no club.
     let total = listed.iter().filter(|club| !club.is_campus).count();
     let mut hits: Vec<(f64, &ListedClub)> = listed
         .iter()
-        .map(|club| {
-            let handle = club.ig.replace(['_', '.'], " ");
+        .filter(|ListedClub { club, is_campus }| {
+            search.is_hosted(*is_campus)
+                && match search.show {
+                    Show::New => site.is_new(club.created_at),
+                    Show::Claimed => club.verified,
+                    _ => true,
+                }
+        })
+        .map(|listed| {
+            let club = &listed.club;
+            let handle = handle(club).replace(['_', '.'], " ");
             let name = lower(&[&club.club_name, &handle]);
-            (matching::score(&words, &name, &club.club_type), club)
+            let kind = lower(&[&club.club_type, &categories(club).join(" ")]);
+            let score = if words.is_empty() {
+                1.0
+            } else {
+                matching::score(&words, &name, &kind)
+            };
+            (score, listed)
         })
         .filter(|(score, _)| *score > 0.0)
         .collect();
@@ -565,147 +1005,273 @@ async fn clubs(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>)
     };
     hits.retain(|hit| hit.0 >= best * CLUB_CLOSE_TO_BEST);
     let mut found = Found::listings(hits.len(), format!("{} of {total} clubs match", hits.len()));
-    hits.truncate(CLUBS);
-    let ids: Vec<i32> = hits.iter().map(|(_, club)| club.id).collect();
-    let events = listed_events(db, school, Some(&ids)).await?;
-    for (_, club) in hits {
-        let mut dates: Vec<(DateTime<Tz>, &ListedEvent)> = events
-            .iter()
-            .filter(|event| !event.cancelled && event.host_ids.contains(&club.id))
-            .flat_map(|event| {
-                event
-                    .dates(now.timezone())
-                    .into_iter()
-                    .map(move |date| (date.start, event))
-            })
-            .collect();
-        dates.sort_by_key(|(start, _)| *start);
-        let handle = if club.ig.is_empty() {
-            "not known".to_owned()
-        } else {
-            format!("@{}", tidy(&club.ig, 60))
-        };
-        found.lines += &format!(
-            "\nclub {} | {} | Instagram {handle}",
-            club.id,
-            tidy(&club.club_name, 200)
-        );
-        let split = dates.partition_point(|(start, _)| *start <= now);
-        found.clubs.push(FoundClub {
-            id: club.id.into(),
-            next_event: dates.get(split).map(|(start, event)| NextEvent {
-                id: event.id,
-                title: event.title.clone(),
-                dtstart_utc: start.to_utc(),
-            }),
-        });
-        let (label, date) = match (dates.get(split), dates[..split].last()) {
-            (Some(next), _) => ("next", Some(next)),
-            (None, last) => {
-                found.lines += " | nothing coming up";
-                ("last", last)
-            }
-        };
-        if let Some((start, event)) = date {
-            found.lines += &format!(
-                " | {label}: #{} {}, {}",
-                event.id,
-                tidy(&event.title, 70),
-                start.format("%a %b %-d, %Y")
-            );
-            found.events.push(event.id);
-            found.names.push(event.title.clone());
-        }
-        found.names.push(club.club_name.clone());
+    if words.is_empty() || search.show == Show::Popular {
+        // The order of the clubs page.
+        hits.sort_by_key(|(_, listed)| Reverse(listed.club.event_count));
+        found.lines += ", the most events first";
     }
+    if hits.len() > CLUBS {
+        found.lines += &format!(", showing {CLUBS}");
+        hits.truncate(CLUBS);
+    }
+    let hits: Vec<&ListedClub> = hits.into_iter().map(|(_, club)| club).collect();
+    found.add_clubs(site, &hits).await?;
     Ok(found)
+}
+
+/// The club `id`, as a search finds it.
+async fn club_here(site: &Site<'_>, id: i64) -> Result<Found> {
+    let listed = listed_clubs(site, Some(id)).await?;
+    let mut found = Found::listings(listed.len(), "");
+    found
+        .add_clubs(site, &listed.iter().collect::<Vec<_>>())
+        .await?;
+    Ok(found)
+}
+
+/// A club's Instagram handle without its "@", or nothing.
+fn handle(club: &ClubResponse) -> String {
+    let handle = club.ig.as_deref().unwrap_or_default().trim();
+    handle.trim_start_matches('@').to_owned()
+}
+
+fn categories(club: &ClubResponse) -> Vec<&str> {
+    let categories = club.categories.as_ref().and_then(Value::as_array);
+    categories
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .collect()
+}
+
+/// `club 12 | Chess Club | Instagram @chess | Games | 14 events listed, 1 open roles | claimed`.
+fn club_line(ListedClub { club, is_campus }: &ListedClub) -> String {
+    let handle = match handle(club) {
+        handle if handle.is_empty() => "not known".to_owned(),
+        handle => format!("@{}", tidy(&handle, 60)),
+    };
+    let mut line = format!(
+        "club {} | {} | Instagram {handle}",
+        club.id,
+        tidy(&club.club_name, 200)
+    );
+    let categories = categories(club);
+    if !categories.is_empty() {
+        line += &format!(" | {}", tidy(&categories.join(", "), 60));
+    }
+    line += &format!(
+        " | {} events listed, {} open roles",
+        club.event_count, club.position_count
+    );
+    if club.verified {
+        line += " | claimed";
+    }
+    if *is_campus {
+        line += " | run by the university";
+    }
+    let links: Vec<&str> = [
+        ("website", "club_page", &club.club_page),
+        ("Discord", "discord", &club.discord),
+    ]
+    .into_iter()
+    .filter(|(_, field, link)| {
+        link.as_ref().is_some_and(|link| !link.is_empty())
+            && !club.gone_links.iter().any(|gone| gone == field)
+    })
+    .map(|(name, ..)| name)
+    .collect();
+    if !links.is_empty() {
+        line += &format!(" | {} linked on its page", links.join(" and "));
+    }
+    line
+}
+
+impl Found {
+    /// The lines of `clubs`, each with what is next there.
+    async fn add_clubs(&mut self, site: &Site<'_>, clubs: &[&ListedClub]) -> Result<()> {
+        let now = site.local_now();
+        let ids: Vec<i32> = clubs.iter().map(|listed| listed.club.id).collect();
+        let events = listed_events(site, None, Some(&ids)).await?;
+        for listed in clubs {
+            let club = &listed.club;
+            let mut dates: Vec<(Date, &ListedEvent)> = events
+                .iter()
+                .filter(|event| !event.cancelled && event.host_ids.contains(&club.id))
+                .flat_map(|event| {
+                    event
+                        .dates(now.timezone())
+                        .into_iter()
+                        .map(move |date| (date, event))
+                })
+                .collect();
+            dates.sort_by_key(|(date, _)| date.start);
+            self.lines += &format!("\n{}", club_line(listed));
+            let split = dates.partition_point(|(date, _)| date.start <= now);
+            self.clubs.push(FoundClub {
+                id: club.id.into(),
+                next_event: dates.get(split).map(|(date, event)| NextEvent {
+                    id: event.id,
+                    title: event.title.clone(),
+                    dtstart_utc: date.start.to_utc(),
+                }),
+            });
+            let (label, date) = match (dates.get(split), dates[..split].last()) {
+                (Some(next), _) => ("next", Some(next)),
+                (None, last) => {
+                    self.lines += " | nothing coming up";
+                    ("last", last)
+                }
+            };
+            if let Some((date, event)) = date {
+                self.lines += &format!(
+                    " | {label}: #{} {}, {}",
+                    event.id,
+                    tidy(&event.title, 70),
+                    date.start.format("%a %b %-d, %Y")
+                );
+                self.events.push(event.id);
+                self.names.push(event.title.clone());
+            }
+            self.names.push(club.club_name.clone());
+        }
+        Ok(())
+    }
 }
 
 // ── Roles ───────────────────────────────────────────────────────────────
 
-#[derive(sqlx::FromRow)]
 struct ListedRole {
-    id: i64,
-    title: String,
-    club: Option<String>,
-    position_type: String,
-    description: String,
-    deadline_date: Option<NaiveDate>,
-    is_paid: bool,
+    role: PositionResponse,
     is_open: bool,
 }
 
-async fn roles(db: &PgPool, school: &School, search: &Search, now: DateTime<Tz>) -> Result<Found> {
+async fn roles(site: &Site<'_>, search: &Search) -> Result<Found> {
+    if search.show == Show::Featured {
+        return Ok(Found::nothing("Only events are featured, never roles."));
+    }
+    let (Ok(from), Ok(to)) = (day(&search.from), day(&search.to)) else {
+        return Ok(Found::nothing(WRONG_DATES));
+    };
     let words = matching::words(&search.words);
-    let open = OpenWindow::at(now.with_timezone(&Utc));
+    let open = OpenWindow::at(site.now);
     let role_type = (search.role_type != RoleType::Any).then(|| json!(search.role_type));
-    let listed: Vec<ListedRole> = sqlx::query_as(&format!(
-        "SELECT * FROM (SELECT p.id, p.title, c.club_name AS club, p.position_type, \
-             p.description, p.deadline_date, p.is_paid IS TRUE AS is_paid, \
-             ({}) IS TRUE AS is_open, p.added_at \
-             FROM public.positions p LEFT JOIN public.clubs c ON c.id = p.club_id \
+    let rows = sqlx::query(&format!(
+        "SELECT * FROM (SELECT {POSITION_COLUMNS}, ({is_open}) IS TRUE AS is_open, \
+                 {claimed} AS by_claimed_club \
+             FROM public.positions p {POSITION_JOINS} \
              WHERE p.school_id = $1 AND ($4::text IS NULL OR p.position_type = $4)) role \
-         WHERE role.is_open OR $5 \
+         WHERE (role.is_open OR $5) AND (role.by_claimed_club OR NOT $6) \
          ORDER BY role.deadline_date NULLS LAST, role.added_at, role.id",
-        OpenWindow::sql("p", "$2", "$3"),
+        is_open = OpenWindow::sql("p", "$2", "$3"),
+        claimed = claimed_club!("c"),
     ))
-    .bind(school.id)
+    .bind(site.school.id)
     .bind(open.now)
     .bind(open.cutoff)
     .bind(role_type.as_ref().and_then(Value::as_str))
     .bind(search.past)
-    .fetch_all(db)
+    .bind(search.show == Show::Claimed)
+    .fetch_all(site.db())
     .await?;
-    let mut hits: Vec<(f64, &ListedRole)> = listed
-        .iter()
-        .map(|role| {
-            let name = lower(&[&role.title, role.club.as_deref().unwrap_or_default()]);
-            let score = if words.is_empty() {
-                1.0
-            } else {
-                matching::score(&words, &name, &role.description.to_lowercase())
-            };
-            (score, role)
-        })
-        .filter(|(score, _)| *score > 0.0)
-        .collect();
+    let mut hits: Vec<(f64, ListedRole)> = Vec::new();
+    for row in &rows {
+        let role = PositionResponse::from_row(row).map_err(unread)?;
+        if search.show == Show::New && !site.is_new(role.announced_at) {
+            continue;
+        }
+        // A role's dates are its deadline, which one without a deadline never meets.
+        let closes = role.deadline_date;
+        if from.is_some_and(|from| closes.is_none_or(|day| day < from))
+            || to.is_some_and(|to| closes.is_none_or(|day| day > to))
+        {
+            continue;
+        }
+        let score = if words.is_empty() {
+            1.0
+        } else {
+            let name = lower(&[&role.title, &role.club_name]);
+            matching::score(&words, &name, &role.description.to_lowercase())
+        };
+        if score > 0.0 {
+            let is_open = row.try_get("is_open")?;
+            hits.push((score, ListedRole { role, is_open }));
+        }
+    }
     let best = hits.iter().map(|hit| hit.0).fold(0.0, f64::max);
     hits.retain(|hit| hit.0 >= best * CLOSE_TO_BEST);
     if hits.is_empty() {
         return Ok(Found::nothing("Nothing found."));
     }
-    hits.sort_by(|a, b| b.0.total_cmp(&a.0));
+    let ids: Vec<i32> = hits
+        .iter()
+        .filter_map(|(_, listed)| listed.role.id.try_into().ok())
+        .collect();
+    let clicks: HashMap<i64, i64> = click_counts(site.db(), &ids)
+        .await
+        .into_iter()
+        .map(|(id, clicks)| (id.into(), clicks))
+        .collect();
+    let clicks_of = |listed: &ListedRole| clicks.get(&listed.role.id).copied().unwrap_or(0);
+    if search.show == Show::Popular {
+        hits.sort_by_key(|(_, listed)| Reverse(clicks_of(listed)));
+    } else {
+        hits.sort_by(|a, b| b.0.total_cmp(&a.0));
+    }
     let total = hits.len();
     hits.truncate(ROLES);
     let mut found = Found::listings(total, format!("{total} found, showing {}", hits.len()));
+    if search.show == Show::Popular {
+        found.lines += ", the most clicks first";
+    }
     let in_full = hits.len() <= ROLES_IN_FULL;
-    for (_, role) in hits {
-        found.lines += &format!("\n{}", role_line(role, in_full));
-        found.names.push(role.title.clone());
-        found.names.extend(role.club.clone());
-        found.positions.push(role.id);
+    for (_, listed) in &hits {
+        found.lines += &format!("\n{}", role_line(listed, site, clicks_of(listed), in_full));
+        found.names.push(listed.role.title.clone());
+        found.names.push(listed.role.club_name.clone());
+        found.positions.push(listed.role.id);
     }
     Ok(found)
 }
 
-fn role_line(role: &ListedRole, in_full: bool) -> String {
-    let deadline = role
-        .deadline_date
-        .map_or("no deadline given".into(), |day| {
-            day.format("%a %b %-d, %Y").to_string()
-        });
+fn role_line(listed: &ListedRole, site: &Site<'_>, clicks: i64, in_full: bool) -> String {
+    let ListedRole { role, is_open } = listed;
+    let deadline = match (role.deadline_at, role.deadline_date) {
+        (Some(at), _) => {
+            let at = at.with_timezone(&site.school.tz());
+            format!("{}, {}", at.format("%a %b %-d, %Y"), time(at))
+        }
+        (None, Some(day)) => day.format("%a %b %-d, %Y").to_string(),
+        (None, None) => "no deadline given".to_owned(),
+    };
     let mut line = format!(
-        "position {} | {} | {} | {} | {} | apply by {deadline}",
+        "position {} | {} | {} | {} | {} | apply by {deadline} | {clicks} clicks",
         role.id,
         tidy(&role.title, 90),
-        tidy(role.club.as_deref().unwrap_or_default(), 70),
+        tidy(&role.club_name, 70),
         role.position_type,
-        if role.is_open { "open" } else { "CLOSED" },
+        if *is_open { "open" } else { "CLOSED" },
     );
-    if role.is_paid {
+    if role.is_paid == Some(true) {
         line += " | paid";
     }
+    if site.is_new(role.announced_at) {
+        line += " | new in the last 24 hours";
+    }
     if in_full {
+        for (name, told) in [
+            ("time it takes", role.commitment.as_deref()),
+            ("pay", role.compensation.as_deref()),
+            ("place", role.location.as_deref()),
+            ("asks for", Some(role.requirements.join("; ").as_str())),
+        ] {
+            let told = post_text(told.unwrap_or_default(), 160);
+            if !told.is_empty() {
+                line += &format!(" | {name}: {told}");
+            }
+        }
+        if role.source_gone {
+            line += " | the club took its post down";
+        }
         line += &format!(
             "\n   from the club's post: {}",
             post_text(&role.description, 260)
@@ -770,10 +1336,32 @@ mod tests {
                 Some("2027-01-15T22:00"),
                 "Tue Dec 1, 2026, 10 AM to Fri Jan 15, 2027, 5 PM (under way)",
             ),
-            ("2026-12-30T21:00", None, "Wed Dec 30, 2026, 4 PM (OVER)"),
+            // One without an end is listed for three hours.
+            (
+                "2026-12-30T21:00",
+                None,
+                "Wed Dec 30, 2026, 4 PM (today, under way)",
+            ),
+            ("2026-12-30T19:00", None, "Wed Dec 30, 2026, 2 PM (OVER)"),
+            // At midnight nobody gave a start time, nor at 11:59 PM an end.
+            (
+                "2026-12-30T05:00",
+                None,
+                "Wed Dec 30, 2026, start time not given (today)",
+            ),
+            (
+                "2026-12-29T05:00",
+                None,
+                "Tue Dec 29, 2026, start time not given (OVER)",
+            ),
+            (
+                "2027-01-06T05:00",
+                Some("2027-01-09T04:59"),
+                "Wed Jan 6, 2027, start time not given, ends Fri Jan 8, 2027",
+            ),
             (
                 "2027-01-06T15:00",
-                Some("2027-01-06T15:00"),
+                Some("2027-01-07T04:59"),
                 "Wed Jan 6, 2027, 10 AM",
             ),
         ] {
@@ -823,6 +1411,12 @@ pub mod database_tests {
 
     use super::*;
     use crate::api::test_database::database;
+
+    /// The API over the test's database.
+    pub fn state(db: &PgPool) -> AppState {
+        let settings = Box::leak(Box::new(crate::settings::test_settings(&[])));
+        AppState::new(settings, db.clone(), None).unwrap()
+    }
 
     /// A school of the test's own, with a club, an event and a role called `word`.
     pub struct TestSchool {
@@ -898,11 +1492,58 @@ pub mod database_tests {
         }
 
         async fn find(&self, db: &PgPool, narrowed: Value) -> Found {
+            self.find_on(db, &Page::default(), narrowed).await
+        }
+
+        /// What a search finds for a visitor whose page shows `page`.
+        async fn find_on(&self, db: &PgPool, page: &Page, narrowed: Value) -> Found {
             let answer =
                 crate::api::routes::site_messages::answer::tests::searches_json(&[narrowed]);
             let search: Search = serde_json::from_value(answer["searches"][0].clone()).unwrap();
-            run(db, &self.school, &search, Utc::now()).await.unwrap()
+            self.site(&state(db), page).search(&search).await.unwrap()
         }
+
+        fn site<'a>(&'a self, state: &'a AppState, page: &'a Page) -> Site<'a> {
+            Site {
+                state,
+                school: &self.school,
+                page,
+                now: Utc::now(),
+            }
+        }
+    }
+
+    async fn run(db: &PgPool, sql: &str, id: i64) {
+        sqlx::query(sql).bind(id).execute(db).await.unwrap();
+    }
+
+    /// `clicks` on the event `id`, and one person going to it.
+    async fn visited(db: &PgPool, id: i64, clicks: i32) {
+        let user = Uuid::new_v4();
+        sqlx::query("INSERT INTO public.users (id, email, auth_id) VALUES ($1, $2, $2)")
+            .bind(user)
+            .bind(format!("{}@example.com", user.simple()))
+            .execute(db)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO public.user_interactions (event_id, interaction_type, session_id) \
+             SELECT $1, 'click', gen_random_uuid() FROM generate_series(1, $2)",
+        )
+        .bind(id)
+        .bind(clicks)
+        .execute(db)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO public.user_going_events (user_id, event_id, event_date_id) \
+             SELECT $1, event_id, id FROM public.event_dates WHERE event_id = $2",
+        )
+        .bind(user)
+        .bind(id)
+        .execute(db)
+        .await
+        .unwrap();
     }
 
     #[tokio::test]
@@ -923,7 +1564,8 @@ pub mod database_tests {
         assert_eq!(clubs.events, [own.event], "{}", clubs.lines);
         assert!(clubs.lines.starts_with(&format!(
             "1 of 1 clubs match\n\
-             club {} | Quidditch Club | Instagram @Quidditch.club | next: #",
+             club {} | Quidditch Club | Instagram @Quidditch.club \
+             | 1 events listed, 1 open roles | next: #",
             own.club
         )));
         let next = clubs.clubs[0].next_event.as_ref().unwrap();
@@ -995,6 +1637,249 @@ pub mod database_tests {
     }
 
     #[tokio::test]
+    async fn a_row_of_the_page_is_found_as_the_page_shows_it() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let other = TestSchool::new(&db, "Quidditch").await;
+        let later = own.event(&db, "Snitch hunt", "+5 days").await;
+        let fresh = own.event(&db, "Broom making", "+4 days").await;
+        let hidden = own.event(&db, "Snitch preview", "+3 days").await;
+        run(
+            &db,
+            "UPDATE public.all_events SET preview = true WHERE id = $1",
+            hidden,
+        )
+        .await;
+        let page = Page::new(
+            "/events",
+            Some(vec![later, hidden, own.event, other.event]),
+            Some(vec![fresh]),
+        );
+
+        let row = own.find_on(&db, &page, json!({"show": "featured"})).await;
+        assert_eq!(row.events, [later, own.event], "{}", row.lines);
+        assert!(
+            row.lines
+                .starts_with("2 found in the Featured row, in its order\n#"),
+            "{}",
+            row.lines
+        );
+        assert!(
+            row.lines.contains(
+                " | in the Featured row: fills a free place | 0 clicks, 0 going | added "
+            )
+        );
+        let words = json!({"show": "featured", "words": "broom"});
+        let none = own.find_on(&db, &page, words).await;
+        assert_eq!(none.lines, "None of the 4 events in that row fits.");
+        let new = own.find_on(&db, &page, json!({"show": "new"})).await;
+        assert_eq!(new.events, [fresh], "{}", new.lines);
+        assert!(new.lines.contains(" | in the New row | "));
+        // Any other search says it too.
+        let hunt = own.find_on(&db, &page, json!({"words": "snitch"})).await;
+        assert!(hunt.lines.contains(" | in the Featured row: fills"));
+
+        // A page with nothing in its rows is not one that does not say.
+        let empty = Page::new("/events", Some(vec![]), Some(vec![]));
+        for (show, started) in [
+            ("featured", "The Featured row is empty"),
+            ("new", "The New row is empty"),
+        ] {
+            let found = own.find_on(&db, &empty, json!({"show": show})).await;
+            assert!(found.lines.starts_with(started), "{}", found.lines);
+            let found = own.find(&db, json!({"show": show})).await;
+            assert!(found.lines.contains("not known here"), "{}", found.lines);
+        }
+    }
+
+    #[tokio::test]
+    async fn an_event_has_the_numbers_and_the_hosts_its_page_shows() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let busy = own.event(&db, "Snitch hunt", "+5 days").await;
+        visited(&db, busy, 3).await;
+        visited(&db, own.event, 1).await;
+        let popular = own.find(&db, json!({"show": "popular"})).await;
+        assert_eq!(popular.events, [busy, own.event], "{}", popular.lines);
+        assert!(popular.lines.starts_with("2 found, the most clicks first"));
+        assert!(popular.lines.contains(" | 3 clicks, 1 going | added "));
+
+        let partner: i32 = sqlx::query_scalar(
+            "INSERT INTO public.clubs (club_name, school_id, organizer_kind) \
+             VALUES ('Athletics', $1, 'campus') RETURNING id",
+        )
+        .bind(own.school.id)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        sqlx::query("UPDATE public.events SET cohost_club_ids = ARRAY[$2] WHERE id = $1")
+            .bind(busy)
+            .bind(partner)
+            .execute(&db)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO public.club_members (club_id, user_id) \
+             SELECT $1, user_id FROM public.user_going_events LIMIT 1",
+        )
+        .bind(own.club)
+        .execute(&db)
+        .await
+        .unwrap();
+        let hunt = own.find(&db, json!({"words": "snitch"})).await;
+        assert!(
+            hunt.lines.contains(" | with Athletics | claimed club | "),
+            "{}",
+            hunt.lines
+        );
+        assert!(hunt.names.contains(&"Athletics".to_owned()));
+
+        // Only what the campus runs alone is the university's, once it is open.
+        run(
+            &db,
+            "UPDATE public.schools SET campus_events_open = true WHERE id = $1",
+            own.school.id.into(),
+        )
+        .await;
+        sqlx::query("UPDATE public.events SET club_id = $2 WHERE id = $1")
+            .bind(own.event)
+            .bind(partner)
+            .execute(&db)
+            .await
+            .unwrap();
+        let university = own.find(&db, json!({"hosts": "university"})).await;
+        assert_eq!(university.events, [own.event], "{}", university.lines);
+        assert!(university.lines.contains(" | run by the university"));
+        let clubs = own.find(&db, json!({"hosts": "clubs"})).await;
+        assert_eq!(clubs.events, [busy], "{}", clubs.lines);
+        let claimed = own.find(&db, json!({"show": "claimed"})).await;
+        assert_eq!(claimed.events, [busy], "{}", claimed.lines);
+    }
+
+    #[tokio::test]
+    async fn free_food_is_what_the_page_lists_as_such_and_food_is_searched() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let sold = own.event(&db, "Bake sale", "+1 day").await;
+        run(
+            &db,
+            "UPDATE public.events SET food = '[\"samosas\"]', \
+                 free_food_on_campus = false, campus_season_ids = '{exam_destress}' \
+             WHERE id = $1",
+            sold,
+        )
+        .await;
+        run(
+            &db,
+            "UPDATE public.events SET free_food_on_campus = true WHERE id = $1",
+            own.event,
+        )
+        .await;
+        let free = own.find(&db, json!({"free_food": true})).await;
+        assert_eq!(free.events, [own.event], "{}", free.lines);
+        for words in ["samosa", "de-stress"] {
+            let found = own.find(&db, json!({"words": words})).await;
+            assert_eq!(found.events, [sold], "{words}: {}", found.lines);
+        }
+    }
+
+    #[tokio::test]
+    async fn an_event_says_how_many_tickets_are_left() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        for sql in [
+            "INSERT INTO public.event_ticketing (event_id) VALUES ($1)",
+            "INSERT INTO public.event_ticket_releases (event_id, on_sale_at, quantity, price_cents) \
+             VALUES ($1, now() - interval '1 day', 40, 0)",
+            "INSERT INTO public.event_ticketing_dates (event_id, event_date_id) \
+             SELECT event_id, id FROM public.event_dates WHERE event_id = $1",
+        ] {
+            run(&db, sql, own.event).await;
+        }
+        let left = own.find(&db, json!({"words": "quidditch"})).await;
+        assert!(
+            left.lines.contains(" | tickets on Wat2Do: 40 left"),
+            "{}",
+            left.lines
+        );
+        run(
+            &db,
+            "UPDATE public.event_ticketing SET paused = true WHERE event_id = $1",
+            own.event,
+        )
+        .await;
+        let paused = own.find(&db, json!({"words": "quidditch"})).await;
+        assert!(paused.lines.contains(" | tickets on Wat2Do: paused"));
+    }
+
+    #[tokio::test]
+    async fn clubs_are_listed_without_words_as_their_page_orders_them() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let quiet: i32 = sqlx::query_scalar(
+            "INSERT INTO public.clubs (club_name, school_id, categories, club_page, discord, \
+                 created_at) \
+             VALUES ('Archery', $1, '[\"Sports & Fitness\"]', 'https://example.com', \
+                 'https://discord.gg/x', now() - interval '3 days') RETURNING id",
+        )
+        .bind(own.school.id)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+        let all = own.find(&db, json!({"in": "clubs"})).await;
+        let ids: Vec<i64> = all.clubs.iter().map(|club| club.id).collect();
+        assert_eq!(ids, [own.club.into(), i64::from(quiet)], "{}", all.lines);
+        assert!(
+            all.lines
+                .starts_with("2 of 2 clubs match, the most events first\n")
+        );
+        assert!(all.lines.contains(
+            "| Archery | Instagram not known | Sports & Fitness | 0 events listed, 0 open roles \
+             | website and Discord linked on its page | nothing coming up"
+        ));
+        let sports = own
+            .find(&db, json!({"in": "clubs", "words": "fitness"}))
+            .await;
+        assert_eq!(sports.clubs[0].id, i64::from(quiet), "{}", sports.lines);
+        let new = own.find(&db, json!({"in": "clubs", "show": "new"})).await;
+        assert_eq!(new.clubs.len(), 1, "{}", new.lines);
+        for narrowed in [json!({"show": "claimed"}), json!({"hosts": "university"})] {
+            let mut search = narrowed;
+            search["in"] = json!("clubs");
+            assert_eq!(own.find(&db, search).await.count, 0);
+        }
+    }
+
+    #[tokio::test]
+    async fn the_event_or_club_whose_page_is_open_is_known_without_a_search() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let other = TestSchool::new(&db, "Quidditch").await;
+        let state = state(&db);
+        let here = async |path: String| {
+            let page = Page::new(&path, None, None);
+            own.site(&state, &page).here().await.unwrap()
+        };
+        let event = here(format!("/events/{}", own.event)).await.unwrap();
+        assert_eq!(event.events, [own.event]);
+        assert!(
+            event
+                .lines
+                .contains(" | Quidditch Night | Quidditch Club | ")
+        );
+        let club = here(format!("/clubs/{}", own.club)).await.unwrap();
+        assert!(club.club(own.club.into()).is_some(), "{}", club.lines);
+        for elsewhere in [
+            "/events".to_owned(),
+            "/events/submit".to_owned(),
+            format!("/events/{}", other.event),
+            format!("/clubs/{}", other.club),
+        ] {
+            assert!(here(elsewhere.clone()).await.is_none(), "{elsewhere}");
+        }
+    }
+
+    #[tokio::test]
     async fn a_closed_role_is_found_only_when_asked_for() {
         let Some(db) = database() else { return };
         let own = TestSchool::new(&db, "Quidditch").await;
@@ -1011,12 +1896,34 @@ pub mod database_tests {
             closed.lines,
             format!(
                 "1 found, showing 1\nposition {} | Quidditch President | Quidditch Club | \
-                 executive | CLOSED | apply by Fri Jan 9, 2026\n   \
+                 executive | CLOSED | apply by Fri Jan 9, 2026 | 0 clicks | \
+                 new in the last 24 hours\n   \
                  from the club's post: Plan our year",
                 own.role
             )
         );
         let volunteers = json!({"in": "roles", "past": true, "role_type": "volunteer"});
         assert_eq!(own.find(&db, volunteers).await.lines, "Nothing found.");
+    }
+
+    #[tokio::test]
+    async fn the_dates_of_a_role_are_its_deadline() {
+        let Some(db) = database() else { return };
+        let own = TestSchool::new(&db, "Quidditch").await;
+        let closing = json!({"in": "roles", "from": "2030-01-03", "to": "2030-01-09"});
+        let undated = own.find(&db, closing.clone()).await;
+        assert_eq!(undated.count, 0, "nobody said when it closes");
+        sqlx::query("UPDATE public.positions SET deadline_date = '2030-01-09' WHERE id = $1")
+            .bind(own.role)
+            .execute(&db)
+            .await
+            .unwrap();
+        assert_eq!(own.find(&db, closing).await.positions, [own.role]);
+        for elsewhere in [
+            json!({"in": "roles", "to": "2030-01-08"}),
+            json!({"in": "roles", "from": "2030-01-10"}),
+        ] {
+            assert_eq!(own.find(&db, elsewhere).await.count, 0);
+        }
     }
 }

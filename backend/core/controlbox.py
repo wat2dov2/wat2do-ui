@@ -706,6 +706,8 @@ class SiteMessagesControl(_ControlModel):
 
     maximum_body_length: int = Field(gt=0, le=5000)
     maximum_page_path_length: int = Field(gt=0, le=2000)
+    # How many events of one row of the events page a message can name.
+    maximum_row_events: int = Field(gt=0, le=1000)
     # Past the first a person's messages are kept but not answered; past the second refused.
     rate_limit: RateLimitControl
     flood_limit: RateLimitControl

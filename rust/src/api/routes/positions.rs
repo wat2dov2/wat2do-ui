@@ -472,24 +472,9 @@ pub async fn get_position_stats(
     if ids.is_empty() {
         return Ok(Json(IndexMap::new()));
     }
-    // Live click counts (the events group's
-    // `interaction_service.get_click_counts_for_positions`, inlined), by id.
-    // As in `_get_click_counts`, failing counts read as none.
-    let result = read_with_retry(|| {
-        sqlx::query_as::<_, (i32, i64)>(
-            "SELECT position_id, click_count FROM public.get_position_click_counts($1) \
-             ORDER BY position_id",
-        )
-        .bind(&ids)
-        .fetch_all(&state.db)
-    })
-    .await;
-    let counts = result.unwrap_or_else(|error| {
-        tracing::warn!("Failed to fetch position click counts: {error}");
-        Vec::new()
-    });
     Ok(Json(
-        counts
+        click_counts(&state.db, &ids)
+            .await
             .into_iter()
             .map(|(id, click_count)| (id.to_string(), PositionStatsResponse { click_count }))
             .collect(),
@@ -520,6 +505,25 @@ pub async fn get_position(
         Json(get_or_404(position, POSITION_NOT_FOUND)?),
         &API_CACHE.public_catalog,
     ))
+}
+
+/// The live click counts of these positions (the events group's
+/// `interaction_service.get_click_counts_for_positions`), by id. As in
+/// `_get_click_counts`, failing counts read as none.
+pub(crate) async fn click_counts(db: &PgPool, ids: &[i32]) -> Vec<(i32, i64)> {
+    let result = read_with_retry(|| {
+        sqlx::query_as::<_, (i32, i64)>(
+            "SELECT position_id, click_count FROM public.get_position_click_counts($1) \
+             ORDER BY position_id",
+        )
+        .bind(ids)
+        .fetch_all(db)
+    })
+    .await;
+    result.unwrap_or_else(|error| {
+        tracing::warn!("Failed to fetch position click counts: {error}");
+        Vec::new()
+    })
 }
 
 /// The positions with these `ids`, by id.

@@ -117,6 +117,8 @@ pub struct BusinessSupport {
 pub struct SiteMessages {
     pub maximum_body_length: usize,
     pub maximum_page_path_length: usize,
+    /// How many events of one row of the events page a message can name.
+    pub maximum_row_events: usize,
     /// How often one person gets an answer.
     pub rate_limit: RateLimit,
     /// How many messages one address can send at all.
