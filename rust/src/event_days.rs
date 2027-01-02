@@ -6,8 +6,9 @@
 //! gave. The website's twin is `daysWithoutHour` (`frontend/src/shared/utils/date.ts`), and
 //! the change emails' is `_days_without_hour` (`backend/services/notifications/rendering.py`).
 
-use chrono::{DateTime, NaiveDate, NaiveTime, Timelike};
+use chrono::{DateTime, Duration, NaiveDate, NaiveTime, TimeZone, Timelike, Utc};
 
+use crate::controlbox::EVENT_DISCOVERY;
 use crate::time_zones::Tz;
 
 /// The days a date without an hour is on, the last one included.
@@ -38,6 +39,29 @@ pub fn days_without_hour(start: DateTime<Tz>, end: Option<DateTime<Tz>>) -> Opti
         },
     };
     Some(Days { first, last })
+}
+
+/// The last second of a date without an hour, at its school.
+pub fn day_ends(start: DateTime<Tz>, end: Option<DateTime<Tz>>) -> Option<DateTime<Utc>> {
+    let after = days_without_hour(start, end)?.last.succ_opt()?;
+    let midnight = start
+        .timezone()
+        .from_local_datetime(&after.and_time(NaiveTime::MIN))
+        .earliest()?;
+    Some((midnight - Duration::seconds(1)).to_utc())
+}
+
+/// Until when the site lists a date: its end, the end of its day when nobody gave an hour,
+/// or else a while after its start. Queries ask the same of a row with `still_on_at`
+/// (`api/events/store.rs`), and the website with `occurrenceVisibleUntilMs`.
+pub fn listed_until(start: DateTime<Tz>, end: Option<DateTime<Tz>>) -> DateTime<Utc> {
+    day_ends(start, end).unwrap_or_else(|| match end {
+        Some(end) => end.to_utc(),
+        None => {
+            let minutes = EVENT_DISCOVERY.event_without_end_visibility_minutes;
+            start.to_utc() + Duration::minutes(minutes)
+        }
+    })
 }
 
 #[cfg(test)]
@@ -76,6 +100,47 @@ mod tests {
         assert_eq!(
             toronto("2027-01-27T05:00:00Z", Some("2027-02-03T05:00:00Z")),
             Some(("2027-01-27".to_owned(), "2027-02-02".to_owned()))
+        );
+    }
+
+    #[test]
+    fn a_day_without_an_hour_is_listed_until_it_is_over_at_its_school() {
+        let until = |start, end: Option<&str>, zone| {
+            listed_until(at(start, zone), end.map(|end| at(end, zone))).to_rfc3339()
+        };
+        assert_eq!(
+            until("2027-01-02T05:00:00Z", None, "America/Toronto"),
+            "2027-01-03T04:59:59+00:00"
+        );
+        assert_eq!(
+            until("2027-01-02T07:00:00Z", None, "America/Vancouver"),
+            "2027-01-03T06:59:59+00:00"
+        );
+        // The clocks change on March 14, so that day has 23 hours.
+        assert_eq!(
+            until("2027-03-14T05:00:00Z", None, "America/Toronto"),
+            "2027-03-15T03:59:59+00:00"
+        );
+        assert_eq!(
+            until(
+                "2027-01-27T05:00:00Z",
+                Some("2027-02-03T05:00:00Z"),
+                "America/Toronto"
+            ),
+            "2027-02-03T04:59:59+00:00"
+        );
+        // A given hour: its end, or three hours after its start.
+        assert_eq!(
+            until(
+                "2027-01-02T05:00:00Z",
+                Some("2027-01-02T08:00:00Z"),
+                "America/Toronto"
+            ),
+            "2027-01-02T08:00:00+00:00"
+        );
+        assert_eq!(
+            until("2027-01-02T14:00:00Z", None, "America/Toronto"),
+            "2027-01-02T17:00:00+00:00"
         );
     }
 

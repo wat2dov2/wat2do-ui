@@ -20,6 +20,14 @@ const midnight = (days = 0) => {
 };
 const from = (event: typeof dayOnly, dtend_utc: string | null) =>
   ({ ...event, occurrences: [{ ...event.occurrences[0]!, dtstart_utc: midnight(), dtend_utc }] }) as typeof dayOnly;
+/** One whose day is today. */
+const ongoing = {
+  ...EVENTS[3]!,
+  occurrences: [{
+    ...EVENTS[3]!.occurrences[0]!,
+    dtstart_utc: midnight(-1), dtend_utc: null, day_ends_utc: new Date(Date.parse(midnight()) - 1000).toISOString(),
+  }],
+} as typeof dayOnly;
 const events = [
   from(dayOnly, null),
   timed,
@@ -50,6 +58,17 @@ test("its card names the day and is as tall as any other", async ({ page }) => {
   expect(await height(dayOnly.id)).toBe(await height(timed.id));
   await details(dayOnly.id).evaluate((element) => element.scrollIntoView({ block: "center" }));
   await picture(page, "cards");
+});
+
+test("on its day it is listed under today, and never as live", async ({ page, next }) => {
+  await installMocks(page, next, openGates(), () => false, { campus: { events: [ongoing, ...events] } });
+  await page.goto(`${BASE}/events`);
+  const card = page.locator(`main article[data-event-id="${ongoing.id}"]:visible`).first();
+  await card.waitFor();
+  await settle(page);
+  await expect(card.locator("[data-slot=event-card-date]")).toHaveText("Today");
+  await expect(card.getByText(/^live$/i)).toHaveCount(0);
+  await picture(page, "today");
 });
 
 test("its page names the day, centred on the calendar tile", async ({ page }) => {

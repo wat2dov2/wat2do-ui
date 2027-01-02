@@ -4985,6 +4985,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
             /** Event Id */
             event_id: number;
             /** Duration */
@@ -5009,6 +5014,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
         };
         /**
          * OccurrenceUpdate

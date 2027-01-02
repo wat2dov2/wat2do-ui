@@ -57,6 +57,8 @@ export type EventDateSection =
 export interface Occurrence {
   dtstart_utc: string;
   dtend_utc?: string | null;
+  /** Only when nobody gave its hour: the last second of its last day at its school. */
+  day_ends_utc?: string | null;
 }
 
 /** Whether an hour was given for an instant: one nobody gave is stored as the first or last minute of its day. */
@@ -89,18 +91,18 @@ export function daysWithoutHour(
  * The moment an occurrence stops being visible in the feed.
  *
  * An occurrence with no end time stays visible for a fixed window after it
- * starts. The feed filter, date sections and attendance clock read this rule
- * so counting, rendering and registration use the same end instant.
+ * starts, and a day without an hour until that day is over at its school. The
+ * server's twin is `listed_until` (`rust/src/event_days.rs`). The feed filter,
+ * date sections and attendance clock read this rule so counting, rendering and
+ * registration use the same end instant.
  * Returns `null` when the occurrence has no usable start.
  */
 export function occurrenceVisibleUntilMs(occurrence: Occurrence): number | null {
   const startTimeMs = new Date(occurrence.dtstart_utc).getTime();
   if (Number.isNaN(startTimeMs)) return null;
 
-  if (occurrence.dtend_utc) {
-    const endTimeMs = new Date(occurrence.dtend_utc).getTime();
-    if (!Number.isNaN(endTimeMs)) return endTimeMs;
-  }
+  const endTimeMs = Date.parse(occurrence.day_ends_utc ?? occurrence.dtend_utc ?? "");
+  if (!Number.isNaN(endTimeMs)) return endTimeMs;
 
   return startTimeMs + controlBox.eventDiscovery.eventWithoutEndVisibilityMs;
 }
@@ -240,12 +242,13 @@ export function formatStartsIn(minutes: number, locale: string): string {
   return unitFormat(locale, "hour", "narrow").format(Math.floor(total / 60));
 }
 
+/** Whether an event is on right now. A day without an hour never is: nobody knows when on that day it starts. */
 export function isEventHappeningNow(
   event: { occurrences?: Occurrence[] },
   currentDate: Date = new Date()
 ): boolean {
   const primary = getPrimaryOccurrence(event, currentDate);
-  if (!primary?.dtstart_utc) return false;
+  if (!primary?.dtstart_utc || primary.day_ends_utc) return false;
 
   const start = new Date(primary.dtstart_utc);
   if (Number.isNaN(start.getTime())) return false;

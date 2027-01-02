@@ -557,6 +557,7 @@ impl OccurrenceJson {
             dtend_utc: self.dtend_utc.map(from_micros).transpose()?,
             duration: self.duration,
             tz: self.tz,
+            day_ends_utc: None,
         })
     }
 }
@@ -912,12 +913,20 @@ pub enum LowerBound {
 }
 
 /// Whether occurrence `d` is still on at `at` (an SQL timestamp), by the rule
-/// the site lists by: it ends at or after `at`, or, with no end, it starts no
-/// more than `event_without_end_visibility_minutes` before `at`.
+/// the site lists by ([`crate::event_days::listed_until`]): it ends at or after
+/// `at`, or, with no end, it starts no more than
+/// `event_without_end_visibility_minutes` before `at`, or it starts at its
+/// school's midnight, for nobody gave its hour, and that day is not over at `at`.
+/// A day has 25 hours at most, so only dates that began since are looked up.
 pub(crate) fn still_on_at(at: &str) -> String {
     format!(
         "(d.dtend_utc >= {at} OR (d.dtend_utc IS NULL \
-         AND d.dtstart_utc >= {at} - make_interval(mins => {})))",
+         AND (d.dtstart_utc >= {at} - make_interval(mins => {}) \
+         OR (d.dtstart_utc >= {at} - interval '25 hours' AND EXISTS (\
+         SELECT 1 FROM public.all_events owner JOIN public.schools at_school ON at_school.id = owner.school_id, \
+         LATERAL (SELECT public.utc_to_local(d.dtstart_utc, at_school.timezone) AS starts) here \
+         WHERE owner.id = d.event_id AND here.starts::time = '00:00' \
+         AND {at} < public.local_to_utc((here.starts::date + 1)::timestamp, at_school.timezone))))))",
         crate::controlbox::EVENT_DISCOVERY.event_without_end_visibility_minutes
     )
 }
@@ -1636,15 +1645,11 @@ mod tests {
 
     #[test]
     fn the_latest_added_event_has_not_ended() {
-        // test_get_latest_added_event_skips_ended_events: an occurrence ending
-        // now or later, or with no end and a start within the no-end window.
+        // test_get_latest_added_event_skips_ended_events
         let condition = format!(
-            "EXISTS (SELECT 1 FROM public.event_dates d WHERE d.event_id = e.id \
-             AND (d.dtend_utc >= now() OR (d.dtend_utc IS NULL \
-             AND d.dtstart_utc >= now() - make_interval(mins => {}))))",
-            crate::controlbox::EVENT_DISCOVERY.event_without_end_visibility_minutes
+            "EXISTS (SELECT 1 FROM public.event_dates d WHERE d.event_id = e.id AND {})",
+            still_on_at("now()")
         );
-        assert_eq!(not_ended_sql(), condition);
         for school in [Some("$1"), None] {
             assert!(latest_sql(school).contains(&condition), "{school:?}");
         }

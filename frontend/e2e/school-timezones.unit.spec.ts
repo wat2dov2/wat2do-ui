@@ -3,7 +3,7 @@ import { getClubCategoryConfig } from "../src/shared/data/clubCategoryStyles";
 import { test, expect } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { daysWithoutHour, formatCalendarDay, formatCardDate, formatCardTime, formatCardWhen, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, formatOccurrence, getEventDateSection, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
+import { daysWithoutHour, formatCalendarDay, formatCardDate, formatCardTime, formatCardWhen, formatCountdown, formatDayOfMonth, formatEventDateSectionRange, formatOccurrence, getEventDateSection, getPrimaryOccurrence, hasActiveEventOccurrence, isEventHappeningNow, localDateTimeToUtc, toLocalDateTimeInput } from "../src/shared/utils/date";
 import { eventToFormData } from "../src/shared/utils/event";
 import { buildEventUpdatePayload } from "../src/shared/api/eventPayload";
 import { formatPositionDeadlineBadge } from "../src/features/positions/lib/positionDates";
@@ -70,6 +70,34 @@ test("school clock controls display, not the live instant", () => {
   expect(formatCardTime(event, timeZone)).not.toContain("MDT");
   expect(isEventHappeningNow(event, new Date("2026-09-15T06:00:00Z"))).toBe(true);
   expect(isEventHappeningNow(event, now)).toBe(false);
+});
+
+test("a day without an hour is on until it is over at its school, and never live", () => {
+  const days = (ends: boolean) => ({
+    ...event, school: "uwindsor",
+    occurrences: ["02", "03"].map((day) => ({
+      id: day, dtstart_utc: `2027-01-${day}T05:00:00Z`, dtend_utc: null,
+      ...(ends && { day_ends_utc: `2027-01-0${Number(day) + 1}T04:59:59Z` }),
+    })),
+  }) as Event;
+  const shown = (event: Event, iso: string) => {
+    const now = new Date(iso);
+    return [
+      getPrimaryOccurrence(event, now)?.id, getEventDateSection(event, "America/Toronto", now)?.kind,
+      isEventHappeningNow(event, now), hasActiveEventOccurrence(event, now.getTime()),
+    ];
+  };
+  const lawGames = days(true);
+  // 12:52 AM, 9 AM and the last second of the first day, then the second day.
+  for (const time of ["2027-01-02T05:52:00Z", "2027-01-02T14:00:00Z", "2027-01-03T04:59:59Z"]) {
+    expect(shown(lawGames, time), time).toEqual(["02", "today", false, true]);
+  }
+  expect(shown(lawGames, "2027-01-03T05:00:00Z")).toEqual(["03", "today", false, true]);
+  expect(shown(lawGames, "2027-01-04T05:00:00Z")).toEqual(["02", undefined, false, false]);
+  // One that starts at a given midnight is live, and off the list three hours after it.
+  const party = days(false);
+  expect(shown(party, "2027-01-02T05:52:00Z")).toEqual(["02", "today", true, true]);
+  expect(shown(party, "2027-01-02T14:00:00Z")).toEqual(["03", "tomorrow", false, true]);
 });
 
 test("a card's date keeps its month on a small phone: a weekday too long for it is shortened", () => {
