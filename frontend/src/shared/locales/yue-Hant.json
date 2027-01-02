@@ -140,6 +140,9 @@
     "received": "多謝，我哋收到喇！會有真人睇。",
     "leaveEmail": "想收到回覆，就喺度打低你嘅電郵。",
     "writing": "Minnie 寫緊答案",
+    "goodResponse": "答得好",
+    "badResponse": "答得唔好",
+    "ratingFailed": "儲存唔到你嘅評價，請再試一次。",
     "steps": {
       "reading": "睇緊你嘅訊息",
       "searchingEvents": "搵緊活動",

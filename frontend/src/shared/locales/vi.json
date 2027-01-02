@@ -140,6 +140,9 @@
     "received": "Cảm ơn bạn, chúng tôi đã nhận được! Sẽ có người xem tin nhắn này.",
     "leaveEmail": "Nhập email của bạn ở đây nếu muốn được trả lời.",
     "writing": "Minnie đang viết câu trả lời",
+    "goodResponse": "Câu trả lời tốt",
+    "badResponse": "Câu trả lời chưa tốt",
+    "ratingFailed": "Không thể lưu đánh giá của bạn. Vui lòng thử lại.",
     "steps": {
       "reading": "Đang đọc tin nhắn của bạn",
       "searchingEvents": "Đang tìm sự kiện",

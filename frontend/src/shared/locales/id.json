@@ -140,6 +140,9 @@
     "received": "Makasih, pesanmu sudah kami terima! Nanti ada orang dari tim yang mengeceknya.",
     "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
     "writing": "Minnie sedang menulis jawaban",
+    "goodResponse": "Jawaban bagus",
+    "badResponse": "Jawaban kurang bagus",
+    "ratingFailed": "Penilaianmu gagal disimpan. Coba lagi, ya.",
     "steps": {
       "reading": "Membaca pesanmu",
       "searchingEvents": "Mencari acara",

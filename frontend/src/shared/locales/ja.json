@@ -140,6 +140,9 @@
     "received": "ありがとうございます、受け取りました！Wat2Doのスタッフが確認します。",
     "leaveEmail": "返信がほしいときは、ここにメールアドレスを入力してください。",
     "writing": "Minnieが回答を書いています",
+    "goodResponse": "良い回答",
+    "badResponse": "良くない回答",
+    "ratingFailed": "評価を保存できませんでした。もう一度試してください。",
     "steps": {
       "reading": "メッセージを読んでいます",
       "searchingEvents": "イベントを検索中",

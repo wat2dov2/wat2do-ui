@@ -146,6 +146,9 @@
     "received": "Grazie, ricevuto! Una persona darà un'occhiata.",
     "leaveEmail": "Scrivi qui la tua email se vuoi una risposta.",
     "writing": "Minnie sta scrivendo una risposta",
+    "goodResponse": "Buona risposta",
+    "badResponse": "Cattiva risposta",
+    "ratingFailed": "Impossibile salvare la tua valutazione. Riprova.",
     "steps": {
       "reading": "Leggo il tuo messaggio",
       "searchingEvents": "Cerco eventi",

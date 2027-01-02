@@ -146,6 +146,9 @@
     "received": "Mulțumim, am primit mesajul! Se va uita cineva peste el.",
     "leaveEmail": "Scrie-ți aici adresa de e-mail dacă vrei un răspuns.",
     "writing": "Minnie scrie un răspuns",
+    "goodResponse": "Răspuns bun",
+    "badResponse": "Răspuns slab",
+    "ratingFailed": "Nu am putut salva evaluarea. Încearcă din nou.",
     "steps": {
       "reading": "Citesc mesajul tău",
       "searchingEvents": "Caut evenimente",

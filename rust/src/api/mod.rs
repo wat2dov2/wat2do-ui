@@ -347,6 +347,7 @@ fn rust_routes() -> OpenApiRouter<AppState> {
         .routes(routes!(routes::schools::get_school))
         .routes(routes!(routes::site_messages::submit_site_message))
         .routes(routes!(routes::site_messages::get_site_message_challenge))
+        .routes(routes!(routes::site_messages::rating::rate_site_message))
         // routers/sponsor_submissions.py
         .routes(routes!(
             routes::sponsor_submissions::create_submission,

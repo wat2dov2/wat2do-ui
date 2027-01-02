@@ -143,6 +143,9 @@
     "received": "Teşekkürler, bize ulaştı! Ekipten biri bakacak.",
     "leaveEmail": "Yanıt istersen mail adresini buraya yaz.",
     "writing": "Minnie cevap yazıyor",
+    "goodResponse": "İyi cevap",
+    "badResponse": "Kötü cevap",
+    "ratingFailed": "Değerlendirmen kaydedilemedi. Tekrar dene.",
     "steps": {
       "reading": "Mesajını okuyorum",
       "searchingEvents": "Etkinlik arıyorum",

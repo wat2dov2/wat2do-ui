@@ -149,6 +149,9 @@
     "received": "Dzięki, mamy to! Ktoś z nas się temu przyjrzy.",
     "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",
     "writing": "Minnie pisze odpowiedź",
+    "goodResponse": "Dobra odpowiedź",
+    "badResponse": "Słaba odpowiedź",
+    "ratingFailed": "Nie udało się zapisać Twojej oceny. Spróbuj ponownie.",
     "steps": {
       "reading": "Czytam wiadomość",
       "searchingEvents": "Szukam wydarzeń",

@@ -146,6 +146,9 @@
     "received": "Obrigado, recebemos! Uma pessoa vai dar uma olhada.",
     "leaveEmail": "Digite seu e-mail aqui se quiser uma resposta.",
     "writing": "A Minnie está escrevendo uma resposta",
+    "goodResponse": "Boa resposta",
+    "badResponse": "Resposta ruim",
+    "ratingFailed": "Não foi possível salvar sua avaliação. Por favor, tente novamente.",
     "steps": {
       "reading": "Lendo sua mensagem",
       "searchingEvents": "Buscando eventos",

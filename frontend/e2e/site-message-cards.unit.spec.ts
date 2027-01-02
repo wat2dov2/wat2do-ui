@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
 import i18next, { type TFunction } from "i18next";
+import { answerText } from "../src/features/contact/lib/answerText";
 import { firstQuestions } from "../src/features/contact/lib/firstQuestions";
 import { placeCard, type PlaceReader } from "../src/features/contact/lib/places";
-import type { SiteMessageCards, SiteMessageList, SiteMessagePlace } from "../src/features/contact/lib/siteMessage";
+import type { SiteMessageAnswer, SiteMessageCards, SiteMessageList, SiteMessagePlace } from "../src/features/contact/lib/siteMessage";
 import { describeList, listLink } from "../src/features/contact/lib/siteLists";
 import { useClubFiltersStore } from "../src/features/clubs/store/clubFilters.store";
 import { usePositionFiltersStore } from "../src/features/positions/store/positionFilters.store";
@@ -17,7 +18,7 @@ import positions from "../src/features/positions/locales/en.json" with { type: "
 import settings from "../src/features/settings/locales/en.json" with { type: "json" };
 import shared from "../src/shared/locales/en.json" with { type: "json" };
 import tickets from "../src/features/tickets/locales/en.json" with { type: "json" };
-import { makeEvent } from "./campus-fixture";
+import { CLUBS, makeEvent, POSITIONS } from "./campus-fixture";
 
 /* What Minnie's cards open: every place and every list, with the exact address and the state its page is in. */
 
@@ -247,6 +248,48 @@ test("an older API's list, which names neither a row nor a host, opens as before
   expect(href).toBe("/events?results=1");
   expect(eventFilters()).toEqual({ ...EMPTY_FILTER_STATE, hostScope: "all", searchQuery: "chess" });
   expect(describeList(older as SiteMessageList, TODAY, t, "en")).toHaveLength(2);
+});
+
+test("an answer is copied with a line for each card, its link last", () => {
+  const copied = (answer: object, language = "en") => answerText(
+    {
+      reply: "Here.", message_id: null, events: [], positions: [], can_write_back: false, ...answer,
+      cards: { clubs: [], lists: [], places: [], noted: null, questions: [], ...("cards" in answer && (answer.cards as object)) },
+    } as SiteMessageAnswer,
+    { reader: visitor, getSchoolTimezone: () => "America/Toronto", t, language, now: Date.parse(`${TODAY}T12:00:00Z`) },
+  );
+  const event = {
+    ...makeEvent(0), id: 41, title: "Info Night", location: "SLC 2143", club: "Dance Club", school: "utsg",
+    occurrences: [{ dtstart_utc: "2027-01-09T23:00:00Z", dtend_utc: "2027-01-10T01:00:00Z" }],
+  };
+  const role = { ...POSITIONS[2]!, title: "Photographer", club_id: 7, club_name: "UW Robotics Team", deadline_date: "2027-01-15" };
+
+  expect(copied({})).toBe("Here.");
+  // Its own day, not "tomorrow": the text is read later.
+  expect(copied({ events: [event, { ...event, id: 42, location: null, cancelled: true }], positions: [role] })).toBe([
+    "Here.",
+    "",
+    "Info Night · Sat, Jan 9 · 6:00-8:00 PM · SLC 2143 · Dance Club · https://utsg.wat2do.io/events/41",
+    "Info Night · Cancelled · Sat, Jan 9 · 6:00-8:00 PM · Dance Club · https://utsg.wat2do.io/events/42",
+    "Photographer · UW Robotics Team · Due Jan 15 · https://uwaterloo.wat2do.io/clubs/7?tab=positions",
+  ].join("\n"));
+  expect(copied({
+    cards: {
+      clubs: [{ club: CLUBS[6]!, next_event: null }],
+      // A search on the page, and a menu: no link leads to either.
+      lists: [list({ free_food: true })],
+      places: ["language", "how_to_add_event", "instagram"],
+      noted: { name: "bake sale", date: "next friday", time: "12pm", place: "" },
+      questions: ["What else is on?"],
+    },
+  })).toBe([
+    "Here.",
+    "",
+    "UW Robotics Team · https://uwaterloo.wat2do.io/clubs/7",
+    "bake sale · next friday · 12pm",
+    "Add an event · https://uwaterloo.wat2do.io/events/submit",
+    "Wat2Do on Instagram · https://www.instagram.com/wat2do.uwaterloo/",
+  ].join("\n"));
 });
 
 test("the first questions fit what is on", () => {

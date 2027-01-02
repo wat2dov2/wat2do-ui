@@ -143,6 +143,9 @@
     "received": "Salamat, natanggap namin! May taong titingin dito.",
     "leaveEmail": "I-type ang email mo rito kung gusto mo ng sagot.",
     "writing": "Nagsusulat si Minnie ng sagot",
+    "goodResponse": "Magandang sagot",
+    "badResponse": "Hindi magandang sagot",
+    "ratingFailed": "Hindi ma-save ang rating mo. Pakisubukang muli.",
     "steps": {
       "reading": "Binabasa ang mensahe mo",
       "searchingEvents": "Naghahanap ng mga event",

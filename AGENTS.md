@@ -585,6 +585,9 @@ To add a place, add it to `Place`, `placeCard` and the prompt; `e2e/site-message
 A list ("Show all (12)") is the search its cards come from, set on the page by `siteLists.ts`; its number is counted with the page's own filters over the page's own snapshot (`useListTotal`), so it is the number the page opens with, and a list with nothing more than the cards is not shown.
 The page and the API go live minutes apart, so `contact.api.ts` fills in what an older API does not send.
 The map's card shows a small picture of the school's own 3D campus (`CampusPicture.tsx`), drawn from its world by `scripts/campus-worlds/build-campus-pictures.mjs`: run it again after a world is built again.
+Under every finished answer of the AI, and under nothing else, `AnswerActions.tsx` offers to copy it and to say whether it was good.
+The copied text (`features/contact/lib/answerText.ts`) is its words and a line for each card, with dates that stay true later; a list and the language menu have none, as no link opens them as they are.
+A thumb is kept in `ai_answer_rating` beside the answer (`site_messages/rating.rs`), only for the visitor whose conversation it is, and neither the AI nor its prompt ever reads it: it is for the team.
 Where a page has no room for the bubble, such as the map, it is hidden and keeps its conversation.
 
 ### Club tickets and money

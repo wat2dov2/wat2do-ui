@@ -143,6 +143,9 @@
     "received": "Asante, tumeupata! Mtu wa timu yetu atauangalia.",
     "leaveEmail": "Andika barua pepe yako hapa ukitaka jibu.",
     "writing": "Minnie anaandika jibu",
+    "goodResponse": "Jibu zuri",
+    "badResponse": "Jibu baya",
+    "ratingFailed": "Imeshindikana kuhifadhi maoni yako. Jaribu tena.",
     "steps": {
       "reading": "Ninasoma ujumbe wako",
       "searchingEvents": "Ninatafuta matukio",

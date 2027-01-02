@@ -5,6 +5,7 @@ import { MessageAnswer } from "@/features/contact/components/MessageAnswer";
 import { QuestionButtons } from "@/features/contact/components/QuestionButtons";
 import type { SiteMessageExchange } from "@/features/contact/hooks/useSiteMessages";
 import { firstQuestions } from "@/features/contact/lib/firstQuestions";
+import type { SiteMessageRating } from "@/features/contact/lib/siteMessage";
 import { eventFeedQueryOptions } from "@/features/events/api/events.api";
 import { getCurrentSchool } from "@/shared/constants/schools";
 import { usePageClock } from "@/shared/hooks/usePageClock";
@@ -31,6 +32,8 @@ interface MessageConversationProps {
   onFollow: () => void;
   /** Sends a tapped question. */
   onAsk: (question: string) => void;
+  /** Keeps what the visitor thinks of an answer. */
+  onRate: (messageId: string, rating: SiteMessageRating | null) => Promise<void>;
 }
 
 /**
@@ -38,7 +41,7 @@ interface MessageConversationProps {
  * its answer comes into the room under it, so what the visitor is reading
  * never moves, however long the answer is.
  */
-export function MessageConversation({ exchanges, onFollow, onAsk }: MessageConversationProps) {
+export function MessageConversation({ exchanges, onFollow, onAsk, onRate }: MessageConversationProps) {
   const { t } = useTranslation();
   const scroller = useRef<HTMLDivElement>(null);
   const newestMessage = useRef<HTMLDivElement>(null);
@@ -72,7 +75,7 @@ export function MessageConversation({ exchanges, onFollow, onAsk }: MessageConve
           <p>{t("siteMessage.prompt")}</p>
           {exchanges.length === 0 ? <FirstQuestions onAsk={onAsk} /> : null}
         </Stack>
-        {exchanges.map(({ body, step, answer }, index) => {
+        {exchanges.map(({ body, step, answer, rating }, index) => {
           const newest = index === exchanges.length - 1;
           return (
             // The newest message keeps the panel's whole height (what is left of `chat`'s 36rem) for its
@@ -81,7 +84,15 @@ export function MessageConversation({ exchanges, onFollow, onAsk }: MessageConve
               <Stack>
                 <p dir="auto" className="max-w-[85%] text-start self-end rounded-2xl bg-secondary px-3.5 py-2 whitespace-pre-wrap wrap-anywhere text-secondary-foreground">{body}</p>
                 <div ref={newest ? newestAnswer : undefined}>
-                  <MessageAnswer answer={answer} step={step} labelled={index === firstByAi} onFollow={onFollow} onAsk={newest ? onAsk : undefined} />
+                  <MessageAnswer
+                    answer={answer}
+                    step={step}
+                    labelled={index === firstByAi}
+                    rating={rating}
+                    onRate={onRate}
+                    onFollow={onFollow}
+                    onAsk={newest ? onAsk : undefined}
+                  />
                 </div>
               </Stack>
             </div>

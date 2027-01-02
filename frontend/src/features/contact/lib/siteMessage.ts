@@ -17,6 +17,8 @@ export type SiteMessageCards = components["schemas"]["SiteMessageCards"];
 /** A list of the site, as the search that narrows it. */
 export type SiteMessageList = components["schemas"]["SiteMessageSearch"];
 export type SiteMessagePlace = components["schemas"]["SiteMessagePlace"];
+/** What a visitor thinks of an answer. */
+export type SiteMessageRating = components["schemas"]["SiteMessageRating"];
 
 /** The featured and new rows the events page cuts from `events` at `nowMs`, in their order. */
 export function rowsOnPage(events: readonly Event[], nowMs: number, nonClubs: NonClubHosts | null): SiteMessageRows {

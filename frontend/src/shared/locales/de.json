@@ -143,6 +143,9 @@
     "received": "Danke, ist angekommen! Ein Mensch schaut es sich an.",
     "leaveEmail": "Schreib deine E-Mail-Adresse hier rein, wenn du eine Antwort möchtest.",
     "writing": "Minnie schreibt eine Antwort",
+    "goodResponse": "Gute Antwort",
+    "badResponse": "Schlechte Antwort",
+    "ratingFailed": "Deine Bewertung konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
     "steps": {
       "reading": "Liest deine Nachricht",
       "searchingEvents": "Sucht Veranstaltungen",
