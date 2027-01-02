@@ -15,6 +15,22 @@ locals {
     for file in fileset(local.public_root, "**") :
     length(split("/", file)) == 1 ? file : "${split("/", file)[0]}/*"
   ]))
+  # What every page needs. A copy of the repository without frontend/public gives an empty
+  # public_patterns without an error, and applying from one removed the rule of every static
+  # picture (2027-01-01: 19 minutes of 404s), so the distribution refuses to plan without these.
+  required_public_patterns = [
+    "apple-touch-icon.png",
+    "favicon.ico",
+    "fonts/*",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "icons/*",
+    "images/*",
+    "manifest.json",
+  ]
+  missing_public_patterns = setsubtract(local.required_public_patterns, local.public_patterns)
+
   discovery_cache = jsondecode(file("${path.module}/../../../backend/controlbox/discovery_cache.json"))
   # A copy CloudFront may still answer with while it fetches a fresh one
   # (stale-while-revalidate) is held no longer than a policy's maximum TTL.
@@ -357,5 +373,12 @@ resource "aws_cloudfront_distribution" "web" {
     acm_certificate_arn      = aws_acm_certificate_validation.web.certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = length(local.missing_public_patterns) == 0
+      error_message = "This copy of the repository has no ${join(", ", local.missing_public_patterns)} in frontend/public, so applying it would take those files off the live site. Run Terraform from a full checkout."
+    }
   }
 }

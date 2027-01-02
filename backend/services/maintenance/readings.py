@@ -24,6 +24,8 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 from zoneinfo import ZoneInfo
 
+import httpx
+
 from core.config import settings
 from core.constants.claude import CLAUDE_LOGINS
 from core.controlbox import MaintenanceControl, PostSweepNightControl, controlbox
@@ -696,6 +698,24 @@ def source_checks(context: Context) -> dict[str, Any]:
         "age_minutes": None if status is None else _minutes_ago(status["checked_at"], context),
         "status": status,
     }
+
+
+def site_files(context: Context) -> dict[str, dict[str, Any]]:
+    """What the live site answers a visitor for each of the control box's files. A
+    connection that fails is tried again; a file that gives no answer has no status."""
+    answers: dict[str, dict[str, Any]] = {}
+    with httpx.Client(
+        transport=httpx.HTTPTransport(retries=2), timeout=context.control.command_timeout_seconds
+    ) as client:
+        for url in context.control.site_files:
+            try:
+                response = client.get(url)
+            except httpx.TransportError:
+                answers[url] = {"status": None, "content_type": None}
+                continue
+            content_type = response.headers.get("content-type", "").split(";")[0]
+            answers[url] = {"status": response.status_code, "content_type": content_type}
+    return answers
 
 
 def awake_minutes(
