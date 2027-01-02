@@ -59,6 +59,12 @@ export const QP = {
   /** Opens the events page on its results, past the featured rows (`/events?results=1`) */
   RESULTS: "results",
 
+  /**
+   * The least open positions the clubs page lists clubs with, while that filter
+   * is on (`/clubs?positions=3`), so a copied address opens it filtered too
+   */
+  MIN_POSITIONS: "positions",
+
   /** Stripe sends someone who has just paid for a plan back with it (`/wat2offer?joined=1`) */
   JOINED: "joined",
 

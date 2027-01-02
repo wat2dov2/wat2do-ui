@@ -80,6 +80,11 @@
     "awaitingReview": "This club is awaiting admin review. It is not listed publicly yet, and events cannot be published until it is approved.",
     "reviewRejected": "This club was not approved. Contact the Wat2Do team if you think this is a mistake.",
     "minimumEvents": "Minimum events",
+    "positionFilter": {
+      "any": "Any open position",
+      "atLeast": "{{count}} or more positions",
+      "clear": "Clear"
+    },
     "claimLink": {
       "title": "Claim {{club}} on Wat2Do",
       "description": "Your club's page is ready. Claiming it makes you its owner: your club and its events get a verified check, and you can post events and positions, give out free QR tickets and scan them at the door.",

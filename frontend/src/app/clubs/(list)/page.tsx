@@ -6,6 +6,7 @@ import { ClubsPage as ClubsPageContent } from "@/features/clubs/pages/ClubsPage"
 import { getSchoolShareImage } from "@/features/events/api/eventFeed.server";
 import { getRequestSchool, getSchool } from "@/shared/api/schools.server";
 import { buildSchoolPageMetadata } from "@/shared/lib/seo";
+import { QP } from "@/shared/constants/queryParams";
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { KeptFiltersScript } from "@/app/kept-filters-script";
 
@@ -42,7 +43,7 @@ export default async function ClubsPage() {
 
   return (
     <>
-      <KeptFiltersScript storageKey={STORAGE_KEYS.CLUB_FILTERS} school={school} />
+      <KeptFiltersScript storageKey={STORAGE_KEYS.CLUB_FILTERS} school={school} linkParam={QP.MIN_POSITIONS} />
       <ClubsPageContent
         initialDirectory={initialDirectory}
         initialSchool={school}

@@ -80,6 +80,11 @@
     "awaitingReview": "该社团正在等待管理员审核。在获得批准之前，它不会公开显示，也无法发布活动。",
     "reviewRejected": "该社团未获批准。如果你认为有误，请联系 Wat2Do 团队。",
     "minimumEvents": "最少活动数",
+    "positionFilter": {
+      "any": "有正在招募的职位",
+      "atLeast": "{{count}} 个及以上职位",
+      "clear": "清除"
+    },
     "claimLink": {
       "title": "在 Wat2Do 上认领 {{club}}",
       "description": "你社团的主页已经准备好了。认领后你就是它的所有者：社团和它的活动都会带上认证标记，你可以发布活动和职位、发放免费二维码门票，并在入口扫码。",

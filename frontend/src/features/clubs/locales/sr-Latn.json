@@ -86,6 +86,11 @@
     "awaitingReview": "Ovaj klub čeka da ga admin proveri. Još nije javno vidljiv, a događaji ne mogu da se objave dok ne bude odobren.",
     "reviewRejected": "Ovaj klub nije odobren. Ako misliš da je to greška, javi se timu Wat2Do.",
     "minimumEvents": "Minimalan broj događaja",
+    "positionFilter": {
+      "any": "Bar jedna otvorena pozicija",
+      "atLeast": "{{count}} ili više pozicija",
+      "clear": "Obriši"
+    },
     "claimLink": {
       "title": "Preuzmi klub {{club}} na sajtu Wat2Do",
       "description": "Stranica tvog kluba je spremna. Kad preuzmeš klub, postaješ njegov vlasnik: klub i njegovi događaji dobijaju oznaku da su verifikovani, a ti možeš da objavljuješ događaje i pozicije, deliš besplatne karte sa QR kodom i skeniraš ih na ulazu.",

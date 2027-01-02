@@ -83,6 +83,11 @@
     "awaitingReview": "Ez a klub még egy admin ellenőrzésére vár. Egyelőre nem nyilvános, és a jóváhagyásig eseményeket sem lehet közzétenni.",
     "reviewRejected": "Ezt a klubot nem hagytuk jóvá. Ha szerinted ez tévedés, írj a Wat2Do csapatának.",
     "minimumEvents": "Események minimális száma",
+    "positionFilter": {
+      "any": "Legalább egy nyitott pozíció",
+      "atLeast": "{{count}} vagy több pozíció",
+      "clear": "Törlés"
+    },
     "claimLink": {
       "title": "Vedd át a klubod oldalát: {{club}}",
       "description": "A klubod oldala készen áll. Ha átveszed, te leszel a tulajdonosa: a klubod és az eseményei hitelesített jelvényt kapnak, te pedig eseményeket és pozíciókat tehetsz közzé, ingyenes QR-kódos jegyeket adhatsz, és a bejáratnál be is olvashatod őket.",

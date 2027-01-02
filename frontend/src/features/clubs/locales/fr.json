@@ -86,6 +86,11 @@
     "positionCount_one": "{{count}} poste",
     "positionCount_many": "{{count}} postes",
     "minimumEvents": "Minimum d'événements",
+    "positionFilter": {
+      "any": "Au moins un poste ouvert",
+      "atLeast": "{{count}} postes ou plus",
+      "clear": "Effacer"
+    },
     "claimLink": {
       "title": "Revendiquez {{club}} sur Wat2Do",
       "description": "La page de votre club est prête. La revendiquer fait de vous son propriétaire : votre club et ses événements reçoivent la coche de vérification, et vous pourrez publier des événements et des postes, offrir des billets QR gratuits et les scanner à l'entrée.",

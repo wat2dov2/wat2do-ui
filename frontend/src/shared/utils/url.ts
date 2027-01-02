@@ -5,11 +5,18 @@
  * via javascript:, data:, blob:, vbscript:, or file: protocol URLs.
  */
 
+/** Puts `name` in the address in place, or takes it out (null), when the address does not say so already. */
+export function setQueryParam(name: string, value: string | null): void {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get(name) === value) return;
+  if (value === null) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 /** Takes `name` out of the address in place, once what it asked for is done, so a reload is an ordinary visit. */
 export function dropQueryParam(name: string): void {
-  const url = new URL(window.location.href);
-  url.searchParams.delete(name);
-  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  setQueryParam(name, null);
 }
 
 /** Protocols that are safe for browser navigation. */

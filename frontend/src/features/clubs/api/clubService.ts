@@ -64,11 +64,17 @@ export function sortClubsByEvents(clubs: Club[]): Club[] {
     b.event_count - a.event_count || a.club_name.localeCompare(b.club_name) || a.id - b.id);
 }
 
+/** The clubs with the most open positions first, and equal ones in the directory's default order. */
+export function sortClubsByPositions(clubs: Club[]): Club[] {
+  return sortClubsByEvents(clubs).sort((a, b) => b.position_count - a.position_count);
+}
+
 /** Filter the complete cached directory without issuing per-filter requests. */
 export function filterClubs(clubs: Club[], filters: {
   search: string;
   categories: string[];
   minEvents: number;
+  minPositions?: number | null;
   ids?: number[];
   addedSince?: string | null;
 }): Club[] {
@@ -79,6 +85,7 @@ export function filterClubs(clubs: Club[], filters: {
     matchesSearch([club.club_name, club.ig]) &&
     (!filters.categories.length || filters.categories.some(category => club.categories.includes(category))) &&
     club.event_count >= filters.minEvents &&
+    club.position_count >= (filters.minPositions ?? 0) &&
     (!ids || ids.has(club.id)) &&
     (addedSince === null || Date.parse(club.created_at ?? "") >= addedSince),
   );

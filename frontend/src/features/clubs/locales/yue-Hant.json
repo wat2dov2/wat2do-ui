@@ -80,6 +80,11 @@
     "awaitingReview": "呢個學會等緊管理員審核。佢仲未公開顯示，批准之前唔可以發佈活動。",
     "reviewRejected": "呢個學會未獲批准。如果你覺得係搞錯咗，請聯絡 Wat2Do 團隊。",
     "minimumEvents": "最少活動數",
+    "positionFilter": {
+      "any": "有職位空缺",
+      "atLeast": "{{count}} 個職位或以上",
+      "clear": "清除"
+    },
     "claimLink": {
       "title": "喺 Wat2Do 認領 {{club}}",
       "description": "你學會嘅頁面已經準備好。認領之後你就係頁面嘅擁有人：學會同佢嘅活動會有認證剔號，你可以發佈活動同職位、派免費 QR code 門票，仲可以喺門口掃票。",

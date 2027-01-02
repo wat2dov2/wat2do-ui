@@ -83,6 +83,11 @@
     "awaitingReview": "Bu kulüp Wat2Do ekibinin incelemesini bekliyor. Henüz herkese açık olarak listelenmiyor ve onaylanana kadar etkinlikleri yayınlanamaz.",
     "reviewRejected": "Bu kulüp onaylanmadı. Bir yanlışlık olduğunu düşünüyorsan Wat2Do ekibine yaz.",
     "minimumEvents": "En az etkinlik sayısı",
+    "positionFilter": {
+      "any": "En az bir açık pozisyon",
+      "atLeast": "{{count}} veya daha fazla pozisyon",
+      "clear": "Temizle"
+    },
     "claimLink": {
       "title": "{{club}} sayfasını Wat2Do'da sahiplen",
       "description": "Kulübünün sayfası hazır. Sahiplenince sayfanın sahibi olursun: kulübün ve etkinlikleri doğrulanmış işareti alır, sen de etkinlik ve pozisyon paylaşabilir, ücretsiz QR biletler dağıtabilir ve bunları kapıda okutabilirsin.",

@@ -88,9 +88,9 @@ test("a directory's search and filters come back on a reload, with New meaning t
   before.getState().keepFor("uwaterloo");
   before.getState().setSearchQuery(" chess ");
   before.getState().submitSearch();
-  before.getState().setFilters({ activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2, addedSince: "2026-11-01T00:00:00.000Z" });
+  before.getState().setFilters({ activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2, minPositions: 3, addedSince: "2026-11-01T00:00:00.000Z" });
   expect(kept(STORAGE_KEYS.CLUB_FILTERS)).toEqual({
-    uwaterloo: { search: "chess", filters: { activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2, addedSince: "2026-11-01T00:00:00.000Z" } },
+    uwaterloo: { search: "chess", filters: { activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2, minPositions: 3, addedSince: "2026-11-01T00:00:00.000Z" } },
   });
 
   // The reload: the server's defaults until the page names its school.
@@ -101,7 +101,7 @@ test("a directory's search and filters come back on a reload, with New meaning t
   const restored = after.getState();
   expect(restored).toMatchObject({
     searchQuery: "chess", submittedSearch: "chess",
-    filters: { activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2 },
+    filters: { activeTab: "followed", selectedCategories: ["Technology"], minEvents: 2, minPositions: 3 },
     // Coming back is not a query of the reader's: nothing scrolls, nothing is tracked twice.
     queryRevision: 0,
   });
@@ -212,15 +212,15 @@ test("a school's kept filters never reach another school's page", () => {
 
 test("kept copies are validated: unknown or invalid values are dropped, and a broken copy opens the defaults", () => {
   storage.set(STORAGE_KEYS.CLUB_FILTERS, JSON.stringify({
-    uwaterloo: { search: 42, filters: { activeTab: "admins", selectedCategories: ["Social", 3, null], minEvents: -4, addedSince: "soon", removed: true } },
+    uwaterloo: { search: 42, filters: { activeTab: "admins", selectedCategories: ["Social", 3, null], minEvents: -4, minPositions: 4, addedSince: "soon", removed: true } },
     ubc: "nonsense",
   }));
   const clubs = loadClubs();
   clubs.getState().keepFor("uwaterloo");
-  expect(clubs.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { activeTab: "all", selectedCategories: ["Social"], minEvents: 0, addedSince: null } });
+  expect(clubs.getState()).toMatchObject({ searchQuery: "", submittedSearch: "", filters: { activeTab: "all", selectedCategories: ["Social"], minEvents: 0, minPositions: null, addedSince: null } });
   // What is kept now is the checked copy.
   expect(kept(STORAGE_KEYS.CLUB_FILTERS)).toEqual({
-    uwaterloo: { search: "", filters: { activeTab: "all", selectedCategories: ["Social"], minEvents: 0, addedSince: null } },
+    uwaterloo: { search: "", filters: { activeTab: "all", selectedCategories: ["Social"], minEvents: 0, minPositions: null, addedSince: null } },
     ubc: "nonsense",
   });
   const ubc = loadClubs();
@@ -382,13 +382,14 @@ test("the reset button shows only while the search or filters differ from the de
 });
 
 test("a reload hides the server's default results only while this school's kept filters or view wait to come back", () => {
-  const run = (stored: string | null, school: string) => {
+  const run = (stored: string | null, school: string, address?: { search: string; linkParam: string }) => {
     const attributes: Record<string, string> = {};
     const timers: (() => void)[] = [];
-    new Function("document", "localStorage", "setTimeout", keptFiltersInitScript(STORAGE_KEYS.EVENT_FILTERS, school))(
+    new Function("document", "localStorage", "setTimeout", "location", keptFiltersInitScript(STORAGE_KEYS.EVENT_FILTERS, school, address?.linkParam))(
       { documentElement: { setAttribute: (name: string, value: string) => { attributes[name] = value; }, removeAttribute: (name: string) => { delete attributes[name]; } } },
       { getItem: (key: string) => key === STORAGE_KEYS.EVENT_FILTERS ? stored : null },
       (callback: () => void) => { timers.push(callback); },
+      { search: address?.search },
     );
     return { attributes, timers };
   };
@@ -403,6 +404,10 @@ test("a reload hides the server's default results only while this school's kept 
   expect(run("{oops", "uwaterloo").attributes).toEqual({});
   // A kept view alone waits too: the server drew the default one.
   expect(run(JSON.stringify({ uwaterloo: { view: "map" } }), "uwaterloo").attributes).toEqual({ "data-kept-filters": "pending" });
+
+  // So does a filter a link carries in the address, on a browser that kept nothing.
+  expect(run(null, "uwaterloo", { search: "?positions=3", linkParam: "positions" }).attributes).toEqual({ "data-kept-filters": "pending" });
+  expect(run(null, "uwaterloo", { search: "?claim=1", linkParam: "positions" }).attributes).toEqual({});
 
   // The page lifts the mark once it has put them back.
   html.set("data-kept-filters", "pending");

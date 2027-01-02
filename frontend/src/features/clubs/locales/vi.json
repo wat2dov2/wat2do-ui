@@ -80,6 +80,11 @@
     "awaitingReview": "Câu lạc bộ này đang chờ quản trị viên duyệt. Câu lạc bộ chưa hiện công khai, và chưa thể đăng sự kiện cho đến khi được duyệt.",
     "reviewRejected": "Câu lạc bộ này không được duyệt. Hãy liên hệ với đội ngũ Wat2Do nếu bạn nghĩ có nhầm lẫn.",
     "minimumEvents": "Số sự kiện tối thiểu",
+    "positionFilter": {
+      "any": "Có vị trí đang tuyển",
+      "atLeast": "Từ {{count}} vị trí trở lên",
+      "clear": "Bỏ lọc"
+    },
     "claimLink": {
       "title": "Nhận quản lý {{club}} trên Wat2Do",
       "description": "Trang câu lạc bộ của bạn đã sẵn sàng. Khi nhận quản lý, bạn trở thành chủ sở hữu trang: câu lạc bộ và các sự kiện của bạn có dấu xác minh, và bạn có thể đăng sự kiện và vị trí, phát vé QR miễn phí và quét vé ở cửa.",

@@ -83,6 +83,11 @@
     "awaitingReview": "Yon administratè poko revize klib sa a. Li poko parèt piblikman, epi evènman li yo pa ka pibliye toutotan klib la poko apwouve.",
     "reviewRejected": "Klib sa a pa apwouve. Kontakte ekip Wat2Do a si ou panse se yon erè.",
     "minimumEvents": "Minimòm evènman",
+    "positionFilter": {
+      "any": "Nenpòt pòs ki louvri",
+      "atLeast": "{{count}} pòs oswa plis",
+      "clear": "Retire"
+    },
     "claimLink": {
       "title": "Reklame klib {{club}} sou Wat2Do",
       "description": "Paj klib ou a pare. Lè ou reklame l, ou vin pwopriyetè l: klib ou a ak evènman li yo jwenn badj verifye a, epi ou ka pibliye evènman ak pòs, bay tikè QR gratis epi eskane yo nan pòt la.",

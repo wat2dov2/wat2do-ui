@@ -4,13 +4,13 @@ import { useDiscoveryQueryTracking } from "@/shared/hooks/useDiscoveryQueryTrack
 import { useAppConstants } from "@/shared/hooks/useAppConstants";
 import { resolveSchool } from "@/shared/constants/schools";
 import { useSavedClubsStore } from "@/features/clubs/store/savedClubs.store";
-import { useClubFiltersStore, type ClubScope } from "@/features/clubs/store/clubFilters.store";
+import { useClubFiltersStore, type ClubScope, type PositionMinimum } from "@/features/clubs/store/clubFilters.store";
 import { directoryFiltersChanged } from "@/shared/store/directoryFilters.store";
 import { useKeptFilters } from "@/shared/store/keptFilters";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { useQuery } from "@tanstack/react-query";
 import { clubDirectoryQueryOptions } from "@/features/clubs/api/clubs.api";
-import { filterClubs, sortClubsByEvents } from "@/features/clubs/api/clubService";
+import { filterClubs, sortClubsByEvents, sortClubsByPositions } from "@/features/clubs/api/clubService";
 import type { PaginatedClubsResponse } from "@/features/clubs/api/clubs.api";
 import { discoverySnapshotSeed } from "@/shared/api/discovery.api";
 import { useNonClubHosts } from "@/features/clubs/hooks/useNonClubHosts";
@@ -52,7 +52,7 @@ export function useClubsPage({
   const { searchQuery, submittedSearch, queryRevision, filters, setSearchQuery, submitSearch, clearSearch, setFilters, resetFilters } =
     useClubFiltersStore(useShallow((s) => s));
   const filtersChanged = useClubFiltersStore(directoryFiltersChanged);
-  const { activeTab, selectedCategories, minEvents, addedSince } = filters;
+  const { activeTab, selectedCategories, minEvents, minPositions, addedSince } = filters;
 
   const { club_categories: allCategories } = useAppConstants();
 
@@ -71,20 +71,24 @@ export function useClubsPage({
     () => clubsInHostScope(query.data?.items ?? [], activeTab === "all" ? hostScope : "all", nonClubs),
     [query.data, activeTab, hostScope, nonClubs],
   );
-  const clubs = useMemo(() => sortClubsByEvents(filterClubs(listedClubs, {
-    search: submittedSearch,
-    categories: selectedCategories,
-    minEvents,
-    addedSince,
-    ids: activeTab === "all" ? undefined : !isAuthenticated ? []
-      : activeTab === "followed" ? savedClubIds : claimedClubIds,
-  })), [listedClubs, submittedSearch, selectedCategories, minEvents, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
+  const clubs = useMemo(() => {
+    const filtered = filterClubs(listedClubs, {
+      search: submittedSearch,
+      categories: selectedCategories,
+      minEvents,
+      minPositions,
+      addedSince,
+      ids: activeTab === "all" ? undefined : !isAuthenticated ? []
+        : activeTab === "followed" ? savedClubIds : claimedClubIds,
+    });
+    return minPositions === null ? sortClubsByEvents(filtered) : sortClubsByPositions(filtered);
+  }, [listedClubs, submittedSearch, selectedCategories, minEvents, minPositions, addedSince, activeTab, isAuthenticated, savedClubIds, claimedClubIds]);
 
   useDiscoveryQueryTracking({
     school: resolvedSchoolFilter,
     surface: "clubs",
     search_query: submittedSearch,
-    filters: { categories: selectedCategories, minEvents, addedSince, tab: activeTab },
+    filters: { categories: selectedCategories, minEvents, minPositions, addedSince, tab: activeTab },
   }, queryRevision);
 
   const toggleCategory = useCallback((category: string) => {
@@ -106,6 +110,8 @@ export function useClubsPage({
     clearNew: () => setFilters({ addedSince: null }),
     minEvents,
     setMinEvents: (value: number) => setFilters({ minEvents: Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0 }),
+    minPositions,
+    setMinPositions: (value: PositionMinimum | null) => setFilters({ minPositions: value }),
     searchQuery,
     setSearchQuery,
     submitSearch,
