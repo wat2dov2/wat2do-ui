@@ -1918,10 +1918,13 @@ class InstagramFollowControl(_ControlModel):
     score_batch_size: int = Field(ge=1, le=50)
     scores_per_hour: int = Field(ge=1, le=5000)
     auto_approve_score: int = Field(ge=0, le=100)
+    # How many times the scorer must be unsure of an account before it is rejected for
+    # good: 2 asks once more, 1 never asks again. Each further question is one more Sonnet
+    # run for a batch with such accounts and reads nothing from Instagram.
+    unsure_answers_to_reject: int = Field(ge=1, le=3)
     # A club the school's directory or our own clubs list is followed when the scorer is
     # unsure of it, as long as it posted within this many days.
     listed_club_post_days: int = Field(ge=1, le=365)
-    # Automated rejections that posted within a year are scored again this often.
     # Logged-out profile reads share the Mac's IP with ingestion, so they are spaced out.
     profile_read_delay_min_seconds: float = Field(ge=0, le=60)
     profile_read_delay_max_seconds: float = Field(ge=0, le=120)

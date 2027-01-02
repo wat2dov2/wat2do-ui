@@ -390,3 +390,14 @@ def test_a_followed_partner_is_never_sent_to_the_scorer(sb, monkeypatch):
     )
 
     assert [row["handle"] for row in module.unscored(10)] == ["found.club", "partner.bar2"]
+
+
+def test_an_account_another_school_follows_or_will_follow_is_found(sb):
+    sb.set_response(data=[{"handle": "tba_live"}])
+
+    assert module.followed_elsewhere(6, ["tba_live", "utmaclub"]) == {"tba_live"}
+    sb.neq.assert_called_once_with("school_id", 6)
+    assert [call.args for call in sb.in_.call_args_list] == [
+        ("handle", ["tba_live", "utmaclub"]),
+        ("status", ["approved", "followed"]),
+    ]
