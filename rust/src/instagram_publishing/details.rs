@@ -5,9 +5,10 @@
 
 use std::sync::LazyLock;
 
-use chrono::{DateTime, NaiveTime, Utc};
+use chrono::{DateTime, Utc};
 use regex::Regex;
 
+use crate::event_days::starts_without_hour;
 use crate::time_zones::Tz;
 
 /// A location that names no place yet: "TBD", "Room TBA", "Lieu à venir",
@@ -47,8 +48,7 @@ static TITLE_PENDING: LazyLock<Regex> =
 
 /// Why an event cannot be promoted yet, or `None` when its place and start
 /// time are both known. `start` is the occurrence its slide would print and
-/// `zone` the zone it prints in; a start at exactly local midnight is how an
-/// event listed with no start time is stored.
+/// `zone` the zone it prints in.
 pub fn pending_detail(
     title: &str,
     description: Option<&str>,
@@ -70,10 +70,8 @@ pub fn pending_detail(
     if description.is_some_and(|description| TIME_PENDING.is_match(description)) {
         return Some("time TBD");
     }
-    let midnight = zone.trim().parse::<Tz>().is_ok_and(|zone| {
-        start.with_timezone(&zone).time() == NaiveTime::from_hms_opt(0, 0, 0).expect("midnight")
-    });
-    if midnight {
+    if (zone.trim().parse::<Tz>()).is_ok_and(|zone| starts_without_hour(start.with_timezone(&zone)))
+    {
         return Some("no start time");
     }
     None

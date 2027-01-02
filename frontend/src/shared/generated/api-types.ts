@@ -4870,6 +4870,11 @@ export interface components {
             tickets?: number | null;
             /** @description What a review decided on: `club`, `claim`, `event` or `position`. */
             reviewed?: string | null;
+            /**
+             * Format: date
+             * @description The day an event without an hour starts, which its reminder names.
+             */
+            starts_on?: string | null;
             /** @description Whether that review approved it. */
             approved?: boolean | null;
         };
@@ -4980,6 +4985,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
             /** Event Id */
             event_id: number;
             /** Duration */
@@ -5004,6 +5014,11 @@ export interface components {
             dtstart_utc: string;
             /** Dtend Utc */
             dtend_utc?: string | null;
+            /**
+             * Day Ends Utc
+             * @description Only when nobody gave the hour: the last second of its last day at its school, until when it is listed.
+             */
+            day_ends_utc?: string | null;
         };
         /**
          * OccurrenceUpdate

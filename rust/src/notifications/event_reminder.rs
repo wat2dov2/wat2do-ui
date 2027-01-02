@@ -4,8 +4,11 @@
 //! Each run reminds about occurrences starting `lead_minutes` from now, within
 //! the late and early tolerances; a delivery is keyed by occurrence and start,
 //! so a moved occurrence is reminded about again and an overlap sends nothing twice.
+//! A day without an hour ([`crate::event_days`]) has no start to count from, so it is
+//! reminded about the evening before, `day_without_hour_lead_minutes` before it begins.
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::sync::Arc;
 
 use anyhow::Result;
@@ -25,6 +28,7 @@ use crate::api::events::store::unlisted_event;
 use crate::constants::NOTIFICATION_TYPE_EVENT_REMINDER;
 use crate::controlbox::EVENT_REMINDER;
 use crate::email::{EmailMessage, InlineImage, layout};
+use crate::time_zones::Tz;
 
 /// One user's Notify me selection of one occurrence, due a reminder.
 #[derive(Debug, Clone)]
@@ -32,14 +36,15 @@ pub struct DueReminder {
     pub user_id: Uuid,
     pub event_date_id: Uuid,
     pub event: Event,
+    /// The event's school's zone, which its day and hours are read in.
+    pub timezone: Tz,
     pub source_image_url: Option<String>,
 }
 
 /// Send each selected occurrence once when it reaches the reminder window.
 pub async fn dispatch(outbox: &Outbox, now: DateTime<Utc>) -> Result<Stats> {
     let pool = outbox.pool();
-    let (window_start, window_end) = reminder_window(now);
-    let due = load_due_reminders(pool, window_start, window_end).await?;
+    let due = load_due_reminders(pool, now).await?;
     let mut stats = Stats {
         considered: due.len(),
         ..Stats::default()
@@ -83,12 +88,22 @@ pub async fn dispatch(outbox: &Outbox, now: DateTime<Utc>) -> Result<Stats> {
     Ok(stats)
 }
 
-fn reminder_window(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {
-    let target = now + Duration::minutes(EVENT_REMINDER.lead_minutes);
-    (
-        target - Duration::minutes(EVENT_REMINDER.late_tolerance_minutes),
-        target + Duration::minutes(EVENT_REMINDER.early_tolerance_minutes),
-    )
+/// The starts reminded about at `now`, `lead_minutes` ahead.
+fn reminder_window(now: DateTime<Utc>, lead_minutes: i64) -> Range<DateTime<Utc>> {
+    let target = now + Duration::minutes(lead_minutes);
+    target - Duration::minutes(EVENT_REMINDER.late_tolerance_minutes)
+        ..target + Duration::minutes(EVENT_REMINDER.early_tolerance_minutes)
+}
+
+/// Whether `now` is when an event's reminder goes out.
+fn is_due(event: &Event, tz: Tz, now: DateTime<Utc>) -> bool {
+    let lead_minutes = match rendering::event_days(event, tz) {
+        Some(_) => EVENT_REMINDER.day_without_hour_lead_minutes,
+        None => EVENT_REMINDER.lead_minutes,
+    };
+    event
+        .dtstart_utc
+        .is_some_and(|start| reminder_window(now, lead_minutes).contains(&start))
 }
 
 type DueRow = (
@@ -100,46 +115,51 @@ type DueRow = (
     String,
     String,
     Option<String>,
+    String,
 );
 
-async fn load_due_reminders(
-    pool: &PgPool,
-    window_start: DateTime<Utc>,
-    window_end: DateTime<Utc>,
-) -> Result<Vec<DueReminder>> {
+async fn load_due_reminders(pool: &PgPool, now: DateTime<Utc>) -> Result<Vec<DueReminder>> {
+    let soon = reminder_window(now, EVENT_REMINDER.lead_minutes);
+    let tomorrow = reminder_window(now, EVENT_REMINDER.day_without_hour_lead_minutes);
     let rows: Vec<DueRow> = sqlx::query_as(concat!(
         "SELECT g.user_id, g.event_date_id, d.dtstart_utc, d.dtend_utc, \
-         e.id, e.title, e.location, e.source_image_url \
+         e.id, e.title, e.location, e.source_image_url, s.timezone \
          FROM public.user_going_events g \
          JOIN public.event_dates d ON d.event_id = g.event_id AND d.id = g.event_date_id \
          JOIN public.events e ON e.id = g.event_id \
-         WHERE d.dtstart_utc >= $1 AND d.dtstart_utc < $2 AND NOT e.cancelled AND NOT ",
+         JOIN public.schools s ON s.id = e.school_id \
+         WHERE ((d.dtstart_utc >= $1 AND d.dtstart_utc < $2) \
+             OR (d.dtstart_utc >= $3 AND d.dtstart_utc < $4)) AND NOT e.cancelled AND NOT ",
         unlisted_event!("e"),
         " ORDER BY g.event_date_id, g.user_id",
     ))
-    .bind(window_start)
-    .bind(window_end)
+    .bind(soon.start)
+    .bind(soon.end)
+    .bind(tomorrow.start)
+    .bind(tomorrow.end)
     .fetch_all(pool)
     .await?;
-    Ok(rows
-        .into_iter()
-        .map(
-            |(user_id, event_date_id, start, end, id, title, location, source_image_url)| {
-                DueReminder {
-                    user_id,
-                    event_date_id,
-                    event: Event {
-                        id: i64::from(id),
-                        title,
-                        location,
-                        dtstart_utc: Some(start),
-                        dtend_utc: end,
-                    },
-                    source_image_url,
-                }
-            },
-        )
-        .collect())
+    let mut due = Vec::new();
+    for (user_id, event_date_id, start, end, id, title, location, source_image_url, zone) in rows {
+        let event = Event {
+            id: i64::from(id),
+            title,
+            location,
+            dtstart_utc: Some(start),
+            dtend_utc: end,
+        };
+        let timezone: Tz = zone.parse()?;
+        if is_due(&event, timezone, now) {
+            due.push(DueReminder {
+                user_id,
+                event_date_id,
+                event,
+                timezone,
+                source_image_url,
+            });
+        }
+    }
+    Ok(due)
 }
 
 /// Each due event's poster, downloaded once however many attendees it has.
@@ -172,9 +192,9 @@ pub fn compose(
 ) -> Result<EmailMessage> {
     let addressing = Addressing::new(user, NOTIFICATION_TYPE_EVENT_REMINDER, link_settings)?;
     let links = addressing.links();
-    let tz = user.tz();
+    let tz = reminder.timezone;
     let event = &reminder.event;
-    let subject = rendering::event_reminder_subject(event);
+    let subject = rendering::event_reminder_subject(event, tz);
     let image_src = match &image {
         Some(image) => Some(format!("cid:{}", image.content_id)),
         None => reminder.source_image_url.clone(),
@@ -235,12 +255,14 @@ async fn send(
     if sent {
         let site = crate::schools::frontend_url(&link_settings.frontend_url, user.slug())?;
         let event = &reminder.event;
-        let notice = Notice::about_event(
+        let mut notice = Notice::about_event(
             NotificationKind::EventReminder,
             event.id,
             &event.title,
             rendering::event_url(event.id, &site),
         );
+        notice.details.starts_on =
+            rendering::event_days(event, reminder.timezone).map(|days| days.first);
         outbox.add_to_inbox(user.id, &notice).await;
     }
     Ok(if sent { Outcome::Sent } else { Outcome::Failed })
@@ -256,9 +278,34 @@ mod tests {
     fn the_window_centers_on_one_hour() {
         let now = Utc.with_ymd_and_hms(2026, 5, 1, 13, 0, 0).unwrap();
         assert_eq!(
-            reminder_window(now),
-            (now + Duration::minutes(45), now + Duration::minutes(65))
+            reminder_window(now, EVENT_REMINDER.lead_minutes),
+            now + Duration::minutes(45)..now + Duration::minutes(65)
         );
+    }
+
+    #[test]
+    fn a_day_without_an_hour_is_reminded_about_at_six_the_evening_before() {
+        for zone in ["America/Toronto", "America/Vancouver", "America/St_Johns"] {
+            let tz: Tz = zone.parse().unwrap();
+            let local = |day, hour, minute| {
+                tz.with_ymd_and_hms(2027, 1, day, hour, minute, 0)
+                    .unwrap()
+                    .with_timezone(&Utc)
+            };
+            let mut event = Event {
+                dtstart_utc: Some(local(15, 0, 0)),
+                ..Event::default()
+            };
+            assert!(is_due(&event, tz, local(14, 18, 0)), "{zone}");
+            assert!(!is_due(&event, tz, local(14, 17, 30)));
+            // Notify me turned on later that evening brings no reminder, at 11 PM neither.
+            assert!(!is_due(&event, tz, local(14, 18, 30)));
+            assert!(!is_due(&event, tz, local(14, 23, 0)));
+            // An hour that was given is reminded about an hour before it, midnight included.
+            event.dtend_utc = Some(local(15, 3, 0));
+            assert!(!is_due(&event, tz, local(14, 18, 0)));
+            assert!(is_due(&event, tz, local(14, 23, 0)));
+        }
     }
 
     #[test]
@@ -278,6 +325,7 @@ mod tests {
         };
         let reminder = DueReminder {
             user_id: user.id,
+            timezone: Tz::AMERICA_TORONTO,
             event_date_id: Uuid::parse_str("22222222-2222-2222-2222-222222222222").unwrap(),
             event: Event {
                 id: 42,
@@ -342,6 +390,7 @@ mod tests {
     fn deliveries_are_keyed_by_occurrence_and_start() {
         let reminder = DueReminder {
             user_id: Uuid::nil(),
+            timezone: Tz::AMERICA_TORONTO,
             event_date_id: Uuid::parse_str("22222222-2222-2222-2222-222222222222").unwrap(),
             event: Event {
                 id: 42,
@@ -359,6 +408,8 @@ mod tests {
 
 #[cfg(test)]
 mod database_tests {
+    use chrono::TimeZone;
+
     use super::*;
     use crate::api::test_database::database;
 
@@ -405,7 +456,7 @@ mod database_tests {
         .await
         .unwrap();
         let now = Utc::now();
-        let mut titles: Vec<String> = load_due_reminders(&db, now, now + Duration::hours(2))
+        let mut titles: Vec<String> = load_due_reminders(&db, now)
             .await
             .unwrap()
             .into_iter()
@@ -414,5 +465,49 @@ mod database_tests {
             .collect();
         titles.sort();
         assert_eq!(titles, ["gone manual", "there instagram_scraper"]);
+    }
+
+    #[tokio::test]
+    async fn a_reminder_is_loaded_once_by_its_own_schools_clock() {
+        let Some(db) = database() else { return };
+        let user = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO public.users (id, email, auth_id) \
+             VALUES ($1, $1::text || '@example.edu', $1::text)",
+        )
+        .bind(user)
+        .execute(&db)
+        .await
+        .unwrap();
+        // Midnight on March 6, 2031 in Vancouver, where no hour was given, and a talk at
+        // 11 PM the evening before.
+        let midnight = Utc.with_ymd_and_hms(2031, 3, 6, 7, 0, 0).unwrap();
+        for (title, start) in [("Trip", midnight), ("Talk", midnight - Duration::hours(1))] {
+            sqlx::query(
+                "WITH event AS (INSERT INTO public.events (title, location, club, school_id) \
+                     SELECT $1, 'Nest', 'Ski Club', id FROM public.schools WHERE slug = 'ubc' \
+                     RETURNING id), \
+                 day AS (INSERT INTO public.event_dates (event_id, dtstart_utc) \
+                     SELECT id, $2 FROM event RETURNING id, event_id) \
+                 INSERT INTO public.user_going_events (user_id, event_id, event_date_id) \
+                 SELECT $3, event_id, id FROM day",
+            )
+            .bind(title)
+            .bind(start)
+            .bind(user)
+            .execute(&db)
+            .await
+            .unwrap();
+        }
+        let mut sent = Vec::new();
+        for hours_before in (0..=12).rev() {
+            let now = midnight - Duration::hours(hours_before);
+            for reminder in load_due_reminders(&db, now).await.unwrap() {
+                if reminder.user_id == user {
+                    sent.push((hours_before, reminder.event.title));
+                }
+            }
+        }
+        assert_eq!(sent, [(6, "Trip".to_owned()), (2, "Talk".to_owned())]);
     }
 }

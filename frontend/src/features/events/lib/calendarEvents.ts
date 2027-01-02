@@ -1,12 +1,15 @@
 import { toZonedTime } from "date-fns-tz";
 import type { Event } from "@/shared/types";
 import { controlBox } from "@/shared/config/controlBox";
+import { daysWithoutHour } from "@/shared/utils/date";
 
 export interface CalendarEvent {
   id: string;
   title: string;
   start: Date;
   end: Date;
+  /** A day without an hour sits above the hours, never at midnight. */
+  allDay: boolean;
   event: Event;
 }
 
@@ -22,6 +25,7 @@ export function toCalendarEvents(events: Event[], timeZone: string): CalendarEve
       title: event.title,
       start: toZonedTime(startMs, timeZone),
       end: toZonedTime(endMs, timeZone),
+      allDay: daysWithoutHour(occurrence, timeZone) !== null,
       event,
     }];
   }));

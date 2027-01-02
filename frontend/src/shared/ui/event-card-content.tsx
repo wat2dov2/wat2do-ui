@@ -148,6 +148,7 @@ interface EventCardContentProps {
   titleHref?: string;
   description?: string;
   date?: string;
+  /** Empty for a day without an hour: its line is held at the end, so the card is as tall as any other. */
   time?: string;
   location?: string;
   instagram?: string;
@@ -285,6 +286,9 @@ export function EventCardContent({
                   textClassName={textClassName}
                 />
               ) : companies === "" ? (
+                <span aria-hidden="true" className={METADATA_LINE_CLASS}>{"\u00a0"}</span>
+              ) : null}
+              {date && time === "" ? (
                 <span aria-hidden="true" className={METADATA_LINE_CLASS}>{"\u00a0"}</span>
               ) : null}
             </div>

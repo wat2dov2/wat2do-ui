@@ -23,6 +23,7 @@ import {
 import { getEventImageStatus } from "@/shared/utils/event";
 import { cn } from "@/shared/lib/utils";
 import { usePageClock } from "@/shared/hooks/usePageClock";
+import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import type { Event } from "@/shared/types";
 import { EVENT_CARD_IMAGE_HEIGHT } from "@/shared/constants/ui";
 
@@ -95,7 +96,9 @@ export function EventCardImage({
   const isLive = isEventHappeningNow(event, drawnAt);
   // Ended events are listed only where the reader asked for history (a club page, a start before now).
   const isPast = hasEventEnded(event, drawnAt.getTime());
-  const startsInMinutes = nowMs === null ? null : minutesUntilSoonStart(event, nowMs);
+  const { getSchoolTimezone } = useSchoolDirectory();
+  const startsInMinutes =
+    nowMs === null ? null : minutesUntilSoonStart(event, getSchoolTimezone(event.school), nowMs);
 
   const { data: goingSelections } = useGoingEvents();
   const isGoing = useMemo(

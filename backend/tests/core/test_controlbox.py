@@ -173,6 +173,7 @@ def test_invalid_notification_retry_github_repo_is_rejected(tmp_path) -> None:
     assert controlbox.morning_email.new_event_window_hours == 24
     assert controlbox.morning_email.last_local_send_hour == 20
     assert controlbox.event_reminder.lead_minutes == 60
+    assert controlbox.event_reminder.day_without_hour_lead_minutes == 360
     assert controlbox.event_change_alerts.quiet_minutes == 5
     assert controlbox.email_delivery.image_max_bytes == 5_000_000
     assert controlbox.event_discovery.new_event_window_hours == 24

@@ -40,6 +40,7 @@ fn occurrence(event_id: i64, start: DateTime<Utc>, end: Option<DateTime<Utc>>) -
         dtend_utc: end,
         duration: None,
         tz: Some("America/Toronto".into()),
+        day_ends_utc: None,
     }
 }
 

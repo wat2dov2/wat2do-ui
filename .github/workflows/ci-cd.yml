@@ -175,6 +175,7 @@ jobs:
             e2e/signup-prompt.spec.ts \
             e2e/onboarding-steps.spec.ts \
             e2e/search-suggestions.spec.ts \
+            e2e/day-without-hour.spec.ts \
             e2e/empty-pages.spec.ts \
             e2e/career-tier.spec.ts \
             e2e/seo-server-html.spec.ts \

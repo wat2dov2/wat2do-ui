@@ -8,6 +8,7 @@ import { instagramPostUrl, sanitizeHref } from "@/shared/utils/url";
 import { usePageClock } from "@/shared/hooks/usePageClock";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import {
+  daysWithoutHour,
   formatCardDate,
   formatCardTime,
   formatCountdown,
@@ -124,7 +125,8 @@ function EventDateCell({ event }: { event: Event }) {
     // Tiles sit at the top of their row (Tony, 2026-12-17: "icons squares should be top aligned").
     <Stack direction="horizontal" gap={3} align="start">
       <DateTile dtstartUtc={primaryOccurrence.dtstart_utc} locale={locale} timeZone={timeZone} />
-      <div className="min-w-0">
+      {/* A day without an hour is one line, centred on its tile as an EventFact is. */}
+      <div className="min-h-10 min-w-0 content-center">
         <p className="text-sm font-semibold text-foreground">{formatCardDate(event, timeZone, locale, drawnAt)}</p>
         <p className="text-sm text-muted-foreground">{formatCardTime(event, timeZone, locale, drawnAt).replace(/ (?=[AP]M)/g, "\u00a0")}</p>
         {extraOccurrences.length > 0 && (
@@ -262,6 +264,7 @@ function EventFreeTicketCard({
   ticketing: ApiEventTicketingResponse;
 }) {
   const { t, i18n } = useTranslation();
+  const { getSchoolTimezone } = useSchoolDirectory();
   const free = useFreeTicket(event, ticketing);
   const action = { kind: "freeTicket", eventId: event.id, dateId: free.selectedDateId } satisfies AccountAction;
   const request = useAccountAction(action, {
@@ -290,6 +293,7 @@ function EventFreeTicketCard({
 
   if (free.held.length) {
     const nextStartMs = free.held
+      .filter((ticket) => !daysWithoutHour(ticket, getSchoolTimezone(event.school)))
       .map((ticket) => new Date(ticket.dtstart_utc).getTime())
       .filter((startMs) => now !== null && startMs > now)
       .sort((a, b) => a - b)[0];
@@ -437,7 +441,7 @@ function EventNotifyMeCard({
     notify.selectedSelectableIds.includes(occurrence.id),
   );
   const countdown =
-    now !== null && nextSelectedOccurrence
+    now !== null && nextSelectedOccurrence && !daysWithoutHour(nextSelectedOccurrence, getSchoolTimezone(event.school))
       ? formatCountdown(new Date(nextSelectedOccurrence.dtstart_utc).getTime(), now, i18n.language)
       : null;
 

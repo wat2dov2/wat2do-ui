@@ -71,6 +71,7 @@ function loadComponent(path: string): Record<string, React.ComponentType<Record<
       }
       if (id === "@/app/client-providers") return { useRequestSchool: () => requestSchool };
       if (id === "@/features/events/hooks/useGoingEvents") return { useGoingEvents: () => ({ data: goingSelections }), useCurrentTime: () => currentTimeMs };
+      if (id === "@/shared/hooks/useSchoolDirectory") return { useSchoolDirectory: () => ({ getSchoolTimezone: () => "America/Toronto" }) };
       if (id === "@/features/clubs/components/ClubBadgeLink") return { ClubBadgeLink: () => null };
       if (id === "@/features/clubs/hooks/useNonClubHosts") return { useEventHosts: (event: { club_id?: number }) => ({ hosts: event, nonClub: event.club_id === CAMPUS_OFFICE_ID ? "campus" : null }) };
       if (id.endsWith(".png")) return { src: "/logo.png", width: 136, height: 96 };

@@ -1,5 +1,5 @@
 import { getEventStreetAddress, isVirtualLocation } from "@/shared/utils/event";
-import { isActiveOrUpcomingOccurrence, toZonedIsoString, type Occurrence } from "@/shared/utils/date";
+import { daysWithoutHour, isActiveOrUpcomingOccurrence, toZonedIsoString, type Occurrence } from "@/shared/utils/date";
 import { projectToWorld } from "@/features/events/lib/campusWorldGeometry";
 import { eventPagePath } from "@/features/events/lib/eventUrls";
 import { buildingTable } from "@/shared/campus/buildingTables.server";
@@ -234,6 +234,16 @@ function eventOrganizer(event: Event, school: string): Record<string, unknown> |
   };
 }
 
+/** A date's start and end: instants, or calendar days when nobody gave an hour. */
+function structuredDates(occurrence: Occurrence, timeZone: string): { startDate: string; endDate?: string } {
+  const days = daysWithoutHour(occurrence, timeZone);
+  const { dtstart_utc: start, dtend_utc: end } = occurrence;
+  return {
+    startDate: days?.first ?? toZonedIsoString(start, timeZone),
+    ...(end ? { endDate: days?.last ?? toZonedIsoString(end, timeZone) } : {}),
+  };
+}
+
 /**
  * Google's Event markup for an event page: one Event for each date still to
  * come (at most the control box's count), or null when the event is not
@@ -273,10 +283,7 @@ export function buildEventStructuredData(
     "@context": "https://schema.org",
     "@graph": occurrences.map((occurrence) => ({
       ...details,
-      startDate: toZonedIsoString(occurrence.dtstart_utc, school.timezone),
-      ...(occurrence.dtend_utc
-        ? { endDate: toZonedIsoString(occurrence.dtend_utc, school.timezone) }
-        : {}),
+      ...structuredDates(occurrence, school.timezone),
     })),
   };
 }

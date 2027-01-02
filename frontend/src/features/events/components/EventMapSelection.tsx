@@ -8,7 +8,7 @@ import { Stack } from "@/shared/layout/stack";
 import { Button } from "@/shared/ui/button";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/shared/ui/drawer";
 import { DrawerBody } from "@/shared/layout/drawer-body";
-import { formatCardDate, formatCardTime, isEventHappeningNow } from "@/shared/utils/date";
+import { formatCardWhen, isEventHappeningNow } from "@/shared/utils/date";
 import { useSchoolDirectory } from "@/shared/hooks/useSchoolDirectory";
 import { controlBox } from "@/shared/config/controlBox";
 import { getEventImageStatus } from "@/shared/utils/event";
@@ -58,7 +58,7 @@ function EventMapSelectionList({ events, school, goingIds, onEventClick }: { eve
       <EventMapPoster event={event} isGoing={goingIds.has(event.id)} loading="lazy" />
       <span className="event-map-row-copy">
         <strong dir="auto">{event.title}</strong>
-        <span>{`${formatCardDate(event, timezone, i18n.language)}, ${formatCardTime(event, timezone, i18n.language)}`}</span>
+        <span>{formatCardWhen(event, timezone, i18n.language)}</span>
         <span className="event-map-row-club"><AvatarStack size="sm" avatars={[
           { name: event.club, src: event.club_logo_url ?? "" },
           ...(event.cohosts ?? []).map(club => ({ name: club.club_name, src: club.logo_url ?? "" })),

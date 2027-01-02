@@ -24,6 +24,16 @@ test("calendar expands recurring occurrences in the school clock, including DST"
   expect(calendar[0].id).not.toBe(calendar[1].id);
 });
 
+test("calendar keeps a day without an hour above the hours, not at midnight", () => {
+  const calendar = toCalendarEvents([event([
+    { id: "day", dtstart_utc: "2027-01-15T05:00:00Z", dtend_utc: null },
+    { id: "party", dtstart_utc: "2027-01-15T05:00:00Z", dtend_utc: "2027-01-15T08:00:00Z" },
+    { id: "talk", dtstart_utc: "2027-01-15T23:00:00Z", dtend_utc: null },
+  ])], "America/Toronto");
+  expect(calendar.map(item => item.allDay)).toEqual([true, false, false]);
+  expect(calendar[0].start.getDate()).toBe(15);
+});
+
 test("calendar bounds undated ends using the feed visibility rule and rejects invalid ranges", () => {
   const calendar = toCalendarEvents([event([
     { id: "no-end", dtstart_utc: "2026-10-06T22:00:00Z", dtend_utc: null },

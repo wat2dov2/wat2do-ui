@@ -585,6 +585,62 @@ mod database_tests {
     }
 
     #[tokio::test]
+    async fn a_day_without_an_hour_is_still_on_until_it_is_over_at_its_school() {
+        let Some(db) = database() else { return };
+        let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));
+        let state = AppState::new(settings, db.clone(), None).unwrap();
+        // The hour each school's February 26 begins at; Manitoba and British Columbia
+        // no longer change their clocks.
+        for (school, midnight) in [("uwaterloo", 5), ("umanitoba", 5), ("ubc", 7)] {
+            let begins = format!("2030-02-26T{midnight:02}:00:00Z");
+            let begins: DateTime<Utc> = begins.parse().unwrap();
+            let mut ids = Vec::new();
+            for start in [begins, begins + Duration::hours(9)] {
+                let event: i32 = sqlx::query_scalar(
+                    "WITH event AS (INSERT INTO public.events (title, location, club, school_id) \
+                     SELECT 'Law Games', 'SLC', 'Day Club', id FROM public.schools WHERE slug = $1 \
+                     RETURNING id) \
+                     INSERT INTO public.event_dates (event_id, dtstart_utc) SELECT id, $2 FROM event \
+                     RETURNING event_id",
+                )
+                .bind(school)
+                .bind(start)
+                .fetch_one(&db)
+                .await
+                .unwrap();
+                ids.push(event);
+            }
+            let still_on = async |at: DateTime<Utc>| -> Vec<i32> {
+                let sql = format!(
+                    "SELECT d.event_id FROM public.event_dates d \
+                     WHERE {} AND d.event_id = ANY($2) ORDER BY 1",
+                    store::still_on_at("$1")
+                );
+                sqlx::query_scalar(&sql)
+                    .bind(at)
+                    .bind(&ids)
+                    .fetch_all(&db)
+                    .await
+                    .unwrap()
+            };
+            assert_eq!(still_on(begins + Duration::hours(4)).await, ids, "{school}");
+            let last_second = begins + Duration::days(1) - Duration::seconds(1);
+            for at in [begins + Duration::hours(13), last_second] {
+                assert_eq!(still_on(at).await, ids[..1], "{school} at {at}");
+            }
+            let next_day = begins + Duration::days(1);
+            assert!(still_on(next_day).await.is_empty(), "{school}");
+
+            let event = get(&state, &format!("/events/{}", ids[0])).await;
+            assert_eq!(
+                event["occurrences"][0]["day_ends_utc"],
+                format!("2030-02-27T{:02}:59:59Z", midnight - 1),
+                "{school}"
+            );
+        }
+    }
+
+    #[tokio::test]
     async fn the_default_feed_keeps_an_event_that_began_before_today_and_is_still_on() {
         let Some(db) = database() else { return };
         let settings: &'static Settings = Box::leak(Box::new(test_settings(&[])));

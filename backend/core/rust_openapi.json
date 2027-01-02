@@ -15713,6 +15713,14 @@
             ],
             "description": "What a review decided on: `club`, `claim`, `event` or `position`."
           },
+          "starts_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date",
+            "description": "The day an event without an hour starts, which its reminder names."
+          },
           "approved": {
             "type": [
               "boolean",
@@ -15987,6 +15995,19 @@
             ],
             "title": "Dtend Utc"
           },
+          "day_ends_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Ends Utc",
+            "description": "Only when nobody gave the hour: the last second of its last day at its school, until when it is listed."
+          },
           "event_id": {
             "type": "integer",
             "title": "Event Id"
@@ -16045,6 +16066,19 @@
               }
             ],
             "title": "Dtend Utc"
+          },
+          "day_ends_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Day Ends Utc",
+            "description": "Only when nobody gave the hour: the last second of its last day at its school, until when it is listed."
           }
         },
         "type": "object",
