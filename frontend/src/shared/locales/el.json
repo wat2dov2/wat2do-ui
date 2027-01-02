@@ -130,8 +130,7 @@
     "message": "Χρησιμοποιούμε προαιρετικά cookies για στατιστικά, ώστε να βελτιώνουμε το Wat2Do.",
     "policy": "Διάβασε την Πολιτική απορρήτου μας",
     "reject": "Απόρριψη",
-    "accept": "Αποδοχή",
-    "change": "Αλλαγή επιλογής για τα cookies"
+    "accept": "Αποδοχή"
   },
   "siteMessage": {
     "open": "Ρώτα τη Minnie",
@@ -546,12 +545,6 @@
       "success": "Ευχαριστούμε που μας έγραψες. Το μήνυμά σου στάλθηκε.",
       "sendAnother": "Στείλε κι άλλο μήνυμα",
       "error": "Δεν μπορέσαμε να στείλουμε το μήνυμά σου. Δοκίμασε ξανά."
-    },
-    "funding": {
-      "text": "Ευχαριστούμε θερμά για την οικονομική στήριξη το ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " του φοιτητικού συλλόγου Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Λογότυπο του Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Δες εκδηλώσεις",

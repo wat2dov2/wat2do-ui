@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import {
   addScrolledDown,
@@ -14,6 +15,7 @@ import {
   signupPromptDismissed,
   useSignupPromptStore,
 } from "../src/features/auth/store/signupPrompt.store";
+import { SUPPORTED_LANGUAGES } from "../src/shared/constants/languages";
 import type { Event } from "../src/shared/types";
 import { SCHOOL_DIRECTORY } from "./school-directory-fixture";
 
@@ -173,6 +175,14 @@ test("the popup's posters are of different clubs while enough clubs have one", (
     "bake",
   ]);
   expect(posters([...ringette, chess])).toEqual(["opener", "blitz", "away"]);
+});
+
+test("its story names the same old price in every language", () => {
+  for (const { code } of SUPPORTED_LANGUAGES) {
+    const { auth } = JSON.parse(readFileSync(new URL(`../src/features/auth/locales/${code}.json`, import.meta.url), "utf8"));
+    // Bengali and Persian write it in their own digits.
+    expect(auth.signupPrompt.story.cost, code).toMatch(/180|১৮০|۱۸۰/);
+  }
 });
 
 test("crawlers and automated browsers never see it", () => {

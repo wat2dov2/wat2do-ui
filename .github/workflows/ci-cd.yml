@@ -155,7 +155,7 @@ jobs:
             curl -sf -o /dev/null http://127.0.0.1:3000/healthz && break
             sleep 1
           done
-          npx playwright test e2e/skeleton-layout.spec.ts e2e/open-school.spec.ts e2e/cookie-choice.spec.ts e2e/theme.spec.ts e2e/code-wait.spec.ts e2e/message-bubble.spec.ts e2e/school-menu.spec.ts e2e/filter-row.spec.ts e2e/right-to-left.spec.ts e2e/signup-prompt.spec.ts e2e/onboarding-steps.spec.ts e2e/search-suggestions.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
+          npx playwright test e2e/skeleton-layout.spec.ts e2e/open-school.spec.ts e2e/cookie-choice.spec.ts e2e/about-page.spec.ts e2e/theme.spec.ts e2e/code-wait.spec.ts e2e/message-bubble.spec.ts e2e/school-menu.spec.ts e2e/filter-row.spec.ts e2e/right-to-left.spec.ts e2e/signup-prompt.spec.ts e2e/onboarding-steps.spec.ts e2e/search-suggestions.spec.ts --project=chromium --workers=1 || { tail -50 next.log; exit 1; }
 
       - name: Pages with nothing on them show the goose and a way out
         if: ${{ !cancelled() }}

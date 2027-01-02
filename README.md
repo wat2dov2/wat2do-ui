@@ -199,9 +199,3 @@ For a read-only live retrieval check, run `cd backend && python scripts/probe_in
 If you have questions or feedback, please reach out through the <a href="https://wat2do.io/about" target="_blank">About page</a> or add a <a href="https://github.com/wat2dov2/wat2do-ui/issues" target="_blank">GitHub issue</a>.
 
 Enjoy discovering events!
-
-## 💙 Funding
-
-Wat2Do is proudly funded by the <a href="https://wusa.ca/about/your-money/funding/" target="_blank">**Student Life Endowment Fund (SLEF)**</a> of the Waterloo Undergraduate Student Association (WUSA).
-
-<img src="frontend/public/SLEF Logo_Color Logo Name.png" alt="SLEF Logo" width="300"/>

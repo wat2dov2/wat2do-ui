@@ -127,8 +127,7 @@
     "message": "Wat2Doをよりよくするため、分析用に任意のCookieを使っています。",
     "policy": "プライバシーポリシーを読む",
     "reject": "拒否",
-    "accept": "同意",
-    "change": "Cookieの選択を変更"
+    "accept": "同意"
   },
   "siteMessage": {
     "open": "Minnieに聞く",
@@ -537,12 +536,6 @@
       "success": "ご連絡ありがとうございます。メッセージを送信しました。",
       "sendAnother": "別のメッセージを送る",
       "error": "メッセージを送信できませんでした。もう一度試してください。"
-    },
-    "funding": {
-      "text": "Waterloo Undergraduate Student Association（WUSA）の",
-      "slef": "Student Life Endowment Fund（SLEF）",
-      "wusa": "から資金の支援を受けています。本当にありがとうございます。",
-      "logoAlt": "Student Life Endowment Fundのロゴ"
     },
     "actions": {
       "browse": "イベントを見る",

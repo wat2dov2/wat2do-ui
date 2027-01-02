@@ -133,8 +133,7 @@
     "message": "Usamos cookies opcionales de análisis para ayudar a mejorar Wat2Do.",
     "policy": "Lee nuestra política de privacidad",
     "reject": "Rechazar",
-    "accept": "Aceptar",
-    "change": "Cambiar mi elección de cookies"
+    "accept": "Aceptar"
   },
   "siteMessage": {
     "open": "Pregúntale a Minnie",
@@ -555,12 +554,6 @@
       "success": "Gracias por escribirnos. Tu mensaje ya se envió.",
       "sendAnother": "Enviar otro mensaje",
       "error": "No pudimos enviar tu mensaje. Por favor, inténtalo de nuevo."
-    },
-    "funding": {
-      "text": "Agradecemos muchísimo el apoyo económico del ",
-      "slef": "Fondo Fiduciario de Vida Estudiantil (SLEF)",
-      "wusa": " de la Asociación de Estudiantes de Pregrado de Waterloo (WUSA).",
-      "logoAlt": "Logo del Fondo Fiduciario de Vida Estudiantil"
     },
     "actions": {
       "browse": "Explorar eventos",

@@ -25,6 +25,9 @@ Use Node 22, matching CI.
   CI runs it in the same job and keeps a picture of each state.
 - `search-suggestions.spec.ts` types in the search box of the events, positions and clubs pages, at phone and desktop size, light and dark, and checks what the list under it shows before and after the first letter, its keys, what a pick opens, that nothing under it moves, and that only the preview account has it.
   CI runs it in the same job and keeps a picture of each list.
+- `cookie-choice.spec.ts` answers the cookie box and the data policy's own choice, signed out and signed in, at phone and desktop size, light and dark, and checks that Google Analytics waits for a yes, that a no stops it and takes its cookies away, and that the chosen answer stands out without moving anything.
+  `about-page.spec.ts` opens the About page in the same sizes and themes.
+  CI runs both in the same job and keeps a picture of each state.
 - `theme.spec.ts` checks every frame the browser draws: dark for a visitor who never chose a theme, on a light device too, and light for one who saved light.
   `code-wait.spec.ts` checks that the code screen's countdown bar drains at one steady speed.
   CI runs both in the same job, since only a browser can show either.

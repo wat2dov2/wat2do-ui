@@ -133,8 +133,7 @@
     "message": "Folosim cookie-uri opționale pentru statistici, ca să îmbunătățim Wat2Do.",
     "policy": "Citește politica de confidențialitate",
     "reject": "Respinge",
-    "accept": "Acceptă",
-    "change": "Schimbă setările cookie-urilor"
+    "accept": "Acceptă"
   },
   "siteMessage": {
     "open": "Întreab-o pe Minnie",
@@ -555,12 +554,6 @@
       "success": "Mersi că ne-ai scris. Mesajul tău a fost trimis.",
       "sendAnother": "Trimite alt mesaj",
       "error": "Nu am putut trimite mesajul. Încearcă din nou."
-    },
-    "funding": {
-      "text": "Mulțumim din suflet pentru sprijinul financiar primit de la ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": ", fondul uniunii studenților Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Vezi evenimentele",

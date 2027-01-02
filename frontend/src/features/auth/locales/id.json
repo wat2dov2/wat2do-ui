@@ -60,8 +60,8 @@
         "title": "Menyisir media sosial setiap hari itu mahal.",
         "effort": "Kami menghabiskan ribuan dolar dan ribuan jam supaya biayanya jadi murah. Kami membeli sebuah Mac mini, dan mesin itu menyala 24 jam sehari, 7 hari seminggu.",
         "reads": "Dalam 24 jam terakhir, Mac mini itu membaca {{profiles}} profil Instagram dan {{websites}} situs web kampus.",
-        "cost": "Dulu biayanya $100 per bulan untuk 1 universitas saja. Sekarang biaya listriknya cuma $10 per bulan untuk {{schools}} universitas.",
-        "money": "Kami tidak mendapat uang dari Wat2Do. Sisa biayanya ditutup oleh dana SLEF dari WUSA di Waterloo dan gaji co-op kami sendiri."
+        "cost": "Dulu biayanya $180 per bulan untuk 1 universitas saja. Sekarang biaya listriknya cuma $10 per bulan untuk {{schools}} universitas.",
+        "money": "Kami tidak mendapat uang dari Wat2Do. Sisa biayanya ditutup dengan gaji co-op kami sendiri."
       }
     }
   },

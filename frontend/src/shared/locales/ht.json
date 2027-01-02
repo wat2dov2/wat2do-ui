@@ -130,8 +130,7 @@
     "message": "Nou sèvi ak cookies opsyonèl pou estatistik, pou ede nou amelyore Wat2Do.",
     "policy": "Li politik konfidansyalite nou an",
     "reject": "Refize",
-    "accept": "Aksepte",
-    "change": "Chanje chwa cookies"
+    "accept": "Aksepte"
   },
   "siteMessage": {
     "open": "Mande Minnie",
@@ -546,12 +545,6 @@
       "success": "Mèsi dèske ou ekri nou. Mesaj ou a ale.",
       "sendAnother": "Voye yon lòt mesaj",
       "error": "Nou pa t ka voye mesaj ou a. Eseye ankò."
-    },
-    "funding": {
-      "text": "Nou di yon gwo mèsi pou finansman nou jwenn nan men ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " ki fè pati Waterloo Undergraduate Student Association (WUSA).",
-      "logoAlt": "Logo Student Life Endowment Fund"
     },
     "actions": {
       "browse": "Gade evènman yo",

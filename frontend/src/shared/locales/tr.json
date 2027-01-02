@@ -130,8 +130,7 @@
     "message": "Wat2Do'yu geliştirmek için isteğe bağlı analiz çerezleri kullanıyoruz.",
     "policy": "Gizlilik Politikası'nı oku",
     "reject": "Reddet",
-    "accept": "Kabul et",
-    "change": "Çerez tercihini değiştir"
+    "accept": "Kabul et"
   },
   "siteMessage": {
     "open": "Minnie'ye sor",
@@ -546,12 +545,6 @@
       "success": "Bize yazdığın için teşekkürler. Mesajın gönderildi.",
       "sendAnother": "Başka bir mesaj gönder",
       "error": "Mesajını gönderemedik. Tekrar dene."
-    },
-    "funding": {
-      "text": "Bize maddi destek veren ",
-      "slef": "Student Life Endowment Fund (SLEF)",
-      "wusa": " adlı Waterloo Undergraduate Student Association (WUSA) fonuna yürekten teşekkür ederiz.",
-      "logoAlt": "Student Life Endowment Fund logosu"
     },
     "actions": {
       "browse": "Etkinliklere göz at",

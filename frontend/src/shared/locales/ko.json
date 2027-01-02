@@ -127,8 +127,7 @@
     "message": "Wat2Do를 개선하기 위해 분석용 선택 쿠키를 사용해요.",
     "policy": "개인정보 처리방침 읽기",
     "reject": "거부",
-    "accept": "동의",
-    "change": "쿠키 선택 변경"
+    "accept": "동의"
   },
   "siteMessage": {
     "open": "Minnie에게 물어보세요",
@@ -537,12 +536,6 @@
       "success": "문의해 주셔서 감사해요. 메시지를 보냈어요.",
       "sendAnother": "다른 메시지 보내기",
       "error": "메시지를 보내지 못했어요. 다시 시도해 주세요."
-    },
-    "funding": {
-      "text": "Waterloo 학부 학생회(WUSA)의 ",
-      "slef": "학생 생활 기금(SLEF)",
-      "wusa": "에서 자금을 지원해 주셔서 정말 감사해요.",
-      "logoAlt": "학생 생활 기금 로고"
     },
     "actions": {
       "browse": "이벤트 둘러보기",

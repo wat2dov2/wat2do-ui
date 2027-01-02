@@ -60,8 +60,8 @@
         "title": "Analizzare i social ogni giorno è costoso.",
         "effort": "Abbiamo speso migliaia di dollari e migliaia di ore per renderlo economico. Abbiamo comprato un Mac mini che lavora 24 ore su 24, 7 giorni su 7.",
         "reads": "Nelle ultime 24 ore ha letto {{profiles}} profili Instagram e {{websites}} siti web universitari.",
-        "cost": "Prima costava 100 $ al mese per una sola università. Ora costa 10 $ al mese di elettricità per {{schools}} università.",
-        "money": "Wat2Do non ci fa guadagnare. Il fondo SLEF di WUSA, a Waterloo, e i nostri stipendi da tirocinanti coprono il resto."
+        "cost": "Prima costava 180 $ al mese per una sola università. Ora costa 10 $ al mese di elettricità per {{schools}} università.",
+        "money": "Wat2Do non ci fa guadagnare. Il resto lo copriamo con i nostri stipendi da tirocinanti."
       }
     }
   },

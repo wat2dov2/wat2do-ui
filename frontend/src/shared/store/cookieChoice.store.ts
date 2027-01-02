@@ -3,6 +3,7 @@ import { create } from "zustand";
 
 import { STORAGE_KEYS } from "@/shared/constants/storageKeys";
 import { readCookie, writeSiteCookie } from "@/shared/services/siteCookie";
+import { StorageService } from "@/shared/services/storageService";
 
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 365;
 
@@ -15,28 +16,38 @@ function savedChoice(): CookieChoice | null {
 
 /**
  * Whether this browser accepts optional cookies (Tony, 2026-12-27), asked by
- * `CookieChoiceBox` and kept in a cookie every school's site shares. Until it
- * says yes, nothing optional is stored: Google Analytics never loads and the ID
- * event clicks carry stays in memory. Anything else that only measures use must
- * wait for it too, and be listed in the data policy's cookie section.
+ * `CookieChoiceBox`, changed in the data policy and kept in a cookie every
+ * school's site shares. Until it says yes, nothing optional is stored: Google
+ * Analytics never loads and the ID event clicks carry stays in memory. Anything
+ * else that only measures use must wait for it too, be taken away by a no
+ * (`applyChoice`), and be listed in the data policy's cookie section.
  */
-const useCookieChoiceStore = create<{ choice: CookieChoice | null; reopened: boolean }>(() => ({
+const useCookieChoiceStore = create<{ choice: CookieChoice | null }>(() => ({
   choice: savedChoice(),
-  reopened: false,
 }));
 
 export function optionalCookiesAccepted(): boolean {
   return useCookieChoiceStore.getState().choice === "accepted";
 }
 
-export function setCookieChoice(choice: CookieChoice): void {
-  writeSiteCookie(STORAGE_KEYS.COOKIE_CHOICE, choice, MAX_AGE_SECONDS);
-  useCookieChoiceStore.setState({ choice, reopened: false });
+/** A no also takes away what an earlier yes let this browser keep; Google's own cookies go in `stopAnalytics`. */
+function applyChoice(choice: CookieChoice): void {
+  if (choice === "rejected") {
+    StorageService.removeSessionItem(STORAGE_KEYS.SESSION_ID);
+    writeSiteCookie(STORAGE_KEYS.CAREER_LINK, "", 0);
+  }
+  useCookieChoiceStore.setState({ choice });
 }
 
-/** Opens the box again, for someone who wants to change their answer. */
-export function askCookieChoice(): void {
-  useCookieChoiceStore.setState({ reopened: true });
+export function setCookieChoice(choice: CookieChoice): void {
+  writeSiteCookie(STORAGE_KEYS.COOKIE_CHOICE, choice, MAX_AGE_SECONDS);
+  applyChoice(choice);
+}
+
+/** Takes up an answer given since this page opened, in another tab or on another school's site. */
+export function rereadCookieChoice(): void {
+  const saved = savedChoice();
+  if (saved !== null && saved !== useCookieChoiceStore.getState().choice) applyChoice(saved);
 }
 
 /** Null in the server's HTML and while the page hydrates, so cached pages never differ. */
@@ -46,9 +57,4 @@ export function useCookieChoice(): CookieChoice | null {
     () => useCookieChoiceStore.getState().choice,
     () => null,
   );
-}
-
-/** Whether someone opened the box again and has not answered yet. */
-export function useCookieChoiceReopened(): boolean {
-  return useCookieChoiceStore((state) => state.reopened);
 }
