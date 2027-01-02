@@ -151,7 +151,6 @@
     "leaveEmail": "Wpisz tutaj swój e-mail, jeśli chcesz odpowiedź.",
     "writing": "Minnie pisze odpowiedź",
     "steps": {
-      "sending": "Wysyłanie",
       "reading": "Czytam wiadomość",
       "searchingEvents": "Szukam wydarzeń",
       "searchingEventsFor": "Szukam wydarzeń: {{about}}",

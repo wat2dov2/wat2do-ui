@@ -142,7 +142,6 @@
     "leaveEmail": "ถ้าอยากให้ตอบกลับ พิมพ์อีเมลไว้ตรงนี้ได้เลย",
     "writing": "Minnie กำลังเขียนคำตอบ",
     "steps": {
-      "sending": "กำลังส่ง",
       "reading": "กำลังอ่านข้อความของคุณ",
       "searchingEvents": "กำลังค้นหาอีเวนต์",
       "searchingEventsFor": "กำลังค้นหาอีเวนต์: {{about}}",

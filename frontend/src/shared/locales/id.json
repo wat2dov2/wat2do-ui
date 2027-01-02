@@ -142,7 +142,6 @@
     "leaveEmail": "Ketik email kamu di sini kalau mau dibalas.",
     "writing": "Minnie sedang menulis jawaban",
     "steps": {
-      "sending": "Mengirim",
       "reading": "Membaca pesanmu",
       "searchingEvents": "Mencari acara",
       "searchingEventsFor": "Mencari acara: {{about}}",

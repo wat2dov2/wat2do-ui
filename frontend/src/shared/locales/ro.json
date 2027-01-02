@@ -148,7 +148,6 @@
     "leaveEmail": "Scrie-ți aici adresa de e-mail dacă vrei un răspuns.",
     "writing": "Minnie scrie un răspuns",
     "steps": {
-      "sending": "Se trimite",
       "reading": "Citesc mesajul tău",
       "searchingEvents": "Caut evenimente",
       "searchingEventsFor": "Caut evenimente: {{about}}",

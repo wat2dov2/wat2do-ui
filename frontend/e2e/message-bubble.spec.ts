@@ -152,7 +152,7 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         await expect(line).toBeVisible();
         await expect(textBox(page)).toHaveValue("");
         await expect(waiting(page)).toHaveCount(1);
-        await expect(step(page)).toHaveText("Sending");
+        await expect(step(page)).toHaveText("Reading your message");
         // The next message can be typed, and waits.
         await textBox(page).fill("And on Friday?");
         await expect(sendButton(page)).toBeDisabled();
@@ -173,7 +173,10 @@ for (const [name, viewport] of Object.entries(SCREENS)) {
         for (const event of EVENTS.slice(0, 2)) {
           await expect(conversation(page).getByRole("link", { name: event.title })).toHaveAttribute("href", `/events/${event.id}`);
           await expect(conversation(page).getByText(event.club, { exact: true }).first()).toBeVisible();
-          await expect(conversation(page).getByText(event.location!, { exact: true })).toBeVisible();
+          const place = conversation(page).getByText(event.location!, { exact: true });
+          await expect(place).toBeVisible();
+          // One line, however long the address: a card stays short enough to see the next one.
+          expect(await place.evaluate((element) => element.clientHeight < 1.9 * Number.parseFloat(getComputedStyle(element).fontSize))).toBe(true);
         }
         await expect(conversation(page).getByText(/^Tomorrow, /)).toHaveCount(2);
         await picture(page, "answered");

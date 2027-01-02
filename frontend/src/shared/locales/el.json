@@ -145,7 +145,6 @@
     "leaveEmail": "Γράψε εδώ το email σου αν θέλεις απάντηση.",
     "writing": "Η Minnie γράφει απάντηση",
     "steps": {
-      "sending": "Στέλνουμε",
       "reading": "Διαβάζω το μήνυμά σου",
       "searchingEvents": "Ψάχνω εκδηλώσεις",
       "searchingEventsFor": "Ψάχνω εκδηλώσεις: {{about}}",

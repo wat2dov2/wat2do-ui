@@ -37,9 +37,12 @@ export function useSiteMessages() {
     const updateNewest = (news: Partial<SiteMessageExchange>) =>
       setExchanges((shown) => shown.map((exchange, index) => (index === shown.length - 1 ? { ...exchange, ...news } : exchange)));
     const steps = paceSteps((step) => updateNewest({ step }));
-    steps.add({ type: "sending" });
+    // Said from the start, so the API's own "reading" adds nothing.
+    steps.add({ type: "reading" });
     try {
-      const answer = await submitSiteMessage(message, steps.add);
+      const answer = await submitSiteMessage(message, (step) => {
+        if (step.type !== "reading") steps.add(step);
+      });
       steps.stop();
       updateNewest({ answer });
     } catch (error) {

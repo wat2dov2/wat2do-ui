@@ -157,7 +157,6 @@
     "leaveEmail": "اكتب بريدك الإلكتروني هنا إن أردت ردًا.",
     "writing": "Minnie تكتب الرد",
     "steps": {
-      "sending": "جارٍ الإرسال",
       "reading": "أقرأ رسالتك",
       "searchingEvents": "أبحث عن فعاليات",
       "searchingEventsFor": "أبحث عن فعاليات: {{about}}",

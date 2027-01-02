@@ -59,7 +59,7 @@ async fn school_page(db: &PgPool, school: &School) -> Result<String> {
     };
     Ok(format!(
         "The visitor is on the pages of {name}.\n\
-         - Clubs and student unions of {name} listed here: {clubs}. Wat2Do reads the public Instagram posts of {read} of them every day.\n\
+         - Clubs and student unions of {name} listed here: {clubs}. Wat2Do reads the public Instagram posts of {read} of them.\n\
          - Calendars of {name} that Wat2Do reads too: {calendars}.\n\
          - Wat2Do's Instagram account for {name}: {account}.",
         name = school.name,

@@ -142,7 +142,6 @@
     "leaveEmail": "返信がほしいときは、ここにメールアドレスを入力してください。",
     "writing": "Minnieが回答を書いています",
     "steps": {
-      "sending": "送信中",
       "reading": "メッセージを読んでいます",
       "searchingEvents": "イベントを検索中",
       "searchingEventsFor": "イベントを検索中：{{about}}",

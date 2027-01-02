@@ -145,7 +145,6 @@
     "leaveEmail": "Ha választ szeretnél, írd ide az e-mail-címed.",
     "writing": "Minnie éppen válaszol",
     "steps": {
-      "sending": "Küldés",
       "reading": "Olvasom az üzeneted",
       "searchingEvents": "Eseményeket keresek",
       "searchingEventsFor": "Eseményeket keresek: {{about}}",

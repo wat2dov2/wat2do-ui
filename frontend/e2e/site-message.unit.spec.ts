@@ -126,7 +126,6 @@ test.describe("an answer on its way", () => {
 });
 
 test.describe("the steps of an answer", () => {
-  const sending: SiteMessageStep = { type: "sending" };
   const reading: SiteMessageStep = { type: "reading" };
   const searching: SiteMessageStep = { type: "searching", listing: "events", words: "pizza", from: null, to: null };
   const found: SiteMessageStep = { type: "found", listing: "events", count: 6 };
@@ -161,22 +160,21 @@ test.describe("the steps of an answer", () => {
   }
 
   test("a quick answer shows none", () => {
-    expect(shownOf([[0, sending], [120, reading], [200, { type: "writing" }]], 290)).toEqual([]);
+    expect(shownOf([[0, reading], [200, { type: "writing" }]], 290)).toEqual([]);
   });
 
   test("the first one shown is the one under way, and the rest follow as they come", () => {
-    expect(shownOf([[0, sending], [180, reading], [1500, searching], [1540, found], [3000, { type: "writing" }]], 4000)).toEqual([
-      [300, "reading"],
-      [1500, "searching"],
+    expect(shownOf([[0, reading], [180, searching], [320, found], [3000, { type: "writing" }]], 4000)).toEqual([
+      [300, "searching"],
       // Found at once, but the search stays long enough to be read.
-      [2100, "found"],
+      [900, "found"],
       [3000, "writing"],
     ]);
   });
 
   test("an answer does not wait for steps still to be shown", () => {
-    const quick: [number, SiteMessageStep][] = [[0, sending], [400, searching], [410, found], [420, searching], [430, found]];
-    expect(shownOf(quick, 1600)).toEqual([[300, "sending"], [900, "searching"], [1500, "found"]]);
+    const quick: [number, SiteMessageStep][] = [[0, reading], [400, searching], [410, found], [420, searching], [430, found]];
+    expect(shownOf(quick, 1600)).toEqual([[300, "reading"], [900, "searching"], [1500, "found"]]);
   });
 
   test("each one says in the reader's language what was searched for and found", async () => {

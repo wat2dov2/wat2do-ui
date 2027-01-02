@@ -142,7 +142,6 @@
     "leaveEmail": "답변을 원하시면 여기에 이메일을 적어 주세요.",
     "writing": "Minnie가 답변을 쓰고 있어요",
     "steps": {
-      "sending": "보내는 중",
       "reading": "메시지를 읽는 중",
       "searchingEvents": "이벤트를 찾는 중",
       "searchingEventsFor": "이벤트를 찾는 중: {{about}}",

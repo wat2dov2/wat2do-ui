@@ -148,7 +148,6 @@
     "leaveEmail": "רוצים תשובה? כתבו כאן את כתובת המייל שלכם.",
     "writing": "Minnie כותבת תשובה",
     "steps": {
-      "sending": "שולחים",
       "reading": "קוראת את ההודעה",
       "searchingEvents": "מחפשת אירועים",
       "searchingEventsFor": "מחפשת אירועים: {{about}}",

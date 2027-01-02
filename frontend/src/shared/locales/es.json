@@ -148,7 +148,6 @@
     "leaveEmail": "Escribe aquí tu correo si quieres una respuesta.",
     "writing": "Minnie está escribiendo una respuesta",
     "steps": {
-      "sending": "Enviando",
       "reading": "Leyendo tu mensaje",
       "searchingEvents": "Buscando eventos",
       "searchingEventsFor": "Buscando eventos: {{about}}",

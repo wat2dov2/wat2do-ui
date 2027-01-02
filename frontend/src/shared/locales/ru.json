@@ -151,7 +151,6 @@
     "leaveEmail": "Напишите здесь свою почту, если нужен ответ.",
     "writing": "Minnie пишет ответ",
     "steps": {
-      "sending": "Отправляем",
       "reading": "Читаю ваше сообщение",
       "searchingEvents": "Ищу события",
       "searchingEventsFor": "Ищу события: {{about}}",
